@@ -4428,7 +4428,7 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": true,
-    "latest_version": "< 0.11.1",
+    "latest_version": "<= 0.15.2",
     "license": null,
     "malicious_advisory_id": null,
     "package_name": "5ire",
@@ -4491,7 +4491,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "<= 0.15.2"
+        "version": "< 0.11.1"
       },
       {
         "advisories": [
@@ -4585,7 +4585,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "< 0.11.1"
+        "version": "<= 0.15.2"
       }
     ]
   },
@@ -4759,19 +4759,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "1.9.0",
+    "latest_version": "1.10.0",
     "license": "MIT",
     "malicious_advisory_id": null,
     "package_name": "@ask-llm/mcp",
     "prompts_count": 0,
     "purl": "pkg:npm/@ask-llm%2Fmcp",
     "quarantine_tier": null,
-    "recommended_safe_version": "1.9.0",
+    "recommended_safe_version": "1.10.0",
     "repo_http_status": 200,
     "repository_url": "https://github.com/Lykhoyda/ask-llm",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `@ask-llm/mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 32 safe version(s).",
+    "security_summary": "Server `@ask-llm/mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 33 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:75f21335aeb099ed809f269fe6f736b5008b90be6bdb0d5060d0ef9e28a06f62",
@@ -8372,6 +8372,337 @@
         ],
         "toolset_canonical_hash": "sha256:75f21335aeb099ed809f269fe6f736b5008b90be6bdb0d5060d0ef9e28a06f62",
         "version": "1.9.0"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-11-30T09:48:20.434Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:78489ff341d214638d049e0fa43d4e5377b5ebae956678460441930dfd009b04",
+            "description": "Send a prompt to Google",
+            "name": "ask-antigravity",
+            "parameters": [],
+            "risk_score": 1.5,
+            "risk_tier": "low",
+            "security_comment": "Tool `ask-antigravity` [LOW] processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:ca838f3402a3148053a068c439f709aa780aa04a92a97c0d8919f72f967b91ac",
+            "description": "Send a prompt to Anthropic Claude Code CLI for an independent second opinion, code review, or architecture critique. Defaults to ${FACTORY_DEFAULT_MODEL} with ${MODELS.FALLBACK} fallback. Claude runs in safe mode with only Read, Glob, and Grep tools, so it can inspect context but cannot edit files or execute commands. Supports native sessions via sessionId and returns a structured AskResponse.",
+            "name": "ask-claude",
+            "parameters": [],
+            "risk_score": 1.5,
+            "risk_tier": "low",
+            "security_comment": "Tool `ask-claude` [LOW] processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1405e07160f42aea5e9a98c58e33579c82b3b0b3ea5c817c8ea10aa6b5f5a137",
+            "description": "Send a prompt to OpenAI Codex CLI (defaults to ${FACTORY_DEFAULT_MODEL} with automatic fallback on quota errors). Use for code review, second opinions, analysis, and AI-to-AI collaboration. Do not override the model parameter unless the user explicitly asks. Returns both human-readable text and a structured response (provider, model, sessionId, usage) via outputSchema. Calls are ephemeral by default; pass sessionId:",
+            "name": "ask-codex",
+            "parameters": [],
+            "risk_score": 1.5,
+            "risk_tier": "low",
+            "security_comment": "Tool `ask-codex` [LOW] processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:df95f474f5e26ce37b949aec6a4e0404a04c0c781cd0e9ef822bd2411f4fa2d8",
+            "description": "Send a code edit request to OpenAI Codex CLI and get structured search/replace edit blocks back (via codex --output-schema). Codex reads the existing files (read-only) and proposes precise, applyable changes for Claude to apply. Use this when you want Codex to suggest specific code modifications to existing files rather than just analysis. Mirrors ask-gemini-edit.",
+            "name": "ask-codex-edit",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `ask-codex-edit` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:5f0d7b868603f6f213ec24e160749bf633412e30ab5bcc9133a93d60da51c2a8",
+            "description": "Use Cursor Agent as a model-neutral, read-only consultation harness. The provider and exact Cursor catalog model ID are separate required fields. Runs ",
+            "name": "ask-cursor-agent",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "destructiveHint",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "idempotentHint",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "openWorldHint",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "readOnlyHint",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "title",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `ask-cursor-agent` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:528812e9023426da2a17574652c0cb92243dcf314c6c88425280d09686967c2c",
+            "description": "Send a prompt to Gemini CLI (defaults to ${FACTORY_DEFAULT_MODEL} with automatic Flash fallback on quota errors). Use for code review, second opinions, analysis, and AI-to-AI collaboration. Do not override the model parameter unless the user explicitly asks. Returns both human-readable text and a structured response (provider, model, sessionId, usage) via outputSchema.",
+            "name": "ask-gemini",
+            "parameters": [],
+            "risk_score": 1.5,
+            "risk_tier": "low",
+            "security_comment": "Tool `ask-gemini` [LOW] processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:9012e0743c32fbc033774532e25c62b740a5f5c15daf37bd87f2fe4932a9c6b5",
+            "description": "Send a code edit request to Gemini CLI and get structured OLD/NEW edit blocks back. Gemini analyzes the files and returns precise, applicable code changes. Use this when you want Gemini to suggest specific code modifications rather than just analysis.",
+            "name": "ask-gemini-edit",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `ask-gemini-edit` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:383aff8577737ca1cec6dff30bc8b5b1d7bcd1bda17b0b12b1b7b06c4abce043",
+            "description": "Send a prompt to Grok through either the supported xAI Responses API or Grok Build",
+            "name": "ask-grok",
+            "parameters": [],
+            "risk_score": 1.5,
+            "risk_tier": "low",
+            "security_comment": "Tool `ask-grok` [LOW] processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:615fd339f33cdfe214407266d55d7a09cb38fa4ce1e2a4912e51eae481f5c931",
+            "description": "Use Cursor Agent as a model-neutral, read-only consultation harness. The provider and exact Cursor catalog model ID are separate required fields. Runs ",
+            "name": "ask-llm",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "destructiveHint",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "openWorldHint",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "readOnlyHint",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "title",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `ask-llm` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:60f8b90512e5e37407b78a3d17ac2f52416918fc4b484949e8613239ffb9f918",
+            "description": "Send a prompt to a local Ollama LLM (defaults to ${FACTORY_DEFAULT_MODEL}; errors with a",
+            "name": "ask-ollama",
+            "parameters": [],
+            "risk_score": 1.5,
+            "risk_tier": "low",
+            "security_comment": "Tool `ask-ollama` [LOW] processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:be604f5c2542e16c815cf3e0da0e0c1a14b5cab94b0a121cb69ec84d798499ae",
+            "description": "Run a self-diagnosis of the MCP server",
+            "name": "diagnose",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `diagnose` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:f18adfb1e7348e1e33c4b8733590baa254b2e4b4df8c29f7d8576ab83e59958e",
+            "description": "Retrieves cached chunks from a changeMode response. Use this to get subsequent chunks after receiving a partial changeMode response.",
+            "name": "fetch-chunk",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `fetch-chunk` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:2c490099623887eb421ec493c1b4044e18855f7a488ac1bba18b8c586ffb8eb6",
+            "description": "Get the current MCP server",
+            "name": "get-usage-stats",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get-usage-stats` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:c0225115d337c0e55b0a4afd5ecc42e14b07374d3cb95410e62de89706c2ddf8",
+            "description": "multi-llm",
+            "name": "multi-llm",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "destructiveHint",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "idempotentHint",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "openWorldHint",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "readOnlyHint",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "title",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `multi-llm` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:fedf066bf23209508aa50fca2963bb9db7844989e7e27d711d8221d90a0f1bc0",
+            "description": "Test connectivity with the Antigravity MCP server and check whether agy is installed",
+            "name": "ping",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `ping` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:ae6aa3e43b705a479c520f6fae46fba812145a845bcbff84efd4900ad901e6d4",
+            "description": "fetch-chunk cacheKey=<key> chunkIndex=<number>",
+            "name": "prompt",
+            "parameters": [],
+            "risk_score": 1.5,
+            "risk_tier": "low",
+            "security_comment": "Tool `prompt` [LOW] processes unstructured prompts susceptible to injection overrides."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:75f21335aeb099ed809f269fe6f736b5008b90be6bdb0d5060d0ef9e28a06f62",
+        "version": "1.10.0"
       }
     ]
   },
@@ -65214,6 +65545,59 @@
       }
     ]
   },
+  "ag.kaswari/kaswari-ag": {
+    "archival_reason": null,
+    "author": null,
+    "composite_risk_score": null,
+    "composite_risk_tier": "LOW",
+    "description": "Kaswari Ag listings, farm comps, and crop envelopes. Public tools omit a key.",
+    "display_name": "ag.kaswari/kaswari-ag",
+    "dual_axis_security": null,
+    "ecosystem": "generic",
+    "highest_cve_severity": null,
+    "homepage_url": "",
+    "is_malicious": false,
+    "is_unpublished": false,
+    "is_vulnerable": false,
+    "latest_version": "1.0.0",
+    "license": null,
+    "malicious_advisory_id": null,
+    "package_name": "ag.kaswari/kaswari-ag",
+    "prompts_count": 0,
+    "purl": "pkg:generic/ag.kaswari%2Fkaswari-ag",
+    "quarantine_tier": null,
+    "recommended_safe_version": "1.0.0",
+    "repo_http_status": 200,
+    "repository_url": "https://kaswari.ag/developers",
+    "required_env_vars": [],
+    "resources_count": 0,
+    "security_summary": "Server `ag.kaswari/kaswari-ag` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 1 safe version(s).",
+    "static_risk_score": 0.0,
+    "static_risk_tier": "LOW",
+    "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transport": "stdio",
+    "versions": [
+      {
+        "advisories": [],
+        "connections": [
+          {
+            "configSchema": {},
+            "deploymentUrl": "https://mcp.kaswari.ag/ag",
+            "type": "streamable-http"
+          }
+        ],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "version": "1.0.0"
+      }
+    ]
+  },
   "agency.almostimpossible/site": {
     "archival_reason": null,
     "author": null,
@@ -71494,7 +71878,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "28af68d73134df0b8fb3aa6ab03e8fd795b07c21"
+        "version": "c94f0b17fbe252f68755ba512678586164ba6139"
       },
       {
         "advisories": [],
@@ -71507,7 +71891,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "c94f0b17fbe252f68755ba512678586164ba6139"
+        "version": "28af68d73134df0b8fb3aa6ab03e8fd795b07c21"
       },
       {
         "advisories": [
@@ -109033,19 +109417,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "1.6.0",
+    "latest_version": "1.7.0",
     "license": "MIT",
     "malicious_advisory_id": null,
     "package_name": "devglow-mcp",
     "prompts_count": 0,
     "purl": "pkg:npm/devglow-mcp",
     "quarantine_tier": null,
-    "recommended_safe_version": "1.6.0",
+    "recommended_safe_version": "1.7.0",
     "repo_http_status": 200,
     "repository_url": "https://github.com/aesopfrom0/devglow-releases",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `devglow-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 28 safe version(s).",
+    "security_summary": "Server `devglow-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 29 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:43adcfc41183e3583a778f4c9e9ade9b73101c38c292b3a506fbafd9366e3920",
@@ -110628,6 +111012,626 @@
         ],
         "toolset_canonical_hash": "sha256:43adcfc41183e3583a778f4c9e9ade9b73101c38c292b3a506fbafd9366e3920",
         "version": "1.6.0"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-11-30T13:08:51.518Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:495132621964a2fdb19f58377e388407942cadd0e3659b596dea368d2898fa19",
+            "description": "Check if a TCP port is in use on localhost. When occupied, also reports who holds it — and if it",
+            "name": "check_port",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Port number to check",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "port",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `check_port` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:78e85ecb9ad907a346187166e5ea8525a5dc3de57c34950d6edb9468e2718dce",
+            "description": "Register a permanent DevGlow project WITHOUT running it. This is how you ",
+            "name": "create_project",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Shell command to run when the user starts the project.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "command",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "What the app does, plus any notes worth keeping (max 1000 chars).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "description",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "interactive",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Display name.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "name",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Working directory (supports ~/).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "path",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Port number the command listens on, if any. Used for the Open ↗ button.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "port",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tags",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 8.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `create_project` [CRITICAL] executes arbitrary host system commands or shell scripts; reads, writes, or modifies host filesystem paths."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:e9fbe9193c46fafd0c817c0d6256e2ee3ad10cde69a3504449f638d271313ab2",
+            "description": "Stop and remove one or more AI processes (the temporary ones created by run_process / workspace_run) — the same as [dismiss] in the DevGlow UI. Use it to clean up processes you started once they are no longer needed. Does NOT apply to permanent projects; use delete_project for those. A pane that was showing a deleted process is left empty.",
+            "name": "delete_process",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "ids",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `delete_process` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:486dc631f47ac9a1364a54329c5513d8ce9db00ea2c8e52dc72ff6642b9f1050",
+            "description": "Delete a kept (permanent) DevGlow project. Stops the process if running. Does NOT apply to AI processes — use delete_process for those.",
+            "name": "delete_project",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Project id (call list_projects first). Must be a permanent project, not an AI process.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `delete_project` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:93a1a300de1f2a18905293bf2d43f0ec1e87379d119668295d4f85d2cd2670f1",
+            "description": "Delete one or more DevGlow workspaces by id. Removes the arrangement only: the processes that were in it keep running and stay in the sidebar (use delete_process / stop_project for those). The workspace the user is currently in is refused — deleting it would replace their screen. Delete only workspaces you created or the user asked you to remove; list_workspaces first.",
+            "name": "delete_workspace",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Workspace ids from list_workspaces.",
+                "enum": null,
+                "format": null,
+                "items_type": "string",
+                "name": "ids",
+                "nested_properties": null,
+                "required": true,
+                "type": "array"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `delete_workspace` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:4860213135f9cd58dd46e1b0d44a515392458b8d35891d01e19586b06e6729e2",
+            "description": "Export and retrieve recent logs from a running or stopped process.",
+            "name": "get_logs",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Project or AI process ID",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Number of recent lines to return (default: 100)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "lines",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_logs` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:b3a1690f909c1f27706eaeaee5bd5ae1a965967408de9e61c2759969e661f281",
+            "description": "Get the full metadata for a single project or AI process (path, command, port, tags, description, status). Use this when you need details beyond what list_projects shows — for example, to duplicate a project with the same path or read its description before editing.",
+            "name": "get_project",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Project or AI process ID (from list_projects)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 8.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `get_project` [CRITICAL] executes arbitrary host system commands or shell scripts; reads, writes, or modifies host filesystem paths."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:25017b8addf9608941a513fe75d2283d7c6a13883a34d97fe0fe269f9d967215",
+            "description": "Recent finished runs of a project or AI process, newest first, with a summary: how long the command usually takes (median of successful runs), how often it succeeds, and how long it takes to start listening on its port. Use it when the user asks how long a build or script usually takes, whether it has been failing, or what happened on recent runs. Only finished runs are recorded; use get_status for whether it is running now. Commands are shown as recorded, with secret values masked as ***.",
+            "name": "get_run_history",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Project or AI process ID (from list_projects)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "How many recent runs to list (default 10, max 50).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `get_run_history` [CRITICAL] executes arbitrary host system commands or shell scripts; handles sensitive credentials, tokens, or private secrets."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:32b20bd374ee0333bf11ee6889ffb529cf6be2405c670e1a7414b43344edbb7b",
+            "description": "Get the running status of a specific project or AI process.",
+            "name": "get_status",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Project or AI process ID",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_status` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:d63533bf87b25240499dc87ff345d917908b88a483e2f7439412d2bc38045e9e",
+            "description": "List all registered user projects and AI temporary processes with their status.",
+            "name": "list_projects",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `list_projects` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:3df8e71a1f870fed93eef0e455febae032060a53629d1e7e113c829bdcb6a927",
+            "description": "List DevGlow workspaces: id, name, which one the user is in, and the processes placed in each with their running state. Use it before delete_workspace, and to find workspaces left over from earlier work — one whose processes are all stopped or gone is a likely leftover. It cannot tell you who made a workspace; the user arranges them by hand too.",
+            "name": "list_workspaces",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `list_workspaces` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:b322ad7c4723450a6201e6d05b6bd21ace0951b41b3eabb64ccf2b9bb36c1d06",
+            "description": "Create and start ONE new temporary process. Shows in DevGlow",
+            "name": "run_process",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Shell command to execute",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "command",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "description",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "interactive",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Display name for the process. Do NOT include port number in the name — use the port parameter instead.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "name",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Working directory (supports ~/)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "path",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Port number the process will listen on. Check package.json scripts or config files for --port flags. Important for DevGlow to show the correct port badge.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "port",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 8.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `run_process` [CRITICAL] executes arbitrary host system commands or shell scripts; reads, writes, or modifies host filesystem paths."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:3df9a0408c35ae3448a7c84c8be4d746fba43eb357489718c28535eec22eb3a7",
+            "description": "Start a user-registered project using its configured command (cannot modify the command). PREFER this over run_process: call list_projects first, and if a project for this path/command already exists, start it here instead of re-running it yourself. This reuses the command the user registered.",
+            "name": "start_project",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Project ID (from list_projects)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 8.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `start_project` [CRITICAL] executes arbitrary host system commands or shell scripts; reads, writes, or modifies host filesystem paths."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:499332d811ae3f0324c431c461e26bd532e56340fed890f544cfa795d244d707",
+            "description": "Stop a running AI temporary process by name.",
+            "name": "stop_process",
+            "parameters": [
+              {
+                "default": null,
+                "description": "AI process name",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "name",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `stop_process` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1b6ae497934982b6e777f5c5258526807bd33e4943d6dd6c3f8bfb6793076fa5",
+            "description": "Stop a running project or AI process.",
+            "name": "stop_project",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Project or AI process ID",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `stop_project` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:ac7558891b59e49425762ff5ae38680e02f8db8ff7cd6f8ad1cda77965cb7dcd",
+            "description": "Update a kept (permanent) DevGlow project",
+            "name": "update_project",
+            "parameters": [
+              {
+                "default": null,
+                "description": "New shell command.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "command",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "What the app does, plus any notes worth keeping (max 1000 chars). Appending to what is already there is usually right — read it with get_project first rather than overwriting. Pass null or empty string to clear.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "description",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Toggle PTY (interactive terminal) mode. true = run through a pseudo-terminal so tools like flutter run / expo start accept hot reload (r) / restart (R) keys; false = plain pipe. Only set when the user explicitly asks to change it.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "interactive",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "New display name.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "name",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "New working directory (supports ~/).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "path",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "New port number. Pass null to clear the existing port.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "port",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Tags as a list of strings. Pass [] to clear. Do NOT invent tags; only set this when the user explicitly asks, or when reusing an existing tag visible in list_projects.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tags",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 8.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `update_project` [CRITICAL] executes arbitrary host system commands or shell scripts; reads, writes, or modifies host filesystem paths."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:571f22aef568ae99d36534f3271b8fb34800079673793733dec9d65077092f7b",
+            "description": "Start two or more processes and arrange them on screen together in a new DevGlow workspace. PREFER this over repeated run_process calls whenever you are starting more than one process — the user does not have to ask to see them. Repeated run_process calls leave each process sitting in the sidebar until the user clicks it into a pane, so starting three that way makes the app look like nothing happened. Each process here starts exactly as run_process would. Always creates a new workspace: a name that already exists gets a numbered variant, and no existing workspace is ever modified, so a repeat call cannot disturb the user",
+            "name": "workspace_run",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "name",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "processes",
+                "nested_properties": {
+                  "command": {
+                    "description": "Shell command to execute",
+                    "type": "string"
+                  },
+                  "description": {
+                    "description": "What this process is, plus any notes worth keeping (max 1000 chars).",
+                    "type": "string"
+                  },
+                  "interactive": {
+                    "description": "Force PTY (interactive terminal) mode for this process. Omit — the command is auto-detected (flutter run, expo start, metro ⇒ on).",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "Display name. Do NOT include the port number.",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "Working directory (supports ~/)",
+                    "type": "string"
+                  },
+                  "port": {
+                    "description": "Port the process listens on. Check package.json scripts for --port flags.",
+                    "type": "string"
+                  }
+                },
+                "required": true,
+                "type": "object"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `workspace_run` operates with safe parameters and poses minimal static capability risk."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:43adcfc41183e3583a778f4c9e9ade9b73101c38c292b3a506fbafd9366e3920",
+        "version": "1.7.0"
       }
     ]
   },
@@ -136050,19 +137054,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "1.6.5",
+    "latest_version": "1.7.0",
     "license": "MIT",
     "malicious_advisory_id": null,
     "package_name": "livetennisapi-mcp",
     "prompts_count": 0,
     "purl": "pkg:npm/livetennisapi-mcp",
     "quarantine_tier": null,
-    "recommended_safe_version": "1.6.5",
+    "recommended_safe_version": "1.7.0",
     "repo_http_status": 200,
     "repository_url": "https://github.com/livetennisapi/livetennisapi-mcp",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `livetennisapi-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 18 safe version(s).",
+    "security_summary": "Server `livetennisapi-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 19 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:cbe8f87588235afe97198b091facecc3386370d61062493c514222ef9e5fb9c4",
@@ -140916,6 +141920,942 @@
         ],
         "toolset_canonical_hash": "sha256:cbe8f87588235afe97198b091facecc3386370d61062493c514222ef9e5fb9c4",
         "version": "1.6.5"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-11-29T19:16:13.396Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:bc06f735effbcd7bc4957d620c424cfab1b323616f25d4a35c60a84a93a78d4e",
+            "description": "Check whether the Live Tennis API is reachable and which plan the configured key is on. Useful for diagnosing why other tools are refusing data.",
+            "name": "check_api_status",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `check_api_status` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:2024c7ba0d6b30e5c8eb1a38d101d20ec280d1d61809224343dc56c93dbf0a31",
+            "description": "One player",
+            "name": "get_archive_career",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Player name fragment, min 3 chars \\u2014 must resolve to exactly one person.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "name",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_archive_career` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:876392d4ad16f8d9a6c1b2058edc44c7fae41837ea5b10d8b5a6dad9f5a4ebbb",
+            "description": "One result from the results archive (1968\\u20132022), with per-match serve statistics where the era recorded them \\u2014 stats are null for most rows before 1991, honestly, never synthesised. Requires the BASIC plan or any History plan.",
+            "name": "get_archive_match",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Archive match id, as returned by search_archive_matches.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "archive_match_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_archive_match` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:947e5410b3eabc96926ed79c5b570c3cbf1628d9eae08bffa49e0606ead6425b",
+            "description": "Every Match Charting Project stat family for ONE charted match, both players, with the per-set split (set 1, set 2, \\u2026, Total) exactly as charted. Charting ids are their own id space (1960\\u20132026), mostly matches with no counterpart in the live tables. Requires the ULTRA plan.",
+            "name": "get_charting_match",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Charting match id \\u2014 its own id space, not a match_id.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "charting_match_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_charting_match` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:14f81f0a70f5aa5c87ad7c22dd7241444be10e325ae2d8658130e4de2bca4060",
+            "description": "Career shot-level profile from the Match Charting Project: serve placement (deuce/ad \\xD7 wide/body/T), return depth and outcomes, net play, clutch break/game/set-point serving, winners and errors by wing, rally-length tendencies \\u2014 summed over the player",
+            "name": "get_charting_player",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Disambiguates a name charted on both tours.",
+                "enum": [
+                  "men",
+                  "women"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "gender",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Player name fragment, min 3 chars \\u2014 must resolve to one charted person.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "name",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_charting_player` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:20847de97bf8b15011ff0134d283015f22cc87f2b8d8e62c2e39b34a9a2ffc13",
+            "description": "Upcoming scheduled tennis fixtures, earliest first \\u2014 the forward schedule, filterable by tour, player and date. Use this for ",
+            "name": "get_fixtures",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tour",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_fixtures` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:b4c6f1d166bdac190715781a5576a009a23e5913f26fd508f13d9cd575fdbe11",
+            "description": "The all-time record between two players, across BOTH halves of the product: the results archive (1968\\u20132022) plus our own completed matches (2023 onward). Names are the keys \\u2014 an ambiguous fragment returns the candidate list to choose from rather than guessing. Totals count only meetings with a known winner; walkovers and retirements are part of the record and each meeting carries its outcome. Requires the BASIC plan or any History plan.",
+            "name": "get_h2h",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "player1",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "player2",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_h2h` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:c9c15a15b68321354a03ea5dab15246d09b560a44235a2c9ca23ec9561b73356",
+            "description": "List tennis matches currently in progress, with live scores. Covers ATP, WTA, Challenger, ITF and juniors. Use this for ",
+            "name": "get_live_matches",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "country",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "player",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tour",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_live_matches` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:4c127e1a1337612cb501af5ea4e9fa9d171fadc92931247c2c939d60489c476d",
+            "description": "Full detail for one match by id: players, score, surface, round and status. Includes market prices on PRO and model analysis on ULTRA. Works on the FREE plan (no card needed).",
+            "name": "get_match",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "match_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_match` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:33ea2b9f60d4bed4a726912b6be830c36f8563ec2f54f454c245f510c88f2d50",
+            "description": "Model analysis for a match: predicted win probability, the model",
+            "name": "get_match_analysis",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "match_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_match_analysis` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:59b5b8ea8fd37fdc0855cbe3a4e0b4a2399898772628810d7252437d180e4f9e",
+            "description": "Timeline of events for a match \\u2014 breaks, games won, sets won, momentum runs. Requires the PRO plan.",
+            "name": "get_match_events",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "match_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_match_events` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:bb09c0717f39a3fe68d5baf517b9f0d2e41c06fcc0820171c2bbf6665beadc4d",
+            "description": "Match-winner market prices for a match \\u2014 implied probability per player, with bid, ask and mid. Requires the PRO plan. Match rows carry has_market \\u2014 check it first; a match with no market mapped has no prices to return.",
+            "name": "get_match_odds",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "match_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_match_odds` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:387e76ffc77392e3b7e0f5a812ef88e22a5d2ec46aba71145535e6809924dba3",
+            "description": "Current score for one match \\u2014 the fastest, lowest-latency read. Use this when you only need the score and already know the match id. Works on the FREE plan (no card needed).",
+            "name": "get_match_score",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "match_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_match_score` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:b78f33d427f6ef36234793a47cfe5e81246e501549c8c6deb3a058d9d63e8233",
+            "description": "In-play (or final) statistics for one match, in TWO families kept deliberately separate: DERIVED is rebuilt from the point-by-point record (holds/breaks, break points, service/return points); MEASURED is counted upstream and includes what no point record can yield \\u2014 aces, double faults, the serve split, winners/unforced errors. Measured coverage varies by tour; absent fields are omitted, never zero-filled. Requires the ULTRA plan.",
+            "name": "get_match_statistics",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "match_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_match_statistics` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:f2884b709921fcd46228dd4c0801e2426289476b81aae3763fd83dd1a35bcc36",
+            "description": "One player",
+            "name": "get_player",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Player id, as returned by search_players.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "player_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_player` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:087a857d6d5ab6733adb35eaa161c7f43a0141ff05b97773178a5f98c5eed86c",
+            "description": "Point-in-time ranking records for SPECIFIC players: per system, the newest record in force ON OR BEFORE as_of \\u2014 never one dated after it. Every other ranking field in this API is the CURRENT value joined at read time; this is the historical answer. Systems are never collapsed: ATP/WTA and the ITF circuits carry rank+points, UTR a rating. ITF and UTR history begins 2026-07-29. Requires the ULTRA plan.",
+            "name": "get_player_rankings",
+            "parameters": [
+              {
+                "default": null,
+                "description": "YYYY-MM-DD \\u2014 the record in force on this date. Omit for the latest known.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "as_of",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Roster player ids, as returned by search_players. Max 50.",
+                "enum": null,
+                "format": null,
+                "items_type": "number",
+                "name": "player_ids",
+                "nested_properties": null,
+                "required": true,
+                "type": "array"
+              },
+              {
+                "default": null,
+                "description": "Restrict to one system. Omit for every system held for the player.",
+                "enum": [
+                  "atp",
+                  "wta",
+                  "itf_jt",
+                  "itf_mt",
+                  "itf_wt",
+                  "utr"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "system",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_player_rankings` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:4354e95fc2f2e753650f9495a4e61a32437885a79c6ed407dd3c392297e57d6b",
+            "description": "The FULL published ranking table in rank order for one system \\u2014 the newest week at or before as_of. Rows carry player_name as published and a null player_id for players outside our roster, so the table has no silent holes. ATP/WTA history runs deep; the ITF circuits begin 2026-07-29. For point-in-time records of SPECIFIC players use get_player_rankings. Requires the PRO plan.",
+            "name": "get_rankings",
+            "parameters": [
+              {
+                "default": null,
+                "description": "YYYY-MM-DD \\u2014 serves the newest published week at or before this date. Omit for latest.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "as_of",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Ranking system to list. utr has no listing \\u2014 it is a rating, not a ranking.",
+                "enum": [
+                  "atp",
+                  "wta",
+                  "itf_jt",
+                  "itf_mt",
+                  "itf_wt"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "system",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_rankings` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:722677b4098be1aa29b91f5adc0cec3d8d678094b1a86904ac690da69f149f1d",
+            "description": "Recently completed tennis matches with final scores and winners. Filterable by tour, player, nationality and play date. Requires the BASIC plan or any History plan.",
+            "name": "get_recent_results",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "country",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "from",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "player",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "to",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tour",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_recent_results` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:034e6f35a58d893bb156e6ed9629f2e3ac237349322c9dca7bb5f713f9a566cc",
+            "description": "One tournament by its stable id \\u2014 the tournament_id carried on match objects. Name, tour, surface, indoor, plus host city/country and category where curated. Works on the FREE plan (no card needed).",
+            "name": "get_tournament",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Stable tournament id, as returned by search_tournaments or carried on a match as tournament_id.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tournament_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_tournament` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:d333a89d7e6fff01fccaa358b8fce682c6b932d85123f7304f7e2a6b48013ba3",
+            "description": "List tennis matches scheduled to start soon, with players, tournament and start time. Use this for ",
+            "name": "get_upcoming_matches",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "country",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "from",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "player",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "to",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tour",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_upcoming_matches` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:3766ecda9615420944ac5624de5f3c94fda62d2e5dfb211e63661411e49344b7",
+            "description": "Search the results archive \\u2014 completed-match RESULTS from 1968 through 2022: ATP and WTA, main draws, qualifying and the ITF/futures tiers. Winner/loser-shaped records with final score, seeds and ranks AT THE TIME of the match. Use this for historical questions (",
+            "name": "search_archive_matches",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Earliest tournament START date, YYYY-MM-DD.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "from",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Source tier code: G=grand slam, M=masters, A=tour, F=finals, D=davis cup, C=challenger, O=olympics, or a futures category code (e.g. 15).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "level",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "player_name",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Round code, e.g. F for finals.",
+                "enum": [
+                  "F",
+                  "SF",
+                  "QF",
+                  "R16",
+                  "R32",
+                  "R64",
+                  "R128",
+                  "RR",
+                  "BR",
+                  "Q1",
+                  "Q2",
+                  "Q3",
+                  "Q4",
+                  "ER"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "round",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Latest tournament START date, YYYY-MM-DD.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "to",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "atp or wta.",
+                "enum": [
+                  "atp",
+                  "wta"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "tour",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `search_archive_matches` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:f76c924651b4c6cc0765c005665ac5877fb11e8158d0cf0cf125ffba67189645",
+            "description": "The people of the results archive (1968\\u20132022): hand, date of birth, country, height, and career-high rank with the week it was first reached. Their ids are corpus person ids (the winner/loser player_id on archive results), not roster ids \\u2014 for current players use search_players. Requires the BASIC plan or any History plan.",
+            "name": "search_archive_players",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "query",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "atp or wta.",
+                "enum": [
+                  "atp",
+                  "wta"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "tour",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `search_archive_players` [MEDIUM] issues raw database queries that could lead to SQL injection."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:0cd90f94127938e07c357282761989c84285f0fc7cd4035b479c64683c22810d",
+            "description": "Search tennis players by name. Returns id, country, ranking and tour. Use the returned id with get_player. Works on the FREE plan (no card needed).",
+            "name": "search_players",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "query",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `search_players` [MEDIUM] issues raw database queries that could lead to SQL injection."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:f0c77b44725cb11c975708d4c8e3705bdad7942263792718a6375325de6642bc",
+            "description": "Search the tournament catalogue \\u2014 the stable id space that match objects carry as tournament_id. Returns surface, indoor, host city/country and category where curated. Works on the FREE plan (no card needed).",
+            "name": "search_tournaments",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "query",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Restrict to one tour.",
+                "enum": [
+                  "atp",
+                  "wta",
+                  "challenger",
+                  "itf",
+                  "juniors"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "tour",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `search_tournaments` [MEDIUM] issues raw database queries that could lead to SQL injection."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:cbe8f87588235afe97198b091facecc3386370d61062493c514222ef9e5fb9c4",
+        "version": "1.7.0"
       }
     ]
   },
