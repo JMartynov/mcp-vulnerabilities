@@ -23911,6 +23911,2494 @@
       }
     ]
   },
+  "ai.adaptionlabs/adaption": {
+    "archival_reason": null,
+    "author": null,
+    "composite_risk_score": null,
+    "composite_risk_tier": "LOW",
+    "description": "Import, adapt and evaluate datasets, invent new ones, and run AutoScientist training on Adaption.",
+    "display_name": "ai.adaptionlabs/adaption",
+    "dual_axis_security": null,
+    "ecosystem": "generic",
+    "highest_cve_severity": null,
+    "homepage_url": "",
+    "is_malicious": false,
+    "is_unpublished": false,
+    "is_vulnerable": false,
+    "latest_version": "1.0.0",
+    "license": null,
+    "malicious_advisory_id": null,
+    "package_name": "ai.adaptionlabs/adaption",
+    "prompts_count": 0,
+    "purl": "pkg:generic/ai.adaptionlabs%2Fadaption",
+    "quarantine_tier": null,
+    "recommended_safe_version": "1.0.0",
+    "repo_http_status": 200,
+    "repository_url": "https://github.com/adaptionlabs/adaption-api-docs",
+    "required_env_vars": [],
+    "resources_count": 0,
+    "security_summary": "Server `ai.adaptionlabs/adaption` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 1 safe version(s).",
+    "static_risk_score": 0.0,
+    "static_risk_tier": "LOW",
+    "toolset_canonical_hash": "sha256:055f887dd5f1847712af3eebb7dce21da5c9bf3636ca7e304e0aaa376afed00a",
+    "transport": "stdio",
+    "versions": [
+      {
+        "advisories": [],
+        "connections": [
+          {
+            "configSchema": {},
+            "deploymentUrl": "https://api.prod.adaptionlabs.ai/api/v1/mcp",
+            "type": "streamable-http"
+          }
+        ],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:81e5c7595de704f5685529f3cfd874b98a63fa9e8bbd3a8e9e82e360b09b5e57",
+            "description": "Cancel an AutoScientist run",
+            "name": "AutoScientistPublicController_cancel",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "experiment_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `AutoScientistPublicController_cancel` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:860205dfd8e788683ba42100b060148d1351a95ea69a152237994beec30d41ae",
+            "description": "Starts an iterative AutoScientist loop on a dataset you own. The loop runs up to max_iterations training cycles, stopping early when target_win_rate is achieved. Omitted parameters are resolved to platform defaults for the selected model and returned in the response. Poll GET /autoscientist/{experiment_id} for status, then GET /autoscientist/{experiment_id}/download once it succeeds. The dataset must have finished processing: adapt it first with [POST /datasets/{dataset_id}/adapt](/api/python/resources/datasets/methods/adapt), or ingest it raw with [POST /datasets](/api/python/resources/datasets/methods/create) when it already holds prompt and completion columns.",
+            "name": "AutoScientistPublicController_create",
+            "parameters": [
+              {
+                "default": 0,
+                "description": "Number of synthetic domain-targeted rows to generate and append to the dataset before training. These are additional to your own rows, not a resampling of them, and count toward the effective training size used to derive hyperparameters. Defaults to 0 (no augmentation).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "augmentation_domain_rows",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": 0,
+                "description": "Number of synthetic general-diversity rows to generate and append to the dataset before training. These are additional to your own rows, not a resampling of them, and count toward the effective training size used to derive hyperparameters. Defaults to 0 (no augmentation).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "augmentation_general_rows",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Which dataset columns feed training. When omitted, AutoScientist infers the mapping from the dataset. Required columns depend on the data format.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "column_mapping",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": "chat",
+                "description": "Encoding used for the training rows handed to the training provider. Applies to raw datasets only — for an adapted dataset the platform resolves the encoding and this value is ignored. Defaults to `chat`.",
+                "enum": [
+                  "chat",
+                  "instruction"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "data_format",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The dataset to train on. Must be a dataset you own that has finished processing.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Hyperparameter overrides. Not advised. AutoScientist derives these values from the resolved model and the effective dataset size; any field supplied here replaces the derived value for that field. Most fields therefore have no fixed default — where one is listed below it is a constant, and everything else is computed per run. Call POST /autoscientist/recommend-hyperparams to inspect the derived values for a dataset without launching a run.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "hyperparams",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Client-generated key for safe retries. Scoped to `dataset_id`: while a run started with this key is still in progress, repeating the request returns that run instead of starting a second one. Once the run reaches a terminal state (succeeded, failed or cancelled) the key no longer matches and the same request starts a new run.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "idempotency_key",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Maximum number of iterations to run. Defaults to the resolved model configuration (currently 3). The resolved value is returned in the response `max_iterations` field.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "max_iterations",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Base model id from GET /autoscientist/models. By default, AutoScientist selects a suitable model. The resolved model is returned in the response `model` field.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "model",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Target win rate for the AutoScientist loop (between 0.5 and 1 inclusive). Defaults to 0.7 for small models and 0.8 for larger models. The resolved value is returned in the response `target_win_rate` field.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "target_win_rate",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Training objective. Pass `alignment` to train on preference pairs; the dataset must have been prepared with `training_type: preference_pairs`. An alignment run trains in two stages — supervised first, then preference — and this run reports the first until the second begins. Supplying `alignment` for any other dataset has no effect: there are no rejected responses to train against, so the run stays `instruction`. Omitted, it defaults to `instruction` unless an alignment run was already configured for this dataset in the dashboard.",
+                "enum": [
+                  "instruction",
+                  "alignment"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "training_method",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Optional discount voucher code.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "voucher",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 1.5,
+            "risk_tier": "low",
+            "security_comment": "Tool `AutoScientistPublicController_create` [LOW] processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:ed8095b31630ecd565165a79514f6412563df05880745fe8fb2c007a6b108cf1",
+            "description": "Download the best trained model artifact",
+            "name": "AutoScientistPublicController_download",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "experiment_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `AutoScientistPublicController_download` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:0841396a37e40a44b0a97acfafaaa2a692a411f53de6f9a058915ee82a8766b0",
+            "description": "List AutoScientist runs",
+            "name": "AutoScientistPublicController_list",
+            "parameters": [
+              {
+                "default": null,
+                "description": "next_cursor from a previous page.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "cursor",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Only runs for this dataset.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Page size (max 100, default 20).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `AutoScientistPublicController_list` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:cce20effed938bc6f7ea03c05593febcf3d6b00a56ada861d163afecd5736c81",
+            "description": "Returns the set of base models that can be used as the `model` field when creating an AutoScientist run.",
+            "name": "AutoScientistPublicController_listModels",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `AutoScientistPublicController_listModels` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:2f70f4e142114edaa5f61079fee4ac49e96efd5b6d1d438c070dbd33d1d69a4e",
+            "description": "Returns the hyperparameters AutoScientist derives for a model and the dataset's effective training size (rows plus planned augmentation). Nothing is launched. Omit `model` to size against the model POST /autoscientist would select for this dataset; the resolved id is returned with the values. POST /autoscientist applies the same values when `hyperparams` is omitted.",
+            "name": "AutoScientistPublicController_recommendHyperparams",
+            "parameters": [
+              {
+                "default": 0,
+                "description": "Number of synthetic domain-targeted rows you plan to generate. These are additional to your own rows and count toward the effective training size, so the recommendation matches what you will launch. Defaults to 0 (no augmentation).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "augmentation_domain_rows",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": 0,
+                "description": "Number of synthetic general-diversity rows you plan to generate. These are additional to your own rows and count toward the effective training size. Defaults to 0 (no augmentation).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "augmentation_general_rows",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "The dataset the hyperparameters are sized for. Must be a dataset you own that has finished processing.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Base model id from GET /autoscientist/models to tune for. Omit to size the recommendation against the model POST /autoscientist selects for this dataset; the resolved id is returned in the response `model` field. That pick assumes no `column_mapping`, so a create request supplying `column_mapping.reasoning_trace` can resolve a different model. Pass the returned `model` back on create to pin it.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "model",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `AutoScientistPublicController_recommendHyperparams` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:30f5dbc7988e0dc12bdcd015a31a2218348a94ec0b802575eda7f52a7bc370a6",
+            "description": "Retrieve an AutoScientist run",
+            "name": "AutoScientistPublicController_retrieve",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "experiment_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `AutoScientistPublicController_retrieve` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:cf73b317efab0583eec4bb4c0ea562ef351d03ad3dc005c9e6924d6b9b5bc335",
+            "description": "OpenAI-compatible Chat Completions. Supports streaming, function tools, structured output, and image and file input.",
+            "name": "ChatCompletionsController_create",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "frequency_penalty",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Output token limit, reasoning included. Do not send together with `max_tokens`.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "max_completion_tokens",
+                "nested_properties": null,
+                "required": false,
+                "type": "integer"
+              },
+              {
+                "default": null,
+                "description": "Do not send together with `max_completion_tokens`.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "max_tokens",
+                "nested_properties": null,
+                "required": false,
+                "type": "integer"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "messages",
+                "nested_properties": null,
+                "required": true,
+                "type": "array"
+              },
+              {
+                "default": null,
+                "description": "Up to 16 string pairs (keys up to 64 characters). Kept with a stored completion; never sent to the model provider.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "metadata",
+                "nested_properties": null,
+                "required": false,
+                "type": "object"
+              },
+              {
+                "default": null,
+                "description": "A model id from `GET /models`.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "model",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "parallel_tool_calls",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "presence_penalty",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "How much the model reasons before answering. Levels vary by model; `max` is beyond OpenAI's set and is supported by GLM and DeepSeek V4.",
+                "enum": [
+                  "none",
+                  "minimal",
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "reasoning_effort",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "response_format",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Accepted for OpenAI compatibility; not sent to the model provider.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "safety_identifier",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "seed",
+                "nested_properties": null,
+                "required": false,
+                "type": "integer"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "stop",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Keep the completion so it can be retrieved later.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "store",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": "Stream the reply as server-sent events.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "stream",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": "Requires `stream: true`.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "stream_options",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "temperature",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Requires `tools`. A named function must be one of `tools`.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tool_choice",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tools",
+                "nested_properties": null,
+                "required": false,
+                "type": "array"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "top_p",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Accepted for OpenAI compatibility; not sent to the model provider.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "user",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `ChatCompletionsController_create` [LOW] handles sensitive credentials, tokens, or private secrets."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:6190711614ccbd05794fc8b4d4fdc746cfae6196ee618528f681f31c3df8863b",
+            "description": "Start a custom-rubric evaluation for an adapted dataset",
+            "name": "CustomEvalController_create",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The judge rubric. Scored per sample against the original and adapted pairs.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "judge_prompt",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Optional label so a history of rubrics stays legible.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "name",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `CustomEvalController_create` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:e01977910058590409ec85d8d4f5de464613a299ca0f74211c103144ff6f1418",
+            "description": "Get a single custom-rubric evaluation",
+            "name": "CustomEvalController_get",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "custom_eval_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `CustomEvalController_get` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:ce8b90265a1d5cbcfbf1f0f9f071012bceeabb5fb2c99ac8cebe0ada22c23958",
+            "description": "List custom-rubric evaluations for a dataset, newest first",
+            "name": "CustomEvalController_list",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `CustomEvalController_list` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:0d61a483d97c6c3dbb95cea54ea65381ff01db9d90177bc13c4e558da30f395e",
+            "description": "Validates column mapping and recipe configuration, reserves credits, and starts the adaptation pipeline, which improves the rows already in the dataset without changing how many there are. To add rows instead, use POST /datasets/{dataset_id}/augment. Set estimate=true to validate and get a cost quote without starting a run. When the mapped image column is also in context_columns, output rows are billed at 10 credits per 100 rows (1–100 rows cost 10 credits; see multimodalPricingApplied and creditMultiplier on the response). Once the run succeeds, train on the result with [POST /autoscientist](/api/python/resources/autoscientist/methods/create).",
+            "name": "DatasetController_adaptPipeline",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Brand and quality controls for generated completions. Covers response length, content safety categories, web-search grounding, and a freeform blueprint system prompt.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "brand_controls",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Column role assignments for adaptation. Required for real runs, optional for estimate-only requests.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "column_mapping",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": false,
+                "description": "When true, validates the request and returns the estimated credit cost without starting a run. The request’s `column_mapping` and expansion fields are still saved to the dataset, as they are what the estimate prices.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "estimate",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": "Add rows before adaptation: generated in the style of this dataset, or retrieved from matching and other topics. They are adapted along with the dataset’s own rows into this dataset, so its row count grows by their total. Translation and localization apply to the dataset’s own rows only.\n\nEach block costs 1 credit per 100 rows, rounded up, on top of the adaptation; the estimate includes it. Set at least one count above 0. Returns 400, leaving the saved selection unchanged, when Expand is not enabled for the organization or the dataset has image context; a column mapping with no chat, prompt or completion column or universal prompt to seed from is a 400 too. Combines with `translate` and `localize`, with the same rules: passing any of them sets the whole selection for this run. Cannot be combined with `language_expansion`.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "expand",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Job execution parameters",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "job_specification",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Deprecated: use `translate` and `localize`, which can be combined. Holds one mode, translate or localize.\n\nThree-state field:\n- **omitted** — leaves any prior expansion config on the dataset unchanged (no-op). A wizard-saved expansion is preserved across SDK-driven /adapt calls that pass neither `language_expansion` nor `translate` / `localize`.\n- **`language_expansion: null`** — explicitly clears any prior expansion config on this dataset (overrides wizard state), including a dashboard-selected Expand.\n- **object** — overwrites the prior expansion config with the given spec. Every other mode saved on the dataset, Expand included, is turned off.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "language_expansion",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Localize a sample of the rows to country/language pairs, adding one row per sampled row and pair. Combines with `translate` and `expand`, with the same rules: passing any of them sets the whole selection for this run. Cannot be combined with `language_expansion`.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "localize",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Adaptation recipe configuration. Omitted recipes use backend defaults.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "recipe_specification",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "How to adapt the dataset. `instruction_dataset` (default) produces enhanced prompt/completion pairs for SFT; `preference_pairs` generates chosen/rejected pairs for DPO. Source columns are the same in both cases — `column_mapping.prompt` (and optionally `completion`) — the chosen/rejected fields are produced by the adaptation pipeline.",
+                "enum": [
+                  "instruction_dataset",
+                  "preference_pairs"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "training_type",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Translate a sample of the rows into further languages, adding one row per sampled row and language. Combines with `localize`; output row count ≈ input × (1 + translate.sample_rate × languages + localize.sample_rate × pairs), and credits are billed on output rows.\n\nPassing `translate`, `localize` or `expand` sets the whole selection for this run: a mode the request leaves out is turned off, including one saved in the dashboard. With none of them (and no `language_expansion`), the selection saved on the dataset is used. Cannot be combined with `language_expansion`.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "translate",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 1.5,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_adaptPipeline` [LOW] processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:db0a180a85eaa5c1de1e880ff60bcc49216675dcef7ef1edb4f1be44b64d4ec1",
+            "description": "Retrieves additional rows matching this dataset and returns them as a new dataset, leaving this one unchanged. The new dataset carries this dataset’s rows alongside the retrieved ones, so it can be trained on or downloaded directly. Omit both row counts to receive the recommended fill and its cost as a quote; a run needs explicit row counts, or fill_to_recommended=true to fill any count you leave out with its recommended value. Poll GET /datasets/{dataset_id}/status on the returned id until it reaches `succeeded`. Set estimate=true to price the request without starting a run.",
+            "name": "DatasetController_augmentDataset",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "How many additional rows to retrieve from topics matching this dataset. Omit domain_rows and general_rows to receive the recommended fill and its cost as a quote; a run needs a count, or fill_to_recommended=true.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "domain_rows",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": false,
+                "description": "When true, validates the request and returns the estimated credit cost without starting a run or creating a dataset.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "estimate",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": false,
+                "description": "When true, fills every count you leave out (domain_rows, general_rows) with its recommended value; a count you name is used as given. Omit every count (including similar_rows) and leave this false to receive the recommended fill as a quote instead.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "fill_to_recommended",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": "How many additional rows to retrieve from other topics, to broaden the dataset. Omit domain_rows and general_rows to receive the recommended fill and its cost as a quote; a run needs a count, or fill_to_recommended=true.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "general_rows",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Opaque key that makes a retried request safe. A second request carrying the same key returns the dataset the first one created instead of starting and charging for a second run.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "idempotency_key",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "How many new rows to generate in the style of this dataset. A sample of its rows is analysed for topic, language and prompt/completion conventions, and new rows are generated to match. Combines with domain_rows and general_rows in one run, and is never filled from the recommendation. Naming it makes the request explicit rather than a quote. Defaults to 0.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "similar_rows",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Shape of the rows to retrieve. `instruction_dataset` (default) retrieves prompt/completion pairs for SFT; `preference_pairs` retrieves chosen/rejected pairs for DPO.",
+                "enum": [
+                  "instruction_dataset",
+                  "preference_pairs"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "training_type",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 1.5,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_augmentDataset` [LOW] processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1ac04970c9e97c405fa5adc0f00a9b490ad56e080ce0b1c29bba749fcd269cdb",
+            "description": "Accepts an optional Idempotency-Key header to dedupe double-submits; when omitted, the server generates a unique key for this request. Returns the newly merged Dataset.",
+            "name": "DatasetController_combine",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Optional retry key. Reuse the effective key returned in the response header to safely replay a request.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "Idempotency-Key",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Source Dataset IDs to combine. Must all belong to the caller’s org and be in a combinable state.",
+                "enum": null,
+                "format": null,
+                "items_type": "string",
+                "name": "dataset_ids",
+                "nested_properties": null,
+                "required": true,
+                "type": "array"
+              },
+              {
+                "default": null,
+                "description": "User-supplied name for the merged Dataset. Surfaced in the dataset list.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "name",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_combine` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:ca4c21e9424d214bbdfdaa48791a03ecb0af8212fb59391fc5e1a1d1ebc89596",
+            "description": "Any TXT files in the batch are converted to csv/jsonl. Batches that still contain documents (pdf/docx/pptx/xlsx/html, or unpacked zip contents) move to awaiting_preprocessing and wait for an explicit launch-preprocessing call. Batches with only tabular formats (csv/json/jsonl/parquet, plus any converted-from-TXT files) move directly to column extraction.",
+            "name": "DatasetController_completeBatchUpload",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Dataset ID from initiate-batch",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "files",
+                "nested_properties": null,
+                "required": true,
+                "type": "array"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_completeBatchUpload` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:ed63a32ad8d5c537760ba938c8d9bda381bca979b52d256d7ae6581ca2363e37",
+            "description": "Complete a dataset upload and trigger processing",
+            "name": "DatasetController_completeUpload",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Format of the uploaded file",
+                "enum": [
+                  "csv",
+                  "json",
+                  "jsonl",
+                  "parquet",
+                  "pdf",
+                  "docx",
+                  "pptx",
+                  "xlsx",
+                  "html",
+                  "zip",
+                  "txt"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "file_format",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Size of the uploaded file in bytes",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "file_size_bytes",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Human-readable name for the dataset",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "name",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "S3 object key returned in the pre-signed URL response from /upload/initiate",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "s3_key",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `DatasetController_completeUpload` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:76a388645db9270cadcaf420108f4bd81a4f1e38278b2eb3f3fc3e23902b0c69",
+            "description": "File uploads only. Call after uploading bytes to the presigned URL from POST /datasets. Verifies the file exists in S3, then triggers the preprocessing pipeline. TXT files are converted to rows here. Documents (pdf, docx, pptx, xlsx, html, or a zip holding them) are not: the dataset then reports `awaiting_input` until POST /datasets/{dataset_id}/launch-preprocessing extracts them.",
+            "name": "DatasetController_completeUploadById",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Size of the uploaded file in bytes (for verification)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "file_size_bytes",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "SHA-256 hex digest of the uploaded file (for integrity verification)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "sha256",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `DatasetController_completeUploadById` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:5b9f8378dc91bdb06b319db81a726b037079f0c78abd2edc9fac7223a95b0106",
+            "description": "Unified ingest endpoint. Pass source.url to start an async import — the provider is inferred from the URL host (HuggingFace, Kaggle, Google Sheets, or one public S3 or Cloud Storage object ending in .csv, .json, .jsonl, or .parquet). Omit it to get upload instructions for a presigned S3 PUT. Adapt the result with [POST /datasets/{dataset_id}/adapt](/api/python/resources/datasets/methods/adapt), or send it straight to training with [POST /autoscientist](/api/python/resources/autoscientist/methods/create) when it already holds prompt and completion columns.",
+            "name": "DatasetController_createDatasetPublic",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Dataset source. Pass `url` to import from HuggingFace, Kaggle, Google Sheets, or a public S3 or Cloud Storage object (.csv, .json, .jsonl, or .parquet), or `name` + `file_format` to upload a file. For Sheets, optional `sheet_names` selects tabs (omit or `[]` for all).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "source",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `DatasetController_createDatasetPublic` [MEDIUM] initiates outbound network requests (potential SSRF risk); processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:c8237cd5e6f230a3fb62f85a29851a55e801f6db72916f6fbcce921d6258c529",
+            "description": "Soft-deletes a dataset and its associated resources. Cannot delete a dataset while the pipeline is running.",
+            "name": "DatasetController_deleteDataset",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_deleteDataset` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:5e37fccc58f21cfa4e5f3421f8d83864c012aded677e8b1632c4ba144668420e",
+            "description": "Streams the processed rows in the requested file format. Works on datasets with status `ready` (full output) and also on datasets with status `failed` — in the failed case the stream contains only the rows that were successfully processed before the run aborted, which is useful for recovering partial output from interrupted jobs. Returns 422 only when no run has ever started on this dataset.\n\n**Image columns (JSON / JSONL):** Rows may include `original_image` only when the mapped image column is also in `configured_column_mapping.context`. Read `image_column_formats` from `GET /datasets/{dataset_id}` and look up the active image column to determine encoding: `embedded_bytes` → `{ bytes, path: null }` with base64 bytes; `url` or `file_reference` → presigned HTTPS URL string. When images are not surfaced, `original_image` is omitted and internal `s3://` URIs are never returned. See schema `ProcessedDatasetExportOriginalImageFieldDto`. In CSV and Parquet, embedded bytes appear as a JSON string in the cell.\n\n**Response body:** binary in every format. `fileFormat=parquet` returns a gzipped tar archive of one or more Parquet shards (`.tar.gz`), not a single `.parquet` file — extract it before reading. CSV, JSON and JSONL bodies are UTF-8 text and can be decoded directly.",
+            "name": "DatasetController_export",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Output file format. Defaults to `csv` if omitted.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "fileFormat",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 5.5,
+            "risk_tier": "high",
+            "security_comment": "Tool `DatasetController_export` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk)."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:b4e78038c45f3a6fd251c96f840cdcb798514adcb78712de4ac9e35e33b4c48d",
+            "description": "For each row's conversation, generates the user's next message: a single question or request that can only be answered correctly by remembering details from earlier in the conversation, written in the conversation's language. No completion is generated for it. Each request creates a new dataset for the result, returned as `dataset_id`; the dataset in the path is left unchanged. Poll GET /datasets/{dataset_id}/status and download from GET /datasets/{dataset_id}/download with the new id. If the dataset has been adapted (POST /datasets/{dataset_id}/adapt finished), the extension builds on its adapted download: `column_mapping` names columns of that download, so `column_mapping.completion` can be `enhanced_completion`, and the result keeps the adapted columns next to `extended_prompt`. Only `prompt` + `completion` applies there, since adapt splits a chat column into `original_prompt` and `original_completion`. Otherwise the extension reads the uploaded file, with one of two mappings. `column_mapping.chat`: a column of `{\"role\", \"content\"}` turns (or a JSON string of that list), ending on the assistant's reply. Or `column_mapping.prompt` with `column_mapping.completion`: the conversation up to the user's last turn (a turn list, or a plain string), plus the final reply as plain text. Each row of the result carries the conversation (split as for /adapt) plus an `extended_prompt` column. `context`, `universal_prompt` and `image` mappings are not currently supported. Credits and status polling behave as for /adapt; an `idempotency_key` replays the extension it first created, returning its `dataset_id` and `run_id` with zero estimates, since the replay starts and charges nothing (as for /translate). Set estimate=true to validate and get a cost quote without starting a run.",
+            "name": "DatasetController_extendTrajectories",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Column role assignments. Required for real runs, optional for estimate-only requests.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "column_mapping",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": false,
+                "description": "When true, validates the request and returns the estimated credit cost without starting a run.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "estimate",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": "Job execution parameters",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "job_specification",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `DatasetController_extendTrajectories` [MEDIUM] reads, writes, or modifies host filesystem paths; processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:8741691af13c5f3affb63b12037ba3d6c8bd1a92b9e01409ae386edc8d880c03",
+            "description": "Get a dataset by ID",
+            "name": "DatasetController_getDataset",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_getDataset` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:38c5c4357fb13d886225efddf837527677390c5e5a2c8b9db6bbbf5285e1d2b2",
+            "description": "Returns the persisted launch snapshot for the winning AutoScientist job (terminal experiment with `best_finetune_job_id`) or the newest succeeded most recent succeeded standalone job when no experiment exists. Matches the launch payload plus `original_model_name` and persisted `trained_model_name` (output label / suffix). Use it to prefill a re-launch instead of reading config from GET /datasets/{dataset_id} or the list.",
+            "name": "DatasetController_getDatasetBestFinetuneLaunchConfig",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_getDatasetBestFinetuneLaunchConfig` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:68656f0d8c0620dfbfc0e2291014693de39fb7ceeb1d3a67f919586ce07cdd7b",
+            "description": "Get evaluation results for a dataset",
+            "name": "DatasetController_getDatasetEvaluation",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_getDatasetEvaluation` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:5a5ac1c4b38694cc8202e90d7c4c0224e1516efe5619ba0c85d9cc333b45c922",
+            "description": "Poll saved URLs for successful dataset exports (Hugging Face, Kaggle, Google Sheets)",
+            "name": "DatasetController_getDatasetExportLinks",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_getDatasetExportLinks` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:5462408ec428a0827f9f76f7b2cbeff8df0fa7fec6c1dff7ee0153f07eeaf0ca",
+            "description": "Get the processing status of a dataset",
+            "name": "DatasetController_getDatasetStatus",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_getDatasetStatus` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1efeb0d1b1534d14cecc14b7350ffd175b8c223b93f8238d1d921ace1d12cbf2",
+            "description": "List datasets",
+            "name": "DatasetController_getDatasets",
+            "parameters": [
+              {
+                "default": null,
+                "description": "ISO 8601 datetime — datasets created after this time.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "created_after",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "ISO 8601 datetime — datasets created before this time.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "created_before",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Filter datasets by creator. The user must belong to the same team as the caller.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "created_by_user_id",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Cursor from the previous response next_cursor field.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "cursor",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Number of results (max 100, default 20). Used with cursor pagination.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Case-insensitive search. A dataset matches when the text is in its name or its description.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "q",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Sort field: created_at | updated_at | name (default: created_at).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "sort",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Sort direction: asc | desc (default: desc).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "sort_direction",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Filter by status. Omit or leave empty for no status filter. Cursor list: pending | running | awaiting_input | succeeded | failed. Offset list (page/perPage): failed | in_progress (or inprogress) | complete, or a legacy exact dataset status. complete is status ready.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "status",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Filter by how the dataset was created: original | combined | augmented | invented. Omit or leave empty for no type filter.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "type",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_getDatasets` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:ff50cd8950d85c2c0c68af56e09cb5b119a72314c781d2b066333c501ffd7d00",
+            "description": "Quotes the credits that extracting a document dataset (pdf, docx, pptx, xlsx, html, or a zip of them) will reserve, from the page count of each document. Pass the same `pages_to_process` or `documents_to_process` you intend to launch with. Page counting runs in the background after upload, so `isFinal: false` means the quote is still partial — poll until it is true. Start extraction with POST /datasets/{dataset_id}/launch-preprocessing.",
+            "name": "DatasetController_getPreprocessingCredits",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Maximum number of documents to process. If omitted, all documents are processed.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "documents_to_process",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Maximum number of pages to process. Documents are included until this budget is reached. If omitted, all pages are processed.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "pages_to_process",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_getPreprocessingCredits` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:4968d50a9ec31b2a78489504c4a49befe111e25b757157c4c6f007cb8a6d2c9f",
+            "description": "Initiate a batch upload. A batch must be homogeneous: either all document formats (pdf, docx, pptx, xlsx, html, zip) or all tabular formats (csv, json, jsonl, parquet). Mixed batches are rejected. TXT files are permissive and may be included in either kind of batch (or alone, in which case the dataset is tabular); their contents are converted during complete-batch.",
+            "name": "DatasetController_initiateBatchUpload",
+            "parameters": [
+              {
+                "default": null,
+                "description": "List of files to upload. A single batch must be homogeneous: either all document formats (pdf, docx, pptx, xlsx, html, zip) or all tabular formats (csv, json, jsonl, parquet). Mixing the two is rejected because the two pipelines use different credit models and preprocessing stages. TXT files are permissive: they may be included in either kind of batch (or alone, producing a tabular dataset). complete-batch converts TXT contents to csv/jsonl and merges them into the resulting dataset.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "files",
+                "nested_properties": null,
+                "required": true,
+                "type": "array"
+              },
+              {
+                "default": null,
+                "description": "Human-readable name for the dataset",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "name",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_initiateBatchUpload` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:3c10403b5550471bdacf68ba5a6af8225e0c26dfe5e37e5f8c9ac2e3fcbf924c",
+            "description": "Initiate a dataset upload",
+            "name": "DatasetController_initiateUpload",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Format of the file being uploaded",
+                "enum": [
+                  "csv",
+                  "json",
+                  "jsonl",
+                  "parquet",
+                  "pdf",
+                  "docx",
+                  "pptx",
+                  "xlsx",
+                  "html",
+                  "zip",
+                  "txt"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "file_format",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Human-readable name for the dataset",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "name",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_initiateUpload` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:43e13ea28895078030837fef515727b1dd39a70e342673605fd8c92fcaa7e939",
+            "description": "Extracts the text, tables and figures of an uploaded document dataset (pdf, docx, pptx, xlsx, html, or a zip of them) into rows. After the upload completes, such a dataset reports `awaiting_input` until this is called. Reserves credits from the page count of the selected documents — quote them first with GET /datasets/{dataset_id}/preprocessing-credits — then starts extraction. Poll GET /datasets/{dataset_id}/status: it reports `pending` while extracting and `awaiting_input` once the rows are ready, at which point call POST /datasets/{dataset_id}/adapt.",
+            "name": "DatasetController_launchPreprocessing",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Maximum number of documents to process. If omitted, all documents are processed.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "documents_to_process",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Maximum number of pages to process. Documents are included until this budget is reached. If omitted, all pages are processed.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "pages_to_process",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "How extracted content becomes rows: `per_document` (default) makes one row per document, `per_page` one row per page. Omit to keep the mode already set on the dataset.",
+                "enum": [
+                  "per_document",
+                  "per_page"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "preprocessing_mode",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_launchPreprocessing` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:5a95aede65d0164c0041d60e6c1d0ed354a8c1c474c18caf3005186d2319677c",
+            "description": "Adapts a sample of this dataset’s rows to each country/language pair — translating the text and matching that country’s conventions — and returns the result as a new dataset, leaving this one unchanged. The new dataset carries this dataset’s rows alongside the localized ones. Poll GET /datasets/{dataset_id}/status on the returned id until it reaches `succeeded`. To translate into a language without targeting a country, use POST /datasets/{dataset_id}/translate. Set estimate=true to price the request without starting a run.",
+            "name": "DatasetController_localizeDataset",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": false,
+                "description": "When true, validates the request and returns the estimated credit cost without starting a run or creating a dataset.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "estimate",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": "Opaque key that makes a retried request safe. A second request carrying the same key returns the dataset the first one created instead of starting and charging for a second run.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "idempotency_key",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Target country/language pairs. Each sampled row gains one row localized to each pair — translated into the language and adapted to that country’s conventions. Unsupported combinations are rejected.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "pairs",
+                "nested_properties": null,
+                "required": true,
+                "type": "array"
+              },
+              {
+                "default": null,
+                "description": "Fraction of this dataset’s rows to expand, per target. At 0.25 with two targets, a 1,000-row dataset gains 500 rows and the new dataset holds 1,500.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "sample_rate",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_localizeDataset` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:e40e762edc56ba63baa95b6480582571e1b85caf9cafea07977a8fb6307c37f2",
+            "description": "Publishes the processed dataset to Hugging Face or Kaggle. Currently returns 501 — not yet implemented.",
+            "name": "DatasetController_publishDataset",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Destination platform for publishing the dataset",
+                "enum": [
+                  "huggingface",
+                  "kaggle"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "target",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Target-specific configuration (e.g. repo name for HuggingFace, slug for Kaggle)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "target_spec",
+                "nested_properties": null,
+                "required": false,
+                "type": "object"
+              }
+            ],
+            "risk_score": 3.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `DatasetController_publishDataset` [MEDIUM] reads, writes, or modifies host filesystem paths."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:ec8297e4656de7a249d5821fc276647bafbaa36e0fd41480fcd8b459899a54e4",
+            "description": "Deprecated alias of `POST /datasets/{dataset_id}/adapt`, kept for existing clients. Use `POST /datasets/{dataset_id}/adapt` in new code.",
+            "name": "DatasetController_runPipeline",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Brand and quality controls for generated completions. Covers response length, content safety categories, web-search grounding, and a freeform blueprint system prompt.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "brand_controls",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Column role assignments for adaptation. Required for real runs, optional for estimate-only requests.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "column_mapping",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": false,
+                "description": "When true, validates the request and returns the estimated credit cost without starting a run. The request’s `column_mapping` and expansion fields are still saved to the dataset, as they are what the estimate prices.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "estimate",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": "Add rows before adaptation: generated in the style of this dataset, or retrieved from matching and other topics. They are adapted along with the dataset’s own rows into this dataset, so its row count grows by their total. Translation and localization apply to the dataset’s own rows only.\n\nEach block costs 1 credit per 100 rows, rounded up, on top of the adaptation; the estimate includes it. Set at least one count above 0. Returns 400, leaving the saved selection unchanged, when Expand is not enabled for the organization or the dataset has image context; a column mapping with no chat, prompt or completion column or universal prompt to seed from is a 400 too. Combines with `translate` and `localize`, with the same rules: passing any of them sets the whole selection for this run. Cannot be combined with `language_expansion`.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "expand",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Job execution parameters",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "job_specification",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Deprecated: use `translate` and `localize`, which can be combined. Holds one mode, translate or localize.\n\nThree-state field:\n- **omitted** — leaves any prior expansion config on the dataset unchanged (no-op). A wizard-saved expansion is preserved across SDK-driven /adapt calls that pass neither `language_expansion` nor `translate` / `localize`.\n- **`language_expansion: null`** — explicitly clears any prior expansion config on this dataset (overrides wizard state), including a dashboard-selected Expand.\n- **object** — overwrites the prior expansion config with the given spec. Every other mode saved on the dataset, Expand included, is turned off.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "language_expansion",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Localize a sample of the rows to country/language pairs, adding one row per sampled row and pair. Combines with `translate` and `expand`, with the same rules: passing any of them sets the whole selection for this run. Cannot be combined with `language_expansion`.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "localize",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Adaptation recipe configuration. Omitted recipes use backend defaults.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "recipe_specification",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "How to adapt the dataset. `instruction_dataset` (default) produces enhanced prompt/completion pairs for SFT; `preference_pairs` generates chosen/rejected pairs for DPO. Source columns are the same in both cases — `column_mapping.prompt` (and optionally `completion`) — the chosen/rejected fields are produced by the adaptation pipeline.",
+                "enum": [
+                  "instruction_dataset",
+                  "preference_pairs"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "training_type",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Translate a sample of the rows into further languages, adding one row per sampled row and language. Combines with `localize`; output row count ≈ input × (1 + translate.sample_rate × languages + localize.sample_rate × pairs), and credits are billed on output rows.\n\nPassing `translate`, `localize` or `expand` sets the whole selection for this run: a mode the request leaves out is turned off, including one saved in the dashboard. With none of them (and no `language_expansion`), the selection saved on the dataset is used. Cannot be combined with `language_expansion`.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "translate",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 1.5,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_runPipeline` [LOW] processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:629053c0f8e64de9eee27cd80c64c8417bf08f805723f87f8ba086e609b3345c",
+            "description": "Translates a sample of this dataset’s rows into each target language and returns the result as a new dataset, leaving this one unchanged. The new dataset carries this dataset’s rows alongside the translated ones, so it can be trained on or downloaded directly. Poll GET /datasets/{dataset_id}/status on the returned id until it reaches `succeeded`. To adapt rows to a country as well as a language, use POST /datasets/{dataset_id}/localize. Set estimate=true to price the request without starting a run.",
+            "name": "DatasetController_translateDataset",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": false,
+                "description": "When true, validates the request and returns the estimated credit cost without starting a run or creating a dataset.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "estimate",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": "Opaque key that makes a retried request safe. A second request carrying the same key returns the dataset the first one created instead of starting and charging for a second run.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "idempotency_key",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Target languages, as ISO 639-1 codes. Each sampled row gains one translated row per language. Unsupported codes are rejected with a sample of the supported ones.",
+                "enum": null,
+                "format": null,
+                "items_type": "string",
+                "name": "languages",
+                "nested_properties": null,
+                "required": true,
+                "type": "array"
+              },
+              {
+                "default": null,
+                "description": "Fraction of this dataset’s rows to expand, per target. At 0.25 with two targets, a 1,000-row dataset gains 500 rows and the new dataset holds 1,500.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "sample_rate",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_translateDataset` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:413c3ab03853d46d15ad01358943563279c9828962877c0f2379219c11ea8e7f",
+            "description": "Synchronous compatibility check. Returns a single `issues` array containing both blockers (`level: \"error\"`) and reconcilable concerns (`level: \"warning\"`). `compatible: false` means at least one error-level issue is present (cardinality, ownership, status, run_id). Warning-level entries — column-type mismatches, DPO sources missing ranked generations — are non-blocking; the merge resolves them automatically (mixed types downgrade to instruction_dataset, type mismatches CAST to a common type, etc.). Nothing is written.",
+            "name": "DatasetController_validateCombine",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Source Dataset IDs to combine. Must all belong to the caller’s org and be in a combinable state.",
+                "enum": null,
+                "format": null,
+                "items_type": "string",
+                "name": "dataset_ids",
+                "nested_properties": null,
+                "required": true,
+                "type": "array"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `DatasetController_validateCombine` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:6a8ce3624e31de4d2bab27f414b2770559348b9331adfd7c1e699487cbaacc64",
+            "description": "Deprecated alias of `GET /autoscientist/models`, kept for existing clients. Returns the set of base models that can be used as the `model` field when creating a training job. Use `GET /autoscientist/models` in new code.",
+            "name": "FinetuneModelsPublicController_list",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `FinetuneModelsPublicController_list` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:6248a8c2e5bac9f5ccf934f8babda163173074dc04f79b85367b8f18c0bb3714",
+            "description": "Creates a dataset and starts generating it. Describe the data either by taxonomy — `domains` and/or `subdomains` — or in your own words with `dataset_prompt`: when neither taxonomy field is given, the domains and subdomains are inferred from the prompt. Explicit taxonomy is authoritative and disables that inference. If the prompt cannot be mapped onto the catalog (or inference is unavailable), the request is rejected with `400` asking for explicit `domains`/`subdomains` — it is never widened to every domain. Returns immediately — poll `GET /datasets/{id}` for the status and `GET /datasets/{id}/download` once it reports `succeeded`. Set `estimate: true` to price a request without generating anything.",
+            "name": "InventEntryController_create",
+            "parameters": [],
+            "risk_score": 1.5,
+            "risk_tier": "low",
+            "security_comment": "Tool `InventEntryController_create` [LOW] processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:d64476e9a25e36171c45130eec609593e0a0f3d3728d739ff213a838ba85a017",
+            "description": "Returns every domain code accepted by `POST /datasets/invent`, each with its subdomain codes. Static — safe to cache.",
+            "name": "InventPublicController_domains",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `InventPublicController_domains` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:e39251fcd4cdfbad4f430bc3a217dabaf82e9c210399b529f2cbc014c25e027b",
+            "description": "Public endpoint; no authentication required. Returns one row per user — that user's best-scoring run in the domain — ordered by domain win rate descending, one page at a time. Page with `limit`/`offset`: a \"show more\" click is the same request with `offset` advanced by the rows already on screen, and `pagination.has_more` says whether to show the control at all. Ranks are absolute over the whole ranking, so page two starts at rank 11 and ranks 1–3 identify the top three without a separate response section. `pagination.total` is the eligible population, not the rows in this page. Pass `q` to search every domain by member, run or dataset name — the same page shape, cut from the matches instead of from a single ranking, with `domain` ignored and each row naming the domain it is ranked in.",
+            "name": "LeaderboardController_getLeaderboard",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Domain to rank. Accepts the classifier slug (`medical`) or the code form (`domain_medical`), plus `general` for runs scored against the general prompt set. Omit it and the domain with the most ranked entries is used, echoed back in the response. An unrecognised value is rejected with 400.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "domain",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Rows to return. Defaults to one \"show more\" click's worth; anything above 50 is rejected with 400.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": false,
+                "type": "integer"
+              },
+              {
+                "default": null,
+                "description": "Rows to skip. For \"show more\", pass the number of rows already on screen. Ranks are absolute, so the first row of a page carries rank `offset + 1` — a client can also read the ranks instead of tracking the offset itself.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "offset",
+                "nested_properties": null,
+                "required": false,
+                "type": "integer"
+              },
+              {
+                "default": null,
+                "description": "Free-text search over the whole leaderboard — every domain, not the one `domain` selects, which is ignored while `q` is set: a member is looked up by name and the domains they placed in are the answer. Each hit is the entry as its own domain ranks it, so read `data[].domain` rather than the top-level `domain`, which is null for a search. Matches the member name, the run name and the dataset name, case-insensitively, on any part of the value. Split on spaces: every term has to match, in any order and in any of those fields, so `hooker sara` finds the same rows as `sara hooker`. Hits are ordered best score first (a rank only orders its own domain), and each carries the rank it holds there. Pages exactly like an unfiltered ranking: `pagination.total` is the number of matches.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "q",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `LeaderboardController_getLeaderboard` [MEDIUM] initiates outbound network requests (potential SSRF risk); processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:49917a4815dfb58826592111a9b29a4735697366f2977828cc3dac624aab69f5",
+            "description": "Public endpoint; no authentication required. Returns the hero counters and the full domain selector.",
+            "name": "LeaderboardController_getOverview",
+            "parameters": [],
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `LeaderboardController_getOverview` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:00f371da4a5b248bf65fee2013c84c0ff15b696dc007205bafa11e6451ca732e",
+            "description": "Lists the models currently available to the caller through the responses endpoint: hosted models, harnesses and inference stacks. Pass `type=hosted` for the hosted models alone: what the caller's key grants, minus the `-direct` ids, which are omitted rather than listed under the public name they serve. The catalogue only supplies the `display_name` when it carries the model. An approved inference provider key receives the provider catalog representation instead.",
+            "name": "ModelsController_list",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Required for JWT authentication. API keys are already bound to an organization.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "X-Organization-Id",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Narrows the list to the hosted models the caller's key grants, leaving out harnesses and stacks. A `-direct` id is omitted rather than listed under the public name it serves, and a granted model the catalogue does not carry is still listed, without a `display_name`.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "type",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `ModelsController_list` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:64e069f42541b206f7592abfd079839e1b4fe6af89b5f0f774e366ea4de40cbc",
+            "description": "Creates a Responses API response through the inference gateway.",
+            "name": "ResponsesController_create",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Required for JWT authentication. API keys are already bound to an organization.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "X-Organization-Id",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Use agentic memory for this request: relevant memories from earlier turns with this stack are added to the model instructions, and the turn may be used to build new memories. Omitted or null uses the stack's agentic memory setting; requests that do not name a stack default to false.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "agentic_memory",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": false,
+                "description": "Background execution is incompatible with the hosted-tool loop. Only false is accepted.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "background",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": "Text input, or an ordered array of messages and items replayed from earlier responses. May be omitted when previous_response_id supplies stored conversation history.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "input",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "System-level instructions for the model.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "instructions",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Maximum number of tokens the model may generate.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "max_output_tokens",
+                "nested_properties": null,
+                "required": false,
+                "type": "integer"
+              },
+              {
+                "default": null,
+                "description": "Maximum number of first-party and MCP tool calls to run for this response. Once reached, the model is asked to answer without calling more tools.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "max_tool_calls",
+                "nested_properties": null,
+                "required": false,
+                "type": "integer"
+              },
+              {
+                "default": null,
+                "description": "Hosted model identifier, or `stack:<slug>` to call one of your inference stacks. A stack supplies its model and default tools; explicitly requested MCP tools must be enabled on the stack, while file_search can name any of the caller's authorized adapted datasets.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "model",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "A previously stored response whose input and output should precede this turn.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "previous_response_id",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Enable self-improvement for this request. Omitted or null uses the stack's setting. Only stack models accept true.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "self_improvement",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": false,
+                "description": "Whether Adaption should retain this response for later use with previous_response_id. Adaption defaults to false, unlike OpenAI, so retention requires explicitly setting store to true. A stored response is kept for 30 days from its creation, then deleted. When an ancestor was deleted, previous_response_id still works, but the replayed history starts at the oldest response still stored. To keep the full context, resend it with previous_response_id set to null.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "store",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": false,
+                "description": "Whether to stream semantic response events using server-sent events.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "stream",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": "Sampling temperature.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "temperature",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "How the model may use the attached tools. Omitted or `auto`, the model decides whether and how to call them. `none` forbids tools entirely. Naming a function demands that call: use `{ \"type\": \"function\", \"name\": \"file_search\" }` when an answer must be grounded in the attached datasets, or name `code_execution` when execution is required. The response fails if the model omits a demanded call.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tool_choice",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Responses API tools. Catalog MCP entries are hosted by Adaption; MCP entries with server_url are called by Adaption with caller-owned authorization; file_search runs over authorized adapted datasets; web_search searches the public web; code_execution runs in an owner-scoped, network-blocked sandbox. With `model: stack:<id>`, omitted tools means the stack's configured tools (none when tool_choice is \"none\"), and an empty array means no tools; requested hosted MCP labels must be enabled on the stack, and file_search uses the stack dataset scope when dataset_ids is omitted. connector_id MCP tools are not supported.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tools",
+                "nested_properties": null,
+                "required": false,
+                "type": "array"
+              },
+              {
+                "default": null,
+                "description": "W3C trace context used to parent this Responses API trace to a caller span.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "traceparent",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `ResponsesController_create` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:e94a4bfcb8150f33069134e1127ade963e016d789f5bcbc3dd39bc527b34eb3b",
+            "description": "Deletes a stored response and its input and output items. Responses that chain from it stay retrievable. A create request whose `previous_response_id` chain passes through the deleted response still works, but the replayed history starts after the deleted response. A response that is still in progress is not stored yet and returns 404.",
+            "name": "ResponsesController_delete",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Required for JWT authentication. API keys are already bound to an organization.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "X-Organization-Id",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Identifier of the stored response.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "response_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `ResponsesController_delete` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:353bdca6b401ca50ad02c94f1de025db0ef8420923f32c975441c85d9b71f0e3",
+            "description": "Lists the materialized input items used to generate a stored response.",
+            "name": "ResponsesController_listInputItems",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Required for JWT authentication. API keys are already bound to an organization.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "X-Organization-Id",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Return items after this input-item ID in the requested order.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "after",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Maximum number of input items to return.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Sort input items in conversation or reverse order.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "order",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Identifier of the stored response.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "response_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `ResponsesController_listInputItems` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:0116d5cbc431728b911af961d12fc45ef23c38021cf1a56fc2f43790bd5e22b5",
+            "description": "Retrieves a tenant-scoped stored Responses API response.",
+            "name": "ResponsesController_retrieve",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Required for JWT authentication. API keys are already bound to an organization.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "X-Organization-Id",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Identifier of the stored response.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "response_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `ResponsesController_retrieve` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:3b35bab0214e6c8209baa02396dd926b81d06167f77b6e650e1db3411b2f7290",
+            "description": "Lists the tools the orchestrator can run inside a turn, each annotated with whether this caller can use it. Tools the caller cannot use are returned with a reason rather than hidden.",
+            "name": "ToolsController_list",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `ToolsController_list` operates with safe parameters and poses minimal static capability risk."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:055f887dd5f1847712af3eebb7dce21da5c9bf3636ca7e304e0aaa376afed00a",
+        "version": "1.0.0"
+      }
+    ]
+  },
   "ai.agentapigate/threads-instagram-truthsocial-linkedin-posts-mcp": {
     "archival_reason": null,
     "author": null,
@@ -59223,19 +61711,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "0.2.0",
+    "latest_version": "0.2.1",
     "license": null,
     "malicious_advisory_id": null,
     "package_name": "naja-scope",
     "prompts_count": 0,
     "purl": "pkg:pypi/naja-scope",
     "quarantine_tier": null,
-    "recommended_safe_version": "0.2.0",
+    "recommended_safe_version": "0.2.1",
     "repo_http_status": 200,
     "repository_url": "https://github.com/keplertech/naja-scope",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `naja-scope` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 27 safe version(s).",
+    "security_summary": "Server `naja-scope` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 28 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -59591,6 +62079,19 @@
         "tools": [],
         "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "version": "0.2.0"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-11-30T21:15:33.643430Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "version": "0.2.1"
       }
     ]
   },
@@ -86189,19 +88690,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "0.3.4",
+    "latest_version": "0.3.5",
     "license": "AGPL-3.0-only",
     "malicious_advisory_id": null,
     "package_name": "wigolo",
     "prompts_count": 0,
     "purl": "pkg:npm/wigolo",
     "quarantine_tier": null,
-    "recommended_safe_version": "0.3.4",
+    "recommended_safe_version": "0.3.5",
     "repo_http_status": 200,
     "repository_url": "https://github.com/KnockOutEZ/wigolo",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `wigolo` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 16 safe version(s).",
+    "security_summary": "Server `wigolo` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 17 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:f21cf94b82bff9cdf7ba735493f132ddb4cf9e8df8094e2c8d3d18893720230d",
@@ -86858,6 +89359,130 @@
         ],
         "toolset_canonical_hash": "sha256:f21cf94b82bff9cdf7ba735493f132ddb4cf9e8df8094e2c8d3d18893720230d",
         "version": "0.3.4"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-11-30T16:40:46.240Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:5053162ca72e8b9f2a14cca17d37803fc1712e78b966aee3d92dff2f7dd4f7bf",
+            "description": "Execute agent",
+            "name": "agent",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `agent` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:2a19b0847d80ac6b4ee4a4205dee1c3429c1db5e85ab7d53e1c22f5fe6f95c91",
+            "description": "Execute cache",
+            "name": "cache",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `cache` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:bbe88a8ea0b134f94d3fe0d7f30cde6bf1edfc0b02cd4403b07cf273b18eab67",
+            "description": "Execute crawl",
+            "name": "crawl",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `crawl` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:de396559c8dbbc348c9572ea3a193f017b5b8e90ec7c3504745ef08cfd29bce3",
+            "description": "Execute diff",
+            "name": "diff",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `diff` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:03c21bb21f18a07a87e92cfcf8336e5fd7bd3d23dfffc7d6e1ed25e5ca663772",
+            "description": "Execute extract",
+            "name": "extract",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `extract` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:a9dc930ccc30a55beb81e676f292320acf74a37a3d818588a2943f1660f527e5",
+            "description": "Execute fetch",
+            "name": "fetch",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `fetch` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:d9971addac946383df10170569560591ee1a94bc21887fd3ae8e77838d9828cc",
+            "description": "Execute find_similar",
+            "name": "find_similar",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `find_similar` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:50ae809e9da3d1e65b0c3862015f552df62895cc24e18e4890a6ca0bee9d35ac",
+            "description": "Execute research",
+            "name": "research",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `research` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:605eb99a9e1f48886fc9b2ebe4ab99602d3b204e70696055df9236ff6cce51ac",
+            "description": "Execute search",
+            "name": "search",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `search` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:a9c77548632b45ac4ef60dbe9e6c74f3eeb2aa97e3a65db9bcd2fe1319796913",
+            "description": "Execute searxng",
+            "name": "searxng",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `searxng` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:414ce84ee575edd5684fcd8e5df3936c4df153e165c354d5960a93df1d5bc8fa",
+            "description": "Execute watch",
+            "name": "watch",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `watch` operates with safe parameters and poses minimal static capability risk."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:f21cf94b82bff9cdf7ba735493f132ddb4cf9e8df8094e2c8d3d18893720230d",
+        "version": "0.3.5"
       }
     ]
   },
