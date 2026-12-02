@@ -14,7 +14,9 @@
 
 ## 2. Hard Guardrails
 
-- **Code & Tests Only for DeepSeek**: Restrict `aider_bridge.py` (`dispatch` / `turn`) to production code and test files (`*.py`, `*.sh`, `Dockerfile`, CI workflows). Handle routine Markdown, doc, and task/board status syncs (`README.md`, `CHANGELOG.md`, `docs/tasks/*.md`) directly in ephemeral Antigravity `flash` / `flash_lite` subagents.
+- **Research & Doc Finalizer Rules**:
+  - Run `aider_bridge.py scope --json` synchronously *first* (do not read files in parallel while `scope` runs; never use `rg`, which is not on `PATH`). Emit a compact Contract + `--files`/`--read-files` manifest for the implementer.
+  - Delegate repetitive release/doc/board parity edits to DeepSeek (`--mode detailed`) instead of manual Gemini edits.
 - **No Read-Only `--plan-align` Audits**: Never invoke `aider_bridge.py --plan-align` for read-only repo audits (use Antigravity `research` `flash` subagents or `aider_bridge.py scope`). Use `--plan-align` only when true architectural ambiguity exists.
 - **Deterministic Guards & Zero Secrets**: Keep OSV matching, AST reachability, and Sigstore checks deterministic; never fabricate advisories or commit `.env` secrets.
 
@@ -28,19 +30,30 @@
 set -a && source /Users/ivan/Project/3t.tools.intellij/verityredteam/.env && set +a
 ```
 
+**Delegation Modes (`--mode`)**:
+
+- `--mode detailed`: Short, surgical edits (1–3 known files, doc/board parity updates). Requires explicit `--files`.
+- `--mode medium`: Standard feature/bugfix tasks (lightweight scope if `--files` omitted).
+- `--mode max-delegate`: Multi-file features/refactors where DeepSeek owns scoping, architecture, and verification (omit `--files` to auto-scope).
+- `--mode research`: Read-only analysis or web/codebase search.
+
 1. **Commit Test Contracts First**: Commit failing unit/acceptance tests before `--worktree` so `--read-files` passes preflight (avoids exit `14`).
 2. **Pass 1 — Dispatch in Isolated Worktree**:
    ```bash
    python3 ~/.gemini/config/skills/aider-deepseek/scripts/aider_bridge.py dispatch \
-     --task-id "<task_id>" --worktree --no-auto-merge \
+     --task-id "<task_id>" --worktree --no-auto-merge --mode detailed \
      --files <explicit_editable_files> \
      --read-files <locked_tests_or_specs> \
-     --test-cmd "uv run pytest <test_file>" \
-     --message "<Concrete spec. Zero unrelated edits.>"
+     --message-file <contract_file> \
+     --lint-cmd "UV_PROJECT_ENVIRONMENT=<main-repo>/.venv uv run --no-sync ruff check src/" \
+     --test-cmd "UV_PROJECT_ENVIRONMENT=<main-repo>/.venv uv run --no-sync pytest <test_file>"
    ```
-   - **Prompts Containing Backticks**: `aider_bridge.py` accepts `--message` (no `--message-file` flag); load backticked prompts with a single-quoted heredoc (`MSG=$(cat <<'EOF' ... EOF)`) and pass `--message "$MSG"`.
-   - **Cost Guards**: `aider_bridge.py` automatically shields `data/`, `*.json`, `uv.lock`, and unrequested files `>100` KB, and trips `--max-context-kb` (default `256`) before calling DeepSeek.
-   - **Interactive Questions (Exit `10`)**: Run `aider_bridge.py inspect --task-id "<task_id>" --json`, then `aider_bridge.py reply --task-id "<task_id>" --answer "..."`.
+   - **Contract & Context Hygiene**:
+     - Always pass `--message-file <path>` for multi-line prompts (avoid inline `MSG=$(cat <<'EOF'...)` heredocs).
+     - Pass `--allow-large-context` upfront when large specs/files (`>100` KB) are in `--read-files` (`aider_bridge.py` also automatically shields `data/`, `*.json`, `uv.lock`, and unrequested files `>100` KB, and trips `--max-context-kb` before calling DeepSeek).
+     - **Interactive Questions & Session Recovery**: On exit `10`, run `aider_bridge.py inspect --task-id "<task_id>" --json`, then `aider_bridge.py reply --task-id "<task_id>" --answer "..."`. Never delete `.aider-sessions/<id>` on `reply` errors; use `inspect --json` + `turn --restore --allow-large-context` to preserve prefix cache.
+   - **Worktree Verification & Test/Lint Commands**:
+     - Always pass `--test-cmd` and `--lint-cmd` on `dispatch` using `UV_PROJECT_ENVIRONMENT=<main-repo>/.venv uv run --no-sync ...` to avoid broken `.worktrees/*/.venv` environments.
 3. **Pass 2 — Risk-Gated Self-Review (`--restore`)**: Run Pass 2 **only** for high-risk changes (security guards, AST/reachability, proxy/concurrency/locks, breaking API changes, or `>150` LOC); skip on small fixes, scaffolds, and docs when `ruff` + `pytest` pass:
    ```bash
    python3 ~/.gemini/config/skills/aider-deepseek/scripts/aider_bridge.py turn \
