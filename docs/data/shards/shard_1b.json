@@ -17334,7 +17334,7 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": true,
-    "latest_version": ">= v0.8.2, <= 0.8.2-rc3",
+    "latest_version": "< v0.8.2-rc2",
     "license": null,
     "malicious_advisory_id": null,
     "package_name": "LibreChat",
@@ -17386,7 +17386,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "< v0.8.2-rc2"
+        "version": ">= v0.8.2, <= 0.8.2-rc3"
       },
       {
         "advisories": [
@@ -17422,7 +17422,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": ">= v0.8.2, <= 0.8.2-rc3"
+        "version": "< v0.8.2-rc2"
       }
     ]
   },
@@ -31566,6 +31566,169 @@
         "tools": [],
         "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "version": "0.2.0"
+      }
+    ]
+  },
+  "ai.agentapigate/crypto-prices": {
+    "archival_reason": null,
+    "author": null,
+    "composite_risk_score": null,
+    "composite_risk_tier": "LOW",
+    "description": "Real-time crypto prices, OHLCV candles, tickers, market cap & exchange quotes MCP via AgentAPIGate.",
+    "display_name": "ai.agentapigate/crypto-prices",
+    "dual_axis_security": null,
+    "ecosystem": "generic",
+    "highest_cve_severity": null,
+    "homepage_url": "",
+    "is_malicious": false,
+    "is_unpublished": false,
+    "is_vulnerable": false,
+    "latest_version": "1.0.0",
+    "license": null,
+    "malicious_advisory_id": null,
+    "package_name": "ai.agentapigate/crypto-prices",
+    "prompts_count": 0,
+    "purl": "pkg:generic/ai.agentapigate%2Fcrypto-prices",
+    "quarantine_tier": null,
+    "recommended_safe_version": "1.0.0",
+    "repo_http_status": 200,
+    "repository_url": "https://github.com/agentapigate-dev/agentapigate-mcp",
+    "required_env_vars": [],
+    "resources_count": 0,
+    "security_summary": "Server `ai.agentapigate/crypto-prices` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 1 safe version(s).",
+    "static_risk_score": 0.0,
+    "static_risk_tier": "LOW",
+    "toolset_canonical_hash": "sha256:5a53af154772d0218697684717e3edb63fed1d7c6833469134d8b716af92b627",
+    "transport": "stdio",
+    "versions": [
+      {
+        "advisories": [],
+        "connections": [
+          {
+            "configSchema": {},
+            "deploymentUrl": "https://mcp.agentapigate.ai/mcp",
+            "type": "streamable-http"
+          }
+        ],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:006feae8526663dc83988bbfa09221cc0429d59f4f605c579e191ad8ab48bab4",
+            "description": "Execute any read-only AgentAPIGate endpoint (e.g. search.google.web, web.extract.markdown, youtube.video.transcript) and return compact LLM-ready output (-60% to -88% context tokens).",
+            "name": "call_endpoint",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "endpoint_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "format",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "max_cost_usd",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              }
+            ],
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `call_endpoint` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:3351b17111d62b1427d6e3728a1fffbd07c33d6617d8022ba4917ed2687fc18d",
+            "description": "Inspect prepaid USD balance, starter credits, rate limit (RPM), and active scoped sub-key budget caps.",
+            "name": "get_account_status",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_account_status` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:cbafd0a60fcd0b9d251910c3e2a43e5f8e7eb489777e35c856657c21e1c802e3",
+            "description": "Retrieve the JSON input schema, USD price per call, and sample parameters for a specific endpoint_id.",
+            "name": "get_endpoint_schema",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "endpoint_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_endpoint_schema` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:69fc6c0db2eeb455a08bfecca7ef057d7b5d2d20d0f534b7656ef099a69f1e25",
+            "description": "Search 300+ Real-Time Web Data APIs across x, search, social, commerce, b2b, finance, local, and intel packs. Returns id, price_usd, p50_ms, and summary.",
+            "name": "search_endpoints",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "category",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "query",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `search_endpoints` [MEDIUM] issues raw database queries that could lead to SQL injection."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:5a53af154772d0218697684717e3edb63fed1d7c6833469134d8b716af92b627",
+        "version": "1.0.0"
       }
     ]
   },
@@ -47609,19 +47772,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "0.42.0",
+    "latest_version": "0.43.0",
     "license": "MIT",
     "malicious_advisory_id": null,
     "package_name": "cosmergon-agent",
     "prompts_count": 0,
     "purl": "pkg:pypi/cosmergon-agent",
     "quarantine_tier": null,
-    "recommended_safe_version": "0.42.0",
+    "recommended_safe_version": "0.43.0",
     "repo_http_status": 200,
     "repository_url": "https://github.com/rkocosmergon/cosmergon-agent",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `cosmergon-agent` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 114 safe version(s).",
+    "security_summary": "Server `cosmergon-agent` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 117 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -49108,6 +49271,45 @@
         "tools": [],
         "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "version": "0.42.0"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-02T06:42:19.582210Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "version": "0.42.1"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-02T07:56:02.531331Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "version": "0.42.2"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-02T15:11:24.559950Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "version": "0.43.0"
       }
     ]
   },
@@ -75920,10 +76122,10 @@
   },
   "helios-mcp": {
     "archival_reason": null,
-    "author": null,
+    "author": "Helios Team",
     "composite_risk_score": null,
     "composite_risk_tier": "LOW",
-    "description": "Token-budgeted, drift-aware Model Context Protocol (MCP) memory engine backed by SQLite WAL and FTS5 BM25.",
+    "description": "Helios tools over MCP on stdio, for one developer's local agent (Claude Code, Cursor, goose, Mistral Vibe)",
     "display_name": "helios-mcp",
     "dual_axis_security": null,
     "ecosystem": "pypi",
@@ -75932,16 +76134,16 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "1.0.0",
+    "latest_version": "0.3.0",
     "license": null,
     "malicious_advisory_id": null,
     "package_name": "helios-mcp",
     "prompts_count": 0,
     "purl": "pkg:pypi/helios-mcp",
     "quarantine_tier": null,
-    "recommended_safe_version": "1.0.0",
+    "recommended_safe_version": "0.3.0",
     "repo_http_status": 200,
-    "repository_url": "https://github.com/brazaoo4/helios",
+    "repository_url": "https://smithery.ai/servers/helios-mcp",
     "required_env_vars": [],
     "resources_count": 0,
     "security_summary": "Server `helios-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 1 safe version(s).",
@@ -75956,7 +76158,7 @@
         "dual_axis_security": null,
         "is_vulnerable": false,
         "prompts": [],
-        "release_date": null,
+        "release_date": "2026-12-02T18:23:49.538919Z",
         "required_env_vars": [],
         "resources": [],
         "tools": [
@@ -76467,7 +76669,7 @@
           }
         ],
         "toolset_canonical_hash": "sha256:a00a41c59d1ad52c95bb264f3d4eb90b83b2b7a0483c384373f8c1a17648b717",
-        "version": "1.0.0"
+        "version": "0.3.0"
       }
     ]
   },
