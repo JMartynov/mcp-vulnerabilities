@@ -15,8 +15,8 @@
 ## 2. Hard Guardrails
 
 - **Research & Doc Finalizer Rules**:
-  - Run `aider_bridge.py scope --json` synchronously *first* (do not read files in parallel while `scope` runs; never use `rg`, which is not on `PATH`). Emit a compact Contract + `--files`/`--read-files` manifest for the implementer.
-  - Delegate repetitive release/doc/board parity edits to DeepSeek (`--mode detailed`) instead of manual Gemini edits.
+  - **Researcher → ATDD Author Signature Manifest**: Run `aider_bridge.py scope --json` synchronously *first* (do not read files in parallel while `scope` runs; never use `rg`, which is not on `PATH`). Researcher subagents MUST emit a compact **Signature Manifest** (`--files`, `--read-files`, exact symbol/function signatures, and explicit schema/catalog scope) so the ATDD Author (or DeepSeek `--mode detailed`) does not re-read the codebase.
+  - **Mandatory DeepSeek Delegation in Docs/Release Finalizers**: Docs/Release Finalizer subagents MUST dispatch repetitive doc, board, parity, and version-bump edits via `aider_bridge.py dispatch --mode detailed` (with `--test-cmd` / `--lint-cmd`) instead of performing manual Gemini `edit_file` loops.
 - **No Read-Only `--plan-align` Audits**: Never invoke `aider_bridge.py --plan-align` for read-only repo audits (use Antigravity `research` `flash` subagents or `aider_bridge.py scope`). Use `--plan-align` only when true architectural ambiguity exists.
 - **Deterministic Guards & Zero Secrets**: Keep OSV matching, AST reachability, and Sigstore checks deterministic; never fabricate advisories or commit `.env` secrets.
 
@@ -32,7 +32,7 @@ set -a && source /Users/ivan/Project/3t.tools.intellij/verityredteam/.env && set
 
 **Delegation Modes (`--mode`)**:
 
-- `--mode detailed`: Short, surgical edits (1–3 known files, doc/board parity updates). Requires explicit `--files`.
+- `--mode detailed`: Short, surgical edits (1–3 known files, Docs/Release Finalizer doc, board, parity, and version-bump updates, or tasks backed by a Researcher Signature Manifest). Requires explicit `--files`; pair with `--test-cmd` / `--lint-cmd`.
 - `--mode medium`: Standard feature/bugfix tasks (lightweight scope if `--files` omitted).
 - `--mode max-delegate`: Multi-file features/refactors where DeepSeek owns scoping, architecture, and verification (omit `--files` to auto-scope).
 - `--mode research`: Read-only analysis or web/codebase search.
