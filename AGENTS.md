@@ -15,8 +15,10 @@
 ## 2. Hard Guardrails
 
 - **Research & Doc Finalizer Rules**:
-  - **Researcher → ATDD Author Signature Manifest**: Run `aider_bridge.py scope --json` synchronously *first* (do not read files in parallel while `scope` runs; never use `rg`, which is not on `PATH`). Researcher subagents MUST emit a compact **Signature Manifest** (`--files`, `--read-files`, exact symbol/function signatures, and explicit schema/catalog scope) so the ATDD Author (or DeepSeek `--mode detailed`) does not re-read the codebase.
-  - **Mandatory DeepSeek Delegation in Docs/Release Finalizers**: Docs/Release Finalizer subagents MUST dispatch repetitive doc, board, parity, and version-bump edits via `aider_bridge.py dispatch --mode detailed` (with `--test-cmd` / `--lint-cmd`) instead of performing manual Gemini `edit_file` loops.
+  - **Researcher → ATDD Author Signature Manifest**: Run `aider_bridge.py scope --json` synchronously *first* (do not read files in parallel while `scope` runs; never use `rg`, which is not on `PATH`). Researcher subagents MUST write a structured `<scratch>/<milestone>_manifest.md` capturing `--files`, `--read-files`, file paths, exact line ranges, function/class signatures, and explicit schema/catalog scope — then pass its **file path** (never truncated inline prose) to the ATDD Author (or DeepSeek `--mode medium`) so it does not re-read the codebase or loop on duplicate-path `read_file` calls.
+  - **Scripted `TASK_BOARD.md` & Docs Portal Automation**: Docs/Release Finalizers MUST update large `TASK_BOARD.md` files and docs portal indexes with deterministic Python/portal scripts — never LLM search/replace (`edit_file` or Aider). Limit DeepSeek `--mode medium` (`<=3` files, with `--test-cmd` / `--lint-cmd`) to `README.md` and release copy; dispatch parity and version-bump edits the same way instead of manual Gemini `edit_file` loops.
+  - **25-Turn Subagent Cap & Per-Repo Splitting**: Cap any single subagent at `<=25` turns; split multi-repo or multi-milestone board/doc updates into stateless per-repo batches to prevent quadratic Gemini cache-read growth.
+  - **`flash_lite` Guardrails**: Restrict `flash_lite` to single-command mechanical tasks (`merge-worktree`, `pytest` verification) with an explicit `--cwd` pre-check; use `flash` for multi-step DeepSeek engineering or multi-repo work.
 - **No Read-Only `--plan-align` Audits**: Never invoke `aider_bridge.py --plan-align` for read-only repo audits (use Antigravity `research` `flash` subagents or `aider_bridge.py scope`). Use `--plan-align` only when true architectural ambiguity exists.
 - **Deterministic Guards & Zero Secrets**: Keep OSV matching, AST reachability, and Sigstore checks deterministic; never fabricate advisories or commit `.env` secrets.
 
@@ -32,9 +34,9 @@ set -a && source /Users/ivan/Project/3t.tools.intellij/verityredteam/.env && set
 
 **Delegation Modes (`--mode`)**:
 
-- `--mode detailed`: Short, surgical edits (1–3 known files, Docs/Release Finalizer doc, board, parity, and version-bump updates, or tasks backed by a Researcher Signature Manifest). Requires explicit `--files`; pair with `--test-cmd` / `--lint-cmd`.
-- `--mode medium`: Standard feature/bugfix tasks (lightweight scope if `--files` omitted).
-- `--mode max-delegate`: Multi-file features/refactors where DeepSeek owns scoping, architecture, and verification (omit `--files` to auto-scope).
+- `--mode detailed`: Short, surgical edits (1–3 known files, Release Finalizer doc/parity/version-bump updates, or tasks backed by a Researcher Signature Manifest). Requires explicit `--files`; pair with `--test-cmd` / `--lint-cmd`.
+- `--mode medium` *(default for researched milestones)*: Use with explicit `--files` whenever `Researcher` has already identified the target files (auto-enables `--no-questions` when `--test-cmd` is set); also covers standard feature/bugfix tasks (lightweight scope if `--files` omitted).
+- `--mode max-delegate`: Reserve for unresearched/greenfield multi-file features/refactors where DeepSeek owns scoping, architecture, and verification (omit `--files` to auto-scope).
 - `--mode research`: Read-only analysis or web/codebase search.
 
 1. **Commit Test Contracts First**: Commit failing unit/acceptance tests before `--worktree` so `--read-files` passes preflight (avoids exit `14`).
