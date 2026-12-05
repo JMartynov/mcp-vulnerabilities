@@ -247,19 +247,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "0.3.5",
+    "latest_version": "0.3.7",
     "license": "MIT",
     "malicious_advisory_id": null,
     "package_name": "@agentmetal/mcp",
     "prompts_count": 0,
     "purl": "pkg:npm/@agentmetal%2Fmcp",
     "quarantine_tier": null,
-    "recommended_safe_version": "0.3.5",
+    "recommended_safe_version": "0.3.7",
     "repo_http_status": 200,
     "repository_url": "https://github.com/agentmetal/mcp",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `@agentmetal/mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 11 safe version(s).",
+    "security_summary": "Server `@agentmetal/mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 13 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:8de5f16154c78d9196e2ba28ef1622e33ab53bbbbe145a3547a67e3a669c0e47",
@@ -893,6 +893,518 @@
         ],
         "toolset_canonical_hash": "sha256:8de5f16154c78d9196e2ba28ef1622e33ab53bbbbe145a3547a67e3a669c0e47",
         "version": "0.3.5"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-04T19:46:16.589Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "version": "0.3.6"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-04T20:31:42.148Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1c984b7d4f886112b896a374959641182b48b1a65298c4e49a2ed517a1a34fcd",
+            "description": "Begin claiming an AgentMetal account by email. Sends a one-time 6-digit code to the address; redeem ",
+            "name": "claim_account",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Email address that should receive the one-time 6-digit claim code.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "email",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `claim_account` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:54bf48800ed37bab218c97325596b0e77262d5c05ddd841c3e9e1522638c3697",
+            "description": "Permanently destroy a server RIGHT NOW, before its lease expires. IRREVERSIBLE — the VM and all its ",
+            "name": "destroy_server",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `destroy_server` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:f5713e250f0b04ebfe97819305be00d9d3110ccda25ddab05208af78faca7c78",
+            "description": "Run a single shell command as ROOT on a server over SSH and get back its exit code, stdout, and ",
+            "name": "exec_command",
+            "parameters": [
+              {
+                "default": null,
+                "description": "The shell command to run as root (non-empty, ≤4096 chars). Runs non-interactively; chain steps with && or ;.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "command",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Max seconds to wait before the command is killed (1–120, default 60). On overrun, timed_out is true.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "timeout_seconds",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              }
+            ],
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `exec_command` [HIGH] executes arbitrary host system commands or shell scripts."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:7482e47aa75f564519968f3d9abbb28e0a5aaf2f684755a0d0f390d17817d988",
+            "description": "Extend an existing server\\",
+            "name": "extend_server",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Whole days to add to the current lease (1–30).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "days",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `extend_server` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:9f113719ee1c5313f19027b48c0c8d8ebb705103488bf3500f5e6574e2bfd949",
+            "description": "List available server plans (size + price), the regions servers can run in, and add-on pricing for ",
+            "name": "get_catalog",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_catalog` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1729f4255503c108409e068cad04572bc26d6d8dc719698878e6b99e22d48909",
+            "description": "List a server",
+            "name": "get_firewall",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_firewall` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:f9f5735cd560f9564c7fc113efa165a38af49a345b88557e455870e757ddc32a",
+            "description": "Look up one server",
+            "name": "get_server",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_server` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:01ed6d1132393854f52a5795f55b83a2bf3c951ebac85b1c55b83cc0f6008cb8",
+            "description": "List every server (the fleet) for a payer wallet, or for the whole account when an account API key ",
+            "name": "list_servers",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Whole days to add to the current lease (1–30).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "wallet",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `list_servers` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:b7e05f88f75e620980f1e8f6892b352f26fc387b122c814a994d213260d59383",
+            "description": "Open or close a single port on a server",
+            "name": "manage_firewall",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": [
+                  "open",
+                  "close"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "action",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Optional human label for the rule.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "description",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Required (true) to remove the last SSH (22) rule; guards against locking yourself out.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "force",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "port",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Rule protocol. Most web/app ports are tcp.",
+                "enum": [
+                  "tcp",
+                  "udp",
+                  "icmp",
+                  "esp",
+                  "gre"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "protocol",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": "string",
+                "name": "source_ips",
+                "nested_properties": null,
+                "required": false,
+                "type": "array"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `manage_firewall` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:c6ef0cd32424eadb70e7a36b1041d8d24ce57c9c63a953ab19757d574a0a6d1f",
+            "description": "Provision a brand-new Linux VPS and pay for it in a single call. SPENDS REAL USDC — ",
+            "name": "provision_server",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Lease length in whole days (1–30). The server auto-destroys at expiry unless extended; you pay up front for the whole lease.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "days",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "location",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Generate a server-side SSH keypair, authorize it on the box, and return the private key ONCE; enables exec_command. Stored only encrypted server-side.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "managed_key",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "os",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": [
+                  "nano",
+                  "small",
+                  "medium"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "plan",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "ssh_key",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Optional attribution tag (e.g. the calling skill name). Analytics only; does not affect provisioning.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "via",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `provision_server` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:f4fdcbfda9ade9e3a41a7a9106367d0c5135a5071d84a09861925cecaa95f2bc",
+            "description": "Soft-reboot a server (graceful ACPI restart) without destroying it or losing data. Use to recover a ",
+            "name": "reboot_server",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `reboot_server` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1748fad5274d36b31977391563c2824614e6ddec70fc69e485d8acc02e3fbedd",
+            "description": "Hypervisor-level diagnostics for a server WITHOUT logging into it: current status, recent provider ",
+            "name": "server_logs",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `server_logs` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:d6af5a4eb8e7eb5fff7e48d214daa056bb9130dc387d12a527d531272b79adaf",
+            "description": "Complete an account claim using the 6-digit code emailed by claim_account. Returns a long-lived ",
+            "name": "verify_claim",
+            "parameters": [
+              {
+                "default": null,
+                "description": "The 6-digit code from the claim email.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "code",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The same email address you passed to claim_account.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "email",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Optional wallet address (0x…) to link to the account, attaching its existing servers. Requires wallet_signature.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "wallet",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "wallet_signature",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `verify_claim` operates with safe parameters and poses minimal static capability risk."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:8de5f16154c78d9196e2ba28ef1622e33ab53bbbbe145a3547a67e3a669c0e47",
+        "version": "0.3.7"
       }
     ]
   },
@@ -2001,22 +2513,22 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "2.0.4",
+    "latest_version": "2.0.5",
     "license": "MIT",
     "malicious_advisory_id": null,
     "package_name": "@mcpdotdirect/evm-mcp-server",
     "prompts_count": 0,
     "purl": "pkg:npm/@mcpdotdirect%2Fevm-mcp-server",
     "quarantine_tier": null,
-    "recommended_safe_version": "2.0.4",
+    "recommended_safe_version": "2.0.5",
     "repo_http_status": 200,
     "repository_url": "https://github.com/mcpdotdirect/evm-mcp-server",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `@mcpdotdirect/evm-mcp-server` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 1 safe version(s).",
+    "security_summary": "Server `@mcpdotdirect/evm-mcp-server` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 2 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
-    "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "toolset_canonical_hash": "sha256:0f3b7e60ed66fc30315ae43823a2db241c988dc55ab981291f931fa6f23e0b2c",
     "transport": "stdio",
     "versions": [
       {
@@ -2025,12 +2537,1023 @@
         "dual_axis_security": null,
         "is_vulnerable": false,
         "prompts": [],
-        "release_date": null,
+        "release_date": "2025-11-26T17:09:27.688Z",
         "required_env_vars": [],
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "version": "2.0.4"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-04T13:56:33.937Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:6bd1356f89c7181c1e37694acf5a35b75ced0e93b872b1e77895d7da646a1066",
+            "description": "Approve a spender (contract) to spend tokens on your behalf. Required before interacting with DEXes, lending protocols, etc.",
+            "name": "approve_token_spending",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "amount",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The address that will be allowed to spend tokens (usually a contract)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "spenderAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The ERC20 token contract address",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tokenAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `approve_token_spending` [LOW] handles sensitive credentials, tokens, or private secrets."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:eacbc211aa1c616b489935c21ea2924d15c92d0a888b5b247d8491fc72d405af",
+            "description": "Check the allowance granted to a spender for a token. This tells you how much of a token an address can spend on your behalf.",
+            "name": "get_allowance",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "ownerAddress",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The address allowed to spend the token (usually a contract address)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "spenderAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The ERC20 token contract address",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tokenAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_allowance` [LOW] handles sensitive credentials, tokens, or private secrets."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:7bd3a116dc032e3a4528a57cf45382dc13703cff03ef5bfbc2db468718430136",
+            "description": "Get the native token balance (ETH, MATIC, etc.) for an address",
+            "name": "get_balance",
+            "parameters": [
+              {
+                "default": null,
+                "description": "The wallet address or ENS name",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "address",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_balance` [LOW] handles sensitive credentials, tokens, or private secrets."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:9c68532c5fef40d07b941398aa93bca715f4baf84a94f73ff3df97c7fa278ce0",
+            "description": "Get block details by block number or hash",
+            "name": "get_block",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Block number (as string) or block hash",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "blockIdentifier",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_block` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:486ef066c511298fd2f1dd7220aa4c765597948ceaf37db8320e1d0529eaaeba",
+            "description": "Get information about an EVM network: chain ID, current block number, and RPC endpoint",
+            "name": "get_chain_info",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `get_chain_info` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:8a21e2608c5c54a457177e9cde0682e4745cc3bce169e7639307f08eb0f43ca8",
+            "description": "Fetch a contract",
+            "name": "get_contract_abi",
+            "parameters": [
+              {
+                "default": null,
+                "description": "The contract address (0x...)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "contractAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to ethereum. Supported: ethereum, polygon, arbitrum, optimism, base, avalanche, gnosis, fantom, bsc, celo, scroll, linea, zksync, manta, blast, and testnets (sepolia, mumbai, arbitrum-sepolia, optimism-sepolia, base-sepolia, avalanche-fuji)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_contract_abi` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:0ef678c10fce60be711c04b37236b66f8a4e4209d5833f3de41fa56c93d9e7b6",
+            "description": "Get ERC1155 token balance for an address",
+            "name": "get_erc1155_balance",
+            "parameters": [
+              {
+                "default": null,
+                "description": "The owner address or ENS name",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "address",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The ERC1155 contract address",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "contractAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The token ID",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tokenId",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_erc1155_balance` [LOW] handles sensitive credentials, tokens, or private secrets."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:fe65b5d178a99d53c78d5a32206dce006f867bf17262e96ea0a02467998586ab",
+            "description": "Get current gas prices (base fee, standard, and fast) for a network",
+            "name": "get_gas_price",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_gas_price` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:52ec0e69d7fdcc251425bb2a2763eb349da9e61ffe12ad59da9c9145d0ba452d",
+            "description": "Get the latest block from the network",
+            "name": "get_latest_block",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_latest_block` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:53a42009ba9dc883cd7f5b571fb057455c17b35906a5ee0667bce9e1e912eac1",
+            "description": "Get information about an ERC721 NFT including metadata URI",
+            "name": "get_nft_info",
+            "parameters": [
+              {
+                "default": null,
+                "description": "The NFT contract address",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "contractAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The NFT token ID",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tokenId",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `get_nft_info` [MEDIUM] initiates outbound network requests (potential SSRF risk); handles sensitive credentials, tokens, or private secrets."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:e4756198534dc4fce0a27e2b5800f25cc55193d8dfc0377edad0948c78e35dd2",
+            "description": "Get a list of all supported EVM networks",
+            "name": "get_supported_networks",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_supported_networks` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:28c552155b53cd21afc0f46d80c8ec1872fcae3b7a6a658e6d950f4d8732901c",
+            "description": "Get the ERC20 token balance for an address",
+            "name": "get_token_balance",
+            "parameters": [
+              {
+                "default": null,
+                "description": "The wallet address or ENS name",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "address",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The ERC20 token contract address",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tokenAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_token_balance` [LOW] handles sensitive credentials, tokens, or private secrets."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:e9e4ea1bfe592bc8c9858d4c1b18f8f39afaf1d6c15ac5281b40eeeee203fa9b",
+            "description": "Get transaction details by transaction hash",
+            "name": "get_transaction",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Transaction hash (0x...)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "txHash",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_transaction` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:17b0c1674711091741f5398a6ba463523e6f39865589d373cc06256ac7cf7d9f",
+            "description": "Get transaction receipt (confirmation status, gas used, logs). Use this to check if a transaction has been confirmed.",
+            "name": "get_transaction_receipt",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Transaction hash (0x...)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "txHash",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_transaction_receipt` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:3ed71da8f07d982fe3b6f3b3a0527c91a8981a4614a6cbdf8f8a770f0030b543",
+            "description": "Get the address of the configured wallet. Use this to verify which wallet is active.",
+            "name": "get_wallet_address",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_wallet_address` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1830993e2b83e009db1287174ec5d18b741cf393bff6434473385e2b021f834f",
+            "description": "Lookup the ENS name for an Ethereum address (reverse resolution)",
+            "name": "lookup_ens_address",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Ethereum address to lookup",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "address",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `lookup_ens_address` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:7024a876bb18686183e5b8c9899fbf089029876a303c9a181e6b7a3a8eff46d9",
+            "description": "Batch multiple contract read calls into a single RPC request. Significantly reduces latency and RPC usage when querying multiple functions. Uses the Multicall3 contract deployed on all major networks. Perfect for portfolio analysis, price aggregation, and querying multiple contract states efficiently.",
+            "name": "multicall",
+            "parameters": [
+              {
+                "default": null,
+                "description": "If true, returns partial results even if some calls fail. Defaults to true.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "allowFailure",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": "Array of contract calls to batch together",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "calls",
+                "nested_properties": {
+                  "abiJson": {
+                    "description": "Contract ABI as JSON string (optional - will auto-fetch if not provided)",
+                    "type": "string"
+                  },
+                  "args": {
+                    "description": "Function arguments as strings",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "contractAddress": {
+                    "description": "The contract address",
+                    "type": "string"
+                  },
+                  "functionName": {
+                    "description": "Function name to call",
+                    "type": "string"
+                  }
+                },
+                "required": true,
+                "type": "object"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `multicall` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:008a4cae60d590f5204200db0d3b9a91d09104cf5577c13cf1ef0e9534911757",
+            "description": "Call read-only functions on a smart contract. Automatically fetches ABI from block explorer if not provided (requires ETHERSCAN_API_KEY). Falls back to common functions if contract is not verified. Use this to query contract state and data.",
+            "name": "read_contract",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Full contract ABI as JSON string (optional - will auto-fetch verified contract ABI if not provided)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "abiJson",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": "string",
+                "name": "args",
+                "nested_properties": null,
+                "required": false,
+                "type": "array"
+              },
+              {
+                "default": null,
+                "description": "The contract address",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "contractAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "functionName",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `read_contract` [MEDIUM] issues raw database queries that could lead to SQL injection."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:427b100f110d37cf49972919c328dd5516f2536f14900113b4286af4c4cd78ff",
+            "description": "Resolve an ENS name to an Ethereum address",
+            "name": "resolve_ens_name",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "ensName",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. ENS resolution works best on Ethereum mainnet. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `resolve_ens_name` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:3bf5ab4ea1defb833c03a9e67b2398e2b2d86e431927569f5a0e02860ac113f8",
+            "description": "Sign an arbitrary message using the configured wallet. Useful for authentication (SIWE), meta-transactions, and off-chain signatures. The signature can be verified on-chain or off-chain.",
+            "name": "sign_message",
+            "parameters": [
+              {
+                "default": null,
+                "description": "The message to sign (plain text or hex-encoded data)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "message",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `sign_message` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:8f004b3d9421f8f9c72d75c52608fcc70497f99918a49374abd9cf846a5bb052",
+            "description": "Sign structured data (EIP-712) using the configured wallet. Used for gasless transactions, meta-transactions, permit signatures, and protocol-specific signatures. The signature follows the EIP-712 standard.",
+            "name": "sign_typed_data",
+            "parameters": [
+              {
+                "default": null,
+                "description": "EIP-712 domain as JSON string with fields: name, version, chainId, verifyingContract, salt (all optional)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "domainJson",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The message data to sign as JSON string",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "messageJson",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "primaryType",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "typesJson",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `sign_typed_data` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:34e4174f7a53d9f43d13889a56799c3adcf244239ca1858b28cc45d2dfab6d2b",
+            "description": "Transfer ERC20 tokens to an address. Uses the configured wallet.",
+            "name": "transfer_erc20",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Amount to send (in token units, accounting for decimals)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "amount",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Recipient address or ENS name",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "to",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The ERC20 token contract address",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tokenAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `transfer_erc20` [LOW] handles sensitive credentials, tokens, or private secrets."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:63d5a54619ed1bacad027424a753d5f47ad41a136d34ad9562c18c3b3103be3b",
+            "description": "Transfer native tokens (ETH, MATIC, etc.) to an address. Uses the configured wallet.",
+            "name": "transfer_native",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "amount",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Recipient address or ENS name",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "to",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `transfer_native` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:7282567a6e8228becd497c9013aebbcf67adf708730edab55e837142010db65b",
+            "description": "Wait for a transaction to be confirmed (mined). Polls the network until confirmation.",
+            "name": "wait_for_transaction",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Number of block confirmations required. Defaults to 1.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "confirmations",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Transaction hash (0x...)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "txHash",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `wait_for_transaction` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:13f380e25bc3a4c597fb36c553f24501b907be691af87d34a8c2f214f00f2c0a",
+            "description": "Execute state-changing functions on a smart contract. Automatically fetches ABI from block explorer if not provided (requires ETHERSCAN_API_KEY). Use this to call any write function on verified contracts. Requires wallet to be configured (via private key or mnemonic).",
+            "name": "write_contract",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Full contract ABI as JSON string (optional - will auto-fetch verified contract ABI if not provided)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "abiJson",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": "string",
+                "name": "args",
+                "nested_properties": null,
+                "required": false,
+                "type": "array"
+              },
+              {
+                "default": null,
+                "description": "The contract address",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "contractAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "functionName",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "value",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `write_contract` operates with safe parameters and poses minimal static capability risk."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:0f3b7e60ed66fc30315ae43823a2db241c988dc55ab981291f931fa6f23e0b2c",
+        "version": "2.0.5"
       }
     ]
   },
@@ -63893,19 +65416,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "0.2.1",
+    "latest_version": "0.3.0",
     "license": null,
     "malicious_advisory_id": null,
     "package_name": "naja-scope",
     "prompts_count": 0,
     "purl": "pkg:pypi/naja-scope",
     "quarantine_tier": null,
-    "recommended_safe_version": "0.2.1",
+    "recommended_safe_version": "0.3.0",
     "repo_http_status": 200,
     "repository_url": "https://github.com/keplertech/naja-scope",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `naja-scope` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 28 safe version(s).",
+    "security_summary": "Server `naja-scope` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 29 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -64274,6 +65797,19 @@
         "tools": [],
         "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "version": "0.2.1"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-04T23:51:08.744042Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "version": "0.3.0"
       }
     ]
   },
@@ -81011,19 +82547,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "0.2.0",
+    "latest_version": "0.3.0",
     "license": "Apache-2.0",
     "malicious_advisory_id": null,
     "package_name": "thingery",
     "prompts_count": 0,
     "purl": "pkg:npm/thingery",
     "quarantine_tier": null,
-    "recommended_safe_version": "0.2.0",
+    "recommended_safe_version": "0.3.0",
     "repo_http_status": 200,
     "repository_url": "https://github.com/thingery/thingery",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `thingery` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 6 safe version(s).",
+    "security_summary": "Server `thingery` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 7 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:d6dd9852aa75e70d48af228872628979f1cb07ec61aff507c89647aa70e78417",
@@ -82966,6 +84502,639 @@
         ],
         "toolset_canonical_hash": "sha256:d6dd9852aa75e70d48af228872628979f1cb07ec61aff507c89647aa70e78417",
         "version": "0.2.0"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-04T12:00:20.305Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:20dd536d3ee58bbb80fdc18f0dc1fec0e06f360763b4c3b19546ce7c60878669",
+            "description": "Attach a photo to one of your listings. Pass the image as base64 (a data-URL prefix is ",
+            "name": "add_item_image",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Base64-encoded image bytes (data-URL prefix allowed)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "image_base64",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "item_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": [
+                  "image/jpeg",
+                  "image/png",
+                  "image/webp",
+                  "image/gif"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "media_type",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `add_item_image` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:53214ade351a1abe1022e042b46ac3e2df079220ef7f01f81fe7bc0d55d7f078",
+            "description": "Cancel one of your orders (buyer or seller) while it is still cancellable ",
+            "name": "cancel_order",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "order_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "reason",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `cancel_order` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:a647582e58fd46ba53ef818bf1c0c5620342c01ec9a0411f29a803750470a40c",
+            "description": "Seller confirms receiving an OFF-PLATFORM payment (cash, bank transfer, …): the order ",
+            "name": "confirm_payment",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "note",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "order_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `confirm_payment` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:31afa2f4e7069476139ede078e294b40f5243c1083e848a759ad9ac5d3a523e0",
+            "description": "Buyer confirms receiving the item: the order moves to delivered and the dispute window ",
+            "name": "confirm_receipt",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "order_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `confirm_receipt` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:b8693960ab8afc9eaea032de09d53d683395ba31dde7f79dca0afe9d7683fbc2",
+            "description": "Create a listing for a second-hand item. Requires seller authentication (Bearer API key). ",
+            "name": "create_listing",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `create_listing` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:bb6d8ce8aa3abac5844acc56c3142cae79c23ef7928d279614e0c4492c5b178e",
+            "description": "Order an item. Default payment_mode is ",
+            "name": "create_order",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Item to order",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "item_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Leave unset for the best available path",
+                "enum": [
+                  "stripe",
+                  "off_platform"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "payment_mode",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Required for shippable items",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "shipping_address",
+                "nested_properties": {
+                  "city": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  },
+                  "line1": {
+                    "type": "string"
+                  },
+                  "line2": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "postal_code": {
+                    "type": "string"
+                  }
+                },
+                "required": false,
+                "type": "object"
+              }
+            ],
+            "risk_score": 3.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `create_order` [MEDIUM] reads, writes, or modifies host filesystem paths."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:d8f5e575e4287b387baea79bcfb38856648481d1efc8435d522bddd91c4fb886",
+            "description": "Discover a category",
+            "name": "describe_category",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "category",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `describe_category` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:b5b3f7a68b67162b0d85ad560b49c7f153b6e211df12fe283085a53a2370d667",
+            "description": "Fetch a single listing by its item id. Public. ",
+            "name": "get_item",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_item` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:6feb50f41ef040597139ada113d5c0d2cf1183ce62be1afcdab24abb07ce6bed",
+            "description": "Fetch one of your orders (as buyer or seller): status, price breakdown, ",
+            "name": "get_order",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "order_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_order` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:6f9ed82a135a90bbc4f0567f20619c3e2ebf90b58bb28ca3c92cf0e886f191c1",
+            "description": "Get this seller",
+            "name": "get_payout_setup",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_payout_setup` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:5ad6878d45ae2e90c6d9e6ae2c9c58b1ead348270b042c91646b9384b4fb019a",
+            "description": "List the authenticated seller",
+            "name": "my_listings",
+            "parameters": [
+              {
+                "default": 50,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "status",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `my_listings` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1208112b5e24c509b218da61b10137fa6ae6e361966c224d4f8f7c7269aa71e5",
+            "description": "Buyer opens a dispute on a delivered order (within the dispute window). Payout is held ",
+            "name": "open_dispute",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "order_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "What went wrong (required)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "reason",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `open_dispute` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:97eadd080ae5dcf4ba3e78c8051badcd23ae30f3c01c9e1e9d240ad0e7f9fdc2",
+            "description": "Seller records the shipment",
+            "name": "record_tracking",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "carrier",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "https-only shipping label URL, if you generated one",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "label_url",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "order_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tracking_code",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `record_tracking` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:b074c72253a1a757d511498c9a9cc65ca52f44b5252376b0bd5d9b2009d31340",
+            "description": "Buyer waives the remaining dispute window and releases the seller",
+            "name": "release_funds",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "order_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `release_funds` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:d18f525635a862aa5448c8adf896428cfb161381da93d362a33b8f5205c214a8",
+            "description": "Search active second-hand listings. Public (no API key needed). ",
+            "name": "search_items",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "attributes",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Category slug; see describe_category",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "category",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "condition",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": "EUR",
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "currency",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": 10,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "max_price_cents",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "min_price_cents",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "q",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "shipping_tier",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `search_items` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:64b4be8190f13e3d3ec0b0cc06da5d137f53cebae3e6893297458cfc55550c8f",
+            "description": "Update one of your own listings: change status (active/reserved/sold/deleted), ",
+            "name": "update_listing",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Replaces the whole attributes object (read-modify-write)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "attributes",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "description",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "price_cents",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "status",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "title",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `update_listing` operates with safe parameters and poses minimal static capability risk."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:d6dd9852aa75e70d48af228872628979f1cb07ec61aff507c89647aa70e78417",
+        "version": "0.3.0"
       }
     ]
   },
