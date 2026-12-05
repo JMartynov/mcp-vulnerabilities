@@ -1,0 +1,110 @@
+---
+name: Check Cross-References
+
+"on":
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  check-cross-refs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Enforce cross-reference and mention policy on the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+
+          from mcp_vulnerabilities.provenance import find_at_mentions
+
+          pr_number = os.environ.get("PR_NUMBER", "")
+          repo = os.environ.get("REPO", "")
+          if not pr_number or not repo:
+              print("No pull request context; skipping PR policy check.", file=sys.stderr)
+              sys.exit(0)
+
+          def _gh_api(path):
+              result = subprocess.run(
+                  ["gh", "api", path],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+              )
+              if result.returncode != 0:
+                  raise SystemExit(f"Failed to fetch {path}: {result.stderr.strip()}")
+              return json.loads(result.stdout)
+
+          pr_data = _gh_api(f"repos/{repo}/pulls/{pr_number}")
+          title = pr_data.get("title", "") or ""
+          body = pr_data.get("body") or ""
+          labels = [lbl.get("name", "") for lbl in pr_data.get("labels", [])]
+
+          commit_messages = []
+          try:
+              commits = _gh_api(f"repos/{repo}/pulls/{pr_number}/commits")
+              for commit in commits:
+                  commit_messages.append(commit.get("commit", {}).get("message", "") or "")
+          except SystemExit:
+              commit_messages = []
+
+          errors = []
+          combined = "\n".join([title, body, *commit_messages])
+
+          cross_ref_pattern = re.compile(
+              r"(?:fix(?:e[sd])?|close[sd]?|resolve[sd]?)\s+"
+              r"(?:https?://github\.com/[^/\s]+/[^/\s]+/(?:issues|pull)/\d+"
+              r"|[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+#\d+)",
+              re.IGNORECASE,
+          )
+          for match in cross_ref_pattern.finditer(combined):
+              errors.append(
+                  "Cross-repo Fixes/Closes/Resolves is not allowed: "
+                  f"'{match.group(0)}'. Use 'Upstream reference: owner/repo#123' instead."
+              )
+
+          mentions = sorted(set(find_at_mentions(combined)))
+          if mentions and "approved-upstream-ping" not in labels:
+              for mention in mentions:
+                  errors.append(
+                      f"External @mention '@{mention}' present. "
+                      "Add the 'approved-upstream-ping' label before merging."
+                  )
+
+          if errors:
+              print(f"Found {len(errors)} cross-reference policy issue(s):", file=sys.stderr)
+              for err in errors:
+                  print(f"  - {err}", file=sys.stderr)
+              sys.exit(1)
+
+          print("Cross-reference policy checks passed.")
+          PY

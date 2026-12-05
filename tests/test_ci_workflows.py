@@ -18,6 +18,8 @@ UPDATED_WORKFLOW_TIMEOUTS = {
     "daily_web_audit.yml": 20,
     "docker.yml": 30,
     "sign_release.yml": 30,
+    "validate-provenance.yml": 15,
+    "check-cross-refs.yml": 10,
 }
 
 RELEASE_PIPELINE_DISPATCHES = (
@@ -165,12 +167,12 @@ def test_cross_repo_sync_push_retry_loop_and_staged_guard():
     steps = _job_steps("cross_repo_sync.yml", "cross-repo-sync")
     non_delta_run = _step_by_name(
         steps,
-        "Commit & Push Canonical Vulnerability Updates Directly to Main",
+        "Commit & Open PR for Canonical Vulnerability Updates",
     )["run"]
 
     assert "for i in 1 2 3 4 5" in non_delta_run
-    assert "git push origin main" in non_delta_run
     assert "git diff --staged --quiet" in non_delta_run
+    assert "gh pr create --base main" in non_delta_run
 
 
 # ---------------------------------------------------------------------------

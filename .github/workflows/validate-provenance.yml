@@ -1,0 +1,166 @@
+---
+name: Validate Provenance
+
+"on":
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-provenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Validate advisory provenance URLs
+        run: |
+          python -m mcp_vulnerabilities.provenance --mode provenance data/vulnerabilities
+
+      - name: Reject @mentions and overlapping aliases/related
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          from mcp_vulnerabilities.provenance import (
+              find_at_mentions,
+              validate_osv_aliases_related,
+          )
+
+          event = os.environ.get("EVENT_NAME", "")
+          errors = []
+          changes = []
+
+          range_spec = None
+          if event == "pull_request":
+              base = os.environ.get("BASE_SHA", "").strip()
+              head = os.environ.get("HEAD_SHA", "").strip()
+              if base and head:
+                  range_spec = f"{base}..{head}"
+          elif event == "push":
+              before = os.environ.get("BEFORE_SHA", "").strip()
+              sha = os.environ.get("SHA", "").strip()
+              if before and before != "0" * 40 and sha:
+                  range_spec = f"{before}..{sha}"
+              elif sha:
+                  range_spec = "HEAD~1..HEAD"
+          else:
+              verify = subprocess.run(
+                  ["git", "rev-parse", "--verify", "HEAD~1"],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+              )
+              if verify.returncode == 0:
+                  range_spec = "HEAD~1..HEAD"
+
+          if range_spec:
+              result = subprocess.run(
+                  ["git", "log", "--format=%B%x00", range_spec],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+              )
+              for commit_msg in result.stdout.split("\x00"):
+                  commit_msg = commit_msg.strip()
+                  if not commit_msg:
+                      continue
+                  for mention in find_at_mentions(commit_msg):
+                      subject = commit_msg.splitlines()[0]
+                      errors.append(
+                          f"commit message contains @mention '@{mention}': {subject}"
+                      )
+              diff_res = subprocess.run(
+                  ["git", "diff", "--name-only", range_spec, "--", "data/vulnerabilities"],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+              )
+              for name in diff_res.stdout.splitlines():
+                  name = name.strip()
+                  if not name or not name.endswith(".json"):
+                      continue
+                  changes.append(Path(name))
+          else:
+              changes = []
+
+          for path in changes:
+              if not path.exists():
+                  continue
+              if path.name in ("index.json", "sync_state.json"):
+                  continue
+              try:
+                  data = json.loads(path.read_text(encoding="utf-8"))
+              except Exception as exc:
+                  errors.append(f"{path}: failed to parse JSON: {exc}")
+                  continue
+              if not isinstance(data, dict):
+                  continue
+              adv_id = data.get("id", "<unknown>")
+              for field_name in ("summary", "details"):
+                  for mention in find_at_mentions(str(data.get(field_name) or "")):
+                      errors.append(
+                          f"{path}: advisory '{adv_id}' has @mention '@{mention}' in {field_name}"
+                      )
+              for credit in data.get("credits") or []:
+                  for mention in find_at_mentions(str(credit.get("name", ""))):
+                      errors.append(
+                          f"{path}: advisory '{adv_id}' has @mention '@{mention}' in credits.name"
+                      )
+                  for contact in credit.get("contact") or []:
+                      for mention in find_at_mentions(str(contact)):
+                          errors.append(
+                              f"{path}: advisory '{adv_id}' has @mention '@{mention}' in credits.contact"
+                          )
+              for alias in data.get("aliases") or []:
+                  for mention in find_at_mentions(str(alias)):
+                      errors.append(
+                          f"{path}: advisory '{adv_id}' has @mention '@{mention}' in aliases"
+                      )
+              for rel in data.get("related") or []:
+                  for mention in find_at_mentions(str(rel)):
+                      errors.append(
+                          f"{path}: advisory '{adv_id}' has @mention '@{mention}' in related"
+                      )
+              for err in validate_osv_aliases_related(data):
+                  errors.append(f"{path}: {err}")
+
+          if errors:
+              print(f"Found {len(errors)} provenance issue(s):", file=sys.stderr)
+              for err in errors:
+                  print(f"  - {err}", file=sys.stderr)
+              sys.exit(1)
+
+          print("Provenance checks passed.")
+          PY

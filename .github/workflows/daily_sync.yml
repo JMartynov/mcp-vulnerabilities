@@ -20,6 +20,7 @@ on:
 permissions:
   contents: write
   actions: write
+  pull-requests: write
 
 concurrency:
   group: mcp-vuln-data-sync
@@ -100,7 +101,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO_DISPATCH_PAT: ${{ secrets.REPO_DISPATCH_PAT }}
+          GH_TOKEN: ${{ secrets.REPO_DISPATCH_PAT || github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -114,56 +115,146 @@ jobs:
           git add data/mcp_servers.json data/ vulnerabilities.json.gz
           git add -f dist/osv/ 2>/dev/null || true
 
-          if ! git diff --staged --quiet || [ "${{ inputs.force_release }}" = "true" ]; then
-            if [ -n "$VULN_CHANGES" ] || [ "${{ inputs.force_release }}" = "true" ]; then
-              # Bump version
-              NEW_VERSION=$(python scripts/bump_version.py --dry-run)
-              python scripts/bump_version.py --apply
-              python -m mcp_vulnerabilities.site_builder
-              python -m mcp_vulnerabilities.updates_builder --version "${NEW_VERSION}"
-              git add pyproject.toml src/mcp_vulnerabilities/__init__.py docs/data/
-              git commit -m "chore(release): bump version to v${NEW_VERSION} and sync MCP security advisories"
-              git tag "v${NEW_VERSION}"
-              echo "release_created=true" >> "$GITHUB_OUTPUT"
-              echo "new_version=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
-            else
-              git add docs/data/
-              git commit -m "chore(osv): automated daily sync of MCP security advisories, feeds and web explorer data [skip ci]"
-              echo "release_created=false" >> "$GITHUB_OUTPUT"
-            fi
+          if git diff --staged --quiet && [ "${{ inputs.force_release }}" != "true" ]; then
+            echo "release_created=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
 
-            pushed=false
-            for i in 1 2 3 4 5; do
-              if git push origin main --tags; then
-                pushed=true
-                break
-              fi
-              echo "Push attempt $i failed. Retrying in $((i * 5))s..."
-              sleep $((i * 5))
-              git pull --rebase origin main || true
-            done
-            if [ "$pushed" = false ]; then
-              echo "Failed to push after multiple attempts"
-              exit 1
-            fi
+          IS_RELEASE="false"
+          NEW_VERSION=""
+          if [ -n "$VULN_CHANGES" ] || [ "${{ inputs.force_release }}" = "true" ]; then
+            IS_RELEASE="true"
+            NEW_VERSION=$(python scripts/bump_version.py --dry-run)
+            python scripts/bump_version.py --apply
+            python -m mcp_vulnerabilities.site_builder
+            python -m mcp_vulnerabilities.updates_builder --version "${NEW_VERSION}"
+            git add pyproject.toml src/mcp_vulnerabilities/__init__.py docs/data/
+            git commit -F - <<EOF
+          chore(release): bump version to v${NEW_VERSION} and sync MCP security advisories
 
-            if [ -n "$VULN_CHANGES" ] || [ "${{ inputs.force_release }}" = "true" ]; then
-              sha256sum vulnerabilities.json.gz > SHA256SUMS.txt
-              gh release create "v${NEW_VERSION}" vulnerabilities.json.gz SHA256SUMS.txt --title "v${NEW_VERSION}: Automated MCP Vulnerabilities & Advisories Release" --generate-notes
+          Package-PURL: pkg:pypi/mcp-vulnerabilities@${NEW_VERSION}
+          Upstream-Repo: https://github.com/JMartynov/mcp-fingerprints
+          EOF
+            echo "release_created=true" >> "$GITHUB_OUTPUT"
+            echo "new_version=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
+          else
+            git add docs/data/
+            git commit -F - <<EOF
+          chore(sync): automated sync of MCP security advisories [skip ci]
+
+          Upstream-Repo: https://github.com/JMartynov/mcp-fingerprints
+          EOF
+            echo "release_created=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          SYNC_BRANCH="automation/daily-sync"
+          git checkout -B "$SYNC_BRANCH"
+          pushed=false
+          for i in 1 2 3 4 5; do
+            if git push -f -u origin "$SYNC_BRANCH"; then
+              pushed=true
+              break
+            fi
+            echo "Push attempt $i failed. Retrying in $((i * 5))s..."
+            sleep $((i * 5))
+            git pull --rebase origin main || true
+          done
+          if [ "$pushed" = false ]; then
+            echo "Failed to push after multiple attempts"
+            exit 1
+          fi
+
+          if [ "$IS_RELEASE" = "true" ]; then
+            PR_TITLE="chore(release): automated MCP advisories sync and version bump"
+          else
+            PR_TITLE="chore(sync): automated MCP security advisories sync"
+          fi
+          PR_BODY_FILE=$(mktemp)
+          python - "$PR_BODY_FILE" "$IS_RELEASE" "${NEW_VERSION}" <<'PY'
+          import hashlib
+          import sys
+          from pathlib import Path
+
+          from mcp_vulnerabilities.provenance import summarize_osv_directory
+
+          out_path = Path(sys.argv[1])
+          is_release = sys.argv[2] == "true"
+          new_version = sys.argv[3] if len(sys.argv) > 3 else ""
+
+          def sha256_of(path: str) -> str:
+              p = Path(path)
+              if not p.exists():
+                  return "missing"
+              h = hashlib.sha256()
+              with p.open("rb") as fh:
+                  for chunk in iter(lambda: fh.read(4096), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          summary = summarize_osv_directory("data/vulnerabilities")
+          lines = [
+              "## Automated MCP Vulnerabilities Sync",
+              "",
+              f"- Release: **{'yes' if is_release else 'no'}**",
+          ]
+          if new_version:
+              lines.append(f"- Version: **v{new_version}**")
+          lines.extend(
+              [
+                  "",
+                  f"- Advisories: {summary['advisory_count']}",
+                  f"- Aliases: {summary['aliases_count']}",
+                  f"- Related: {summary['related_count']}",
+                  f"- Aliases/related overlaps: {summary['overlap_count']}",
+                  "",
+                  f"- `vulnerabilities.json.gz` sha256: `{sha256_of('vulnerabilities.json.gz')}`",
+                  f"- `dist/osv/all.zip` sha256: `{sha256_of('dist/osv/all.zip')}`",
+                  f"- `dist/osv/manifest.json` sha256: `{sha256_of('dist/osv/manifest.json')}`",
+                  "",
+                  "Source: https://github.com/JMartynov/mcp-fingerprints",
+                  "",
+                  "Generated automatically by the Daily MCP Vulnerability Ingestion & Sync workflow.",
+              ]
+          )
+          out_path.write_text("\n".join(lines), encoding="utf-8")
+          PY
+
+          PR_URL=$(gh pr list --head "$SYNC_BRANCH" --base main --state open --json url -q '.[0].url' 2>/dev/null || true)
+          if [ -n "$PR_URL" ]; then
+            gh pr edit "$PR_URL" --title "$PR_TITLE" --body-file "$PR_BODY_FILE"
+          else
+            PR_URL=$(gh pr create --base main --head "$SYNC_BRANCH" --title "$PR_TITLE" --body-file "$PR_BODY_FILE")
+          fi
+          rm -f "$PR_BODY_FILE"
+
+          gh pr checks "$PR_URL" --watch --interval 10 || true
+          gh pr merge --auto --squash "$PR_URL" || gh pr merge --squash "$PR_URL" || true
+
+          if [ "$IS_RELEASE" = "true" ]; then
+            PR_STATE=$(gh pr view "$PR_URL" --json state -q .state || true)
+            if [ "$PR_STATE" != "MERGED" ]; then
+              for i in 1 2 3 4 5 6; do
+                sleep 10
+                PR_STATE=$(gh pr view "$PR_URL" --json state -q .state || true)
+                if [ "$PR_STATE" = "MERGED" ]; then
+                  break
+                fi
+              done
+            fi
+            if [ "$PR_STATE" = "MERGED" ]; then
+              git fetch origin main
+              git tag -f "v${NEW_VERSION}" origin/main
+              git push origin "v${NEW_VERSION}" || true
+              sha256sum vulnerabilities.json.gz dist/osv/all.zip dist/osv/manifest.json > SHA256SUMS.txt
+              gh release create "v${NEW_VERSION}" vulnerabilities.json.gz dist/osv/all.zip dist/osv/manifest.json SHA256SUMS.txt --title "v${NEW_VERSION}: Automated MCP Vulnerabilities & Advisories Release" --generate-notes
               rm -f SHA256SUMS.txt
               gh workflow run release.yaml --ref "v${NEW_VERSION}"
               gh workflow run docker.yml --ref "v${NEW_VERSION}"
               gh workflow run sign_release.yml --ref "v${NEW_VERSION}"
-              if [ -n "${REPO_DISPATCH_PAT}" ]; then
-                for target in JMartynov/verityredteam-free JMartynov/verityredteam; do
-                  GH_TOKEN="${REPO_DISPATCH_PAT}" gh api "repos/${target}/dispatches" -f event_type=upstream_vulnerabilities_updated -f "client_payload[upstream_version]=${NEW_VERSION}" -f "client_payload[source]=mcp-vulnerabilities"
-                done
-              else
-                echo "::warning::REPO_DISPATCH_PAT not configured; skipping downstream repository_dispatch"
-              fi
+            else
+              echo "::warning::PR not merged (state=${PR_STATE}); skipping release"
             fi
-            gh workflow run daily_web_audit.yml || true
-            gh workflow run pages.yml || true
-          else
-            echo "release_created=false" >> "$GITHUB_OUTPUT"
           fi
+
+          gh workflow run daily_web_audit.yml || true
+          gh workflow run pages.yml || true

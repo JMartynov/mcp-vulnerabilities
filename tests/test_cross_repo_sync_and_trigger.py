@@ -1,10 +1,7 @@
-import os
 import json
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 from urllib.error import HTTPError
-import urllib.request
-import pytest
 
 from mcp_vulnerabilities.sync_manager import CrossRepoSyncManager
 
@@ -88,3 +85,15 @@ def test_workflow_dispatch_trigger():
 
     assert "repository_dispatch" in content
     assert "upstream_fingerprints_updated" in content
+
+
+def test_daily_sync_uses_automation_branch_pr_and_token_fallback():
+    workflow_path = Path(".github/workflows/daily_sync.yml")
+    content = workflow_path.read_text(encoding="utf-8")
+
+    assert 'SYNC_BRANCH="automation/daily-sync"' in content
+    assert 'git checkout -B "$SYNC_BRANCH"' in content
+    assert 'git push -f -u origin "$SYNC_BRANCH"' in content
+    assert "gh pr create --base main" in content
+    assert 'gh pr merge --auto --squash "$PR_URL"' in content
+    assert "REPO_DISPATCH_PAT || github.token" in content

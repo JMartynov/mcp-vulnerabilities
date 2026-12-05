@@ -23,18 +23,40 @@ jobs:
           pip install build .
       - name: Prepare assets and generate manifest
         run: |
-          if [ -f docs/data/vulnerabilities.json ]; then
-            gzip -k -f docs/data/vulnerabilities.json
-          elif [ -f vulnerabilities.json.gz ]; then
+          if [ -f vulnerabilities.json.gz ]; then
             cp -f vulnerabilities.json.gz docs/data/vulnerabilities.json.gz
+          elif [ -f docs/data/vulnerabilities.json ]; then
+            gzip -k -f docs/data/vulnerabilities.json
           fi
           python -m build --outdir dist
           python3 -c "import sys; sys.path.insert(0, 'src'); from mcp_vulnerabilities.attestation.manifest import generate_catalog_manifest; generate_catalog_manifest('docs/data')"
+      - name: Generate provenance report
+        run: |
+          mkdir -p dist
+          python -m mcp_vulnerabilities.provenance --mode all data/vulnerabilities > dist/provenance.txt || echo "provenance report unavailable" > dist/provenance.txt
       - uses: sigstore/gh-action-sigstore-python@v3.0.0
         with:
           inputs: >-
             dist/*.whl
             dist/*.tar.gz
+            dist/provenance.txt
             docs/data/vulnerabilities.json.gz
             docs/data/mcp_catalog_index.json
             docs/data/manifest.json
+      - name: Upload Sigstore bundles to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG_NAME="${{ github.event.release.tag_name }}"
+          if [ -z "$TAG_NAME" ]; then
+            TAG_NAME="v$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")"
+          fi
+          BUNDLES=()
+          for f in dist/*.sigstore.json docs/data/*.sigstore.json; do
+            if [ -f "$f" ]; then
+              BUNDLES+=("$f")
+            fi
+          done
+          if [ ${#BUNDLES[@]} -gt 0 ]; then
+            gh release upload "$TAG_NAME" "${BUNDLES[@]}" --clobber
+          fi
