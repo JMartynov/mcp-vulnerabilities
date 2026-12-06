@@ -6383,7 +6383,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "< 2.1.1"
+        "version": "< 2.0.0"
       },
       {
         "advisories": [
@@ -6474,7 +6474,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "< 2.0.0"
+        "version": "< 2.1.1"
       },
       {
         "advisories": [
@@ -38634,12 +38634,116 @@
     "repository_url": "https://emitter.sh",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `emitter-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 1 safe version(s).",
+    "security_summary": "Server `emitter-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 2 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
-    "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "toolset_canonical_hash": "sha256:38e89e0babd528f7873723e116c8c15bb41132cc165e7e3a74cdb7bfc096159b",
     "transport": "stdio",
     "versions": [
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:e94624cc59973544f643f6a8ca978083c33ec826e49c5a5581d94fdd21dfcc87",
+            "description": "Render several different briefs in one call: up to 16 jobs, each its own run with its own name and prompt. Any key generate takes (model, references, cutout, style, project, …) may sit beside jobs as a default under every job, or inside a job for that job alone. Use it instead of several generate calls; for variations of one brief use generate with count. Returns one line per job (its run handle and images, or its error while the others stand) and one sheet inline with every image labelled by its handle.",
+            "name": "batch",
+            "parameters": [],
+            "risk_score": 1.5,
+            "risk_tier": "low",
+            "security_comment": "Tool `batch` [LOW] processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:c2137f046d99b592e9a3d9f505c7dbbb9c89ee08213819e84c2cdb00bda7b524",
+            "description": "Any other route of the Emitter agent API, with auth added and image handles inside the body turned into what the API takes: /api/agent/check (judge an existing image), /api/agent/sheet, /api/agent/sequence, /api/agent/memory, /api/agent/styles and the rest; guide { topic:",
+            "name": "call",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `call` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:ae15b475c98c2278d3212a9812dbebd494e3710c87616f54d883ef07641524d9",
+            "description": "Where things stand, before rendering more or when picking work back up: the server and whether auth works, where renders go, the ledger totals with renders per kept image, the last few runs with their image handles and keeps, the standing taste from memory, and, on a local server, what the user kept in Emitter itself and which run they have open. Returns compact JSON.",
+            "name": "context",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `context` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:480849c47fddd2f8c9ffb9459414b9bedea5c772259fb2c99404d2c795e8a42c",
+            "description": "Record how the user reacted to a result. said is their words verbatim, which the server turns into memory for later runs (their taste, what to keep and avoid); kept is the images they kept, which the ledger counts, and unkept takes that mark off. Either part alone is fine. Call it every time the user reacts or picks. Returns the memory entries touched and the ledger totals, with renders per kept image.",
+            "name": "feedback",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `feedback` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:6ac56c0887fe08032bec56a35ba97f5d1604174afc2df59897825bb7413927c3",
+            "description": "Render one run of images from a finished prompt, or edit an existing image (edit), or continue an earlier run in a new direction (from). Waits for the images, writes them to disk, and returns the run handle, each image",
+            "name": "generate",
+            "parameters": [],
+            "risk_score": 1.5,
+            "risk_tier": "low",
+            "security_comment": "Tool `generate` [LOW] processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:03852d59589dd1f222a917898609876dc198a5ef5d0b77069ae7c8bea0124a71",
+            "description": "How to use Emitter: how to write a prompt, the models and options, and how handles and these tools work. Call it once before the first generate of a session. With topic, one section of the full reference instead (several separated by commas, a dotted name like endpoints.generate.body.edit reaches into one); the page lists the topics. Returns text.",
+            "name": "guide",
+            "parameters": [],
+            "risk_score": 1.5,
+            "risk_tier": "low",
+            "security_comment": "Tool `guide` [LOW] processes unstructured prompts susceptible to injection overrides."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:6f5a78b33182358f4b9d24bb95a979d56ab5fb5b8fd4f2990e0cb613a4235915",
+            "description": "Keep waiting on a run that generate or batch returned as",
+            "name": "job",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `job` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:93900027cc72f4b3d7a5800be54f8cdac6710e895e9029d96544793dc21fd8b0",
+            "description": "See images inline without downloading or reading files: run images by handle, whole runs, files on disk, or urls. Up to 4 come back as separate images, more (or sheet: true) as one labelled sheet. Use it to compare earlier results or to look closer at one image of a sheet. Returns each image",
+            "name": "look",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `look` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:db9a719010be8a851da59f50bd32ad18b166ed36217260a0b06bcb5cf94677a3",
+            "description": "Put results in front of the user: opens a run in Emitter",
+            "name": "show",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `show` operates with safe parameters and poses minimal static capability risk."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:38e89e0babd528f7873723e116c8c15bb41132cc165e7e3a74cdb7bfc096159b",
+        "version": "1.0.0"
+      },
       {
         "advisories": [],
         "connections": [],
