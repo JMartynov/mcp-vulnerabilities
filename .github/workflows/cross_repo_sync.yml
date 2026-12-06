@@ -177,7 +177,18 @@ jobs:
           fi
           rm -f "$PR_BODY_FILE"
 
-          gh pr checks "$PR_URL" --watch --interval 10 || true
+          CHECKS_COUNT=0
+          for _ in $(seq 1 6); do
+            CHECKS_COUNT=$(gh pr view "$PR_URL" --json statusCheckRollup --jq '.statusCheckRollup | length' 2>/dev/null || echo 0)
+            if [ "${CHECKS_COUNT:-0}" -gt 0 ]; then
+              sleep 5
+              break
+            fi
+            sleep 5
+          done
+          if [ "${CHECKS_COUNT:-0}" -gt 0 ]; then
+            gh pr checks "$PR_URL" --watch --interval 10
+          fi
           gh pr merge --auto --squash "$PR_URL" || gh pr merge --squash "$PR_URL" || true
 
           PR_STATE=$(gh pr view "$PR_URL" --json state -q .state || true)
@@ -297,5 +308,16 @@ jobs:
           fi
           rm -f "$PR_BODY_FILE"
 
-          gh pr checks "$PR_URL" --watch --interval 10 || true
+          CHECKS_COUNT=0
+          for _ in $(seq 1 6); do
+            CHECKS_COUNT=$(gh pr view "$PR_URL" --json statusCheckRollup --jq '.statusCheckRollup | length' 2>/dev/null || echo 0)
+            if [ "${CHECKS_COUNT:-0}" -gt 0 ]; then
+              sleep 5
+              break
+            fi
+            sleep 5
+          done
+          if [ "${CHECKS_COUNT:-0}" -gt 0 ]; then
+            gh pr checks "$PR_URL" --watch --interval 10
+          fi
           gh pr merge --auto --squash "$PR_URL" || gh pr merge --squash "$PR_URL" || true
