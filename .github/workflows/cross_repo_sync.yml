@@ -54,6 +54,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python -c "import os; from mcp_vulnerabilities.sync_manager import CrossRepoSyncManager; CrossRepoSyncManager().fetch_latest_passports(github_token=os.environ.get('GITHUB_TOKEN'))"
+          GH_TOKEN="${GITHUB_TOKEN}" gh release download -R JMartynov/mcp-fingerprints -p "RELEASE_DELTA.md" -O /tmp/fingerprints_release_delta.md --clobber 2>/dev/null || rm -f /tmp/fingerprints_release_delta.md
 
       - name: Run Cross-Repo Correlation
         env:
@@ -104,12 +105,25 @@ jobs:
             git add data/vulnerabilities/
           fi
 
-          git commit -F - <<EOF
-          chore(release): bump version to v${NEW_VERSION} and sync MCP security advisories
+          COMMIT_MSG_FILE=$(mktemp)
+          PR_BODY_FILE=$(mktemp)
+          python scripts/format_sync_delta.py \
+            --repo-root "." \
+            --data-dir "data/vulnerabilities" \
+            --version "${NEW_VERSION}" \
+            --release \
+            --fingerprints-delta /tmp/fingerprints_release_delta.md \
+            --release-delta-out RELEASE_DELTA.md \
+            --updates-md-out "docs/data/updates/v${NEW_VERSION}.md" \
+            --pr-body-out "$PR_BODY_FILE" \
+            --commit-msg-out "$COMMIT_MSG_FILE" \
+            --commit-subject "chore(release): bump version to v${NEW_VERSION} and sync MCP security advisories" \
+            --trailer "Package-PURL: pkg:pypi/mcp-vulnerabilities@${NEW_VERSION}" \
+            --trailer "Upstream-Repo: https://github.com/JMartynov/mcp-fingerprints"
 
-          Package-PURL: pkg:pypi/mcp-vulnerabilities@${NEW_VERSION}
-          Upstream-Repo: https://github.com/JMartynov/mcp-fingerprints
-          EOF
+          git add "docs/data/updates/v${NEW_VERSION}.md"
+          git commit -F "$COMMIT_MSG_FILE"
+          rm -f "$COMMIT_MSG_FILE"
 
           SYNC_BRANCH="automation/cross-repo-sync"
           git checkout -B "$SYNC_BRANCH"
@@ -129,45 +143,6 @@ jobs:
           fi
 
           PR_TITLE="chore(release): cross-repo sync release v${NEW_VERSION}"
-          PR_BODY_FILE=$(mktemp)
-          python - "$PR_BODY_FILE" "v${NEW_VERSION}" <<'PY'
-          import hashlib
-          import sys
-          from pathlib import Path
-
-          from mcp_vulnerabilities.provenance import summarize_osv_directory
-
-          out_path = Path(sys.argv[1])
-          version = sys.argv[2]
-
-          def sha256_of(path: str) -> str:
-              p = Path(path)
-              if not p.exists():
-                  return "missing"
-              h = hashlib.sha256()
-              with p.open("rb") as fh:
-                  for chunk in iter(lambda: fh.read(4096), b""):
-                      h.update(chunk)
-              return h.hexdigest()
-
-          summary = summarize_osv_directory("data/vulnerabilities")
-          lines = [
-              "## Automated Cross-Repo Sync Release",
-              "",
-              f"- Version: **{version}**",
-              f"- Advisories: {summary['advisory_count']}",
-              f"- Aliases: {summary['aliases_count']}",
-              f"- Related: {summary['related_count']}",
-              f"- Aliases/related overlaps: {summary['overlap_count']}",
-              "",
-              f"- `vulnerabilities.json.gz` sha256: `{sha256_of('vulnerabilities.json.gz')}`",
-              f"- `dist/osv/all.zip` sha256: `{sha256_of('dist/osv/all.zip')}`",
-              f"- `dist/osv/manifest.json` sha256: `{sha256_of('dist/osv/manifest.json')}`",
-              "",
-              "Source: https://github.com/JMartynov/mcp-fingerprints",
-          ]
-          out_path.write_text("\n".join(lines), encoding="utf-8")
-          PY
 
           PR_URL=$(gh pr list --head "$SYNC_BRANCH" --base main --state open --json url -q '.[0].url' 2>/dev/null || true)
           if [ -n "$PR_URL" ]; then
@@ -207,8 +182,8 @@ jobs:
             git tag -f "v${NEW_VERSION}" origin/main
             git push origin "v${NEW_VERSION}" || true
             sha256sum vulnerabilities.json.gz dist/osv/all.zip dist/osv/manifest.json > SHA256SUMS.txt
-            gh release create "v${NEW_VERSION}" vulnerabilities.json.gz dist/osv/all.zip dist/osv/manifest.json SHA256SUMS.txt --title "v${NEW_VERSION}: Automated MCP Vulnerabilities & Advisories Release" --generate-notes
-            rm -f SHA256SUMS.txt
+            gh release create "v${NEW_VERSION}" vulnerabilities.json.gz dist/osv/all.zip dist/osv/manifest.json SHA256SUMS.txt RELEASE_DELTA.md --title "v${NEW_VERSION}: Automated MCP Vulnerabilities & Advisories Release" --generate-notes
+            rm -f SHA256SUMS.txt RELEASE_DELTA.md
             gh workflow run release.yaml --ref "v${NEW_VERSION}"
             gh workflow run docker.yml --ref "v${NEW_VERSION}"
             gh workflow run sign_release.yml --ref "v${NEW_VERSION}"
@@ -238,11 +213,19 @@ jobs:
             exit 0
           fi
 
-          git commit -F - <<EOF
-          chore(sync): automated sync of MCP security advisories [skip ci]
+          COMMIT_MSG_FILE=$(mktemp)
+          PR_BODY_FILE=$(mktemp)
+          python scripts/format_sync_delta.py \
+            --repo-root "." \
+            --data-dir "data/vulnerabilities" \
+            --fingerprints-delta /tmp/fingerprints_release_delta.md \
+            --pr-body-out "$PR_BODY_FILE" \
+            --commit-msg-out "$COMMIT_MSG_FILE" \
+            --commit-subject "chore(sync): automated sync of MCP security advisories [skip ci]" \
+            --trailer "Upstream-Repo: https://github.com/JMartynov/mcp-fingerprints"
 
-          Upstream-Repo: https://github.com/JMartynov/mcp-fingerprints
-          EOF
+          git commit -F "$COMMIT_MSG_FILE"
+          rm -f "$COMMIT_MSG_FILE"
 
           SYNC_BRANCH="automation/cross-repo-sync"
           git checkout -B "$SYNC_BRANCH"
@@ -262,43 +245,6 @@ jobs:
           fi
 
           PR_TITLE="chore(sync): automated cross-repo sync"
-          PR_BODY_FILE=$(mktemp)
-          python - "$PR_BODY_FILE" <<'PY'
-          import hashlib
-          import sys
-          from pathlib import Path
-
-          from mcp_vulnerabilities.provenance import summarize_osv_directory
-
-          out_path = Path(sys.argv[1])
-
-          def sha256_of(path: str) -> str:
-              p = Path(path)
-              if not p.exists():
-                  return "missing"
-              h = hashlib.sha256()
-              with p.open("rb") as fh:
-                  for chunk in iter(lambda: fh.read(4096), b""):
-                      h.update(chunk)
-              return h.hexdigest()
-
-          summary = summarize_osv_directory("data/vulnerabilities")
-          lines = [
-              "## Automated Cross-Repo Sync",
-              "",
-              f"- Advisories: {summary['advisory_count']}",
-              f"- Aliases: {summary['aliases_count']}",
-              f"- Related: {summary['related_count']}",
-              f"- Aliases/related overlaps: {summary['overlap_count']}",
-              "",
-              f"- `vulnerabilities.json.gz` sha256: `{sha256_of('vulnerabilities.json.gz')}`",
-              f"- `dist/osv/all.zip` sha256: `{sha256_of('dist/osv/all.zip')}`",
-              f"- `dist/osv/manifest.json` sha256: `{sha256_of('dist/osv/manifest.json')}`",
-              "",
-              "Source: https://github.com/JMartynov/mcp-fingerprints",
-          ]
-          out_path.write_text("\n".join(lines), encoding="utf-8")
-          PY
 
           PR_URL=$(gh pr list --head "$SYNC_BRANCH" --base main --state open --json url -q '.[0].url' 2>/dev/null || true)
           if [ -n "$PR_URL" ]; then

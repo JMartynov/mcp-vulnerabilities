@@ -61,10 +61,15 @@ jobs:
             python -m mcp_vulnerabilities.cli export-osv --data-dir data/vulnerabilities --output-dir dist/osv
           fi
           sha256sum vulnerabilities.json.gz dist/osv/all.zip dist/osv/manifest.json > SHA256SUMS.txt
+          ASSETS="vulnerabilities.json.gz dist/osv/all.zip dist/osv/manifest.json SHA256SUMS.txt"
+          if [ -f "docs/data/updates/v${UPSTREAM_VERSION}.md" ]; then
+            cp -f "docs/data/updates/v${UPSTREAM_VERSION}.md" RELEASE_DELTA.md
+            ASSETS="$ASSETS RELEASE_DELTA.md"
+          fi
           if gh release view "v${UPSTREAM_VERSION}" >/dev/null 2>&1; then
-            gh release upload "v${UPSTREAM_VERSION}" vulnerabilities.json.gz dist/osv/all.zip dist/osv/manifest.json SHA256SUMS.txt --clobber
+            gh release upload "v${UPSTREAM_VERSION}" $ASSETS --clobber
           else
-            gh release create "v${UPSTREAM_VERSION}" vulnerabilities.json.gz dist/osv/all.zip dist/osv/manifest.json SHA256SUMS.txt --title "v${UPSTREAM_VERSION}: Automated MCP Vulnerabilities & Advisories Release" --generate-notes
+            gh release create "v${UPSTREAM_VERSION}" $ASSETS --title "v${UPSTREAM_VERSION}: Automated MCP Vulnerabilities & Advisories Release" --generate-notes
           fi
 
       - name: Dispatch downstream repository updates (post-PyPI)
