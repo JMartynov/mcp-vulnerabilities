@@ -5,10 +5,32 @@
   <id>https://github.com/JMartynov/mcp-vulnerabilities/feed.atom</id>
   <link rel="self" href="https://github.com/JMartynov/mcp-vulnerabilities/raw/main/data/feed.atom" />
   <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities" />
-  <updated>2026-12-06T01:18:28.053Z</updated>
+  <updated>2026-12-07T05:19:01.360Z</updated>
   <author>
     <name>MCP Security Community</name>
   </author>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-129345</id>
+    <title>[HIGH] CVE-2026-129345: Allocation of Resources Without Limits or Throttling vulnerability in BeamMCP.Schema in ScriptKittyOS beam_mcp allows an</title>
+    <link rel="alternate" href="https://github.com/ScriptKittyOS/beam_mcp/commit/289dbdbad641943b29a3b8d1eb36506cc8cec10a" />
+    <updated>2026-12-07T05:19:01.360Z</updated>
+    <published>2026-12-07T05:19:01.360Z</published>
+    <summary>Allocation of Resources Without Limits or Throttling vulnerability in BeamMCP.Schema in ScriptKittyOS beam_mcp allows an</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-129345&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; beam_mcp, scriptkittyos/beam_mcp&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Allocation of Resources Without Limits or Throttling vulnerability in BeamMCP.Schema in ScriptKittyOS beam_mcp allows an MCP client to exhaust server memory via a tools/call request whose arguments fail validation below a long key that the client chose.
+
+When arguments contain unknown properties or lack required properties, BeamMCP.Schema.validate/2 returns a refusal that names each of them. names/2 in lib/beam_mcp/schema.ex writes the path to the enclosing object again for every name. Below a schema-valued additionalProperties, a path segment is a key from the request, so the size of the refusal is the product of the key length and the number of names. Version 1.0.1 limits each segment to 32 graphemes and each list to 64 names. A letter followed by many combining marks is one grapheme, so such a key still appears in full for every listed name.
+
+This issue affects beam_mcp: from 0.10.1 before 1.0.2.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://cna.erlef.org/cves/CVE-2026-129345.html"&gt;https://cna.erlef.org/cves/CVE-2026-129345.html&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/ScriptKittyOS/beam_mcp/commit/289dbdbad641943b29a3b8d1eb36506cc8cec10a"&gt;https://github.com/ScriptKittyOS/beam_mcp/commit/289dbdbad641943b29a3b8d1eb36506cc8cec10a&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/ScriptKittyOS/beam_mcp/commit/7aa300ae1456c1fe52a32cd4f50779996a1b0c58"&gt;https://github.com/ScriptKittyOS/beam_mcp/commit/7aa300ae1456c1fe52a32cd4f50779996a1b0c58&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/ScriptKittyOS/beam_mcp/security/advisories/GHSA-vxq8-2jq2-2rg3"&gt;https://github.com/ScriptKittyOS/beam_mcp/security/advisories/GHSA-vxq8-2jq2-2rg3&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>urn:mcp:vulnerability:CVE-2026-145654</id>
     <title>[CRITICAL] CVE-2026-145654: Obot from 0.21.1 before 0.28.2 contains an authorization bypass vulnerability that allows authenticated users to skip MC</title>
@@ -1753,74 +1775,6 @@ To remediate this issue, users should upgrade to version 1.5.1.
 &lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
 &lt;li&gt;&lt;a href="https://aws.amazon.com/security/security-bulletins/2026-176-aws"&gt;https://aws.amazon.com/security/security-bulletins/2026-176-aws&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://pypi.org/project/awslabs.aws-api-mcp-server/1.5.1"&gt;https://pypi.org/project/awslabs.aws-api-mcp-server/1.5.1&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-102943</id>
-    <title>[MEDIUM] CVE-2026-102943: Dagu MCP DAG specification read bypasses path containment and workspace isolation</title>
-    <link rel="alternate" href="https://github.com/advisories/GHSA-5m6c-38r8-5w76" />
-    <updated>2026-11-10T15:57:13Z</updated>
-    <published>2026-11-10T15:56:49Z</published>
-    <summary>Dagu MCP DAG specification read bypasses path containment and workspace isolation</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-102943&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 6.5)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; github.com/dagu-org/dagu/v2&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;## Summary
-
-The traversal fix for CVE-2026-33344 was implemented as HTTP middleware installed only in the chi handler chain, but the MCP service calls the same API method in process, so arbitrary YAML file read is reachable again through the MCP tool surface with a viewer-role key. Read-only, limited to .yaml/.yml targets. Confirmed at HEAD f6c039f (post v2.10.7).
-
-## The defect
-
-The fix for CVE-2026-33344 is a reflection-based HTTP middleware (internal/frontend/.../api.go, roughly lines 553-597) that inspects a request field named FileName and rejects anything that is not a plain name. It is installed in exactly one place: the chi strict-handler chain (api.go around line 419).
-
-The MCP service does not go through that chain. internal/service/mcp/server.go calls the API method directly as an in-process Go call:
-
-```go
-func (svc *Service) getDAGSpec(ctx context.Context, name string) (map[string]any, error) {   // line 307
-    resp, err := svc.api.GetDAGSpec(ctx, daguapi.GetDAGSpecRequestObject{
-        FileName: daguapi.DAGFileName(name),                                                 // line 309
-    })
-```
-
-No HTTP request is constructed, so no middleware executes, and the underlying resolver is still uncontained:
-
-```go
-func (store *Storage) locateDAG(nameOrPath string) (string, error) {                 // line 1041
-    if strings.Contains(nameOrPath, string(filepath.Separator)) {                    // line 1042
-        foundPath, err := findDAGFile(nameOrPath)
-        if err == nil {
-            return foundPath, nil                                                    // line 1045, no containment check
-        }
-    }
-```
-
-An absolute path contains a separator, so it takes the first branch and is returned as-is, with no check that it falls under store.baseDir or any entry in store.searchPaths.
-
-## Verification
-
-Verified end to end using the project's own conformance/mcptest harness against a real running HTTP server, not by source reading:
-
-```
-dagu_read {"target":"dag_spec","name":"/abs/outside/secret.yaml"}
--&gt; HTTP 200, full file contents returned in data.spec
-```
-
-This also succeeded with a viewer-role API key on an auth-enabled server (auth.mode: builtin), so it is not admin-only. Control test that makes this a residual: the equivalent REST request is correctly blocked (400, "name must only contain alphanumeric characters..."). The HTTP lane is fixed; the MCP lane is not.
-
-Bounded impact: read only (dagu_change and dagu_execute are both blocked by spec-level name validation; I tested both); only .yaml/.yml targets. Secondary: GetDAGSpec skips the requireWorkspaceVisible check its sibling handlers run, so this also crosses workspace isolation.
-
-## Suggested fix
-
-Move the containment check out of HTTP middleware and into locateDAG itself, rejecting any resolved path that does not fall under baseDir or a configured search path. A middleware that runs on only one of two transports into the same API cannot hold the boundary; the resolver is the correct chokepoint since both transports converge there. Separately, add requireWorkspaceVisible to GetDAGSpec to match its siblings.
-
-## Tooling
-
-AI assistance was used while investigating. The traversal was reproduced against a real running server through the project's own MCP conformance harness, including with a viewer-role API key, and the REST control test confirms the HTTP lane is blocked. Confirmed in the uncontained locateDAG branch and the direct in-process GetDAGSpec call at HEAD.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/advisories/GHSA-5m6c-38r8-5w76"&gt;https://github.com/advisories/GHSA-5m6c-38r8-5w76&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/dagucloud/dagu/commit/c15c5406bb7b9551f94ab276705f9fd1cebbf2d2"&gt;https://github.com/dagucloud/dagu/commit/c15c5406bb7b9551f94ab276705f9fd1cebbf2d2&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/dagucloud/dagu/pull/2424"&gt;https://github.com/dagucloud/dagu/pull/2424&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/dagucloud/dagu/releases/tag/v2.11.0"&gt;https://github.com/dagucloud/dagu/releases/tag/v2.11.0&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;&lt;/p&gt;</content>
   </entry>
 </feed>

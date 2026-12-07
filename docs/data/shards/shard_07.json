@@ -247,19 +247,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "0.3.7",
+    "latest_version": "0.3.8",
     "license": "MIT",
     "malicious_advisory_id": null,
     "package_name": "@agentmetal/mcp",
     "prompts_count": 0,
     "purl": "pkg:npm/@agentmetal%2Fmcp",
     "quarantine_tier": null,
-    "recommended_safe_version": "0.3.7",
+    "recommended_safe_version": "0.3.8",
     "repo_http_status": 200,
     "repository_url": "https://github.com/agentmetal/mcp",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `@agentmetal/mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 13 safe version(s).",
+    "security_summary": "Server `@agentmetal/mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 14 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:8de5f16154c78d9196e2ba28ef1622e33ab53bbbbe145a3547a67e3a669c0e47",
@@ -1405,6 +1405,505 @@
         ],
         "toolset_canonical_hash": "sha256:8de5f16154c78d9196e2ba28ef1622e33ab53bbbbe145a3547a67e3a669c0e47",
         "version": "0.3.7"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-07T05:38:22.944Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1c984b7d4f886112b896a374959641182b48b1a65298c4e49a2ed517a1a34fcd",
+            "description": "Begin claiming an AgentMetal account by email. Sends a one-time 6-digit code to the address; redeem ",
+            "name": "claim_account",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Email address that should receive the one-time 6-digit claim code.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "email",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `claim_account` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:54bf48800ed37bab218c97325596b0e77262d5c05ddd841c3e9e1522638c3697",
+            "description": "Permanently destroy a server RIGHT NOW, before its lease expires. IRREVERSIBLE — the VM and all its ",
+            "name": "destroy_server",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `destroy_server` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:f5713e250f0b04ebfe97819305be00d9d3110ccda25ddab05208af78faca7c78",
+            "description": "Run a single shell command as ROOT on a server over SSH and get back its exit code, stdout, and ",
+            "name": "exec_command",
+            "parameters": [
+              {
+                "default": null,
+                "description": "The shell command to run as root (non-empty, ≤4096 chars). Runs non-interactively; chain steps with && or ;.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "command",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Max seconds to wait before the command is killed (1–120, default 60). On overrun, timed_out is true.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "timeout_seconds",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              }
+            ],
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `exec_command` [HIGH] executes arbitrary host system commands or shell scripts."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:7482e47aa75f564519968f3d9abbb28e0a5aaf2f684755a0d0f390d17817d988",
+            "description": "Extend an existing server\\",
+            "name": "extend_server",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Whole days to add to the current lease (1–30).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "days",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `extend_server` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:9f113719ee1c5313f19027b48c0c8d8ebb705103488bf3500f5e6574e2bfd949",
+            "description": "List available server plans (size + price), the regions servers can run in, and add-on pricing for ",
+            "name": "get_catalog",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_catalog` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1729f4255503c108409e068cad04572bc26d6d8dc719698878e6b99e22d48909",
+            "description": "List a server",
+            "name": "get_firewall",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_firewall` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:f9f5735cd560f9564c7fc113efa165a38af49a345b88557e455870e757ddc32a",
+            "description": "Look up one server",
+            "name": "get_server",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_server` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:01ed6d1132393854f52a5795f55b83a2bf3c951ebac85b1c55b83cc0f6008cb8",
+            "description": "List every server (the fleet) for a payer wallet, or for the whole account when an account API key ",
+            "name": "list_servers",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Whole days to add to the current lease (1–30).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "wallet",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `list_servers` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:b7e05f88f75e620980f1e8f6892b352f26fc387b122c814a994d213260d59383",
+            "description": "Open or close a single port on a server",
+            "name": "manage_firewall",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": [
+                  "open",
+                  "close"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "action",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Optional human label for the rule.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "description",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Required (true) to remove the last SSH (22) rule; guards against locking yourself out.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "force",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "port",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Rule protocol. Most web/app ports are tcp.",
+                "enum": [
+                  "tcp",
+                  "udp",
+                  "icmp",
+                  "esp",
+                  "gre"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "protocol",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": "string",
+                "name": "source_ips",
+                "nested_properties": null,
+                "required": false,
+                "type": "array"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `manage_firewall` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:c6ef0cd32424eadb70e7a36b1041d8d24ce57c9c63a953ab19757d574a0a6d1f",
+            "description": "Provision a brand-new Linux VPS and pay for it in a single call. SPENDS REAL USDC — ",
+            "name": "provision_server",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Lease length in whole days (1–30). The server auto-destroys at expiry unless extended; you pay up front for the whole lease.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "days",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "location",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Generate a server-side SSH keypair, authorize it on the box, and return the private key ONCE; enables exec_command. Stored only encrypted server-side.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "managed_key",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "os",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": [
+                  "nano",
+                  "small",
+                  "medium"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "plan",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "ssh_key",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Optional attribution tag (e.g. the calling skill name). Analytics only; does not affect provisioning.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "via",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `provision_server` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:f4fdcbfda9ade9e3a41a7a9106367d0c5135a5071d84a09861925cecaa95f2bc",
+            "description": "Soft-reboot a server (graceful ACPI restart) without destroying it or losing data. Use to recover a ",
+            "name": "reboot_server",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `reboot_server` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1748fad5274d36b31977391563c2824614e6ddec70fc69e485d8acc02e3fbedd",
+            "description": "Hypervisor-level diagnostics for a server WITHOUT logging into it: current status, recent provider ",
+            "name": "server_logs",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `server_logs` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:d6af5a4eb8e7eb5fff7e48d214daa056bb9130dc387d12a527d531272b79adaf",
+            "description": "Complete an account claim using the 6-digit code emailed by claim_account. Returns a long-lived ",
+            "name": "verify_claim",
+            "parameters": [
+              {
+                "default": null,
+                "description": "The 6-digit code from the claim email.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "code",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The same email address you passed to claim_account.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "email",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Optional wallet address (0x…) to link to the account, attaching its existing servers. Requires wallet_signature.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "wallet",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "wallet_signature",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `verify_claim` operates with safe parameters and poses minimal static capability risk."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:8de5f16154c78d9196e2ba28ef1622e33ab53bbbbe145a3547a67e3a669c0e47",
+        "version": "0.3.8"
       }
     ]
   },
@@ -65416,19 +65915,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "0.3.0",
+    "latest_version": "0.3.1",
     "license": null,
     "malicious_advisory_id": null,
     "package_name": "naja-scope",
     "prompts_count": 0,
     "purl": "pkg:pypi/naja-scope",
     "quarantine_tier": null,
-    "recommended_safe_version": "0.3.0",
+    "recommended_safe_version": "0.3.1",
     "repo_http_status": 200,
     "repository_url": "https://github.com/keplertech/naja-scope",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `naja-scope` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 29 safe version(s).",
+    "security_summary": "Server `naja-scope` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 30 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -65810,6 +66309,19 @@
         "tools": [],
         "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "version": "0.3.0"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-06T14:39:01.251960Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "version": "0.3.1"
       }
     ]
   },
