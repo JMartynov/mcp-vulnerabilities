@@ -6,6 +6,19 @@
   "description": "Real-time feed of OSV-compliant security advisories, CVEs, and vulnerabilities across MCP servers.",
   "items": [
     {
+      "id": "urn:mcp:vulnerability:CVE-2026-145884",
+      "url": "https://github.com/samanhappy/mcphub",
+      "title": "[MEDIUM] CVE-2026-145884: A vulnerability was detected in samanhappy MCPHub up to 1.0.45. Impacted is the function createTransportFromConfig of th",
+      "summary": "A vulnerability was detected in samanhappy MCPHub up to 1.0.45. Impacted is the function createTransportFromConfig of th",
+      "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-145884</p>\n<p><strong>Severity:</strong> MEDIUM (CVSS 4.3)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>A vulnerability was detected in samanhappy MCPHub up to 1.0.45. Impacted is the function createTransportFromConfig of the file src/services/mcpService.ts of the component MCP Server Configuration Expansion. The manipulation results in information disclosure. The attack can be executed remotely. Upgrading to version 1.0.46 is recommended to address this issue. The patch is identified as a5c224f90c8985b86b7f880a49268f86e998edbd. It is advisable to upgrade the affected component.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/samanhappy/mcphub\">https://github.com/samanhappy/mcphub</a></li>\n<li><a href=\"https://github.com/samanhappy/mcphub/commit/a5c224f90c8985b86b7f880a49268f86e998edbd\">https://github.com/samanhappy/mcphub/commit/a5c224f90c8985b86b7f880a49268f86e998edbd</a></li>\n<li><a href=\"https://github.com/samanhappy/mcphub/pull/1270\">https://github.com/samanhappy/mcphub/pull/1270</a></li>\n<li><a href=\"https://github.com/samanhappy/mcphub/releases/tag/v1.0.46\">https://github.com/samanhappy/mcphub/releases/tag/v1.0.46</a></li>\n</ul></p>",
+      "date_published": "2026-12-07T11:17:34.307Z",
+      "date_modified": "2026-12-07T11:17:34.533Z",
+      "tags": [
+        "MEDIUM",
+        "unknown"
+      ]
+    },
+    {
       "id": "urn:mcp:vulnerability:CVE-2026-142788",
       "url": "https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-mgmv-r532-pg36",
       "title": "[MEDIUM] CVE-2026-142788: Pydantic AI's MCP capability can disclose credentials in an MCP server URL's last path segment to authenticated users of",
@@ -1290,19 +1303,6 @@
       "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-125321</p>\n<p><strong>Severity:</strong> MEDIUM (CVSS 6.5)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible clients. Prior to 1.1.0, deployments exposing the nondefault HTTP transport with authentication enabled used the leftmost caller-supplied X-Forwarded-For value as the client address for login rate limiting. ExtractIPAddress in internal/auth/middleware.go supplied that value to IsAllowed and RecordFailedAttempt in internal/auth/rate_limiter.go, allowing an unauthenticated caller to rotate addresses to evade throttling or assert another user's address to consume that user's limiter bucket. The published nginx configuration appended rather than replaced X-Forwarded-For, making the issue reachable without an operator misconfiguration. Username-keyed account lockout did not use the client address, but shipped defaults disabled that separate control through MaxFailedAttemptsBeforeLockout: 0. This issue is fixed in version 1.1.0.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/pgEdge/pgedge-postgres-mcp/commit/6a19e46a240b9f4661a4a253811948dd75c4077e\">https://github.com/pgEdge/pgedge-postgres-mcp/commit/6a19e46a240b9f4661a4a253811948dd75c4077e</a></li>\n<li><a href=\"https://github.com/pgEdge/pgedge-postgres-mcp/issues/204\">https://github.com/pgEdge/pgedge-postgres-mcp/issues/204</a></li>\n<li><a href=\"https://github.com/pgEdge/pgedge-postgres-mcp/pull/205\">https://github.com/pgEdge/pgedge-postgres-mcp/pull/205</a></li>\n<li><a href=\"https://github.com/pgEdge/pgedge-postgres-mcp/security/advisories/GHSA-v347-v3w7-7fq9\">https://github.com/pgEdge/pgedge-postgres-mcp/security/advisories/GHSA-v347-v3w7-7fq9</a></li>\n</ul></p>",
       "date_published": "2026-11-10T18:17:33.380Z",
       "date_modified": "2026-11-12T22:18:51.470Z",
-      "tags": [
-        "MEDIUM",
-        "unknown"
-      ]
-    },
-    {
-      "id": "urn:mcp:vulnerability:CVE-2026-125320",
-      "url": "https://github.com/pgEdge/pgedge-postgres-mcp/commit/5571bd492a803e8f8831599c88b4619c5041fd8e",
-      "title": "[MEDIUM] CVE-2026-125320: pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible cl",
-      "summary": "pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible cl",
-      "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-125320</p>\n<p><strong>Severity:</strong> MEDIUM (CVSS 5.3)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible clients. Prior to 1.1.0, the HTTP transport did not validate the Origin header on incoming requests. A user who visited an attacker-controlled page could be targeted through DNS rebinding, allowing the page to reach a locally running server and read schemas and query results from configured databases. The issue affected deployments with the HTTP transport enabled on a machine that also ran a browser, while the default stdio transport was not reachable through this path. This issue is fixed in version 1.1.0.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/pgEdge/pgedge-postgres-mcp/commit/5571bd492a803e8f8831599c88b4619c5041fd8e\">https://github.com/pgEdge/pgedge-postgres-mcp/commit/5571bd492a803e8f8831599c88b4619c5041fd8e</a></li>\n<li><a href=\"https://github.com/pgEdge/pgedge-postgres-mcp/issues/231\">https://github.com/pgEdge/pgedge-postgres-mcp/issues/231</a></li>\n<li><a href=\"https://github.com/pgEdge/pgedge-postgres-mcp/pull/232\">https://github.com/pgEdge/pgedge-postgres-mcp/pull/232</a></li>\n<li><a href=\"https://github.com/pgEdge/pgedge-postgres-mcp/releases/tag/v1.1.0\">https://github.com/pgEdge/pgedge-postgres-mcp/releases/tag/v1.1.0</a></li>\n</ul></p>",
-      "date_published": "2026-11-10T18:17:33.213Z",
-      "date_modified": "2026-11-13T16:17:44.500Z",
       "tags": [
         "MEDIUM",
         "unknown"
