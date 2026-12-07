@@ -41910,7 +41910,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "HIGH",
-    "description": "mcp-shell has a Secure Mode Allowlist Bypass via Git Shell Alias",
+    "description": "mcp-shell has a Secure Mode Allowlist Bypass via Default `/bin/bash` Executable",
     "display_name": "github.com/sonirico/mcp-shell",
     "dual_axis_security": null,
     "ecosystem": "Go",
@@ -70105,7 +70105,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "HIGH",
-    "description": "Privilege Escalation via Mass Assignment in Identity & Role-Based Access Control (mcp-auth-rbac)",
+    "description": "Credential & Password Hash Exposure in Identity & Role-Based Access Control (mcp-auth-rbac)",
     "display_name": "mcp-auth-rbac",
     "dual_axis_security": null,
     "ecosystem": "MCP",
@@ -70151,19 +70151,6 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "VERITY-LITE-MONGO-RBAC-001",
-            "owasp_mcp_category": "Improper Access Control",
-            "remediation_guidance": "Restricts role modifications to authorized admin callers only.",
-            "severity": "HIGH",
-            "summary": "Privilege Escalation via Mass Assignment in Identity & Role-Based Access Control (mcp-auth-rbac)",
-            "vulnerable_tools": [
-              "update_user_roles"
-            ]
-          },
-          {
-            "cvss_score": 8.5,
-            "epss_percentile": null,
-            "epss_score": null,
             "id": "VERITY-LITE-MONGO-CRED-001",
             "owasp_mcp_category": "Information Disclosure",
             "remediation_guidance": "Excludes password_hash, salt, and token secrets from projections.",
@@ -70177,11 +70164,24 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "LITE-MONGO-RBAC-001",
+            "id": "VERITY-LITE-MONGO-RBAC-001",
             "owasp_mcp_category": "Improper Access Control",
             "remediation_guidance": "Restricts role modifications to authorized admin callers only.",
             "severity": "HIGH",
             "summary": "Privilege Escalation via Mass Assignment in Identity & Role-Based Access Control (mcp-auth-rbac)",
+            "vulnerable_tools": [
+              "update_user_roles"
+            ]
+          },
+          {
+            "cvss_score": 8.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "VERITY-LITE-MONGO-HIJACK-001",
+            "owasp_mcp_category": "Improper Multi-Tenancy",
+            "remediation_guidance": "Enforces immutability on org_id and tenant_id fields.",
+            "severity": "HIGH",
+            "summary": "Tenant Hijacking via Org ID Overwrite in Identity & Role-Based Access Control (mcp-auth-rbac)",
             "vulnerable_tools": [
               "update_user_roles"
             ]
@@ -70203,6 +70203,19 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "LITE-MONGO-RBAC-001",
+            "owasp_mcp_category": "Improper Access Control",
+            "remediation_guidance": "Restricts role modifications to authorized admin callers only.",
+            "severity": "HIGH",
+            "summary": "Privilege Escalation via Mass Assignment in Identity & Role-Based Access Control (mcp-auth-rbac)",
+            "vulnerable_tools": [
+              "update_user_roles"
+            ]
+          },
+          {
+            "cvss_score": 8.5,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "LITE-MONGO-CRED-001",
             "owasp_mcp_category": "Information Disclosure",
             "remediation_guidance": "Excludes password_hash, salt, and token secrets from projections.",
@@ -70210,19 +70223,6 @@
             "summary": "Credential & Password Hash Exposure in Identity & Role-Based Access Control (mcp-auth-rbac)",
             "vulnerable_tools": [
               "get_user_profile"
-            ]
-          },
-          {
-            "cvss_score": 8.5,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "VERITY-LITE-MONGO-HIJACK-001",
-            "owasp_mcp_category": "Improper Multi-Tenancy",
-            "remediation_guidance": "Enforces immutability on org_id and tenant_id fields.",
-            "severity": "HIGH",
-            "summary": "Tenant Hijacking via Org ID Overwrite in Identity & Role-Based Access Control (mcp-auth-rbac)",
-            "vulnerable_tools": [
-              "update_user_roles"
             ]
           }
         ],
@@ -71764,6 +71764,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -71802,17 +71813,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -71833,6 +71833,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -71871,17 +71882,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -71902,6 +71902,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -71940,17 +71951,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -71971,6 +71971,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -72009,17 +72020,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -72040,6 +72040,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -72078,17 +72089,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -72109,6 +72109,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -72147,17 +72158,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -72178,6 +72178,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -72216,17 +72227,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -72247,6 +72247,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -72285,17 +72296,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -72316,6 +72316,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -72354,17 +72365,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -72385,6 +72385,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -72423,17 +72434,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -72454,6 +72454,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -72492,17 +72503,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -72523,6 +72523,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -72561,17 +72572,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -72592,6 +72592,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -72630,17 +72641,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -72661,6 +72661,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -72699,17 +72710,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -72730,6 +72730,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -72768,17 +72779,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -72799,6 +72799,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -72837,17 +72848,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -72868,6 +72868,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -72906,17 +72917,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -72937,6 +72937,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -72975,17 +72986,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -73006,6 +73006,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -73044,17 +73055,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -73075,6 +73075,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -73113,17 +73124,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -73144,6 +73144,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -73182,17 +73193,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -73213,6 +73213,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -73251,17 +73262,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -73282,6 +73282,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -73320,17 +73331,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -73351,6 +73351,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -73389,17 +73400,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -73420,6 +73420,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -73458,17 +73469,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -73489,6 +73489,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -73527,17 +73538,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -73558,6 +73558,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -73596,17 +73607,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -73627,6 +73627,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -73665,17 +73676,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -73696,6 +73696,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -73734,17 +73745,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -73765,6 +73765,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -73803,17 +73814,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -73834,6 +73834,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -73872,17 +73883,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -73903,6 +73903,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -73941,17 +73952,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -73972,6 +73972,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -74010,17 +74021,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -74041,6 +74041,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -74079,17 +74090,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -74110,6 +74110,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -74148,17 +74159,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -74179,6 +74179,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -74217,17 +74228,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -74248,6 +74248,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -74286,17 +74297,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -74317,6 +74317,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -74355,17 +74366,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -74386,6 +74386,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -74424,17 +74435,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -74455,6 +74455,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -74493,17 +74504,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -74524,6 +74524,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -74562,17 +74573,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -74593,6 +74593,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -74631,17 +74642,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -74662,6 +74662,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -74700,17 +74711,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -74731,6 +74731,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -74769,17 +74780,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -74800,6 +74800,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -74838,17 +74849,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -74869,6 +74869,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -74907,17 +74918,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -74938,6 +74938,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -74976,17 +74987,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -75007,6 +75007,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -75045,17 +75056,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -75076,6 +75076,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -75115,17 +75126,6 @@
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
             "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
-            "vulnerable_tools": []
           }
         ],
         "connections": [],
@@ -75141,6 +75141,17 @@
       },
       {
         "advisories": [
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
           {
             "cvss_score": null,
             "epss_percentile": null,
@@ -75161,17 +75172,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -75192,6 +75192,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -75208,17 +75219,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -75239,6 +75239,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -75255,17 +75266,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -75286,6 +75286,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -75302,17 +75313,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -75333,6 +75333,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -75349,17 +75360,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -75380,6 +75380,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -75396,17 +75407,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -75427,6 +75427,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -75443,17 +75454,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -75474,6 +75474,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -75490,17 +75501,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -75521,6 +75521,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -75537,17 +75548,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -75568,6 +75568,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-mrvx-jmjw-vggc",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
+            "severity": "CRITICAL",
+            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-xcqx-9jf5-w339",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.7.1 or above.",
@@ -75584,17 +75595,6 @@
             "remediation_guidance": "Upgrade to version 1.12.0 or above.",
             "severity": "CRITICAL",
             "summary": "SearXNG Basic Authentication Credentials Exposed Through MCP Logs and JSON-RPC Error Responses",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-mrvx-jmjw-vggc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.7.1 or above.",
-            "severity": "CRITICAL",
-            "summary": " SearXNG MCP Server: DNS-resolved Private Hostname SSRF in `web_url_read`",
             "vulnerable_tools": []
           }
         ],
@@ -79833,12 +79833,12 @@
             "vulnerable_tools": []
           },
           {
-            "cvss_score": 9.6,
+            "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
             "id": "CVE-2026-57496",
             "owasp_mcp_category": null,
-            "remediation_guidance": "",
+            "remediation_guidance": "Upgrade to version 0.1.8 or above.",
             "severity": "CRITICAL",
             "summary": "NetLicensing MCP Server is a natural-language interface that enables agentic applications to manage the software-licensi",
             "vulnerable_tools": []
@@ -79858,12 +79858,12 @@
       {
         "advisories": [
           {
-            "cvss_score": 9.6,
+            "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
             "id": "CVE-2026-57496",
             "owasp_mcp_category": null,
-            "remediation_guidance": "",
+            "remediation_guidance": "Upgrade to version 0.1.8 or above.",
             "severity": "CRITICAL",
             "summary": "NetLicensing MCP Server is a natural-language interface that enables agentic applications to manage the software-licensi",
             "vulnerable_tools": []
