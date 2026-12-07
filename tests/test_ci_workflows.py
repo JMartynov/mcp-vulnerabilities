@@ -102,11 +102,17 @@ def test_updated_workflow_jobs_define_timeouts(workflow_name, expected_timeout):
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("workflow_name", ["daily_sync.yml", "cross_repo_sync.yml"])
-def test_sync_workflows_share_concurrency_group(workflow_name):
+@pytest.mark.parametrize(
+    ("workflow_name", "expected_group"),
+    [
+        ("daily_sync.yml", "mcp-vuln-data-sync"),
+        ("cross_repo_sync.yml", "mcp-vuln-cross-repo-sync"),
+    ],
+)
+def test_sync_workflows_use_distinct_concurrency_groups(workflow_name, expected_group):
     concurrency = _load_workflow(workflow_name).get("concurrency")
     assert isinstance(concurrency, dict), f"{workflow_name} has no concurrency block"
-    assert concurrency.get("group") == "mcp-vuln-data-sync"
+    assert concurrency.get("group") == expected_group
     assert concurrency.get("cancel-in-progress") is False
 
 
