@@ -6307,22 +6307,22 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "0.1.3",
+    "latest_version": "1.0.0",
     "license": "MIT",
     "malicious_advisory_id": null,
     "package_name": "@kaiva/postgres-mcp",
     "prompts_count": 0,
     "purl": "pkg:npm/@kaiva%2Fpostgres-mcp",
     "quarantine_tier": null,
-    "recommended_safe_version": "0.1.3",
+    "recommended_safe_version": "1.0.0",
     "repo_http_status": 200,
     "repository_url": "https://github.com/ai-kaiva/postgres-mcp",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `@kaiva/postgres-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 5 safe version(s).",
+    "security_summary": "Server `@kaiva/postgres-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 7 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
-    "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "toolset_canonical_hash": "sha256:c75a420abc3ecacbd068361ad0df907434d5769683f39ef39a25339bb7ceeb97",
     "transport": "stdio",
     "versions": [
       {
@@ -6389,6 +6389,120 @@
         "tools": [],
         "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "version": "0.1.3"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-07T17:44:31.523Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "version": "0.1.4"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1cac7050944f115803d2f9061b445cfcfc313df28d44129805bd659cb77a1ccb",
+            "description": "Check the database\\",
+            "name": "database_health",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `database_health` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:f16e99b1fdb2229ff326a186f9319918739985da6c57f9b5b00942b3e5b5495e",
+            "description": "Describe one table or view: its columns (type, nullable, default, comment), primary key, unique and foreign keys, the tables that reference it, and its indexes. Use it before writing a query, to get column names and joins right.",
+            "name": "describe_table",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "schema",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "table",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `describe_table` [MEDIUM] issues raw database queries that could lead to SQL injection."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:b3d88d1fa7ccdc01904cfd12a605a5b8236b48592e656f091437a594a44accca",
+            "description": "List the tables and views this login can read, with their schema, type, estimated row count and comment.",
+            "name": "list_tables",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "schema",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `list_tables` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:8229a4cea1ca82cb47f81524262187297a83d05623f6e84e7d9e58e4ce1e2f8f",
+            "description": "Run one read-only SQL statement against the PostgreSQL database and get the rows back as JSON. Allowed: SELECT, WITH, VALUES, TABLE, SHOW and EXPLAIN. The statement runs in a read-only transaction that is always rolled back, stops after ${seconds} seconds, and returns at most ${rows} rows.",
+            "name": "query",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "sql",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `query` [MEDIUM] issues raw database queries that could lead to SQL injection."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:c75a420abc3ecacbd068361ad0df907434d5769683f39ef39a25339bb7ceeb97",
+        "version": "1.0.0"
       }
     ]
   },
@@ -117662,19 +117776,6 @@
     "transport": null,
     "versions": [
       {
-        "advisories": [],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": false,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": "3.10.0,<4.6.59"
-      },
-      {
         "advisories": [
           {
             "cvss_score": null,
@@ -117709,6 +117810,19 @@
         "tools": [],
         "toolset_canonical_hash": "",
         "version": "0.6.0,<1.6.59"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": "3.10.0,<4.6.59"
       },
       {
         "advisories": [],
