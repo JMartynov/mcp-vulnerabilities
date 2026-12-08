@@ -5,15 +5,136 @@
   <id>https://github.com/JMartynov/mcp-vulnerabilities/feed.atom</id>
   <link rel="self" href="https://github.com/JMartynov/mcp-vulnerabilities/raw/main/data/feed.atom" />
   <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities" />
-  <updated>2026-12-07T11:17:34.533Z</updated>
+  <updated>2026-12-07T21:17:51.363Z</updated>
   <author>
     <name>MCP Security Community</name>
   </author>
   <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-62970</id>
+    <title>[HIGH] CVE-2026-62970: Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.12</title>
+    <link rel="alternate" href="https://github.com/cbcoutinho/nextcloud-mcp-server/commit/9739058e94510433a587fdb9fa38aee2d5325e40" />
+    <updated>2026-12-07T21:17:51.363Z</updated>
+    <published>2026-12-07T21:17:51.363Z</published>
+    <summary>Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.12</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-62970&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH (CVSS 8.6)&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.126.4, the management endpoints PATCH /api/v1/users/{user_id}/scopes and GET /api/v1/users/{user_id}/access use _extract_basic_auth to compare the Basic authentication username to the requested user ID without validating the password. The update_user_scopes and get_user_access handlers then proceed without credential validation. An unauthenticated caller who knows a victim's username can rewrite that user's stored app-password scopes or read their provisioned scopes, loginName and related metadata. Removing scopes can deny the victim access. Exploitation requires the management API to be reachable. This issue is fixed in version 0.126.4.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/cbcoutinho/nextcloud-mcp-server/commit/9739058e94510433a587fdb9fa38aee2d5325e40"&gt;https://github.com/cbcoutinho/nextcloud-mcp-server/commit/9739058e94510433a587fdb9fa38aee2d5325e40&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/cbcoutinho/nextcloud-mcp-server/pull/974"&gt;https://github.com/cbcoutinho/nextcloud-mcp-server/pull/974&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/cbcoutinho/nextcloud-mcp-server/releases/tag/v0.126.4"&gt;https://github.com/cbcoutinho/nextcloud-mcp-server/releases/tag/v0.126.4&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/cbcoutinho/nextcloud-mcp-server/security/advisories/GHSA-x88r-fhx7-52h6"&gt;https://github.com/cbcoutinho/nextcloud-mcp-server/security/advisories/GHSA-x88r-fhx7-52h6&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-129298</id>
+    <title>[MEDIUM] CVE-2026-129298: mcp-searxng is a Model Context Protocol server that gives AI assistants web search and URL-reading capabilities through </title>
+    <link rel="alternate" href="https://github.com/ihor-sokoliuk/mcp-searxng/commit/ce8f47c2d63d1ed8530498a5ad6051c663eb380e" />
+    <updated>2026-12-07T22:18:59.087Z</updated>
+    <published>2026-12-07T21:17:44.343Z</published>
+    <summary>mcp-searxng is a Model Context Protocol server that gives AI assistants web search and URL-reading capabilities through </summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-129298&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 5.5)&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;mcp-searxng is a Model Context Protocol server that gives AI assistants web search and URL-reading capabilities through SearXNG. Prior to 1.12.0, credentials embedded in SEARXNG_URL are included without redaction in stderr when the STDIO server starts and in MCP notifications/message logging notifications when a client connects. parseSearxngUrls() and getSearxngInstances() return raw values without applying redactSearxngInstanceUrl(). validateSearxngInstanceUrl() and validateEnvironment() construct and aggregate configuration errors that can expose the same values through logMessage() and JSON-RPC error responses. The affected code includes src/index.ts, src/searxng-instances.ts, src/logging.ts, src/error-handler.ts, and src/search.ts; .mcp/server.json marks the variable non-secret. A connected client or a party with access to captured server logs can obtain the Basic Authentication credentials and use them to access the configured SearXNG instance. This issue is fixed in version 1.12.0.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/ihor-sokoliuk/mcp-searxng/commit/ce8f47c2d63d1ed8530498a5ad6051c663eb380e"&gt;https://github.com/ihor-sokoliuk/mcp-searxng/commit/ce8f47c2d63d1ed8530498a5ad6051c663eb380e&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/ihor-sokoliuk/mcp-searxng/releases/tag/v1.12.0"&gt;https://github.com/ihor-sokoliuk/mcp-searxng/releases/tag/v1.12.0&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/ihor-sokoliuk/mcp-searxng/security/advisories/GHSA-hjwh-xvfw-qrwj"&gt;https://github.com/ihor-sokoliuk/mcp-searxng/security/advisories/GHSA-hjwh-xvfw-qrwj&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-108391</id>
+    <title>[CRITICAL] CVE-2026-108391: Mobile Next is an MCP server for mobile development and automation. Prior to 0.0.51, starting mobile-mcp in SSE mode usi</title>
+    <link rel="alternate" href="https://github.com/mobile-next/mobile-mcp/commit/f223952d389910675a3db598cf5424520abbfc35" />
+    <updated>2026-12-07T20:17:53.980Z</updated>
+    <published>2026-12-07T20:17:53.980Z</published>
+    <summary>Mobile Next is an MCP server for mobile development and automation. Prior to 0.0.51, starting mobile-mcp in SSE mode usi</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-108391&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; CRITICAL&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Mobile Next is an MCP server for mobile development and automation. Prior to 0.0.51, starting mobile-mcp in SSE mode using --port causes app.listen(port, callback) to bind to 0.0.0.0 without authentication or access controls while the log indicates localhost. An attacker on the same network can invoke the unauthenticated /mcp endpoints to access attached mobile devices, including capturing screenshots, installing apps, injecting keystrokes, and opening URLs. The default stdio transport is not affected. This issue is fixed in version 0.0.51.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/mobile-next/mobile-mcp/commit/f223952d389910675a3db598cf5424520abbfc35"&gt;https://github.com/mobile-next/mobile-mcp/commit/f223952d389910675a3db598cf5424520abbfc35&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/mobile-next/mobile-mcp/pull/306"&gt;https://github.com/mobile-next/mobile-mcp/pull/306&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/mobile-next/mobile-mcp/releases/tag/0.0.51"&gt;https://github.com/mobile-next/mobile-mcp/releases/tag/0.0.51&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/mobile-next/mobile-mcp/security/advisories/GHSA-7fcv-4hr6-54fw"&gt;https://github.com/mobile-next/mobile-mcp/security/advisories/GHSA-7fcv-4hr6-54fw&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-77245</id>
+    <title>[HIGH] CVE-2026-77245: MCP Atlassian is a Model Context Protocol (MCP) server for Atlassian products (Confluence and Jira). Prior to version 0.</title>
+    <link rel="alternate" href="https://github.com/sooperset/mcp-atlassian/commit/b041733473f95119dd539542a43c280737a8e460" />
+    <updated>2026-12-07T18:18:04.517Z</updated>
+    <published>2026-12-07T16:18:26.350Z</published>
+    <summary>MCP Atlassian is a Model Context Protocol (MCP) server for Atlassian products (Confluence and Jira). Prior to version 0.</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-77245&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;MCP Atlassian is a Model Context Protocol (MCP) server for Atlassian products (Confluence and Jira). Prior to version 0.22.0, the icon_url parameter in Jira issue/project creation/update tools accepts a URL that is fetched server-side without validation. An attacker controlling the AI tool invocation (or a malicious MCP client) can supply an arbitrary http:// URL including internal/cloud-metadata endpoints, causing the server process to make outbound HTTP requests to attacker-controlled hosts. This issue has been patched in version 0.22.0.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/sooperset/mcp-atlassian/commit/b041733473f95119dd539542a43c280737a8e460"&gt;https://github.com/sooperset/mcp-atlassian/commit/b041733473f95119dd539542a43c280737a8e460&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/sooperset/mcp-atlassian/releases/tag/v0.22.0"&gt;https://github.com/sooperset/mcp-atlassian/releases/tag/v0.22.0&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/sooperset/mcp-atlassian/security/advisories/GHSA-6rrj-86cw-gg9j"&gt;https://github.com/sooperset/mcp-atlassian/security/advisories/GHSA-6rrj-86cw-gg9j&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-145477</id>
+    <title>[MEDIUM] CVE-2026-145477: MCP Atlassian is a Model Context Protocol (MCP) server for Atlassian products (Confluence and Jira). Prior to version 0.</title>
+    <link rel="alternate" href="https://github.com/sooperset/mcp-atlassian/commit/b041733473f95119dd539542a43c280737a8e460" />
+    <updated>2026-12-07T16:18:03.713Z</updated>
+    <published>2026-12-07T16:18:03.713Z</published>
+    <summary>MCP Atlassian is a Model Context Protocol (MCP) server for Atlassian products (Confluence and Jira). Prior to version 0.</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-145477&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;MCP Atlassian is a Model Context Protocol (MCP) server for Atlassian products (Confluence and Jira). Prior to version 0.22.0, content written to Confluence comments/pages is not sanitized before storage. An attacker can inject JavaScript via an AI agent session that creates/updates Confluence content, and the malicious script executes when a human views the Confluence page in a browser. This issue has been patched in version 0.22.0.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/sooperset/mcp-atlassian/commit/b041733473f95119dd539542a43c280737a8e460"&gt;https://github.com/sooperset/mcp-atlassian/commit/b041733473f95119dd539542a43c280737a8e460&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/sooperset/mcp-atlassian/releases/tag/v0.22.0"&gt;https://github.com/sooperset/mcp-atlassian/releases/tag/v0.22.0&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/sooperset/mcp-atlassian/security/advisories/GHSA-6rrj-86cw-gg9j"&gt;https://github.com/sooperset/mcp-atlassian/security/advisories/GHSA-6rrj-86cw-gg9j&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-145476</id>
+    <title>[MEDIUM] CVE-2026-145476: MCP Atlassian is a Model Context Protocol (MCP) server for Atlassian products (Confluence and Jira). Prior to version 0.</title>
+    <link rel="alternate" href="https://github.com/sooperset/mcp-atlassian/commit/b041733473f95119dd539542a43c280737a8e460" />
+    <updated>2026-12-07T16:18:03.570Z</updated>
+    <published>2026-12-07T16:18:03.570Z</published>
+    <summary>MCP Atlassian is a Model Context Protocol (MCP) server for Atlassian products (Confluence and Jira). Prior to version 0.</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-145476&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;MCP Atlassian is a Model Context Protocol (MCP) server for Atlassian products (Confluence and Jira). Prior to version 0.22.0, Jira Query Language (JQL) strings are constructed by concatenating user-supplied input without parameterization. An attacker who can influence the JQL query (e.g. via a specially crafted Confluence page with LLM instructions) can break out of the intended query scope and exfiltrate arbitrary Jira data. This issue has been patched in version 0.22.0.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/sooperset/mcp-atlassian/commit/b041733473f95119dd539542a43c280737a8e460"&gt;https://github.com/sooperset/mcp-atlassian/commit/b041733473f95119dd539542a43c280737a8e460&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/sooperset/mcp-atlassian/releases/tag/v0.22.0"&gt;https://github.com/sooperset/mcp-atlassian/releases/tag/v0.22.0&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/sooperset/mcp-atlassian/security/advisories/GHSA-6rrj-86cw-gg9j"&gt;https://github.com/sooperset/mcp-atlassian/security/advisories/GHSA-6rrj-86cw-gg9j&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-145373</id>
+    <title>[HIGH] CVE-2026-145373: MCP Atlassian is a Model Context Protocol (MCP) server for Atlassian products (Confluence and Jira). Prior to version 0.</title>
+    <link rel="alternate" href="https://github.com/sooperset/mcp-atlassian/commit/b041733473f95119dd539542a43c280737a8e460" />
+    <updated>2026-12-07T19:17:34.657Z</updated>
+    <published>2026-12-07T16:18:03.413Z</published>
+    <summary>MCP Atlassian is a Model Context Protocol (MCP) server for Atlassian products (Confluence and Jira). Prior to version 0.</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-145373&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;MCP Atlassian is a Model Context Protocol (MCP) server for Atlassian products (Confluence and Jira). Prior to version 0.22.0, attachment download/fetch tools pass attacker-supplied attachment URLs directly to the HTTP client without validation of the URL scheme or host. This can result in server-side request forgery enabling internal network reconnaissance and cloud metadata theft. This issue has been patched in version 0.22.0.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/sooperset/mcp-atlassian/commit/b041733473f95119dd539542a43c280737a8e460"&gt;https://github.com/sooperset/mcp-atlassian/commit/b041733473f95119dd539542a43c280737a8e460&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/sooperset/mcp-atlassian/releases/tag/v0.22.0"&gt;https://github.com/sooperset/mcp-atlassian/releases/tag/v0.22.0&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/sooperset/mcp-atlassian/security/advisories/GHSA-6rrj-86cw-gg9j"&gt;https://github.com/sooperset/mcp-atlassian/security/advisories/GHSA-6rrj-86cw-gg9j&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <id>urn:mcp:vulnerability:CVE-2026-145884</id>
     <title>[MEDIUM] CVE-2026-145884: A vulnerability was detected in samanhappy MCPHub up to 1.0.45. Impacted is the function createTransportFromConfig of th</title>
     <link rel="alternate" href="https://github.com/samanhappy/mcphub" />
-    <updated>2026-12-07T11:17:34.533Z</updated>
+    <updated>2026-12-07T16:18:17.880Z</updated>
     <published>2026-12-07T11:17:34.307Z</published>
     <summary>A vulnerability was detected in samanhappy MCPHub up to 1.0.45. Impacted is the function createTransportFromConfig of th</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-145884&lt;/p&gt;
@@ -46,7 +167,7 @@
     <id>urn:mcp:vulnerability:CVE-2026-129345</id>
     <title>[HIGH] CVE-2026-129345: Allocation of Resources Without Limits or Throttling vulnerability in BeamMCP.Schema in ScriptKittyOS beam_mcp allows an</title>
     <link rel="alternate" href="https://github.com/ScriptKittyOS/beam_mcp/commit/289dbdbad641943b29a3b8d1eb36506cc8cec10a" />
-    <updated>2026-12-07T05:19:01.360Z</updated>
+    <updated>2026-12-07T23:17:34.073Z</updated>
     <published>2026-12-07T05:19:01.360Z</published>
     <summary>Allocation of Resources Without Limits or Throttling vulnerability in BeamMCP.Schema in ScriptKittyOS beam_mcp allows an</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-129345&lt;/p&gt;
@@ -68,7 +189,7 @@ This issue affects beam_mcp: from 0.10.1 before 1.0.2.&lt;/p&gt;
     <id>urn:mcp:vulnerability:CVE-2026-145654</id>
     <title>[CRITICAL] CVE-2026-145654: Obot from 0.21.1 before 0.28.2 contains an authorization bypass vulnerability that allows authenticated users to skip MC</title>
     <link rel="alternate" href="https://github.com/obot-platform/obot/security/advisories/GHSA-cp2w-pc8v-r54p" />
-    <updated>2026-12-06T01:18:28.053Z</updated>
+    <updated>2026-12-07T19:17:38.670Z</updated>
     <published>2026-12-06T01:18:27.903Z</published>
     <summary>Obot from 0.21.1 before 0.28.2 contains an authorization bypass vulnerability that allows authenticated users to skip MC</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-145654&lt;/p&gt;
@@ -84,7 +205,7 @@ This issue affects beam_mcp: from 0.10.1 before 1.0.2.&lt;/p&gt;
     <id>urn:mcp:vulnerability:CVE-2026-145653</id>
     <title>[HIGH] CVE-2026-145653: Obot 0.8.0 before 0.28.2 does not verify that the user completing an OAuth sign-in to a remote MCP server is the user wh</title>
     <link rel="alternate" href="https://github.com/obot-platform/obot/security/advisories/GHSA-gjv5-3gxw-g748" />
-    <updated>2026-12-06T01:18:27.857Z</updated>
+    <updated>2026-12-07T17:17:58.510Z</updated>
     <published>2026-12-06T01:18:27.697Z</published>
     <summary>Obot 0.8.0 before 0.28.2 does not verify that the user completing an OAuth sign-in to a remote MCP server is the user wh</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-145653&lt;/p&gt;
@@ -116,7 +237,7 @@ This issue affects beam_mcp: from 0.10.1 before 1.0.2.&lt;/p&gt;
     <id>urn:mcp:vulnerability:CVE-2026-145651</id>
     <title>[HIGH] CVE-2026-145651: Obot before 0.28.2 contains a cross-site request forgery vulnerability that allows same-site attackers to perform action</title>
     <link rel="alternate" href="https://github.com/obot-platform/obot/security/advisories/GHSA-jwgp-hqmv-m4p6" />
-    <updated>2026-12-06T01:18:27.450Z</updated>
+    <updated>2026-12-07T20:18:08.593Z</updated>
     <published>2026-12-06T01:18:27.293Z</published>
     <summary>Obot before 0.28.2 contains a cross-site request forgery vulnerability that allows same-site attackers to perform action</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-145651&lt;/p&gt;
@@ -132,7 +253,7 @@ This issue affects beam_mcp: from 0.10.1 before 1.0.2.&lt;/p&gt;
     <id>urn:mcp:vulnerability:CVE-2026-145359</id>
     <title>[HIGH] CVE-2026-145359: MCPJungle 0.1.11 through 0.4.7 contains a missing authentication vulnerability in the POST /init endpoint that allows un</title>
     <link rel="alternate" href="https://github.com/Teycir/mcpjungle-init-rce" />
-    <updated>2026-12-04T22:18:17.097Z</updated>
+    <updated>2026-12-07T20:18:04.953Z</updated>
     <published>2026-12-04T22:18:17.097Z</published>
     <summary>MCPJungle 0.1.11 through 0.4.7 contains a missing authentication vulnerability in the POST /init endpoint that allows un</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-145359&lt;/p&gt;
@@ -184,7 +305,7 @@ This issue affects beam_mcp: from 0.10.1 before 1.0.2.&lt;/p&gt;
     <id>urn:mcp:vulnerability:CVE-2026-144960</id>
     <title>[MEDIUM] CVE-2026-144960: n8n-mcp before 2.98.1 contains a prototype pollution vulnerability that allows MCP clients to modify Object.prototype by</title>
     <link rel="alternate" href="https://github.com/czlonkowski/n8n-mcp/blob/v2.98.0/src/services/workflow-auto-fixer.ts#L571-L640" />
-    <updated>2026-12-04T16:12:31.020Z</updated>
+    <updated>2026-12-07T17:17:47.293Z</updated>
     <published>2026-12-04T15:17:35.360Z</published>
     <summary>n8n-mcp before 2.98.1 contains a prototype pollution vulnerability that allows MCP clients to modify Object.prototype by</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-144960&lt;/p&gt;
@@ -622,7 +743,7 @@ Any member who can create posts for the channel, as well as a holder of the orga
     <id>urn:mcp:vulnerability:CVE-2026-128115</id>
     <title>[CRITICAL] CVE-2026-128115: claw-code versions 0.1.11 through 0.1.16 load stdio MCP server definitions from project-controlled configuration files a</title>
     <link rel="alternate" href="https://github.com/ultraworkers/claw-code" />
-    <updated>2026-12-01T07:17:15.610Z</updated>
+    <updated>2026-12-07T18:17:51.080Z</updated>
     <published>2026-12-01T07:17:15.610Z</published>
     <summary>claw-code versions 0.1.11 through 0.1.16 load stdio MCP server definitions from project-controlled configuration files a</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-128115&lt;/p&gt;
@@ -816,7 +937,7 @@ Any member who can create posts for the channel, as well as a holder of the orga
     <id>urn:mcp:vulnerability:CVE-2026-135221</id>
     <title>[MEDIUM] CVE-2026-135221: GitLab has remediated an issue in GitLab EE affecting all versions from 18.10 before 19.4.11, 19.5 before 19.5.9, and 19</title>
     <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities/blob/main/data/vulnerabilities/CVE-2026-135221.json" />
-    <updated>2026-11-25T20:18:37.293Z</updated>
+    <updated>2026-12-08T13:29:45.577Z</updated>
     <published>2026-11-25T19:17:33.840Z</published>
     <summary>GitLab has remediated an issue in GitLab EE affecting all versions from 18.10 before 19.4.11, 19.5 before 19.5.9, and 19</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-135221&lt;/p&gt;
@@ -1643,131 +1764,6 @@ To remediate this issue, users should upgrade to version 1.0.31 or later. Users 
 &lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;IBM ContextForge MCP Gateway 1.0.0 through 1.0.11 is vulnerable to server-side request forgery (SSRF). This may allow an authenticated attacker to send unauthorized requests from the system, potentially leading to network enumeration or facilitating other attacks.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
 &lt;li&gt;&lt;a href="https://www.ibm.com/support/pages/node/7296696"&gt;https://www.ibm.com/support/pages/node/7296696&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-126199</id>
-    <title>[MEDIUM] CVE-2026-126199: pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible cl</title>
-    <link rel="alternate" href="https://github.com/pgEdge/pgedge-postgres-mcp/commit/310c02809891cfaee6e4891cd7bb9aa1d459575c" />
-    <updated>2026-11-16T20:18:59.280Z</updated>
-    <published>2026-11-12T18:17:25.123Z</published>
-    <summary>pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible cl</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-126199&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 6.8)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible clients. Prior to 1.1.0, the bundled CLI and web clients classified query_database statements only by their first keyword before deciding whether to display a write confirmation. SELECT INTO, data-modifying common table expressions beginning with WITH, and EXPLAIN ANALYZE of a write were treated as reads and could execute without confirmation on an allow_writes connection. Read-only connections remain protected by PostgreSQL transaction access mode, and EXPLAIN without ANALYZE and SELECT FOR UPDATE remain classified as reads. This issue is fixed in 1.1.0.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/commit/310c02809891cfaee6e4891cd7bb9aa1d459575c"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/commit/310c02809891cfaee6e4891cd7bb9aa1d459575c&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/pull/233"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/pull/233&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/releases/tag/v1.1.0"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/releases/tag/v1.1.0&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/security/advisories/GHSA-5gmh-9683-hhq9"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/security/advisories/GHSA-5gmh-9683-hhq9&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-126198</id>
-    <title>[LOW] CVE-2026-126198: pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible cl</title>
-    <link rel="alternate" href="https://github.com/pgEdge/pgedge-postgres-mcp/commit/c86d5cbe6d65c6debd0d0e909ce320271caa4d90" />
-    <updated>2026-11-13T02:18:51.523Z</updated>
-    <published>2026-11-12T18:17:24.953Z</published>
-    <summary>pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible cl</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-126198&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; LOW (CVSS 3.1)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible clients. Prior to 1.1.0, the bundled clients, including the CLI and web client, decided whether to request write confirmation by checking only for the query_database tool name instead of server-published write annotations. Custom pl-do, pl-func, and writing sql tools therefore ran without confirmation on allow_writes connections, including when a model followed instructions in retrieved content. The affected control is a bundled-client warning rather than a server authorization boundary, and other MCP clients do not inherit that prompt. This issue is fixed in 1.1.0.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/commit/c86d5cbe6d65c6debd0d0e909ce320271caa4d90"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/commit/c86d5cbe6d65c6debd0d0e909ce320271caa4d90&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/pull/198"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/pull/198&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/releases/tag/v1.1.0"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/releases/tag/v1.1.0&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/security/advisories/GHSA-v44x-hxg7-5cgc"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/security/advisories/GHSA-v44x-hxg7-5cgc&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-126197</id>
-    <title>[HIGH] CVE-2026-126197: pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible cl</title>
-    <link rel="alternate" href="https://github.com/pgEdge/pgedge-postgres-mcp/commit/b5b929305de7a22cd6ed7de8ae1be2ac90ca0868" />
-    <updated>2026-11-13T19:19:23.773Z</updated>
-    <published>2026-11-12T18:17:24.780Z</published>
-    <summary>pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible cl</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-126197&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH (CVSS 8.8)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible clients. Prior to 1.1.0, custom pl-do tools interpolated JSON arguments into a PostgreSQL DO block delimited by fixed dollar-quote tags. An argument containing $mcp_custom_tool$ could terminate the block and inject arbitrary SQL statements, while $mcp_args$ could inject procedural code into a plpgsql block. Because the statement used the simple query protocol, injected text could include additional statements and transaction control, bypassing read_only and accessing data or modifying resources available to the connecting role. The issue requires at least one pl-do custom tool; sql and pl-func tools pass arguments as bind parameters and are not affected by this injection mechanism. This issue is fixed in 1.1.0.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/commit/b5b929305de7a22cd6ed7de8ae1be2ac90ca0868"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/commit/b5b929305de7a22cd6ed7de8ae1be2ac90ca0868&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/pull/196"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/pull/196&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/releases/tag/v1.1.0"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/releases/tag/v1.1.0&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/security/advisories/GHSA-r5pp-jx86-r6r9"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/security/advisories/GHSA-r5pp-jx86-r6r9&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-126196</id>
-    <title>[HIGH] CVE-2026-126196: pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible cl</title>
-    <link rel="alternate" href="https://github.com/pgEdge/pgedge-postgres-mcp/commit/b5b929305de7a22cd6ed7de8ae1be2ac90ca0868" />
-    <updated>2026-11-12T20:18:31.503Z</updated>
-    <published>2026-11-12T18:17:24.590Z</published>
-    <summary>pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible cl</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-126196&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH (CVSS 8.1)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible clients. Prior to 1.1.0, query_database on a read_only connection could send unrecognized statements through pgx Exec without bind parameters, selecting PostgreSQL's simple query protocol and allowing multiple semicolon-separated statements in one request. A caller could combine transaction or session state changes with database writes, and pooled session state could leave later calls writable, when the connecting role held write privileges. The flaw affected deployments relying on read_only as a safety boundary, could compromise integrity and availability, and did not add confidentiality impact beyond the reads already permitted by the connection. This issue is fixed in 1.1.0.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/commit/b5b929305de7a22cd6ed7de8ae1be2ac90ca0868"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/commit/b5b929305de7a22cd6ed7de8ae1be2ac90ca0868&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/pull/196"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/pull/196&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/releases/tag/v1.1.0"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/releases/tag/v1.1.0&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/security/advisories/GHSA-j7mp-839j-jrm7"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/security/advisories/GHSA-j7mp-839j-jrm7&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-65968</id>
-    <title>[MEDIUM] CVE-2026-65968: ideon is a self-hosted visual workspace. Prior to version 0.9.4, validateUrlForSSRF() / safeFetch() in lib/oauth/ssrf-pr</title>
-    <link rel="alternate" href="https://github.com/3xpyth0n/ideon/commit/58e2f26bb7259d24c963a753962ac34f56c63b01" />
-    <updated>2026-11-13T02:18:58.140Z</updated>
-    <published>2026-11-11T21:16:46.563Z</published>
-    <summary>ideon is a self-hosted visual workspace. Prior to version 0.9.4, validateUrlForSSRF() / safeFetch() in lib/oauth/ssrf-pr</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-65968&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;ideon is a self-hosted visual workspace. Prior to version 0.9.4, validateUrlForSSRF() / safeFetch() in lib/oauth/ssrf-protection.ts (and the parallel validateMcpUrl() in lib/security/validators.ts) perform SSRF host-blocking by string/regex matching on new URL(url).hostname. Their IPv6 branch only recognises the textual forms ::1, fe80:/fc00:/fd00: prefixes, and the dotted-decimal IPv4-mapped form ::ffff:127.x. It does not recognise the WHATWG-canonical IPv4-mapped-IPv6 host that Node emits for a mapped address, which is hex-compressed and bracket-wrapped: [::ffff:7f00:1] for 127.0.0.1, [::ffff:a9fe:a9fe] for 169.254.169.254. An authenticated user who registers a STREAMABLE_HTTP / SSE MCP server with URL http://[::ffff:7f00:1]:PORT/ (loopback) or http://[::ffff:a9fe:a9fe]/ (cloud metadata) passes both guards, and the server-side OAuth-discovery action then fetches that host, yielding server-side request forgery to loopback and to the cloud metadata service. This issue has been patched in version 0.9.4.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/3xpyth0n/ideon/commit/58e2f26bb7259d24c963a753962ac34f56c63b01"&gt;https://github.com/3xpyth0n/ideon/commit/58e2f26bb7259d24c963a753962ac34f56c63b01&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/3xpyth0n/ideon/releases/tag/v0.9.4"&gt;https://github.com/3xpyth0n/ideon/releases/tag/v0.9.4&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/3xpyth0n/ideon/security/advisories/GHSA-cvcr-fcf6-366r"&gt;https://github.com/3xpyth0n/ideon/security/advisories/GHSA-cvcr-fcf6-366r&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-125322</id>
-    <title>[MEDIUM] CVE-2026-125322: pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible cl</title>
-    <link rel="alternate" href="https://github.com/pgEdge/pgedge-postgres-mcp/commit/933f1b4cb136183eb307064c1cf1ad2bf015f314" />
-    <updated>2026-11-14T03:17:25.590Z</updated>
-    <published>2026-11-10T18:17:33.560Z</published>
-    <summary>pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible cl</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-125322&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 6.5)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible clients. Prior to 1.1.0, the where parameter of the count_rows tool accepted subqueries against tables other than the table named in the tool call. A caller could use predicates and the returned row count as an inference oracle to extract data from any other table that the connected database role could read. The database privilege boundary remained intact, and the flaw did not grant access to tables outside that role's existing SELECT privileges. This issue is fixed in version 1.1.0.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/commit/933f1b4cb136183eb307064c1cf1ad2bf015f314"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/commit/933f1b4cb136183eb307064c1cf1ad2bf015f314&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/issues/200"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/issues/200&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/pull/201"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/pull/201&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/releases/tag/v1.1.0"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/releases/tag/v1.1.0&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-125321</id>
-    <title>[MEDIUM] CVE-2026-125321: pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible cl</title>
-    <link rel="alternate" href="https://github.com/pgEdge/pgedge-postgres-mcp/commit/6a19e46a240b9f4661a4a253811948dd75c4077e" />
-    <updated>2026-11-12T22:18:51.470Z</updated>
-    <published>2026-11-10T18:17:33.380Z</published>
-    <summary>pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible cl</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-125321&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 6.5)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible clients. Prior to 1.1.0, deployments exposing the nondefault HTTP transport with authentication enabled used the leftmost caller-supplied X-Forwarded-For value as the client address for login rate limiting. ExtractIPAddress in internal/auth/middleware.go supplied that value to IsAllowed and RecordFailedAttempt in internal/auth/rate_limiter.go, allowing an unauthenticated caller to rotate addresses to evade throttling or assert another user's address to consume that user's limiter bucket. The published nginx configuration appended rather than replaced X-Forwarded-For, making the issue reachable without an operator misconfiguration. Username-keyed account lockout did not use the client address, but shipped defaults disabled that separate control through MaxFailedAttemptsBeforeLockout: 0. This issue is fixed in version 1.1.0.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/commit/6a19e46a240b9f4661a4a253811948dd75c4077e"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/commit/6a19e46a240b9f4661a4a253811948dd75c4077e&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/issues/204"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/issues/204&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/pull/205"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/pull/205&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/pgEdge/pgedge-postgres-mcp/security/advisories/GHSA-v347-v3w7-7fq9"&gt;https://github.com/pgEdge/pgedge-postgres-mcp/security/advisories/GHSA-v347-v3w7-7fq9&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;&lt;/p&gt;</content>
   </entry>
 </feed>
