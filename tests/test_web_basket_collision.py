@@ -1,5 +1,3 @@
-import pytest
-from pathlib import Path
 
 def test_basket_drawer_elements_exist_in_index():
     with open("docs/index.html", "r", encoding="utf-8") as f:

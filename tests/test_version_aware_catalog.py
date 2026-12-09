@@ -1,5 +1,4 @@
 import json
-import pytest
 from pathlib import Path
 
 from mcp_vulnerabilities.catalog import (
@@ -11,13 +10,11 @@ from mcp_vulnerabilities.catalog import (
 )
 from mcp_vulnerabilities.fingerprints.models import (
     ParameterMetadata,
-    PromptSignature,
     ResourceSignature,
     ServerPackageSpec,
     ToolContractSignature,
     VersionFingerprint,
 )
-from mcp_vulnerabilities.models import OsvVulnerability
 
 
 def test_models_roundtrip():

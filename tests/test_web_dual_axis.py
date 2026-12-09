@@ -1,7 +1,5 @@
 import json
-import pytest
 import sys
-from pathlib import Path
 
 # Add tests directory to sys.path
 import os
@@ -54,10 +52,10 @@ def test_web_dual_axis_integration(tmp_path):
 
     docs_data_dir = tmp_path / "docs_data"
     docs_data_dir.mkdir(parents=True)
-    
+
     vulns_dir = tmp_path / "vulns"
     vulns_dir.mkdir()
-    
+
     # Run site builder
     build_static_site_data(
         data_dir=str(vulns_dir),
@@ -65,28 +63,28 @@ def test_web_dual_axis_integration(tmp_path):
         passports_path=str(passports_file),
         num_shards=1
     )
-    
+
     # Verify index output
     index_file = docs_data_dir / "mcp_catalog_index.json"
     assert index_file.exists()
-    
+
     index_data = json.loads(index_file.read_text())
     assert len(index_data) == 1
-    
+
     record = index_data[0]
     assert record["dual_axis_status"] == "SCANNED"
     assert record["protocol_trust_tier"] == "HIGH"
     assert record["protocol_trust_score"] == 7.5
     assert record["supply_chain_cve_count"] == 1
     assert record["supply_chain_max_cvss"] == 8.1
-    
+
     # Verify shard output
     shard_file = docs_data_dir / "shards" / "shard_00.json"
     assert shard_file.exists()
-    
+
     shard_data = json.loads(shard_file.read_text())
     assert "test-server" in shard_data
-    
+
     shard_record = shard_data["test-server"]
     assert "dual_axis_assessment" in shard_record
     assert shard_record["dual_axis_assessment"]["status"] == "SCANNED"

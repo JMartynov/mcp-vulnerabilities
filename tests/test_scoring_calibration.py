@@ -36,7 +36,7 @@ def test_protocol_risk_penalty_dominance():
     score = CompositeRiskScorer.calculate_trust_score(protocol_risk_penalty=40.0)
     assert score == 60.0
     assert CompositeRiskScorer.calculate_trust_tier(score) == "FAIR"
-    
+
     # Combined with capped dependency penalty
     score_combined = CompositeRiskScorer.calculate_trust_score(
         critical_high_unreachable_count=20, # penalty capped at 15.0
@@ -48,12 +48,12 @@ def test_protocol_risk_penalty_dominance():
 def test_trust_tier_transitions():
     assert CompositeRiskScorer.calculate_trust_tier(100.0) == "EXCELLENT"
     assert CompositeRiskScorer.calculate_trust_tier(90.0) == "EXCELLENT"
-    
+
     assert CompositeRiskScorer.calculate_trust_tier(89.9) == "GOOD"
     assert CompositeRiskScorer.calculate_trust_tier(75.0) == "GOOD"
-    
+
     assert CompositeRiskScorer.calculate_trust_tier(74.9) == "FAIR"
     assert CompositeRiskScorer.calculate_trust_tier(50.0) == "FAIR"
-    
+
     assert CompositeRiskScorer.calculate_trust_tier(49.9) == "RISKY"
     assert CompositeRiskScorer.calculate_trust_tier(0.0) == "RISKY"

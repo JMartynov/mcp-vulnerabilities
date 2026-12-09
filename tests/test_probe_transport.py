@@ -1,15 +1,6 @@
-import pytest
-import json
-import threading
-import time
-from unittest.mock import MagicMock
-from http.server import HTTPServer, BaseHTTPRequestHandler
-from urllib.error import HTTPError
 
 from mcp_vulnerabilities.probe.transport import (
     HttpSseTransport,
-    TransportAuthError,
-    TransportTimeoutError,
 )
 
 

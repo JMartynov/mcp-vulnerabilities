@@ -29,7 +29,7 @@ def test_task80_cve_rendering(server):
         except Exception as e:
             pytest.skip(f"Playwright chromium browser not available: {e}")
         page = browser.new_page()
-        
+
         # intercept and return synthetic advisories
         all_advisories = [{
             "id": "CVE-2024-9999",
@@ -46,7 +46,7 @@ def test_task80_cve_rendering(server):
                 }
             ]
         }]
-        
+
         catalog_index = [{
             "package_name": "@modelcontextprotocol/server-filesystem",
             "display_name": "FS Server",
@@ -65,7 +65,7 @@ def test_task80_cve_rendering(server):
                 route.abort("failed")
             else:
                 route.continue_()
-                
+
         page.route("**/*", intercept_data)
 
         page.goto(f"{server}/index.html")
@@ -73,10 +73,10 @@ def test_task80_cve_rendering(server):
 
         page.locator("#tab-audit").click()
         page.wait_for_selector("#audit-file-input", state="attached")
-        
+
         # provide a text payload
         config_payload = '{"mcpServers": {"fs": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem@1.0.0"]}}}'
-        
+
         # Since handleAuditText is defined inside the IIFE, we expose it on window or invoke it directly
         page.evaluate(f"""() => {{
             if (typeof window.handleAuditText === 'function') {{
@@ -86,12 +86,12 @@ def test_task80_cve_rendering(server):
 
         # Wait for audit results container
         page.wait_for_selector("#audit-results-container", state="visible")
-        
+
         # Verify rendered items
         assert page.locator(".audit-cve-list").is_visible(), "audit-cve-list should be visible"
         cve_item = page.locator(".audit-cve-item")
         assert cve_item.is_visible()
-        
+
         assert "CVE-2024-9999" in cve_item.inner_text()
         assert "CRITICAL • CVSS 9.8" in cve_item.inner_text()
         assert "Synthetic CVE for Task 80" in cve_item.inner_text()
@@ -103,11 +103,11 @@ def test_task80_cve_rendering(server):
                 window.handleAuditText('{config_payload_safe}');
             }}
         }}""")
-        
+
         page.wait_for_timeout(500)
-        
+
         # Should be clean
         assert page.locator(".audit-server-item.clean").is_visible()
         assert not page.locator(".audit-server-item.vulnerable").is_visible()
-        
+
         browser.close()

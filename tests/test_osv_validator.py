@@ -131,7 +131,7 @@ def test_validator_invalid_cvss_and_cwe_and_purl() -> None:
 
 def test_deduplicator_merge_range_integrity() -> None:
     from mcp_vulnerabilities.deduplicator import OsvDeduplicator
-    
+
     v1 = OsvVulnerability(
         id="CVE-2026-0001",
         summary="Test 1",
@@ -152,7 +152,7 @@ def test_deduplicator_merge_range_integrity() -> None:
             ),
         ),
     )
-    
+
     v2 = OsvVulnerability(
         id="CVE-2026-0002",
         summary="Test 2",
@@ -174,24 +174,24 @@ def test_deduplicator_merge_range_integrity() -> None:
             ),
         ),
     )
-    
+
     merged = OsvDeduplicator.deduplicate_and_merge([v1, v2])
     assert len(merged) == 1
     m = merged[0]
-    
+
     # Validation should pass
     errors = OsvValidator.validate(m)
     assert not errors
-    
+
     # We should have two distinct RangeSpecs or a valid OSV sequence
     aff = m.affected[0]
     assert len(aff.ranges) == 1
-    
+
     events_list = []
     for r in aff.ranges:
         evs = [ (e.introduced, e.fixed, e.last_affected) for e in r.events ]
         events_list.append(evs)
-    
+
     # One range will have [(1.0.0, None, None), (None, 2.0.0, None)]
     # The other will have [(1.0.0, None, None), (None, 2.1.0, None)]
 

@@ -77,16 +77,16 @@ class TestMcpCatalogState(unittest.TestCase):
                 version="",
                 vulnerabilities=[],
             )
-            
-            # The original implementation would fallback to 1.0.0 since version is empty, 
+
+            # The original implementation would fallback to 1.0.0 since version is empty,
             # now we correctly normalized the existing empty version / previous string version.
             # actually if we pass `version=""` it now uses `normalize_version(self.records[key].last_version_seen)` which is still `"1.0.0"`
             # Let's adjust our logic test for empty string explicitly if they wanted it.
-            
+
             # Manually wipe out version to simulate old state or bad update
             state.records[McpCatalogState.package_key("PyPI", "mcp-server-test")].last_version_seen = ""
             state.save()
-            
+
             # 3. New version supplied when last_version_seen is empty -> should query
             self.assertTrue(state.should_query("PyPI", "mcp-server-test", "1.0.0"))
 

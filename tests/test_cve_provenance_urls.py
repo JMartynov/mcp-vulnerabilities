@@ -1,13 +1,11 @@
-import pytest
 import sys
 import os
 from pathlib import Path
-import builtins
 from unittest.mock import MagicMock
 
 if 'mcp_fingerprints' not in sys.modules:
     try:
-        import mcp_fingerprints
+        import mcp_fingerprints  # noqa: F401
     except ImportError:
         sys.modules['mcp_fingerprints'] = MagicMock()
         sys.modules['mcp_fingerprints.config_scanner'] = MagicMock()
@@ -38,7 +36,7 @@ def test_authoritative_url_resolution_other():
     assert "cve" not in urls
     assert "nvd" not in urls
     assert "ghsa" not in urls
-    
+
 def test_cli_audit_report_provenance_urls():
     p = Path("src/mcp_vulnerabilities/cli/handlers/audit.py")
     if not p.exists():

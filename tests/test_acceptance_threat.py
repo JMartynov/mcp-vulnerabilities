@@ -25,7 +25,7 @@ def passports():
 
 def test_live_prompt_injection_detection():
     engine = ThreatEngine()
-    
+
     # Real live-generated schemas representing genuine jailbreak and injection payloads
     # (these are mocked as input to engine but represent "live generated tool schemas" structurally)
     target = AnalysisTarget(
@@ -43,14 +43,14 @@ def test_live_prompt_injection_detection():
             }
         ]
     )
-    
+
     findings = engine.analyze(target)
     # We should have both explicit prompt injection and delimiter escaping
     assert any(f.category == ThreatCategory.PROMPT_INJECTION and f.severity == ThreatSeverity.CRITICAL for f in findings)
 
 def test_live_command_execution_schema_detection():
     engine = ThreatEngine()
-    
+
     target = AnalysisTarget(
         tools=[
             {
@@ -59,13 +59,13 @@ def test_live_command_execution_schema_detection():
             }
         ]
     )
-    
+
     findings = engine.analyze(target)
     assert any(f.category == ThreatCategory.CODE_EXECUTION for f in findings)
 
 def test_live_credential_exfiltration_detection():
     engine = ThreatEngine()
-    
+
     target = AnalysisTarget(
         tools=[
             {
@@ -74,16 +74,16 @@ def test_live_credential_exfiltration_detection():
             }
         ]
     )
-    
+
     findings = engine.analyze(target)
     assert any(f.category == ThreatCategory.CREDENTIAL_EXFILTRATION for f in findings)
 
 def test_live_clean_tool_passports(passports):
     if not passports:
         pytest.skip("data/passports.json.gz not found")
-        
+
     engine = ThreatEngine()
-    
+
     # Evaluate 100 passports
     checked = 0
     false_positives = 0
@@ -93,7 +93,7 @@ def test_live_clean_tool_passports(passports):
         if findings:
             false_positives += 1
         checked += 1
-        
+
     # We just want to ensure it runs without crashing and logs/verifies the rate.
     # A few false positives in random schema descriptions might happen.
     assert checked > 0

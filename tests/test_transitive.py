@@ -46,7 +46,7 @@ def test_parse_pyproject_toml(tmp_path: Path):
             "httpx>=0.23.0",
             "django^4.2"
         ]
-        
+
         [project.optional-dependencies]
         dev = ["pytest>=7.0.0"]
         """,
@@ -139,7 +139,7 @@ def test_audit_manifest_file_dispatch(tmp_path: Path):
         """,
         encoding="utf-8"
     )
-    
+
     with patch.object(TransitiveDependencyAuditor, "audit_dependencies", return_value=[]) as mock_audit:
         res = TransitiveDependencyAuditor.audit_manifest_file(lock_path)
         assert res.total_dependencies == 1

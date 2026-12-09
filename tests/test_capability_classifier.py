@@ -1,4 +1,3 @@
-import pytest
 from mcp_vulnerabilities.analyzers.capability_classifier import (
     CMD_PATTERN,
     SQL_PATTERN,

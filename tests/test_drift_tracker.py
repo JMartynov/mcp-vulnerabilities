@@ -1,5 +1,3 @@
-import json
-from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -48,10 +46,10 @@ def test_save_and_load_baseline(tmp_path, mock_servers):
     """INVARIANT_108_1: Baseline round-trip serialization."""
     snapshot = build_inventory_snapshot_from_scan(mock_servers)
     baseline_path = tmp_path / "baseline.json"
-    
+
     save_baseline_snapshot(snapshot, baseline_path)
     assert baseline_path.exists()
-    
+
     loaded_snapshot = load_baseline_snapshot(baseline_path)
     assert loaded_snapshot.host_id == snapshot.host_id
     assert len(loaded_snapshot.servers) == 1
@@ -64,7 +62,7 @@ def test_compare_snapshots_no_drift(mock_servers):
     """INVARIANT_108_2: Zero drift on unmodified systems."""
     snapshot1 = build_inventory_snapshot_from_scan(mock_servers)
     snapshot2 = build_inventory_snapshot_from_scan(mock_servers)
-    
+
     diff_result = compare_snapshots(snapshot1, snapshot2)
     assert not diff_result.has_drift
     assert len(diff_result.details) == 0
@@ -73,7 +71,7 @@ def test_compare_snapshots_no_drift(mock_servers):
 def test_compare_snapshots_with_drift(mock_servers):
     """INVARIANT_108_3: Unauthorized shadow tool detection."""
     snapshot1 = build_inventory_snapshot_from_scan(mock_servers)
-    
+
     mutated_servers = [
         DiscoveredClientServer(
             server_name="test-server",
@@ -87,7 +85,7 @@ def test_compare_snapshots_with_drift(mock_servers):
         )
     ]
     snapshot2 = build_inventory_snapshot_from_scan(mutated_servers)
-    
+
     diff_result = compare_snapshots(snapshot1, snapshot2)
     assert diff_result.has_drift
     assert len(diff_result.details) == 1
@@ -98,7 +96,7 @@ def test_compare_snapshots_with_drift(mock_servers):
 
 def test_compare_snapshots_added_removed(mock_servers):
     snapshot1 = build_inventory_snapshot_from_scan(mock_servers)
-    
+
     new_server = DiscoveredClientServer(
         server_name="new-server",
         package_name="new-pkg",
@@ -110,13 +108,13 @@ def test_compare_snapshots_added_removed(mock_servers):
         declared_tools=[]
     )
     snapshot2 = build_inventory_snapshot_from_scan([new_server])
-    
+
     diff_result = compare_snapshots(snapshot1, snapshot2)
     assert diff_result.has_drift
-    
+
     # We should have one ADDED (new-server) and one REMOVED (test-server)
     assert len(diff_result.details) == 2
-    
+
     statuses = {d.status for d in diff_result.details}
     assert statuses == {"ADDED", "REMOVED"}
 
@@ -125,14 +123,14 @@ def test_compare_snapshots_added_removed(mock_servers):
 @patch("sys.exit")
 def test_cli_drift_exit_code_nonexistent(mock_exit):
     class TestExit(Exception): pass
-    
+
     def side_effect(code=None):
         mock_exit.exit_code = code
         raise TestExit(f"exit({code})")
-        
+
     mock_exit.side_effect = side_effect
     mock_exit.exit_code = None
-    
+
     try:
         main()
     except TestExit:
@@ -140,7 +138,7 @@ def test_cli_drift_exit_code_nonexistent(mock_exit):
     except Exception as e:
         print("Exception in test:", e)
         pass
-    
+
     # Should exit with code 1 because nonexistent baseline loading fails
     assert mock_exit.exit_code == 1
     mock_exit.assert_called_with(1)

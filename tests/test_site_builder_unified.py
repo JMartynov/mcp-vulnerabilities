@@ -3,7 +3,6 @@
 import json
 from pathlib import Path
 
-import pytest
 
 from mcp_vulnerabilities.site_builder import build_static_site_data
 

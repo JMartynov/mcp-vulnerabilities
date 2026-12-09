@@ -84,7 +84,7 @@ class TestNvdPipeline(unittest.TestCase):
             ]
         }).encode("utf-8")
         mock_resp.__enter__.return_value = mock_resp
-        
+
         # Fail first with 429, then succeed
         mock_urlopen.side_effect = [mock_error, mock_resp]
 

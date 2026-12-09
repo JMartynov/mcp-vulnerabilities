@@ -1,4 +1,3 @@
-import pytest
 from mcp_vulnerabilities.compliance.models import ComplianceTier
 from mcp_vulnerabilities.compliance.owasp import OwaspComplianceScorer
 from mcp_vulnerabilities.analyzers.models import ReadinessIssue, ThreatFinding, ThreatCategory, ThreatSeverity

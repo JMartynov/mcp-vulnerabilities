@@ -30,11 +30,11 @@ class TestAcceptanceGhsaDelta(unittest.TestCase):
             mock_resp1 = MagicMock()
             mock_resp1.read.return_value = json.dumps(page1_data).encode("utf-8")
             mock_resp1.headers = {"Link": '<https://api.github.com/advisories?since=2024-01-01T00:00:00Z&page=2>; rel="next"'}
-            
+
             mock_resp2 = MagicMock()
             mock_resp2.read.return_value = json.dumps(page2_data).encode("utf-8")
             mock_resp2.headers = {"Link": '<https://api.github.com/advisories?since=2024-01-01T00:00:00Z&page=3>; rel="next"'}
-            
+
             mock_resp3 = MagicMock()
             mock_resp3.read.return_value = json.dumps(page3_data).encode("utf-8")
             mock_resp3.headers = {}
@@ -46,7 +46,7 @@ class TestAcceptanceGhsaDelta(unittest.TestCase):
             ]
 
             res = pipeline.run(include_ghsa_api=True, include_verity_catalog=False)
-            
+
             # Since we only test the pagination and ingestion we only look at the count
             self.assertEqual(res.collected_count, 3)
             self.assertEqual(mock_urlopen.call_count, 3)
@@ -65,7 +65,7 @@ class TestAcceptanceGhsaDelta(unittest.TestCase):
             mock_resp1 = MagicMock()
             mock_resp1.read.return_value = json.dumps(page1_data).encode("utf-8")
             mock_resp1.headers = {}
-            
+
             mock_urlopen.side_effect = [
                 MagicMock(__enter__=lambda self: mock_resp1, __exit__=lambda *args: None),
             ]
@@ -92,7 +92,7 @@ class TestAcceptanceGhsaDelta(unittest.TestCase):
             request_args = mock_urlopen.call_args[0]
             req = request_args[0]
             self.assertIn("since=2024-01-02T00:00:00Z", req.full_url)
-            
+
             # Assert checkpoint updated again
             chk = pipeline.state_manager.get_checkpoint("ghsa_api")
             self.assertEqual(chk.last_updated_at, "2024-01-03T00:00:00Z")
@@ -119,16 +119,16 @@ class TestAcceptanceGhsaDelta(unittest.TestCase):
             mock_commits = MagicMock()
             mock_commits.read.return_value = json.dumps(commits_data).encode("utf-8")
             mock_commits.headers = {}
-            
+
             # detail responses (empty files to save mocking real cves, we just test traversal)
             mock_detail_3 = MagicMock()
             mock_detail_3.read.return_value = json.dumps({"files": []}).encode("utf-8")
             mock_detail_3.headers = {}
-            
+
             mock_detail_2 = MagicMock()
             mock_detail_2.read.return_value = json.dumps({"files": []}).encode("utf-8")
             mock_detail_2.headers = {}
-            
+
             mock_detail_1 = MagicMock()
             mock_detail_1.read.return_value = json.dumps({"files": []}).encode("utf-8")
             mock_detail_1.headers = {}
@@ -141,11 +141,11 @@ class TestAcceptanceGhsaDelta(unittest.TestCase):
             ]
 
             pipeline.run(include_cvelist_delta=True, include_verity_catalog=False)
-            
+
             chk = pipeline.state_manager.get_checkpoint("cvelist_delta")
             # Should have been updated to newest sha
             self.assertEqual(chk.last_marker, "sha-3")
-            
+
             # 1 call for listing commits + 3 calls for details
             self.assertEqual(mock_urlopen.call_count, 4)
 

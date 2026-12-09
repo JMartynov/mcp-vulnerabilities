@@ -29,7 +29,7 @@ def test_notifier_dispatches_discord_high_severity():
         notifier = ThreatFeedNotifier()
         with patch.object(urllib.request, 'urlopen') as mock_urlopen:
             mock_urlopen.return_value.__enter__.return_value.status = 204
-            
+
             adv = {
                 "id": "GHSA-critical-1",
                 "summary": "Test Summary",
@@ -40,19 +40,19 @@ def test_notifier_dispatches_discord_high_severity():
                 }
             }
             notifier.process_and_notify([adv])
-            
+
             # verify call
             assert mock_urlopen.called
             req = mock_urlopen.call_args[0][0]
             assert req.full_url == "http://discord.test"
-            
+
             # verify payload structure
             import json
             payload = json.loads(req.data.decode("utf-8"))
             assert "embeds" in payload
             embed = payload["embeds"][0]
             assert "[CRITICAL] GHSA-critical-1: Test Summary" in embed["title"]
-            
+
             # verify tools are present in fields
             fields = embed["fields"]
             tools_field = next(f for f in fields if f["name"] == "Vulnerable Tools")
@@ -64,18 +64,18 @@ def test_notifier_dispatches_slack_high_severity():
         notifier = ThreatFeedNotifier()
         with patch.object(urllib.request, 'urlopen') as mock_urlopen:
             mock_urlopen.return_value.__enter__.return_value.status = 200
-            
+
             adv = {
                 "id": "CVE-2024-9999",
                 "summary": "Slack Test Summary",
                 "severity": [{"type": "CVSS_V3", "score": "7.5"}] # High severity based on cvss_score >= 7.0
             }
             notifier.process_and_notify([adv])
-            
+
             assert mock_urlopen.called
             req = mock_urlopen.call_args[0][0]
             assert req.full_url == "http://slack.test"
-            
+
             import json
             payload = json.loads(req.data.decode("utf-8"))
             assert "blocks" in payload

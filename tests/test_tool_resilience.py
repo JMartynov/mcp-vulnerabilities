@@ -1,7 +1,6 @@
 """Test suite verifying tool resilience, bounded concurrency, and error handling for Track C."""
 
 import asyncio
-import pytest
 from mcp_vulnerabilities.probe.network_scanner import NetworkMCPScanner
 from mcp_vulnerabilities.proxy.interceptor import McpStdioProxy
 from mcp_vulnerabilities.proxy.policy import ProxyPolicyEngine
@@ -22,11 +21,6 @@ def test_network_scanner_unreachable_port():
 
 def test_transitive_auditor_deduplication():
     """Verify transitive auditor deduplicates repeated dependencies and guards against cycles."""
-    deps = [
-        ("express", "4.18.2", "npm"),
-        ("express", "4.18.2", "npm"),
-        ("lodash", "4.17.21", "npm"),
-    ]
     # audit_dependencies should deduplicate to 2 items before network queries
     # Mocking OSV query to avoid network dependency in unit test
     auditor = TransitiveDependencyAuditor()

@@ -1,9 +1,5 @@
 """Unit and acceptance tests for Task 50: PyPI Integration, Caching Loader & Deduplication."""
 
-import gzip
-import json
-import pytest
-from pathlib import Path
 
 
 from mcp_vulnerabilities.fingerprints.models import (
@@ -11,7 +7,6 @@ from mcp_vulnerabilities.fingerprints.models import (
     VersionFingerprint,
     ToolContractSignature,
     ParameterMetadata,
-    FingerprintMatchResult,
     VersionVulnerabilityState,
     CorrelatedTimeline,
 )

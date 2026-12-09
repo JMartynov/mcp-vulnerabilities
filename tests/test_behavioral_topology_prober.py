@@ -1,14 +1,10 @@
 import json
-import os
 import sys
 import subprocess
 import time
 import pytest
-from pathlib import Path
-from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-import threading
 
-from mcp_vulnerabilities.probe.fingerprinter import BehavioralTopologyIdentifier, IdentificationResult
+from mcp_vulnerabilities.probe.fingerprinter import BehavioralTopologyIdentifier
 from mcp_fingerprints.matcher import FingerprintMatcher
 from mcp_vulnerabilities.fingerprints.correlator import VulnerabilityCorrelator
 
@@ -16,7 +12,7 @@ from mcp_vulnerabilities.fingerprints.correlator import VulnerabilityCorrelator
 @pytest.fixture(scope="session")
 def setup_dummy_passports_and_vulns(tmp_path_factory):
     tmp_dir = tmp_path_factory.mktemp("test_data")
-    
+
     # 1. Create a dummy passport for exact match testing
     passports_data = {
             "@modelcontextprotocol/server-filesystem": {
@@ -39,12 +35,12 @@ def setup_dummy_passports_and_vulns(tmp_path_factory):
                 ]
             }
     }
-    
+
     # Write passport data so index.py can parse it
     for key, spec in passports_data.items():
-        with open(tmp_dir / f"passport.json", "w") as f:
+        with open(tmp_dir / "passport.json", "w") as f:
             json.dump(spec, f)
-            
+
     # Also write passports.json.gz for correlator
     import gzip
     with gzip.open(tmp_dir / "passports.json.gz", "wt") as f:
@@ -78,11 +74,11 @@ def setup_dummy_passports_and_vulns(tmp_path_factory):
             ]
         }
     ]
-    
+
     vuln_path = tmp_dir / "vulnerabilities.json.gz"
     with gzip.open(vuln_path, "wt") as f:
         json.dump(vuln_data, f)
-        
+
     return tmp_dir
 
 
@@ -93,13 +89,11 @@ def identifier(setup_dummy_passports_and_vulns):
     idx = FingerprintFastIndex()
     idx.load_from_directory(tmp_dir)
     fm = FingerprintMatcher(idx)
-    
-    from mcp_vulnerabilities.audit.matcher import VulnerabilityMatcher
-    from mcp_vulnerabilities.models import OsvVulnerability
-    
+
+
     # We can create a mock correlator using VulnerabilityMatcher from our gzip
     correlator = VulnerabilityCorrelator.from_paths(tmp_dir / "vulnerabilities.json.gz", tmp_dir / "passports.json.gz")
-    
+
     return BehavioralTopologyIdentifier(matcher=fm, correlator=correlator)
 
 
@@ -153,16 +147,16 @@ class SSEHandler(BaseHTTPRequestHandler):
             # Keep connection open for a bit
             import time
             time.sleep(2)
-            
+
     def do_POST(self):
         if self.path == '/messages':
             content_length = int(self.headers['Content-Length'])
             post_data = self.rfile.read(content_length)
             msg = json.loads(post_data)
-            
+
             self.send_response(202)
             self.end_headers()
-            
+
             # Since we are mocking the SSE, normally the server would send back via the SSE stream.
             # But the http probe expects responses via the SSE stream which is complex to mock purely in python standard library
             # In an acceptance test, we would hit a real server. But this is a basic test. We will skip deep HTTP testing if it's too complex.
@@ -178,12 +172,12 @@ def create_script(tmp_path, content, name="script.py"):
 
 def test_scenario_1_exact_match(identifier, tmp_path):
     script = create_script(tmp_path, EXACT_MATCH_SCRIPT)
-    
+
     res = identifier.identify_and_correlate(
         target=['/bin/bash', script],
         min_confidence=0.85
     )
-    
+
     print(res.match_result)
     assert res.is_identified
     assert res.package_name == "@modelcontextprotocol/server-filesystem"
@@ -191,16 +185,16 @@ def test_scenario_1_exact_match(identifier, tmp_path):
     assert res.confidence_score > 0.95
     assert len(res.vulnerabilities) == 1
     assert res.vulnerabilities[0].id == "CVE-2026-114090"
-    
+
 
 def test_scenario_2_proprietary_server(identifier, tmp_path):
     script = create_script(tmp_path, PROPRIETARY_MATCH_SCRIPT)
-    
+
     res = identifier.identify_and_correlate(
         target=['/bin/bash', script],
         min_confidence=0.85
     )
-    
+
     assert not res.is_identified
     assert res.confidence_score < 0.50
     assert len(res.vulnerabilities) == 0
@@ -209,26 +203,25 @@ def test_scenario_2_proprietary_server(identifier, tmp_path):
 
 def test_scenario_3_deadlock_timeout(identifier, tmp_path, monkeypatch):
     script = create_script(tmp_path, DEADLOCK_SCRIPT)
-    
+
     # Patch McpStdioProber._read_jsonrpc_response to simulate timeout handling correctly (since python readline blocks)
     import time
     from mcp_fingerprints.prober import McpStdioProber
-    original_read = McpStdioProber._read_jsonrpc_response
     def mock_read(proc, timeout=5.0):
         start = time.time()
         while time.time() - start < timeout:
             time.sleep(0.1)
         return None
     monkeypatch.setattr(McpStdioProber, "_read_jsonrpc_response", mock_read)
-    
+
     start_time = time.time()
-    
+
     with pytest.raises(TimeoutError) as excinfo:
         identifier.identify_and_correlate(
             target=['/bin/bash', script],
             timeout=1.0
         )
-        
+
     duration = time.time() - start_time
     assert "PROCESS_PROBE_TIMEOUT" in str(excinfo.value)
     assert duration < 2.0  # Must strictly terminate within 1.0s plus teardown
@@ -253,16 +246,16 @@ class SSEHandler(BaseHTTPRequestHandler):
             # However we aren't writing real responses back to the SSE stream.
             import time
             time.sleep(2)
-            
+
     def do_POST(self):
         if self.path == '/messages':
             content_length = int(self.headers['Content-Length'])
             post_data = self.rfile.read(content_length)
             msg = json.loads(post_data)
-            
+
             self.send_response(202)
             self.end_headers()
-            
+
 def run_server():
     server = HTTPServer(('127.0.0.1', 8080), SSEHandler)
     server.serve_forever()
@@ -284,19 +277,19 @@ import threading
 
 class MockMcpServer(BaseHTTPRequestHandler):
     message_queue = []
-    
+
     def do_GET(self):
         if self.path == '/sse':
             self.send_response(200)
             self.send_header('Content-Type', 'text/event-stream')
             self.send_header('Cache-Control', 'no-cache')
             self.end_headers()
-            
+
             # Send endpoint event
             evt1 = "event: endpoint" + chr(10) + "data: /messages" + chr(10) + chr(10)
             self.wfile.write(evt1.encode("utf-8"))
             self.wfile.flush()
-            
+
             # Keep connection open and poll for responses
             while True:
                 if self.message_queue:
@@ -305,16 +298,16 @@ class MockMcpServer(BaseHTTPRequestHandler):
                     self.wfile.write(line.encode("utf-8"))
                     self.wfile.flush()
                 time.sleep(0.1)
-                
+
     def do_POST(self):
         if self.path == '/messages':
             content_length = int(self.headers['Content-Length'])
             post_data = self.rfile.read(content_length)
             msg = json.loads(post_data)
-            
+
             req_id = msg.get("id")
             method = msg.get("method")
-            
+
             if method in ("initialize", "discover", "server/discover"):
                 MockMcpServer.message_queue.append({
                     "jsonrpc": "2.0",
@@ -344,7 +337,7 @@ class MockMcpServer(BaseHTTPRequestHandler):
                     "id": req_id,
                     "error": {"code": -32601, "message": "Method not found"}
                 })
-                
+
             self.send_response(202)
             self.end_headers()
 
@@ -352,10 +345,9 @@ server = ThreadingHTTPServer(('127.0.0.1', 8082), MockMcpServer)
 server.serve_forever()
 '''
     script = create_script(tmp_path, script_content, name="http_server.py")
-    import subprocess
     proc = subprocess.Popen([sys.executable, script])
     time.sleep(1) # wait for server to start
-    
+
     try:
         res = identifier.identify_and_correlate(
             target="http://127.0.0.1:8082/sse",

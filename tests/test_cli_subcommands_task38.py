@@ -1,7 +1,5 @@
 import subprocess
 import sys
-import pytest
-from pathlib import Path
 
 from mcp_vulnerabilities.audit.matcher import VulnerabilityMatcher
 from mcp_vulnerabilities.fingerprints.correlator import VulnerabilityCorrelator

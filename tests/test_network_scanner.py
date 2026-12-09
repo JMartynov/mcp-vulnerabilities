@@ -2,7 +2,6 @@
 Unit tests for Network Scanner (Task 115).
 """
 
-import pytest
 import asyncio
 from mcp_vulnerabilities.probe.network_scanner import NetworkMCPScanner
 

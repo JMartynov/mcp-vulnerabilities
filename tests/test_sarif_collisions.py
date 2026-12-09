@@ -1,4 +1,3 @@
-import pytest
 from mcp_vulnerabilities.audit.reporters import SarifReporter
 from mcp_vulnerabilities.audit.conflict_detector import ConflictAuditReport, ToolCollision
 

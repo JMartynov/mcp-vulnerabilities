@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -202,7 +203,6 @@ def test_pipeline_cvelistv5_checkpoint_resumption() -> None:
         )
         assert res3.collected_count == 2
 
-import os
 
 
 @patch("urllib.request.urlopen")
@@ -221,7 +221,7 @@ def test_pipeline_ghsa_api_pagination(mock_urlopen: MagicMock) -> None:
         mock_resp1 = MagicMock()
         mock_resp1.read.return_value = json.dumps(page1_data).encode("utf-8")
         mock_resp1.headers = {"Link": '<https://api.github.com/advisories?since=2024-01-01T00:00:00Z&page=2>; rel="next"'}
-        
+
         mock_resp2 = MagicMock()
         mock_resp2.read.return_value = json.dumps(page2_data).encode("utf-8")
         mock_resp2.headers = {}
@@ -233,7 +233,7 @@ def test_pipeline_ghsa_api_pagination(mock_urlopen: MagicMock) -> None:
 
         res = pipeline.run(include_ghsa_api=True, include_verity_catalog=False)
         assert res.collected_count == 2
-        
+
         # Checkpoint is updated to newest date
         chk = pipeline.state_manager.get_checkpoint("ghsa_api")
         assert chk.last_updated_at == "2024-01-03T00:00:00Z"
@@ -258,11 +258,11 @@ def test_pipeline_cvelist_delta_traversal(mock_urlopen: MagicMock) -> None:
         mock_commits = MagicMock()
         mock_commits.read.return_value = json.dumps(commits_data).encode("utf-8")
         mock_commits.headers = {}
-        
+
         mock_detail_new = MagicMock()
         mock_detail_new.read.return_value = json.dumps({"files": []}).encode("utf-8")
         mock_detail_new.headers = {}
-        
+
         mock_detail_mid = MagicMock()
         mock_detail_mid.read.return_value = json.dumps({"files": []}).encode("utf-8")
         mock_detail_mid.headers = {}
@@ -274,10 +274,10 @@ def test_pipeline_cvelist_delta_traversal(mock_urlopen: MagicMock) -> None:
         ]
 
         pipeline.run(include_cvelist_delta=True, include_verity_catalog=False)
-        
+
         chk = pipeline.state_manager.get_checkpoint("cvelist_delta")
         assert chk.last_marker == "sha-new"
-        
+
         # 1 call for commits + 2 calls for details before hitting "sha-old"
         assert mock_urlopen.call_count == 3
 
@@ -311,7 +311,7 @@ def test_pipeline_incremental_sync_retains_history() -> None:
         )
         out_path.mkdir(parents=True, exist_ok=True)
         (out_path / "MCP-TEST-OLD.json").write_text(initial_vuln.to_json(), encoding="utf-8")
-        
+
         index_data = {
             "version": "1.0.0",
             "count": 1,
@@ -322,7 +322,7 @@ def test_pipeline_incremental_sync_retains_history() -> None:
         # Create a new dummy cve json5 directory with 1 new item
         new_cve5_dir = Path(tmpdir) / "new_cves"
         new_cve5_dir.mkdir()
-        
+
         new_cve_data = {
             "dataType": "CVE_RECORD",
             "dataVersion": "5.0",
@@ -368,11 +368,11 @@ def test_pipeline_incremental_sync_retains_history() -> None:
         assert res.collected_count == 2
         assert "MCP-TEST-OLD" in res.emitted_ids
         assert "CVE-2025-9999" in res.emitted_ids
-        
+
         index_file = out_path / "index.json"
         final_index = json.loads(index_file.read_text(encoding="utf-8"))
         assert final_index["count"] == 2
-        
+
         vuln_ids = [v["id"] for v in final_index["vulnerabilities"]]
         assert "MCP-TEST-OLD" in vuln_ids
         assert "CVE-2025-9999" in vuln_ids
@@ -395,7 +395,7 @@ def test_pipeline_github_auth_headers_with_token(mock_urlopen: MagicMock) -> Non
 
         # Trigger GHSA which uses _get_github_headers
         pipeline.run(include_ghsa_api=True, include_verity_catalog=False)
-        
+
         # Verify header presence
         req_args = mock_urlopen.call_args[0]
         req_obj = req_args[0]
@@ -418,7 +418,7 @@ def test_pipeline_github_auth_headers_without_token(mock_urlopen: MagicMock) -> 
 
         # Trigger GHSA which uses _get_github_headers
         pipeline.run(include_ghsa_api=True, include_verity_catalog=False)
-        
+
         # Verify header absence
         req_args = mock_urlopen.call_args[0]
         req_obj = req_args[0]
@@ -456,24 +456,24 @@ def test_query_osv_batch_includes_version(mock_urlopen: MagicMock) -> None:
     import tempfile
 
     from mcp_vulnerabilities.pipeline import McpVulnerabilityPipeline as OsvPipeline
-    
+
     with tempfile.TemporaryDirectory() as tmpdir:
         pipeline = OsvPipeline(output_dir=Path(tmpdir) / "vulns")
         packages = [
             {"ecosystem": "PyPI", "name": "fastmcp", "version": "0.1.0"},
             {"ecosystem": "npm", "name": "mcp-neo4j-cypher"} # no version
         ]
-        
+
         mock_resp = MagicMock()
         mock_resp.read.return_value = json.dumps({"results": [{}, {}]}).encode("utf-8")
         mock_urlopen.return_value.__enter__.return_value = mock_resp
-        
+
         pipeline._query_osv_batch(packages)
-        
+
         mock_urlopen.assert_called_once()
         req = mock_urlopen.call_args[0][0]
         payload = json.loads(req.data.decode("utf-8"))
-        
+
         assert payload["queries"][0] == {"package": {"name": "fastmcp", "ecosystem": "PyPI"}, "version": "0.1.0"}
         assert payload["queries"][1] == {"package": {"name": "mcp-neo4j-cypher", "ecosystem": "npm"}}
 

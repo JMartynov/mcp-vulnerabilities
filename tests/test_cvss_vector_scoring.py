@@ -1,7 +1,4 @@
-import pytest
 from mcp_vulnerabilities.audit.matcher import VulnerabilityMatcher
-from mcp_vulnerabilities.dedup.fusion import AdvisoryFusionEngine
-from mcp_vulnerabilities.models import OsvVulnerability, SeveritySpec, DatabaseSpecificMcp
 
 def test_extract_severity_info_vector_only():
     adv1 = {

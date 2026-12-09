@@ -1,6 +1,4 @@
-import pytest
 from mcp_vulnerabilities.converters.pypa import PyPaConverter
-from mcp_vulnerabilities.models import OsvVulnerability
 
 def test_pypa_yaml_parsing():
     yaml_data = """
@@ -67,7 +65,7 @@ def test_pep440_compatible_release_conversion():
     assert len(events) == 2
     assert events[0].introduced == "2.3.0"
     assert events[1].fixed == "2.4.0"
-    
+
 def test_pep440_post_and_dev_release_handling():
     ranges = PyPaConverter.decompose_pep440_ranges(">=1.2.0.post1,!=1.2.0.dev2,<2.0.0")
     assert len(ranges) == 1
@@ -116,11 +114,11 @@ affected:
     assert not errors, f"OSV validation failed: {errors}"
 def test_pypa_pipeline_integration(tmp_path):
     from mcp_vulnerabilities.discovery.pypa import PyPaAdvisorySync
-    
+
     # Create mock PyPA advisory structure
     vulns_dir = tmp_path / "vulns" / "fastmcp"
     vulns_dir.mkdir(parents=True)
-    
+
     yaml_data = """
 id: PYSEC-2025-42
 package:
@@ -149,12 +147,12 @@ affected:
           - fixed: "0.4.1"
 """
     (vulns_dir / "PYSEC-2025-42.yaml").write_text(yaml_data, encoding="utf-8")
-    
+
     # Sync with target package filtering
     results = PyPaAdvisorySync.sync_local(tmp_path, target_packages={"fastmcp"})
     assert len(results) == 1
     assert results[0].id == "PYSEC-2025-42"
-    
+
     # Sync with a non-matching package filter
     results_empty = PyPaAdvisorySync.sync_local(tmp_path, target_packages={"mcp-other"})
     assert len(results_empty) == 0

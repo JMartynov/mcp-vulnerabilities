@@ -4,8 +4,6 @@ import sys
 from http.server import HTTPServer, BaseHTTPRequestHandler
 import pytest
 import time
-from pathlib import Path
-from typing import Dict, Any
 
 from mcp_vulnerabilities.probe.transport import (
     StdioTransport,
@@ -15,7 +13,6 @@ from mcp_vulnerabilities.probe.transport import (
 )
 from mcp_vulnerabilities.probe.client import McpProbeClient
 from mcp_vulnerabilities.fingerprints.matcher import FingerprintMatcher
-from mcp_fingerprints.models import ServerPackageSpec, VersionFingerprint, ToolContractSignature
 
 # Scenario 1: STDIO NOISE
 def test_scenario1_stdio_noise_filtering(tmp_path):
@@ -37,7 +34,7 @@ while True:
             print("INFO:root:Starting server...")
             print("Debug warning 123")
             sys.stdout.flush()
-            
+
             # Emit valid JSON response for the initialize request
             resp = {
                 "jsonrpc": "2.0",
@@ -49,7 +46,7 @@ while True:
             }
             print(json.dumps(resp))
             sys.stdout.flush()
-        
+
         elif req.get("method") == "notifications/initialized":
             pass
         elif req.get("method") == "tools/list":
@@ -76,14 +73,14 @@ while True:
     except Exception as e:
         pass
 """)
-    
+
     transport = StdioTransport(command=sys.executable, args=[str(script_path)])
-    
+
     client = McpProbeClient(transport)
     client.connect_and_discover(timeout=2.0)
-    
+
     assert client.server_info.get("name") == "test-server"
-    
+
     # Check that closing terminates the process
     client.close()
     assert transport.process is None or transport.process.poll() is not None
@@ -96,15 +93,15 @@ def test_scenario2_sse_network_failures(tmp_path):
                 self.send_response(200)
                 self.send_header('Content-type', 'text/event-stream')
                 self.end_headers()
-                
+
                 # Send endpoint event
                 self.wfile.write(b"event: endpoint\n")
                 self.wfile.write(b"data: /message\n\n")
                 self.wfile.flush()
-                
+
                 # Drop connection abruptly by terminating the thread/handler
                 return
-                
+
         def log_message(self, format, *args):
             pass
 
@@ -114,7 +111,7 @@ def test_scenario2_sse_network_failures(tmp_path):
     server_thread.start()
 
     transport = HttpSseTransport(url=f"http://127.0.0.1:{port}/sse")
-    
+
     try:
         transport.start()
         # Transport should notice the connection is broken and set error or close
@@ -129,7 +126,7 @@ def test_scenario2_sse_network_failures(tmp_path):
 # Scenario 3: Topological Similarity
 def test_scenario3_topological_similarity(tmp_path):
     passports_file = tmp_path / "passports.json"
-    
+
     # We create a passport with tools: T1, T2, T3
     passport_data = {
         "passports": {
@@ -152,12 +149,12 @@ def test_scenario3_topological_similarity(tmp_path):
             }
         }
     }
-    
+
     with open(passports_file, "w") as f:
         json.dump(passport_data, f)
-        
+
     matcher = FingerprintMatcher(passports_file)
-    
+
     # Probe a server that has tool_one, tool_two, tool_three, and tool_four
     probed_tools = [
         {"name": "tool_one", "inputSchema": {"properties": {"prop1": {}, "prop2": {}}}},
@@ -165,12 +162,12 @@ def test_scenario3_topological_similarity(tmp_path):
         {"name": "tool_three", "inputSchema": {"properties": {"prop5": {}, "prop6": {}}}},
         {"name": "tool_four", "inputSchema": {"properties": {"prop7": {}}}}, # new tool
     ]
-    
+
     results = matcher.match_tools(probed_tools)
-    
+
     assert len(results) > 0
     top_match = results[0]
-    
+
     assert top_match.package_name == "test-pkg"
     assert top_match.confidence_score >= 0.75
 
@@ -178,7 +175,7 @@ def test_scenario3_topological_similarity(tmp_path):
 def test_scenario3b_vulnerability_correlation(tmp_path):
     from mcp_vulnerabilities.fingerprints.correlator import VulnerabilityCorrelator
     passports_file = tmp_path / "passports2.json"
-    
+
     passport_data = {
         "passports": {
             "test-pkg": {
@@ -198,19 +195,19 @@ def test_scenario3b_vulnerability_correlation(tmp_path):
             }
         }
     }
-    
+
     with open(passports_file, "w") as f:
         json.dump(passport_data, f)
-        
+
     matcher = FingerprintMatcher(passports_file)
-    
+
     class FakeMatcher:
         def __init__(self):
             self._package_index = {}
         def match_package(self, package: str, version: str):
             # No vulnerabilities for now, just verifying the timeline gets built
             return []
-            
+
     correlator = VulnerabilityCorrelator(matcher=FakeMatcher(), passports=matcher.packages)
     timeline = correlator.correlate_package("test-pkg")
     assert len(timeline.timeline) == 1
@@ -227,18 +224,18 @@ import time
 # Block forever
 time.sleep(100)
 """)
-    
+
     transport = StdioTransport(command=sys.executable, args=[str(script_path)])
     client = McpProbeClient(transport)
-    
+
     # Should timeout because server is unresponsive
     with pytest.raises(TransportTimeoutError):
         client.connect_and_discover(timeout=0.5)
-        
+
     # The timeout exception should trigger `self.stop()` internally
     # Wait a bit for teardown
     time.sleep(0.5)
-    
+
     # Process must be gone
     assert transport.process is None or transport.process.poll() is not None
 

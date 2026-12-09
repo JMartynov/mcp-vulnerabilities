@@ -1,9 +1,7 @@
 import os
 import sys
 import json
-import tempfile
 import pytest
-from pathlib import Path
 
 # Add scripts directory to sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -24,16 +22,16 @@ def get_highest_cve_severity(advisories):
     return tier_map[max_rank]
 
 def test_is_valid_url():
-    assert is_valid_url("https://example.com") == True
-    assert is_valid_url("http://github.com/foo/bar") == True
-    assert is_valid_url(None) == True
-    assert is_valid_url("") == True
-    assert is_valid_url("not a url") == False
-    assert is_valid_url("mcp.noteboxd.com") == True
-    assert is_valid_url("github:felixhorobot/Notion-Desktop-MCP") == True
-    assert is_valid_url("gitlab:org/repo") == True
-    assert is_valid_url("bitbucket:org/repo") == True
-    assert is_valid_url("git+https://github.com/org/repo.git") == True
+    assert is_valid_url("https://example.com")
+    assert is_valid_url("http://github.com/foo/bar")
+    assert is_valid_url(None)
+    assert is_valid_url("")
+    assert not is_valid_url("not a url")
+    assert is_valid_url("mcp.noteboxd.com")
+    assert is_valid_url("github:felixhorobot/Notion-Desktop-MCP")
+    assert is_valid_url("gitlab:org/repo")
+    assert is_valid_url("bitbucket:org/repo")
+    assert is_valid_url("git+https://github.com/org/repo.git")
 
 def test_compute_composite_risk():
     assert _compute_composite_risk("LOW", False, [])[1] == "LOW"
@@ -49,9 +47,9 @@ def test_get_highest_cve_severity():
         {"database_specific": {"severity": "HIGH"}}
     ]
     assert get_highest_cve_severity(advs) == "CRITICAL"
-    
+
     assert get_highest_cve_severity([]) == "LOW"
-    
+
     assert get_highest_cve_severity([{}]) == "CRITICAL"
 
 def test_audit_script_execution(monkeypatch, tmp_path):
@@ -61,7 +59,7 @@ def test_audit_script_execution(monkeypatch, tmp_path):
     vuln_dir = tmp_path / "vulns"
     vuln_dir.mkdir()
     report_dir = tmp_path / "reports"
-    
+
     catalog_data = [
         {
             "id": "MCP:ValidPkg",
@@ -82,12 +80,12 @@ def test_audit_script_execution(monkeypatch, tmp_path):
         }
     ]
     catalog_path.write_text(json.dumps(catalog_data))
-    
+
     shard_01 = shards_dir / "shard_01.json"
     shard_01.write_text(json.dumps({"ValidPkg": {}}))
-    
+
     # Missing shard_02 on purpose
-    
+
     adv_data = {
         "id": "CVE-1234-5678",
         "affected": [
@@ -96,7 +94,7 @@ def test_audit_script_execution(monkeypatch, tmp_path):
         "database_specific": {"severity": "HIGH"}
     }
     (vuln_dir / "adv1.json").write_text(json.dumps(adv_data))
-    
+
     monkeypatch.setattr("sys.argv", [
         "audit_web_cards.py",
         "--catalog", str(catalog_path),
@@ -105,23 +103,23 @@ def test_audit_script_execution(monkeypatch, tmp_path):
         "--report-dir", str(report_dir),
         "--strict"
     ])
-    
+
     from scripts.audit_web_cards import audit
-    
+
     with pytest.raises(SystemExit) as e:
         audit()
-        
-    assert e.type == SystemExit
+
+    assert e.type is SystemExit
     assert e.value.code == 1
-    
+
     assert (report_dir / "audit_latest.json").exists()
-    
+
     with open(report_dir / "audit_latest.json") as f:
         report = json.load(f)
-        
+
     assert report["total_packages"] == 2
     assert report["discrepancies_count"] > 0
-    
+
     discrepancies_text = " ".join(report["discrepancies"])
     assert "negative tools_count" in discrepancies_text
     assert "invalid repository_url" in discrepancies_text

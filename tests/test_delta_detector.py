@@ -1,4 +1,3 @@
-import pytest
 from mcp_vulnerabilities.models import (
     OsvVulnerability,
     AffectedPackage,

@@ -1,12 +1,10 @@
-import pytest
 import sys
 import subprocess
-import json
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 
 import mcp_vulnerabilities.audit.hub
-from mcp_vulnerabilities.audit.hub import run_hub, sanitize_ansi
+from mcp_vulnerabilities.audit.hub import sanitize_ansi
 
 def test_invariant_1a_non_tty_fallback():
     # Run hub in non-TTY (pipe)
@@ -31,12 +29,12 @@ def test_invariant_1b_automated_flag_json():
     with patch("sys.argv", ["mcp-vuln", "hub", "--json"]), \
          patch("sys.stdout.isatty", return_value=True), \
          patch("mcp_vulnerabilities.cli.main") as mock_cli_main:
-         
+
         args_mock = MagicMock()
         args_mock.json = True
         args_mock.batch = False
         mcp_vulnerabilities.audit.hub.run_hub(args_mock)
-        
+
         # Should fallback to automated json audit
         assert sys.argv == ["mcp-vuln", "audit", "--format", "json"]
         mock_cli_main.assert_called_once()
@@ -47,7 +45,7 @@ def test_invariant_2a_2b_diff_preview_and_selection():
          patch("mcp_vulnerabilities.audit.hub.print") as mock_print, \
          patch("mcp_vulnerabilities.audit.fixer.ClientConfigFixer.fix_all_clients") as mock_fix_all, \
          patch("mcp_vulnerabilities.audit.fixer.ClientConfigFixer.fix_config") as mock_fix_config:
-         
+
         mock_fix_all.return_value = [
             {
                 "status": "dry_run",
@@ -64,13 +62,13 @@ def test_invariant_2a_2b_diff_preview_and_selection():
                 "diff": "--- a/cursor.json\n+++ b/cursor.json\n- 1.0\n+ 3.0"
             }
         ]
-        
+
         mcp_vulnerabilities.audit.hub.do_fix_multi_client()
-        
+
         # Check that we requested diff prints
         diff_printed = any("--- a/claude.json" in call[0][0] for call in mock_print.call_args_list)
         assert diff_printed
-        
+
         # Check that only the first client (claude) was fixed
         mock_fix_config.assert_called_once()
         assert mock_fix_config.call_args[0][0] == Path("/fake/claude.json")
@@ -80,9 +78,9 @@ def test_invariant_3a_terminal_restoration_on_sigint():
     # Ensure handle_sigint calls restore_terminal and exits
     with patch("mcp_vulnerabilities.audit.hub.restore_terminal") as mock_restore, \
          patch("sys.exit") as mock_exit:
-         
+
         mcp_vulnerabilities.audit.hub.handle_sigint(None, None)
-        
+
         mock_restore.assert_called_once()
         mock_exit.assert_called_once_with(0)
 
@@ -90,7 +88,7 @@ def test_invariant_3b_ansi_injection_sanitization():
     # Test that ANSI escape characters are stripped
     dirty_string = "\x1b[31mDanger\x1b[0m \x1b[2JCVE-2023-1234"
     clean_string = sanitize_ansi(dirty_string)
-    
+
     assert "\x1b" not in clean_string
     assert clean_string == "Danger CVE-2023-1234"
 

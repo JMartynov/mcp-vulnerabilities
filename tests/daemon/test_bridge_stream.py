@@ -1,7 +1,10 @@
+import asyncio
+import json
+
 import pytest
 import pytest_asyncio
-import json
-import asyncio
+import websockets
+
 from mcp_vulnerabilities.daemon.bridge import BridgeDaemon
 
 @pytest_asyncio.fixture(loop_scope="function")
@@ -15,9 +18,9 @@ async def bridge_daemon(unused_tcp_port):
 async def test_bridge_stream_emit_event(bridge_daemon):
     q = asyncio.Queue()
     bridge_daemon.subscribers.append(q)
-    
+
     await bridge_daemon.emit_event("scan_start", {"message": "Scan started"})
-    
+
     event = await asyncio.wait_for(q.get(), timeout=1.0)
     assert event["type"] == "scan_start"
     assert event["payload"]["message"] == "Scan started"
@@ -28,21 +31,17 @@ async def test_bridge_stream_multiple_subscribers(bridge_daemon):
     q2 = asyncio.Queue()
     bridge_daemon.subscribers.append(q1)
     bridge_daemon.subscribers.append(q2)
-    
+
     await bridge_daemon.emit_event("vulnerability_found", {"vuln": "CVE-2025-1234"})
-    
+
     event1 = await asyncio.wait_for(q1.get(), timeout=1.0)
     event2 = await asyncio.wait_for(q2.get(), timeout=1.0)
-    
+
     assert event1["type"] == "vulnerability_found"
     assert event1["payload"]["vuln"] == "CVE-2025-1234"
     assert event2["type"] == "vulnerability_found"
     assert event2["payload"]["vuln"] == "CVE-2025-1234"
 
-import urllib.request
-import urllib.error
-import websockets
-import threading
 
 @pytest_asyncio.fixture(loop_scope="function")
 async def simulate_daemon(unused_tcp_port):
@@ -71,7 +70,7 @@ async def test_bridge_stream_sse_simulate(simulate_daemon):
                 break
         except asyncio.TimeoutError:
             break
-            
+
     content = "".join(lines)
     assert "event: scan_progress" in content
     assert "event: scan_complete" in content
@@ -80,9 +79,8 @@ async def test_bridge_stream_sse_simulate(simulate_daemon):
 
 @pytest.mark.asyncio
 async def test_bridge_stream_ws_simulate(simulate_daemon):
-    import websockets
     uri = f"ws://127.0.0.1:{simulate_daemon.port}/ws/live"
-    
+
     events_received = []
     try:
         async with websockets.connect(uri) as websocket:
@@ -96,7 +94,7 @@ async def test_bridge_stream_ws_simulate(simulate_daemon):
                     break
     except Exception as e:
         pytest.fail(f"WebSocket connection failed: {e}")
-        
+
     assert len(events_received) == 4
     assert events_received[0]["step"] == "discovering_clients"
     assert events_received[-1]["step"] == "done"

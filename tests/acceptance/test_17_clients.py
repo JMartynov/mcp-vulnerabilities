@@ -1,10 +1,9 @@
 import pytest
 from pathlib import Path
 import json
-import logging
 from dataclasses import asdict
 
-from mcp_vulnerabilities.audit.parsers import UniversalClientConfigScanner, DiscoveredClientServer
+from mcp_vulnerabilities.audit.parsers import UniversalClientConfigScanner
 
 @pytest.fixture
 def synthetic_17_client_tree(tmp_path: Path) -> Path:
@@ -16,7 +15,7 @@ def synthetic_17_client_tree(tmp_path: Path) -> Path:
             "cd_server": {"command": "npx", "args": ["cd-server"], "env": {"OPENAI_API_KEY": "sk-live-supersecret12345"}}
         }
     }))
-    
+
     # 2. Claude Code
     (tmp_path / ".claude.json").write_text(json.dumps({
         "mcpServers": {
@@ -59,7 +58,7 @@ def synthetic_17_client_tree(tmp_path: Path) -> Path:
             "cline_server": {"command": "npx", "args": ["cline-server"]}
         }
     }))
-    
+
     # 7. Roo Code
     roo_dir = tmp_path / "Library/Application Support/Code/User/globalStorage/rooveterinaryinc.roo-cline/settings"
     roo_dir.mkdir(parents=True, exist_ok=True)
@@ -96,7 +95,7 @@ extensions:
             ]
         }
     }))
-    
+
     # 10. JetBrains Junie
     jb_dir = tmp_path / "Library/Application Support/JetBrains/Junie"
     jb_dir.mkdir(parents=True, exist_ok=True)
@@ -186,19 +185,19 @@ mcpServers:
 def test_unified_17_client_scan(synthetic_17_client_tree):
     scanner = UniversalClientConfigScanner(root=synthetic_17_client_tree)
     servers = scanner.scan_all_clients()
-    
+
     server_names = {s.server_name for s in servers}
-    
+
     expected_servers = {
-        "cd_server", "cc_server", "cursor_server", "ws_server", 
-        "zed_server", "cline_server", "roo_server", "goose_server", 
-        "continue_server", "junie_server", "vscode_server", "ag_server", 
+        "cd_server", "cc_server", "cursor_server", "ws_server",
+        "zed_server", "cline_server", "roo_server", "goose_server",
+        "continue_server", "junie_server", "vscode_server", "ag_server",
         "oh_server", "trae_server", "lms_server", "lc_server", "owui_server"
     }
-    
+
     assert expected_servers.issubset(server_names)
     assert len(server_names) >= 17
-    
+
     # Check transports
     owui_server = next((s for s in servers if s.server_name == "owui_server"), None)
     assert owui_server is not None
@@ -209,10 +208,10 @@ def test_unified_17_client_scan(synthetic_17_client_tree):
     assert vscode_server is not None
     assert vscode_server.url == "http://localhost:8080/mcp"
     assert vscode_server.transport == "streamable-http"
-    
+
 def test_individual_client_discovery(synthetic_17_client_tree):
     scanner = UniversalClientConfigScanner(root=synthetic_17_client_tree)
-    
+
     clients = {
         "claude_desktop": "cd_server",
         "claude_code": "cc_server",
@@ -232,7 +231,7 @@ def test_individual_client_discovery(synthetic_17_client_tree):
         "librechat": "lc_server",
         "openwebui": "owui_server",
     }
-    
+
     for client, expected_server in clients.items():
         servers = scanner.scan_client(client)
         assert any(s.server_name == expected_server for s in servers), f"Client {client} failed to parse {expected_server}"
@@ -240,19 +239,19 @@ def test_individual_client_discovery(synthetic_17_client_tree):
 def test_secret_token_redaction_invariant(synthetic_17_client_tree):
     scanner = UniversalClientConfigScanner(root=synthetic_17_client_tree)
     servers = scanner.scan_all_clients()
-    
+
     json_repr = str([asdict(s) for s in servers])
-    
+
     assert "supersecret" not in json_repr
     assert "topsecret" not in json_repr
-    
+
     cd_server = next((s for s in servers if s.server_name == "cd_server"), None)
     assert cd_server is not None
     assert cd_server.env.get("OPENAI_API_KEY") == "***REDACTED***"
-    
+
 def test_relaxed_json_syntax_resilience(synthetic_17_client_tree):
     scanner = UniversalClientConfigScanner(root=synthetic_17_client_tree)
-    
+
     # 1. Claude Desktop
     cd_dir = synthetic_17_client_tree / "Library/Application Support/Claude"
     cd_dir.mkdir(parents=True, exist_ok=True)
@@ -267,20 +266,20 @@ def test_relaxed_json_syntax_resilience(synthetic_17_client_tree):
         }
     }
     """)
-    
+
     servers = scanner.scan_client("claude_desktop")
     assert any(s.server_name == "cd_server" for s in servers)
 
 def test_missing_and_corrupt_files(synthetic_17_client_tree):
     scanner = UniversalClientConfigScanner(root=synthetic_17_client_tree)
-    
+
     # Write garbage file
     cd_dir = synthetic_17_client_tree / "Library/Application Support/Claude"
     cd_dir.mkdir(parents=True, exist_ok=True)
     (cd_dir / "claude_desktop_config.json").write_text("THIS IS NOT JSON")
-    
+
     servers = scanner.scan_client("claude_desktop")
-        
+
     assert len(servers) == 0
 
     all_servers = scanner.scan_all_clients()

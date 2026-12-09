@@ -17,7 +17,7 @@ for line in sys.stdin:
         msg = json.loads(line)
         method = msg.get("method")
         msg_id = msg.get("id")
-        
+
         if method == "initialize":
             respond(msg_id, result={
                 "serverInfo": {

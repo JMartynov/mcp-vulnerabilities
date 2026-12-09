@@ -1,6 +1,4 @@
-import pytest
 from datetime import datetime, timezone, timedelta
-from typing import Any
 import json
 import urllib.error
 from unittest.mock import patch
@@ -27,7 +25,7 @@ def test_is_repository_archived_or_pruned_with_metadata():
 def test_is_repository_archived_or_pruned_http_404(mock_urlopen):
     # Mock HTTP 404 response
     mock_urlopen.side_effect = MockHTTPError(404)
-    
+
     assert GitHubCuratedDiscoveryProvider.is_repository_archived_or_pruned("https://github.com/foo/bar") is True
 
 
@@ -35,7 +33,7 @@ def test_is_repository_archived_or_pruned_http_404(mock_urlopen):
 def test_is_repository_archived_or_pruned_http_410(mock_urlopen):
     # Mock HTTP 410 response
     mock_urlopen.side_effect = MockHTTPError(410)
-    
+
     assert GitHubCuratedDiscoveryProvider.is_repository_archived_or_pruned("https://github.com/foo/bar") is True
 
 
@@ -45,13 +43,13 @@ def test_is_repository_archived_or_pruned_http_200_archived(mock_urlopen):
     class MockResponse:
         def __init__(self, json_data):
             self.json_data = json_data
-            
+
         def read(self):
             return json.dumps(self.json_data).encode("utf-8")
-            
+
         def __enter__(self):
             return self
-            
+
         def __exit__(self, exc_type, exc_val, exc_tb):
             pass
 
@@ -64,13 +62,13 @@ def test_is_repository_archived_or_pruned_http_200_not_archived(mock_urlopen):
     class MockResponse:
         def __init__(self, json_data):
             self.json_data = json_data
-            
+
         def read(self):
             return json.dumps(self.json_data).encode("utf-8")
-            
+
         def __enter__(self):
             return self
-            
+
         def __exit__(self, exc_type, exc_val, exc_tb):
             pass
 
@@ -95,7 +93,7 @@ def test_npm_backoff_state_update():
     assert state[endpoint]["consecutive_failures"] == 2
     # Base backoff: 1 hour * (2 ** (2-1)) = 2 hours
     assert state[endpoint]["next_retry_after"] == "2023-01-01T15:00:00Z"
-    
+
     # Success
     now3 = now2 + timedelta(hours=2)
     NpmDiscoveryProvider.update_backoff_state(endpoint, state, success=True, current_time=now3)
@@ -111,11 +109,11 @@ def test_npm_should_skip_due_to_backoff():
         }
     }
     endpoint = "test_endpoint"
-    
+
     # Before retry time -> should skip
     current_time_before = datetime(2023, 1, 1, 12, 30, 0, tzinfo=timezone.utc)
     assert NpmDiscoveryProvider.should_skip_due_to_backoff(endpoint, state, current_time_before) is True
-    
+
     # After retry time -> should NOT skip
     current_time_after = datetime(2023, 1, 1, 13, 30, 0, tzinfo=timezone.utc)
     assert NpmDiscoveryProvider.should_skip_due_to_backoff(endpoint, state, current_time_after) is False
@@ -126,13 +124,13 @@ def test_npm_backoff_max_cap():
     now = datetime(2023, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
     endpoint = "test_endpoint"
 
-    # Set up failure state 
-    state[endpoint] = {"consecutive_failures": 10} 
-    
+    # Set up failure state
+    state[endpoint] = {"consecutive_failures": 10}
+
     # 11th failure
     NpmDiscoveryProvider.update_backoff_state(endpoint, state, success=False, current_time=now, base_hours=1.0, max_backoff_days=7.0)
     assert state[endpoint]["consecutive_failures"] == 11
-    
+
     # 1 hour * (2 ** 10) = 1024 hours = 42.6 days
     # Should be capped at 7 days = 168 hours
     expected_retry = now + timedelta(days=7.0)
@@ -143,7 +141,7 @@ def test_cli_discover_prune_flags():
     from mcp_vulnerabilities.cli import main
     import sys
     from unittest.mock import patch
-    
+
     test_args = ["mcp-vuln", "discover", "--prune", "--offline-backoff"]
     with patch.object(sys, 'argv', test_args):
         with patch('mcp_vulnerabilities.discovery.McpDiscoveryOrchestrator.run_discovery', autospec=True) as mock_run:
@@ -196,7 +194,7 @@ def test_cli_sync_prune_flags():
     from mcp_vulnerabilities.cli import main
     import sys
     from unittest.mock import patch
-    
+
     test_args = ["mcp-vuln", "sync", "--prune"]
     with patch.object(sys, 'argv', test_args):
         with patch('mcp_vulnerabilities.pipeline.McpVulnerabilityPipeline.run', autospec=True) as mock_run:

@@ -299,7 +299,7 @@ def test_client_config_fixer(tmp_path: Path):
     result_dry = fixer.fix_config(config_file, dry_run=True)
     assert result_dry["status"] == "dry_run"
     assert len(result_dry["changes"]) == 2
-    
+
     # Check that file is unchanged
     with open(config_file, "r") as f:
         data = json.load(f)
@@ -310,14 +310,14 @@ def test_client_config_fixer(tmp_path: Path):
     assert result_fix["status"] == "success"
     assert len(result_fix["changes"]) == 2
     assert "backup_path" in result_fix
-    
+
     # Verify backup was created
     assert Path(result_fix["backup_path"]).exists()
-    
+
     # Verify file was updated
     with open(config_file, "r") as f:
         updated_data = json.load(f)
-        
+
     assert updated_data["mcpServers"]["postgres"]["args"][1] == "@modelcontextprotocol/server-postgres@0.6.2"
     assert updated_data["mcpServers"]["sqlite"]["args"][0] == "mcp-server-sqlite==0.2.0"
     assert updated_data["mcpServers"]["safe_server"]["args"][1] == "@modelcontextprotocol/server-postgres@0.6.2"

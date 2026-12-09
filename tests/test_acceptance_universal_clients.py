@@ -1,12 +1,9 @@
 """Tests for Task 51: Universal 9-Client Audit and Global Package Discovery."""
 
 import json
-from pathlib import Path
 import pytest
 
 from mcp_vulnerabilities.audit.parsers import (
-    ClientConfigParser,
-    DiscoveredClientServer,
     UniversalClientConfigScanner,
 )
 
@@ -210,7 +207,7 @@ mcpServers:
             }
         }
     }))
-    
+
     # 18. Roo Code
     roo_dir = tmp_path / "Library/Application Support/Code/User/globalStorage/rooveterinaryinc.roo-cline/settings"
     roo_dir.mkdir(parents=True)

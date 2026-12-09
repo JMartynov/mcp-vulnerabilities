@@ -1,4 +1,3 @@
-import pytest
 from mcp_vulnerabilities.dedup.fusion import AdvisoryFusionEngine
 from mcp_vulnerabilities.graph.alias_graph import CanonicalAliasGraph
 from mcp_vulnerabilities.models import (
@@ -71,7 +70,7 @@ def test_multi_source_convergence():
             ),
         )
     )
-    
+
     gitlab = OsvVulnerability(
         id="GLAD-2023-0001",
         summary="GitLab Advisory",
@@ -124,18 +123,18 @@ def test_multi_source_convergence():
 
     engine = AdvisoryFusionEngine()
     fused = engine.fuse_all([nvd, ghsa, gitlab, pypa])
-    
+
     assert len(fused) == 1
     v = fused[0]
-    
+
     assert v.id == "CVE-2023-1234"
-    
+
     assert list(v.aliases) == sorted(["GHSA-1234-abcd-5678", "GLAD-2023-0001", "PYSEC-2023-4321"])
-    
+
     # NVD should take precedence for severity
     assert len(v.severity) == 1
     assert v.severity[0].score == "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
-    
+
     # Check normalized references (trailing slashes stripped, query params stripped in fusion)
     urls = [r.url for r in v.references]
     assert "https://example.com/advisory" in urls
@@ -144,20 +143,20 @@ def test_multi_source_convergence():
     assert "https://poc.com/" in urls
     assert "https://gitlab.com/issue/1" in urls
     assert "https://github.com/advisories/GHSA-1234-abcd-5678" in urls
-    
+
     assert len(v.affected) == 1
     aff = v.affected[0]
     assert aff.package.name == "test-pkg"
     assert list(aff.versions) == sorted(["1.0.0", "1.1.0", "1.1.5", "1.2.0"])
-    
+
     assert len(aff.ranges) == 1
     r = aff.ranges[0]
-    
+
     # Merged events should be 0 to 1.3.0 since we had (0, 1.2.0), (1.0.0, 1.2.0), and (1.1.0, 1.3.0)
     assert len(r.events) == 2
     assert r.events[0].introduced == "0"
     assert r.events[1].fixed == "1.3.0"
-    
+
     assert aff.database_specific.cvss_score == 9.8
     assert aff.database_specific.epss_score == 0.5
 
@@ -167,7 +166,7 @@ def test_circular_alias_graph_loops():
     graph.add_aliases("A", ["B"])
     graph.add_aliases("B", ["C"])
     graph.add_aliases("C", ["A", "D"])
-    
+
     clusters = graph.get_all_clusters()
     assert len(clusters) == 1
     assert sorted(list(clusters[0])) == ["A", "B", "C", "D"]
@@ -183,7 +182,7 @@ def test_single_source_advisory():
         affected=(),
         references=()
     )
-    
+
     engine = AdvisoryFusionEngine()
     fused = engine.fuse_all([vuln])
     assert len(fused) == 1
@@ -205,10 +204,10 @@ def test_missing_summary_details():
     vuln2_dict["summary"] = "Longer summary here"
     vuln2_dict["details"] = "Longer details are present"
     vuln2 = OsvVulnerability.from_dict(vuln2_dict)
-    
+
     engine = AdvisoryFusionEngine()
     fused = engine.fuse_all([vuln1, vuln2])
-    
+
     assert len(fused) == 1
     v = fused[0]
     assert v.id == "CVE-2024-0002"
@@ -258,13 +257,13 @@ def test_non_standard_version_ranges():
             ),
         )
     )
-    
+
     engine = AdvisoryFusionEngine()
     fused = engine.fuse_all([vuln1, vuln2])
-    
+
     assert len(fused) == 1
     v = fused[0]
-    
+
     assert len(v.affected) == 1
     aff = v.affected[0]
     assert len(aff.ranges) == 1

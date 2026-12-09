@@ -5,7 +5,7 @@ class MockModule(MagicMock):
     __path__ = []
 
 try:
-    import mcp_fingerprints
+    import mcp_fingerprints  # noqa: F401
 except ImportError:
     sys.modules['mcp_fingerprints'] = MockModule()
     sys.modules['mcp_fingerprints.models'] = MockModule()

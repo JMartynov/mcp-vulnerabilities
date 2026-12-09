@@ -2,14 +2,13 @@ import sys
 from unittest.mock import MagicMock
 if "mcp_fingerprints" not in sys.modules:
     try:
-        import mcp_fingerprints
+        import mcp_fingerprints  # noqa: F401
     except ImportError:
         sys.modules["mcp_fingerprints"] = MagicMock()
         sys.modules["mcp_fingerprints.models"] = MagicMock()
         sys.modules["mcp_fingerprints.config_scanner"] = MagicMock()
         sys.modules["mcp_fingerprints.matchers"] = MagicMock()
 import json
-import os
 import pytest
 from unittest.mock import patch, MagicMock
 from mcp_vulnerabilities.threat_intel.epss import EpssClient, EpssScore

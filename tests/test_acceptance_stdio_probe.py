@@ -1,7 +1,5 @@
-import pytest
 import sys
 import tempfile
-import json
 from pathlib import Path
 from mcp_vulnerabilities.probe.transport import StdioTransport
 from mcp_vulnerabilities.probe.client import McpProbeClient
@@ -15,7 +13,7 @@ for line in sys.stdin:
         msg = json.loads(line)
         method = msg.get("method")
         msg_id = msg.get("id")
-        
+
         if method == "server/discover":
             sys.stdout.write(json.dumps({'jsonrpc': '2.0', 'id': msg_id, 'error': {'code': -32601, 'message': 'Method not found'}}) + '\\n')
             sys.stdout.flush()

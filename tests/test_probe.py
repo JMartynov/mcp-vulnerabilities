@@ -30,7 +30,7 @@ for line in sys.stdin:
         msg = json.loads(line)
         method = msg.get("method")
         msg_id = msg.get("id")
-        
+
         if method == "initialize":
             # Optional delay for testing timeouts
             if msg.get("params", {}).get("clientInfo", {}).get("name") == "slow_probe":

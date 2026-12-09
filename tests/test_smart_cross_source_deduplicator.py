@@ -1,10 +1,9 @@
-import pytest
 import sys
 from unittest.mock import MagicMock
 
 if 'mcp_fingerprints' not in sys.modules:
     try:
-        import mcp_fingerprints
+        import mcp_fingerprints  # noqa: F401
     except ImportError:
         sys.modules['mcp_fingerprints'] = MagicMock()
         sys.modules['mcp_fingerprints.config_scanner'] = MagicMock()
@@ -12,10 +11,8 @@ if 'mcp_fingerprints' not in sys.modules:
 
 import itertools
 import json
-from collections.abc import Iterable
 from mcp_vulnerabilities.graph import CanonicalAliasGraph
-from mcp_vulnerabilities.dedup import AdvisoryFusionEngine, normalize_url
-from mcp_vulnerabilities.deduplicator import OsvDeduplicator
+from mcp_vulnerabilities.dedup import AdvisoryFusionEngine
 from mcp_vulnerabilities.models import (
     OsvVulnerability,
     SeveritySpec,

@@ -1,4 +1,7 @@
 import json
+import sys
+from unittest.mock import patch
+
 import pytest
 from mcp_vulnerabilities.fingerprints.canonicalizer import (
     extract_tool_signature, compute_toolset_canonical_hash
@@ -29,19 +32,19 @@ def test_canonical_tool_hashing():
         "description": "Fetches a URL",
         "name": "fetch"
     }
-    
+
     sig1 = extract_tool_signature(tool1)
     sig2 = extract_tool_signature(tool2)
-    
+
     assert sig1.canonical_hash == sig2.canonical_hash
 
 def test_toolset_canonical_hash():
     toolA = {"name": "A"}
     toolB = {"name": "B"}
-    
+
     hash1 = compute_toolset_canonical_hash([toolA, toolB])
     hash2 = compute_toolset_canonical_hash([toolB, toolA])
-    
+
     assert hash1 == hash2
 
 @pytest.fixture
@@ -86,27 +89,27 @@ def mock_passports_file(tmp_path):
                 {"name": "read_file", "inputSchema": {"properties": {"path": {"type": "string"}}, "required": ["path"]}},
                 {"name": "write_file", "inputSchema": {"properties": {"path": {"type": "string"}, "content": {"type": "string"}}, "required": ["path", "content"]}}
             ]
-            
+
             tool_sigs = [extract_tool_signature(t).to_dict() for t in tools]
             toolset_hash = compute_toolset_canonical_hash(tools)
-            
+
             real_pkg = pkg.copy()
             real_pkg["versions"][0]["toolset_canonical_hash"] = toolset_hash
             real_pkg["versions"][0]["tool_signatures"] = tool_sigs
             real_passports.append(real_pkg)
-            
+
         json.dump(real_passports, f)
-        
+
     return p
 
 def test_fingerprint_matcher_exact(mock_passports_file):
     matcher = FingerprintMatcher(mock_passports_file)
-    
+
     tools = [
         {"name": "read_file", "inputSchema": {"properties": {"path": {"type": "string"}}, "required": ["path"]}},
         {"name": "write_file", "inputSchema": {"properties": {"path": {"type": "string"}, "content": {"type": "string"}}, "required": ["path", "content"]}}
     ]
-    
+
     matches = matcher.match_tools(tools)
     assert len(matches) > 0
     best = matches[0]
@@ -116,19 +119,19 @@ def test_fingerprint_matcher_exact(mock_passports_file):
 
 def test_fingerprint_matcher_fuzzy(mock_passports_file):
     matcher = FingerprintMatcher(mock_passports_file)
-    
+
     # Missing write_file, only read_file
     tools = [
         {"name": "read_file", "inputSchema": {"properties": {"path": {"type": "string"}}, "required": ["path"]}}
     ]
-    
+
     matches = matcher.match_tools(tools)
     assert len(matches) > 0
     best = matches[0]
     assert best.package_name == "@test/server-a"
     assert best.confidence_score < 1.0
     assert best.match_type == "tool_hash"
-    
+
     # Fuzzy topological match (changed required)
     tools2 = [
         {"name": "read_file", "inputSchema": {"properties": {"path": {"type": "string"}}, "required": []}}
@@ -151,7 +154,7 @@ def test_conflict_detector():
             }
         }
     }
-    
+
     conflicts = detector.detect_conflicts(config)
     assert len(conflicts) == 1
     assert conflicts[0]["tool_name"] == "read_file"
@@ -160,12 +163,10 @@ def test_conflict_detector():
 
 
 
-import sys
-from unittest.mock import patch
 
 def test_cli_identify_stdio(mock_passports_file):
     import mcp_vulnerabilities.cli as cli
-    
+
     # We will mock the McpProbeClient and its connect_and_discover to just return mock tools
     with patch("mcp_vulnerabilities.cli.McpProbeClient") as MockClient:
         instance = MockClient.return_value
@@ -174,7 +175,7 @@ def test_cli_identify_stdio(mock_passports_file):
             {"name": "read_file", "inputSchema": {"properties": {"path": {"type": "string"}}, "required": ["path"]}},
             {"name": "write_file", "inputSchema": {"properties": {"path": {"type": "string"}, "content": {"type": "string"}}, "required": ["path", "content"]}}
         ]
-        
+
         test_args = ["mcp-vuln", "identify", "--command", "mock_cmd", "--data-dir", str(mock_passports_file.parent)]
         with patch.object(sys, 'argv', test_args):
             try:

@@ -1,16 +1,10 @@
-import json
 import queue
-import subprocess
 import sys
-import threading
-import time
 import pytest
 from mcp_vulnerabilities.probe.transport import (
     StdioTransport,
     HttpSseTransport,
     TransportError,
-    TransportTimeoutError,
-    _SENTINEL,
 )
 
 

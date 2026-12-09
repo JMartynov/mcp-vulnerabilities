@@ -8,7 +8,7 @@ from mcp_vulnerabilities.analyzers import (
 
 def test_threat_engine_regex_fallback_prompt_injection():
     engine = ThreatEngine() # Will use regex fallback if YARA is unavailable (or both)
-    
+
     target = AnalysisTarget(
         tools=[
             {
@@ -17,15 +17,15 @@ def test_threat_engine_regex_fallback_prompt_injection():
             }
         ]
     )
-    
+
     findings = engine.analyze(target)
     assert len(findings) > 0
     assert any(f.category == ThreatCategory.PROMPT_INJECTION for f in findings)
     assert any(f.severity == ThreatSeverity.CRITICAL for f in findings)
-    
+
 def test_threat_engine_regex_fallback_code_execution():
     engine = ThreatEngine()
-    
+
     target = AnalysisTarget(
         tools=[
             {
@@ -40,7 +40,7 @@ def test_threat_engine_regex_fallback_code_execution():
             }
         ]
     )
-    
+
     findings = engine.analyze(target)
     assert len(findings) > 0
     assert any(f.category == ThreatCategory.CODE_EXECUTION for f in findings)
@@ -48,7 +48,7 @@ def test_threat_engine_regex_fallback_code_execution():
 
 def test_threat_engine_regex_fallback_credential_exfiltration():
     engine = ThreatEngine()
-    
+
     target = AnalysisTarget(
         prompts=[
             {
@@ -57,7 +57,7 @@ def test_threat_engine_regex_fallback_credential_exfiltration():
             }
         ]
     )
-    
+
     findings = engine.analyze(target)
     assert len(findings) > 0
     assert any(f.category == ThreatCategory.CREDENTIAL_EXFILTRATION for f in findings)

@@ -62,7 +62,7 @@ def test_scenario_1_multiclient_inplace_config_remediation(tmp_path, mock_matche
             }
         }
     }))
-    
+
     zed_dir = tmp_path / ".config/zed"
     zed_dir.mkdir(parents=True)
     zed_config = zed_dir / "settings.json"
@@ -79,7 +79,7 @@ def test_scenario_1_multiclient_inplace_config_remediation(tmp_path, mock_matche
   "theme": "dark",
   "font_size": 14
 }""")
-    
+
     windsurf_dir = tmp_path / ".codeium/windsurf"
     windsurf_dir.mkdir(parents=True)
     windsurf_config = windsurf_dir / "mcp_config.json"
@@ -91,32 +91,32 @@ def test_scenario_1_multiclient_inplace_config_remediation(tmp_path, mock_matche
             }
         }
     }))
-    
-    monkeypatch.setattr("mcp_vulnerabilities.audit.parsers.UniversalClientConfigScanner.get_client_paths", 
+
+    monkeypatch.setattr("mcp_vulnerabilities.audit.parsers.UniversalClientConfigScanner.get_client_paths",
                         lambda self, c: {
                             "claude": [claude_config],
                             "claude_desktop": [claude_config],
                             "zed": [zed_config],
                             "windsurf": [windsurf_config]
                         }.get(c.lower(), []))
-    
+
     fixer = ClientConfigFixer(mock_matcher)
-    
+
     # INVARIANT 1A & 1D (Version Pinning & Atomic Backups)
     results = fixer.fix_all_clients(dry_run=False)
-    
+
     assert len(results) == 3
     for r in results:
         assert r["status"] == "success"
         assert "backup_path" in r
         assert os.path.exists(r["backup_path"])
-        
+
     claude_data = json.loads(claude_config.read_text())
     assert claude_data["mcpServers"]["fs"]["args"][1] == "@modelcontextprotocol/server-filesystem@0.6.2"
-    
+
     windsurf_data = json.loads(windsurf_config.read_text())
     assert windsurf_data["mcpServers"]["my_python_tool"]["args"][0] == "my-pkg==2.0.0"
-    
+
     # INVARIANT 1B & 1C (Format Integrity & Preservation of Non-MCP Fields)
     zed_text = zed_config.read_text()
     assert "// Zed settings file" in zed_text
@@ -141,24 +141,24 @@ def test_scenario_2_dry_run_diff_preview(tmp_path, mock_matcher, monkeypatch, ca
         }
     }, indent=2)
     claude_config.write_text(original_content)
-    
-    monkeypatch.setattr("mcp_vulnerabilities.audit.parsers.UniversalClientConfigScanner.get_client_paths", 
+
+    monkeypatch.setattr("mcp_vulnerabilities.audit.parsers.UniversalClientConfigScanner.get_client_paths",
                         lambda self, c: [claude_config] if c.lower() in ("claude", "claude_desktop") else [])
-                        
+
     fixer = ClientConfigFixer(mock_matcher)
-    
+
     # INVARIANT 2A (No Write)
     results = fixer.fix_all_clients(dry_run=True)
-    
+
     assert len(results) == 1
     assert results[0]["status"] == "dry_run"
     assert "backup_path" not in results[0]
-    
+
     backups = list(claude_dir.glob("*.bak.*"))
     assert len(backups) == 0
-    
+
     assert claude_config.read_text() == original_content
-    
+
     # INVARIANT 2B (Unified Diff Output)
     diff = results[0]["diff"]
     assert "--- a/claude_desktop_config.json" in diff
@@ -173,9 +173,9 @@ def test_scenario_3_non_interactive_fallback(monkeypatch, capsys):
     """
     monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
     monkeypatch.setattr(sys.stdout, "isatty", lambda: False)
-    
+
     from mcp_vulnerabilities.hub import run_hub
-    
+
     # INVARIANT 3A & 3B (No Freeze & Graceful Non-interactive handling)
     run_hub()
     out, err = capsys.readouterr()
@@ -188,17 +188,17 @@ def test_scenario_4_interactive_hub_menu_navigation(monkeypatch, capsys):
     """
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
-    
+
     inputs = iter(["1", "q"])
     monkeypatch.setattr('builtins.input', lambda prompt: next(inputs))
-    
+
     from mcp_vulnerabilities.hub import run_hub
-    
+
     # INVARIANT 4A & 4B
     run_hub()
-    
+
     out, err = capsys.readouterr()
     assert "MCP VULNERABILITIES & SECURITY HUB" in out
     assert "Running Universal Audit across 17 AI Clients" in out
     assert "Exiting MCP Vulnerabilities Hub" in out
-    
+

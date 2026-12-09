@@ -82,12 +82,12 @@ def test_fixer_rollback_on_write_failure(tmp_path, mock_matcher):
     config_path.write_text(original_content, encoding="utf-8")
 
     fixer = ClientConfigFixer(matcher=mock_matcher)
-    
+
     # Mock os.replace to raise an exception
     with patch("os.replace", side_effect=PermissionError("Simulated write failure")):
         with pytest.raises(SystemExit) as exc_info:
             fixer.fix_config(config_path)
-            
+
         # Invariant 2B: Non-Zero Exit
         assert exc_info.value.code == 1
 
@@ -99,7 +99,7 @@ def test_fixer_rollback_on_write_failure(tmp_path, mock_matcher):
 
 def test_polyglot_monotonic_upgrade_and_no_fix():
     """Scenario 3: Polyglot Upgrade Target Resolution Invariant"""
-    
+
     # Create a timeline with fixes
     timeline_with_fix = CorrelatedTimeline(
         package_name="test-package",

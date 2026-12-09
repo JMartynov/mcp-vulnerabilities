@@ -1,6 +1,4 @@
-import pytest
 import json
-from pathlib import Path
 
 def test_service_worker_caches_updates_and_shards():
     with open("docs/sw.js", "r", encoding="utf-8") as f:

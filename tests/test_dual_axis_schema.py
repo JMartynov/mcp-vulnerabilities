@@ -28,7 +28,7 @@ def test_dual_axis_serialization_deserialization():
         recommended_safe_version="1.0.1"
     )
     da = DualAxisSecurityAssessment(protocol_trust=pt, supply_chain_hygiene=sc)
-    
+
     da_dict = da.to_dict()
     assert da_dict["protocol_trust"]["status"] == "VERIFIED"
     assert da_dict["protocol_trust"]["tool_capabilities"] == ["filesystem_read", "shell_execution"]
@@ -58,7 +58,7 @@ def test_default_instantiations():
     assert da.supply_chain_hygiene.trivy_scanned is False
     assert da.supply_chain_hygiene.vulnerability_counts == {"critical": 0, "high": 0, "medium": 0, "low": 0, "total": 0}
     assert da.supply_chain_hygiene.reachability == ReachabilityStatus.UNKNOWN
-    
+
 def test_enum_transitions_and_validator():
     # Valid
     da = DualAxisSecurityAssessment()
@@ -69,11 +69,11 @@ def test_enum_transitions_and_validator():
     # Invalid
     da_invalid = da.to_dict()
     da_invalid["protocol_trust"]["status"] = "NOT_A_REAL_STATUS"
-    
+
     errors = DualAxisValidator.validate(da_invalid)
     assert len(errors) > 0
     assert any("not a valid ProtocolTrustStatus" in e or "Invalid ProtocolTrustStatus" in e for e in errors)
-    
+
     with pytest.raises(DualAxisValidationError):
         DualAxisValidator.assert_valid(da_invalid)
 
@@ -85,7 +85,7 @@ def test_catalog_backward_compatibility():
     }
     v = VersionSecurityRecord.from_dict(v_dict)
     assert v.dual_axis_security is None
-    
+
     # Test with dual_axis_security
     da = DualAxisSecurityAssessment()
     v_dict["dual_axis_security"] = da.to_dict()
@@ -100,7 +100,7 @@ def test_catalog_backward_compatibility():
     }
     u = UnifiedMcpSecurityRecord.from_dict(u_dict)
     assert u.dual_axis_security is None
-    
+
     # Test legacy property
     u.static_risk_score = 42.0
     assert u.mcp_trust_score == 42.0

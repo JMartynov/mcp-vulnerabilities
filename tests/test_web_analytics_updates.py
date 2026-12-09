@@ -1,5 +1,3 @@
-import pytest
-from pathlib import Path
 
 def test_analytics_drilldowns_use_url_encoding():
     with open("docs/analytics.js", "r", encoding="utf-8") as f:

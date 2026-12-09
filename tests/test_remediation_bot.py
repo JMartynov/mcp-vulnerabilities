@@ -16,11 +16,11 @@ def test_repository_scanner_discovery(tmp_path, mock_matcher):
     # Setup mock repo structure
     (tmp_path / "node_modules").mkdir()
     (tmp_path / "node_modules" / "mcp.json").write_text("{}")
-    
+
     (tmp_path / ".cursor").mkdir()
     cursor_config = tmp_path / ".cursor" / "mcp.json"
     cursor_config.write_text('{"mcpServers": {"test": {"command": "node", "args": ["test@1.0.0"]}}}')
-    
+
     root_config = tmp_path / "claude_desktop_config.json"
     root_config.write_text('{"mcpServers": {"test": {"command": "npx", "args": ["-y", "test@1.0.0"]}}}')
 
@@ -123,7 +123,7 @@ def test_pr_builder_dry_run(mock_run, capsys):
 
     captured = capsys.readouterr()
     assert "[DRY-RUN] Planned PR Title" in captured.out
-    
+
     # Check that subprocess.run was not called with mutating git commands
     for call in mock_run.call_args_list:
         args = call.args[0]
@@ -150,7 +150,7 @@ def test_pr_builder_idempotency(mock_get_prs, mock_run_cmd):
     run_cmds = [call.args[0][0:3] for call in mock_run_cmd.call_args_list]
     assert ["git", "checkout", "mcp"] in run_cmds or ["git", "checkout", "-b"] in run_cmds
     assert ["git", "commit", "-m"] in run_cmds
-    
+
     gh_pr_creates = [call for call in run_cmds if call[:3] == ["gh", "pr", "create"]]
     assert len(gh_pr_creates) == 0
 

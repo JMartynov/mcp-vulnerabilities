@@ -2,8 +2,6 @@
 Unit tests for Security Picture and Drift Differ (Task 115).
 """
 
-import pytest
-from pathlib import Path
 from mcp_vulnerabilities.audit.picture import SecurityPicture, SecurityServerRecord
 from mcp_vulnerabilities.audit.picture_diff import SecurityPictureDiffer
 

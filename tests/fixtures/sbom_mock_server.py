@@ -41,7 +41,7 @@ def main():
         line = sys.stdin.readline()
         if not line:
             break
-        if not line.strip(): 
+        if not line.strip():
             continue
         try:
             msg = json.loads(line)

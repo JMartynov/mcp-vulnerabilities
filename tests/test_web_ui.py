@@ -1,7 +1,6 @@
 """Tests for the Security Explorer Version Switcher and Remediation UI (Task 49)."""
 
 from pathlib import Path
-import re
 
 def test_index_html_remediation_structure():
     index_file = Path("docs/index.html")
@@ -21,12 +20,12 @@ def test_app_js_remediation_logic():
     # Version switching logic
     assert "function selectVersion" in content, "Missing selectVersion logic"
     assert "currentInspectedVersion" in content, "Missing state tracking for inspected version"
-    
+
     # URL Deep linking logic
     assert "URLSearchParams" in content or "URL(" in content, "Missing URL parameter deep-linking"
     assert "searchParams.set" in content, "Missing logic to set URL params"
     assert "window.history.replaceState" in content, "Missing logic to replace history state for deep-linking"
-    
+
     # Remediation logic
     assert "remediation-box" in content, "Missing remediation box class"
     assert "remediation-command-wrap" in content, "Missing remediation command container"

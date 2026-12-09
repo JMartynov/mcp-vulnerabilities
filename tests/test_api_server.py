@@ -18,7 +18,7 @@ class TestLiveApiServer(unittest.TestCase):
         cls.temp_dir = tempfile.mkdtemp()
         cls.data_dir = os.path.join(cls.temp_dir, "data")
         os.makedirs(cls.data_dir)
-        
+
         # mock vulnerabilities
         cls.snapshot_path = os.path.join(cls.temp_dir, "vulnerabilities.json.gz")
         vulns = [
@@ -33,7 +33,7 @@ class TestLiveApiServer(unittest.TestCase):
         ]
         with gzip.open(cls.snapshot_path, "wt", encoding="utf-8") as f:
             json.dump(vulns, f)
-            
+
         # mock passports
         cls.passports_path = os.path.join(cls.temp_dir, "passports.json.gz")
         passports = {
@@ -68,7 +68,7 @@ class TestLiveApiServer(unittest.TestCase):
         }
         with gzip.open(cls.passports_path, "wt", encoding="utf-8") as f:
             json.dump(passports, f)
-            
+
         cls.server = McpSecurityApiServer(
             host="127.0.0.1",
             port=0, # dynamic free port
@@ -150,7 +150,7 @@ class TestLiveApiServer(unittest.TestCase):
         req = urllib.request.Request(f"{self.base_url}/api/v1/scan/probe", data=payload, method="POST")
         req.add_header("Content-Type", "application/json")
         try:
-            with urllib.request.urlopen(req) as res:
+            with urllib.request.urlopen(req):
                 self.fail("Expected HTTP 403 Forbidden")
         except urllib.error.HTTPError as e:
             self.assertEqual(e.code, 403)
@@ -161,7 +161,7 @@ class TestLiveApiServer(unittest.TestCase):
         req_id = urllib.request.Request(f"{self.base_url}/api/v1/identify", data=payload, method="POST")
         req_id.add_header("Content-Type", "application/json")
         try:
-            with urllib.request.urlopen(req_id) as res:
+            with urllib.request.urlopen(req_id):
                 self.fail("Expected HTTP 403 Forbidden")
         except urllib.error.HTTPError as e:
             self.assertEqual(e.code, 403)
@@ -197,11 +197,11 @@ for line in sys.stdin:
             sys.stdout.flush()
     except Exception:
         pass"""
-            
+
             fd, path = tempfile.mkstemp(suffix=".py")
             with os.fdopen(fd, 'w') as f:
                 f.write(script)
-                
+
             payload = json.dumps({"command": [sys.executable, path]}).encode("utf-8")
             req = urllib.request.Request(f"{self.base_url}/api/v1/scan/probe", data=payload, method="POST")
             req.add_header("Content-Type", "application/json")

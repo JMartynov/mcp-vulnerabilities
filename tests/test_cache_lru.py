@@ -1,5 +1,3 @@
-import json
-import pytest
 from pathlib import Path
 from mcp_vulnerabilities.cache import TwoTierVulnerabilityCache
 

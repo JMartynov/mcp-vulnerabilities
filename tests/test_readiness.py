@@ -1,6 +1,5 @@
-import pytest
 
-from mcp_vulnerabilities.analyzers import ReadinessLinter, ReadinessReport
+from mcp_vulnerabilities.analyzers import ReadinessLinter
 
 
 def test_rule_mcp_r001_missing_vague_description():

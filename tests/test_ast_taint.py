@@ -29,7 +29,7 @@ def not_a_tool(x: str):
 """
         visitor = McpToolAstVisitor(code)
         visitor.visit(ast.parse(code))
-        
+
         findings = visitor.findings
         self.assertEqual(len(findings), 4)
         tool_names = {f.tool_name for f in findings}
@@ -45,12 +45,12 @@ def t1(arg1: str, arg2: str):
     a = arg1
     b = "ls " + a
     os.system(b)
-    
+
 @mcp.tool()
 def t2(arg1: str):
     cmd = f"ping {arg1}"
     subprocess.Popen(cmd)
-    
+
 @mcp.tool()
 def t3(arg1: str):
     res = {"cmd": arg1}
@@ -58,17 +58,17 @@ def t3(arg1: str):
 """
         visitor = McpToolAstVisitor(code)
         visitor.visit(ast.parse(code))
-        
+
         findings = visitor.findings
         self.assertEqual(len(findings), 3)
         self.assertEqual(findings[0].tool_name, "t1")
         self.assertEqual(findings[0].parameter_name, "arg1")
         self.assertEqual(findings[0].sink_call, "os.system")
-        
+
         self.assertEqual(findings[1].tool_name, "t2")
         self.assertEqual(findings[1].parameter_name, "arg1")
         self.assertEqual(findings[1].sink_call, "subprocess.Popen")
-        
+
         self.assertEqual(findings[2].tool_name, "t3")
         self.assertEqual(findings[2].parameter_name, "arg1")
         self.assertEqual(findings[2].sink_call, "subprocess.Popen")
@@ -91,7 +91,7 @@ def test_sinks(arg: str):
 """
         visitor = McpToolAstVisitor(code)
         visitor.visit(ast.parse(code))
-        
+
         findings = visitor.findings
         self.assertEqual(len(findings), 5)
         categories = {f.sink_category for f in findings}

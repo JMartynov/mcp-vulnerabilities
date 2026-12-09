@@ -12,7 +12,7 @@ class TestLiveAstTaintScanner(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.dir_path = Path(self.temp_dir.name)
-        
+
     def tearDown(self):
         self.temp_dir.cleanup()
 
@@ -27,7 +27,7 @@ def bad_curl(url: str):
 """)
         scanner = McpSourceScanner(str(self.dir_path))
         findings = scanner.scan()
-        
+
         self.assertEqual(len(findings), 1)
         f = findings[0]
         self.assertEqual(f.tool_name, "bad_curl")
@@ -47,7 +47,7 @@ def good_list(path: str):
 """)
         scanner = McpSourceScanner(str(self.dir_path))
         findings = scanner.scan()
-        
+
         self.assertEqual(len(findings), 0)
 
     def test_live_cli_scan_source_sarif(self):
@@ -58,29 +58,29 @@ def bad_eval(code: str):
     eval(code)
 """)
         sarif_out = self.dir_path / "out.sarif"
-        
+
         cmd = [
-            sys.executable, "-m", "mcp_vulnerabilities.cli", "scan-source", 
-            str(self.dir_path), 
-            "--format", "sarif", 
+            sys.executable, "-m", "mcp_vulnerabilities.cli", "scan-source",
+            str(self.dir_path),
+            "--format", "sarif",
             "--output", str(sarif_out)
         ]
-        
+
         env = os.environ.copy()
         env["PYTHONPATH"] = "src"
         result = subprocess.run(cmd, env=env, capture_output=True, text=True)
-        
+
         self.assertEqual(result.returncode, 0)
         self.assertTrue(sarif_out.exists())
-        
+
         sarif_data = json.loads(sarif_out.read_text())
-        
+
         self.assertEqual(sarif_data["version"], "2.1.0")
         self.assertTrue(len(sarif_data["runs"]) > 0)
-        
+
         run = sarif_data["runs"][0]
         self.assertEqual(len(run["results"]), 1)
-        
+
         res = run["results"][0]
         self.assertEqual(res["ruleId"], "CODE_EVALUATION")
         self.assertEqual(res["level"], "error")

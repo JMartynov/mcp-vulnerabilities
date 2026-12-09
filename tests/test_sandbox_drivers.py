@@ -1,20 +1,15 @@
 import os
-import subprocess
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
 from mcp_vulnerabilities.sandbox.drivers import (
     AutoSandboxRunner,
-    BaseSandboxRunner,
     DockerSandboxRunner,
     HostRunner,
     HostSandboxRunner,
     IncusSandboxRunner,
-    SandboxError,
-    TimeoutExpired,
     get_sandbox_runner,
-    probe_mcp_server_stdio,
     sanitize_environment,
 )
 

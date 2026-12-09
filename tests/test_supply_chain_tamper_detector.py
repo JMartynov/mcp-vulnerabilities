@@ -1,6 +1,4 @@
-import pytest
 from mcp_vulnerabilities.audit.tamper_detector import SupplyChainTamperDetector
-from mcp_fingerprints.drift_detector import TamperIncident
 from mcp_vulnerabilities.fingerprints.canonicalizer import extract_tool_signature, compute_toolset_canonical_hash
 
 class MockVersion:
@@ -36,10 +34,10 @@ def test_clean_baseline_signature_verification_invariant():
         )
     })
     detector = SupplyChainTamperDetector(matcher)
-    
+
     server_spec = MockServerSpec("filesystem", "@modelcontextprotocol/server-filesystem", "0.6.2")
     report = detector.verify_server_integrity(server_spec, tools)
-    
+
     assert report.live_hash == report.baseline_hash
     assert report.status == "INTEGRITY_VERIFIED"
 
@@ -58,10 +56,10 @@ def test_shadow_tool_injection_invariant():
         )
     })
     detector = SupplyChainTamperDetector(matcher)
-    
+
     server_spec = MockServerSpec("filesystem", "@modelcontextprotocol/server-filesystem", "0.6.2")
     report = detector.verify_server_integrity(server_spec, runtime_tools)
-    
+
     assert report.live_hash != report.baseline_hash
     assert report.status == "TAMPERED"
     assert any(i.incident_type == "SHADOW_TOOL_INJECTED" for i in report.incidents)
@@ -83,10 +81,10 @@ def test_schema_parameter_tampering_invariant():
         )
     })
     detector = SupplyChainTamperDetector(matcher)
-    
+
     server_spec = MockServerSpec("sql", "@org/sql-server", "1.0.0")
     report = detector.verify_server_integrity(server_spec, runtime_tools)
-    
+
     assert report.live_hash != report.baseline_hash
     assert report.status == "TAMPERED"
     assert any(i.incident_type == "SCHEMA_TAMPERING" for i in report.incidents)
@@ -100,10 +98,10 @@ def test_untracked_server_graceful_handling_invariant():
     ]
     matcher = MockMatcher({})
     detector = SupplyChainTamperDetector(matcher)
-    
+
     server_spec = MockServerSpec("private-server", "@org/private-server", "1.0.0")
     report = detector.verify_server_integrity(server_spec, runtime_tools)
-    
+
     assert "INTEGRITY_UNKNOWN" in report.status
     assert "(NO_PASSPORT_BASELINE)" in report.status
     assert len(report.incidents) == 0

@@ -6,7 +6,7 @@ import pytest
 
 if 'mcp_fingerprints' not in sys.modules:
     try:
-        import mcp_fingerprints
+        import mcp_fingerprints  # noqa: F401
     except ImportError:
         mock_mcp = MagicMock()
         mock_mcp.config_scanner = MagicMock()
@@ -90,7 +90,7 @@ def test_alert_dispatcher_dispatch(mock_urlopen, mock_run, tmp_config):
 
     # Should call subprocess for notify-send/osascript depending on platform
     assert mock_run.called
-    
+
     # Should call urlopen for webhook
     assert mock_urlopen.called
 
@@ -108,22 +108,22 @@ def test_alert_dispatcher_dispatch(mock_urlopen, mock_run, tmp_config):
 @patch("mcp_vulnerabilities.daemon.monitor.os.kill")
 def test_check_status_and_stop(mock_kill, tmp_config):
     pid_file = tmp_config.pid_file
-    
+
     # Not existing
     assert not check_status(pid_file)
     assert not stop_monitor(pid_file)
-    
+
     # Existing
     pid_file.write_text("12345")
     assert check_status(pid_file)
-    
+
     # Stop
     # Mocking os.kill to succeed on SIGTERM, but fail on 0 to simulate process exit
     def side_effect(pid, sig):
         if sig == 0:
             raise OSError("No such process")
         return None
-        
+
     mock_kill.side_effect = side_effect
     assert stop_monitor(pid_file)
     assert not pid_file.exists()
@@ -137,7 +137,7 @@ def test_run_monitoring_cycle(mock_client_scanner_cls, mock_net_scanner_cls, tmp
         {"host": "localhost", "port": 8000, "path": "/sse", "mcp_handshake": True}
     ]
     mock_net_scanner_cls.return_value = mock_net_scanner
-    
+
     mock_client_scanner = MagicMock()
     mock_client_scanner.scan_all_clients.return_value = [
         DiscoveredClientServer(
@@ -152,12 +152,12 @@ def test_run_monitoring_cycle(mock_client_scanner_cls, mock_net_scanner_cls, tmp
     mock_client_scanner_cls.return_value = mock_client_scanner
 
     daemon = McpMonitorDaemon(tmp_config)
-    
+
     # First run, no baseline -> saves baseline, returns None
     diff = asyncio.run(daemon.run_monitoring_cycle())
     assert diff is None
     assert tmp_config.baseline_path.exists()
-    
+
     # Modify baseline slightly - wait, SecurityPictureDiffer checks added/removed, CVEs, tamper status, tool hash.
     # It doesn't check version drift directly! It checks version drift indirectly?
     # Let's check SecurityPictureDiffer.compare in picture_diff.py
@@ -166,7 +166,7 @@ def test_run_monitoring_cycle(mock_client_scanner_cls, mock_net_scanner_cls, tmp
     baseline = SecurityPicture.load(tmp_config.baseline_path)
     baseline.servers[0].confirmed_cves = ["CVE-2023-1234"]
     baseline.save(tmp_config.baseline_path)
-    
+
     # Second run, should detect drift
     diff = asyncio.run(daemon.run_monitoring_cycle())
     assert diff is not None
@@ -179,7 +179,7 @@ def test_start_monitor_cli(mock_daemon_cls, tmp_config):
         def __init__(self, **kwargs):
             for k, v in kwargs.items():
                 setattr(self, k, v)
-                
+
     # Start monitor
     args = Args(
         daemon=False,
@@ -191,9 +191,9 @@ def test_start_monitor_cli(mock_daemon_cls, tmp_config):
         pid_file=str(tmp_config.pid_file),
         log_file=str(tmp_config.log_file)
     )
-    
+
     start_monitor(args)
-    
+
     mock_daemon_cls.assert_called_once()
     daemon_instance = mock_daemon_cls.return_value
     daemon_instance.start.assert_called_once_with(daemon=False)

@@ -286,7 +286,7 @@ def test_build_static_site_data_analytics(tmp_path: Path):
     # INVARIANT_83_1B (Latest-Version Capability & Secrets Ingestion — Task 81)
     zeroday_cat = catalog_by_pkg["zeroday-pkg"]
     assert zeroday_cat["tools_count"] == 4
-    
+
     caps = analytics["capabilities"]
     assert caps["fs_read_write"] >= 1
     assert caps["shell_exec"] >= 1
@@ -323,7 +323,7 @@ def test_build_static_site_data_analytics(tmp_path: Path):
     # INVARIANT_83_1D (Tool Shadowing & Transport Topology)
     shadows = {s["tool"]: s["entropy"] for s in analytics["tool_shadowing"]}
     assert shadows.get("read_file", 0) >= 2
-    
+
     transports = analytics["transports"]
     assert transports.get("stdio", 0) >= 2
     assert transports.get("sse", 0) >= 1

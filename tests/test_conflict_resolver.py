@@ -1,7 +1,6 @@
 """Unit tests for the Automated Conflict Resolver."""
 
 import json
-import sys
 
 import pytest
 

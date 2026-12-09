@@ -9,19 +9,19 @@ def test_engine_detection():
         mock_run.return_value = MagicMock(returncode=0)
         engine = ContainerEngine()
         assert engine.get_runtime() == "docker"
-        
+
 def test_engine_version():
     with patch("subprocess.run") as mock_run:
         mock_run.return_value = MagicMock(returncode=0)
         engine = ContainerEngine()
-        
+
         mock_run.return_value = MagicMock(stdout="20.10.7\n")
         assert engine.get_version() == "20.10.7"
 
 def test_sandbox_cmd_assembly():
     sandbox = EphemeralSandbox("docker", timeout=60, network="none")
     cmd = sandbox._build_run_command("python:3.12-slim")
-    
+
     assert "docker" in cmd
     assert "run" in cmd
     assert "--rm" in cmd

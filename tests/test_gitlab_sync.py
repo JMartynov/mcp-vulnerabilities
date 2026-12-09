@@ -1,7 +1,5 @@
-from pathlib import Path
 from mcp_vulnerabilities.converters.gitlab import GitLabConverter
 from mcp_vulnerabilities.models import OsvVulnerability, RangeType, SeverityType
-from mcp_vulnerabilities.pipeline import McpVulnerabilityPipeline
 from mcp_vulnerabilities.deduplicator import OsvDeduplicator
 
 def test_gitlab_yaml_parsing():
@@ -42,14 +40,14 @@ def test_gitlab_remediation_solution_preservation():
 def test_gitlab_pipeline_dedup_integration():
     # INVARIANT_149_4
     vuln1 = GitLabConverter.from_file("tests/fixtures/osv/gitlab/CVE-2024-54133.yml")
-    
+
     vuln2 = OsvVulnerability(
         id="GHSA-w48q-v783-6mg3",
         summary="A duplicate",
         details="Duplicate details",
         aliases=("CVE-2024-54133",),
     )
-    
+
     merged = OsvDeduplicator.deduplicate_and_merge([vuln1, vuln2])
     # Expect 1 canonical record since they alias each other
     assert len(merged) == 1
@@ -58,4 +56,4 @@ def test_gitlab_pipeline_dedup_integration():
     # or CVE. Let's just check that they are merged.
     assert "CVE-2024-54133" in record.aliases or record.id == "CVE-2024-54133"
     assert "GHSA-w48q-v783-6mg3" in record.aliases or record.id == "GHSA-w48q-v783-6mg3"
-    
+

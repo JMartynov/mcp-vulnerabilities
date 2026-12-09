@@ -35,7 +35,7 @@ def test_js_syntax():
     node = shutil.which("node")
     if not node:
         pytest.skip("Node.js not installed, skipping JS syntax check")
-    
+
     subprocess.run([node, "-c", "docs/app.js"], check=True)
     subprocess.run([node, "-c", "docs/updates.js"], check=True)
 
@@ -63,7 +63,7 @@ def test_wave18_config_auditor_presets_and_exporter():
     assert "btn-preset" in html_content
     assert 'id="btn-download-config"' in html_content
     assert 'id="btn-export-report-md"' in html_content
-    
+
     # Test JS for Task 92
     app_js = Path("docs/app.js").read_text(encoding="utf-8")
     assert "PRESETS = {" in app_js
@@ -73,7 +73,7 @@ def test_wave18_config_auditor_presets_and_exporter():
     assert "URL.createObjectURL(blob)" in app_js
     assert "mcp_config_fixed.json" in app_js
     assert "mcp_security_audit_report.md" in app_js
-    
+
     # Test CSS for Task 92
     css_content = Path("docs/style.css").read_text(encoding="utf-8")
     assert ".audit-presets-container" in css_content
@@ -104,13 +104,13 @@ def test_wave15_css_and_html_hygiene():
 
 def test_task93_analytics_drilldowns():
     analytics_content = Path("docs/analytics.js").read_text(encoding="utf-8")
-    
+
     assert "chart-clickable-row" in analytics_content
     assert "index.html?q=" in analytics_content
     assert "index.html?eco=" in analytics_content
     assert "index.html?status=vulnerable&patch=available" in analytics_content
     assert "index.html?status=vulnerable&patch=unpatched" in analytics_content
-    
+
     app_js = Path("docs/app.js").read_text(encoding="utf-8")
     assert 'const patchParam = params.get(\'patch\');' in app_js
     assert 'activePatchFilter = patchParam;' in app_js
@@ -127,7 +127,7 @@ def test_wave18_sorting_and_deeplinking():
     assert 'id="sort-select"' in html, "index.html missing sort-select dropdown"
     assert 'aria-label="Sort MCP servers"' in html, "index.html missing accessibility invariant for sort-select"
     assert '<option value="risk_desc">' in html, "index.html missing risk_desc option"
-    
+
     # 2. JS Requirements
     with open("docs/app.js", "r") as f:
         js = f.read()

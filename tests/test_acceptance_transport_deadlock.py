@@ -1,7 +1,5 @@
 import sys
 import tempfile
-import json
-import time
 from pathlib import Path
 from mcp_vulnerabilities.probe.transport import StdioTransport
 from mcp_vulnerabilities.probe.client import McpProbeClient
@@ -20,7 +18,7 @@ for line in sys.stdin:
         msg = json.loads(line)
         method = msg.get("method")
         msg_id = msg.get("id")
-        
+
         if method == "initialize":
             resp = {
                 "jsonrpc": "2.0",
@@ -71,7 +69,7 @@ def test_live_stdio_unmocked_stderr_flood_deadlock():
             assert client.server_info["name"] == "test_stdio"
             assert len(client.tools) == 1
             assert client.tools[0]["name"] == "stdio_tool"
-            
+
             # Verify stderr lines are captured (the last line is A*256KB)
             assert len(transport.last_stderr_lines) > 0
             assert "A" * 100 in transport.last_stderr_lines[-1]

@@ -6,7 +6,6 @@ from unittest.mock import patch, MagicMock
 from mcp_vulnerabilities.converters.openssf_malware import MaliciousPackageRecord, OpenSsfMalwareConverter
 from mcp_vulnerabilities.threat_intel.openssf_malicious import OpenSsfMaliciousSync
 from mcp_vulnerabilities.pipeline import McpVulnerabilityPipeline
-from mcp_vulnerabilities.models import OsvVulnerability
 from mcp_vulnerabilities.cli import main
 
 def test_openssf_osv_normalization():
@@ -183,18 +182,18 @@ def test_web_basket_quarantine_disabled(tmp_path):
 def test_get_malicious_record_none_ecosystem(tmp_path):
     data_path = tmp_path / "malicious.json"
     sync = OpenSsfMaliciousSync(data_path=data_path)
-    
+
     # Passing None for ecosystem
     assert sync.get_malicious_record(None, "foo") is None
-    
+
     # Passing None for package_name
     assert sync.get_malicious_record("npm", None) is None
-    
+
     # Passing None for both
     assert sync.get_malicious_record(None, None) is None
-    
+
     # Passing empty string for ecosystem
     assert sync.get_malicious_record("", "foo") is None
-    
+
     # Passing empty string for package_name
     assert sync.get_malicious_record("npm", "") is None
