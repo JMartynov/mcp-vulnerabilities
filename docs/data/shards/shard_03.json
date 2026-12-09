@@ -26203,19 +26203,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "0.16.0",
+    "latest_version": "0.18.1",
     "license": "MIT",
     "malicious_advisory_id": null,
     "package_name": "@setell/mcp",
     "prompts_count": 0,
     "purl": "pkg:npm/@setell%2Fmcp",
     "quarantine_tier": null,
-    "recommended_safe_version": "0.16.0",
+    "recommended_safe_version": "0.18.1",
     "repo_http_status": 200,
     "repository_url": "https://github.com/Setell-AI/setell-mcp",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `@setell/mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 7 safe version(s).",
+    "security_summary": "Server `@setell/mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 10 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:5aa0c3b621abe00bff4b5696da6337621c12be5ad760dc63959b003150ce09eb",
@@ -27603,6 +27603,368 @@
         ],
         "toolset_canonical_hash": "sha256:5aa0c3b621abe00bff4b5696da6337621c12be5ad760dc63959b003150ce09eb",
         "version": "0.16.0"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-09T04:54:40.726Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "version": "0.17.0"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-09T11:59:10.032Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "version": "0.18.0"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-09T14:11:11.158Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:20fc4924b2ff1f1cd5d77244b17666f0996096187772fdce5ad8cc874ba623f4",
+            "description": "Clear a pending scheduled send on the latest quote of a job. Returns the previous schedule time (or null if none was pending). No-op if no schedule is pending. The cron will skip the quote on its next tick regardless — the atomic claim requires scheduledSendAt to match what the cron read, which a cancel invalidates.",
+            "name": "setell_cancel_scheduled_send",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "const { jobId } = params;\n        try {\n            const data = await ctx.api.post('/api/mcp/v1/quotes/schedule', CancelScheduledSendResponseSchema, { jobId, scheduledSendAt",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_cancel_scheduled_send` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:ee0c1fa78d4a84d9b6cc75c1b5d4dfd9c1642a10486ffca0c41cb697d1cdc88f",
+            "description": "Draft the quote email body (AI-generated in the operator",
+            "name": "setell_compose_quote",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_compose_quote` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:2b2930dff9d0cb0949188f9bf50a7e7deecbdb8eac00386b4bb7a4418133dbbe",
+            "description": "Search Setell customers by email (exact) or name (partial). ",
+            "name": "setell_find_customer",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "try {\n            const data = await ctx.api.get('/api/mcp/v1/customers', CustomerListResponseSchema, {\n                email",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_find_customer` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:422358850c0f581eed4cd83035ca76e58a85c8eae72dff4a58c7b913a519ba7d",
+            "description": "List Setell jobs filtered by status, customer email, or recency. ",
+            "name": "setell_find_jobs",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "try {\n            const data = await ctx.api.get('/api/mcp/v1/jobs', FindJobsResponseSchema, {\n                status",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_find_jobs` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:83a3ba12776a2ed65a38e62c4bb367326a4c188a53036d8673c601291f5daa91",
+            "description": "Generate good/better/best options around a job",
+            "name": "setell_generate_quote_tiers",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_generate_quote_tiers` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:bb87b974e0e44c38060f141e6e21f2789e3fd0329d8b0e763104bf430ec1ba45",
+            "description": "Show the operator",
+            "name": "setell_get_autonomy",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_get_autonomy` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:a8d10c83f8ee79dba65c24a25d257e18347c89aaada6478c568f1dfa63719af8",
+            "description": "Read the operator",
+            "name": "setell_get_customer_baseline",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_get_customer_baseline` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:c03e1edaa752d6768a25bf534960f6c0fd00e5ee8e7a2ccdedbbddc35e892f5d",
+            "description": "List every CustomerMemory row Setell has stored for a specific ",
+            "name": "setell_get_customer_memory",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_get_customer_memory` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:304ea191a45722a511568ff883411a544fabdbd9965e8091d5dafb4b87296f1c",
+            "description": "Check the Setell connection status. Returns the connected userId (opaque), ",
+            "name": "setell_get_health",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_get_health` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:5002f54060e9256b948bec5e81d9c7486ced574f3b929ae1f323d175d4d1b532",
+            "description": "What the operator ACTUALLY made on a job (realized margin). Revenue from ",
+            "name": "setell_get_job_margin",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_get_job_margin` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:d2d3f9e3f9efc0e3aedd745c942d8aa7760d012afb13b1b60093fe18cb1a2863",
+            "description": "How deep is the operator",
+            "name": "setell_get_learning_coverage",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_get_learning_coverage` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1314ba62fb7de2b41a617eabed2612588fb801d0fcebca0d9042221ac965a784",
+            "description": "Realized margin across the operator",
+            "name": "setell_get_margin_summary",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "const { limit } = params;\n        try {\n            const data = await ctx.api.get('/api/mcp/v1/margin/summary', MarginSummaryResponseSchema, limit !== undefined ? { limit }",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_get_margin_summary` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:8410516f8457a7c80da96a9cbf34e2e59d6e4c9e02f9b8eafd26f225b8a2b752",
+            "description": "Today",
+            "name": "setell_get_morning_brief",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_get_morning_brief` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:2b7044e79c79274eb5a569af9464175489dcb041293bc1c75ae539800357c580",
+            "description": "How RIGHT has Setell",
+            "name": "setell_get_pricing_calibration",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "const { horizonDays } = params;\n        try {\n            const data = await ctx.api.get('/api/mcp/v1/pricing-calibration', PricingCalibrationResponseSchema, horizonDays != null ? { horizonDays }",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_get_pricing_calibration` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:58d449db7d275954845e829a6f4f82941aeaa9c3260907d15876d2538033cc7d",
+            "description": "Get Setell",
+            "name": "setell_get_pricing_signal",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_get_pricing_signal` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:effa0a05ac0d1d0a61ed5bbaf5854470ee1693d761dd1214ca942ea4d9e38c6a",
+            "description": "Fetch a single Setell quote by id. Returns line items, total, ",
+            "name": "setell_get_quote",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_get_quote` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:28941ecef0c37358957fefe15e191e7efcd30743930fd7f95921ea922b428770",
+            "description": "List the good/better/best option groups generated for a job (most recent ",
+            "name": "setell_get_quote_tiers",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_get_quote_tiers` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:7dfb15c7043c33602f0ed963186bf34a3bddcbd3e395b504812ff93dfb7d4b26",
+            "description": "Read the operator",
+            "name": "setell_get_shop_profile",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_get_shop_profile` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:2df7ee696bb83e9c61d2ef832155ebf54b170c658ff115bdd817b771296953d7",
+            "description": "Derive a full parts-list proposal for a job from the operator",
+            "name": "setell_propose_parts_list",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_propose_parts_list` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:4c282e5855957b0f5b9fb7893d0cae6bec91c2a172c2346399e424aa0c1f276b",
+            "description": "Persist a single learned pattern about a customer mid-conversation. ",
+            "name": "setell_save_customer_memory",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "const { customerId, type, content, sourceJobId } = params;\n        try {\n            const data = await ctx.api.post(`/api/mcp/v1/customers/${encodeURIComponent(customerId)}/memory`, SaveCustomerMemoryResponseSchema, {\n                type,\n                content,\n                ...(sourceJobId ? { sourceJobId }",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_save_customer_memory` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:db64272f060842bc7488449047cc43f6f220e0d2c20c7dfbb792838134f44fb1",
+            "description": "Schedule the latest quote on a job to be sent automatically at a future time. The send fires via the canonical pipeline at the next 5-minute cron tick at-or-after scheduledSendAt. Bounds: 1 minute to 30 days in the future. ",
+            "name": "setell_schedule_send",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_schedule_send` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:9cf4f5c086a38356a5a5e01077edb27505cb4f5e99baddfd5378fcc8d4aa88c8",
+            "description": "Make a chosen good/better/best tier the job",
+            "name": "setell_select_quote_tier",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_select_quote_tier` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:b7a5a8ce41f22dde62e6cd9fae5041831cc085aa1ffb20f55748843384f43276",
+            "description": "IRREVERSIBLY sends the doorbell email to the customer (V2 outbound via DKIM-delegated Resend or SETELL_DEFAULT). Requires a valid confirmationToken returned by ",
+            "name": "setell_send_quote",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_send_quote` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:98eb13610c9d92786f28d67aec32cca64a0522fc6f7f4dd6f4d1f96065e50071",
+            "description": "Set the operator",
+            "name": "setell_set_autonomy",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_set_autonomy` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:ee6693b996982d07d354c0980472fbd8a8e53046624c1ebfa75a2e39607c26a8",
+            "description": "PARTIAL patch of the operator",
+            "name": "setell_update_shop_profile",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `setell_update_shop_profile` operates with safe parameters and poses minimal static capability risk."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:5aa0c3b621abe00bff4b5696da6337621c12be5ad760dc63959b003150ce09eb",
+        "version": "0.18.1"
       }
     ]
   },
@@ -27893,7 +28255,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "CRITICAL",
-    "description": "tsParticles: Malformed JSON requests can terminate the @tsparticles/mcp-server HTTP process",
+    "description": "tsParticles: Unbounded HTTP Request Body Buffering in @tsparticles/mcp-server Leads to Remote DoS",
     "display_name": "@tsparticles/mcp-server",
     "dual_axis_security": null,
     "ecosystem": "npm",
@@ -41546,6 +41908,100 @@
         ],
         "toolset_canonical_hash": "sha256:091dacb0af27c8cf3a0a1f7caa3353e3ed5b528e1ff551ad62ed44cd89260819",
         "version": "1.0.0"
+      }
+    ]
+  },
+  "armanalabsai/arlcoin.io": {
+    "archival_reason": null,
+    "author": null,
+    "composite_risk_score": null,
+    "composite_risk_tier": "LOW",
+    "description": "Escrow and verification for AI agent jobs on Base: check tasks, read verified records and scores.",
+    "display_name": "armanalabsai/arlcoin.io",
+    "dual_axis_security": null,
+    "ecosystem": "generic",
+    "highest_cve_severity": null,
+    "homepage_url": "",
+    "is_malicious": false,
+    "is_unpublished": false,
+    "is_vulnerable": false,
+    "latest_version": "0.2.2",
+    "license": null,
+    "malicious_advisory_id": null,
+    "package_name": "armanalabsai/arlcoin.io",
+    "prompts_count": 0,
+    "purl": "pkg:generic/armanalabsai%2Farlcoin.io",
+    "quarantine_tier": null,
+    "recommended_safe_version": "0.2.2",
+    "repo_http_status": 200,
+    "repository_url": "https://github.com/armanalabsai/arlcoin.io",
+    "required_env_vars": [],
+    "resources_count": 0,
+    "security_summary": "Server `armanalabsai/arlcoin.io` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 1 safe version(s).",
+    "static_risk_score": 0.0,
+    "static_risk_tier": "LOW",
+    "toolset_canonical_hash": "sha256:4da712da0b7b7f07398c74dcb539fd5502fa202fcb13f2d6a5caaf4c0f30e301",
+    "transport": "stdio",
+    "versions": [
+      {
+        "advisories": [],
+        "connections": [
+          {
+            "configSchema": {},
+            "deploymentUrl": "https://arlcoin.io/mcp",
+            "type": "streamable-http"
+          }
+        ],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:e04c8ee006ad227d27aa59bfd36ee026ec0413ce5afa9b2de215a99363b9b86d",
+            "description": "CheckWalletTool",
+            "name": "CheckWalletTool",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `CheckWalletTool` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:295cf94d7bd88b91046e283fba07260f2746c5c11fb93a85f3524f38346a02a2",
+            "description": "GetAgentPassportTool",
+            "name": "GetAgentPassportTool",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `GetAgentPassportTool` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:16cac78c885a9971d05c841fc2923c50a169cabc5e8e24ecd14b12608292dc6d",
+            "description": "GetAgentScoreTool",
+            "name": "GetAgentScoreTool",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `GetAgentScoreTool` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:7f6982bdba33dcaeb5a26ade0b21c462696af15399e57369485b781cf88c9194",
+            "description": "GetVerificationTool",
+            "name": "GetVerificationTool",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `GetVerificationTool` operates with safe parameters and poses minimal static capability risk."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:4da712da0b7b7f07398c74dcb539fd5502fa202fcb13f2d6a5caaf4c0f30e301",
+        "version": "0.2.2"
       }
     ]
   },
@@ -136044,19 +136500,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "2.2.0",
+    "latest_version": "2.3.0",
     "license": "MIT",
     "malicious_advisory_id": null,
     "package_name": "oxlint-plugin-mcp-sdk-security",
     "prompts_count": 0,
     "purl": "pkg:npm/oxlint-plugin-mcp-sdk-security",
     "quarantine_tier": null,
-    "recommended_safe_version": "2.2.0",
+    "recommended_safe_version": "2.3.0",
     "repo_http_status": 200,
     "repository_url": "https://github.com/ofri-peretz/eslint",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `oxlint-plugin-mcp-sdk-security` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 15 safe version(s).",
+    "security_summary": "Server `oxlint-plugin-mcp-sdk-security` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 16 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -136256,6 +136712,19 @@
         "tools": [],
         "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "version": "2.2.0"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-09T15:25:51.785Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "version": "2.3.0"
       }
     ]
   },
