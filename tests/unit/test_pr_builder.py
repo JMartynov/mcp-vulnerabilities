@@ -2,8 +2,12 @@
 
 import hashlib
 import json
+import os
 import re
+import subprocess
 from pathlib import Path
+
+import pytest
 
 from mcp_vulnerabilities.audit.matcher import AuditFinding, AuditReport
 from mcp_vulnerabilities.bot.pr_builder import PRBuilder
@@ -90,3 +94,110 @@ def test_noop_change_equal_hashes(tmp_path):
     assert re.fullmatch(r"[0-9a-f]{64}", old_digest)
     assert re.fullmatch(r"[0-9a-f]{64}", new_digest)
     assert old_digest == new_digest
+
+
+def _run_git(cwd, *args):
+    return subprocess.run(
+        ["git", *args], cwd=cwd, check=True, capture_output=True, text=True
+    )
+
+
+def _setup_remote_pr_repo(tmp_path, pr_branch, pr_file_text):
+    origin = tmp_path / "origin.git"
+    subprocess.run(
+        ["git", "init", "--bare", str(origin)], check=True, capture_output=True
+    )
+    repo = tmp_path / "work"
+    subprocess.run(
+        ["git", "clone", str(origin), str(repo)], check=True, capture_output=True
+    )
+    _run_git(repo, "config", "user.name", "Test User")
+    _run_git(repo, "config", "user.email", "test@example.com")
+    _run_git(repo, "checkout", "-b", "main")
+    (repo / "mcp.json").write_text('{"mcpServers": {}}', encoding="utf-8")
+    _run_git(repo, "add", "mcp.json")
+    _run_git(repo, "commit", "-m", "initial")
+    _run_git(repo, "push", "-u", "origin", "main")
+
+    _run_git(repo, "checkout", "-b", pr_branch)
+    (repo / "mcp.json").write_text(pr_file_text, encoding="utf-8")
+    _run_git(repo, "add", "mcp.json")
+    _run_git(repo, "commit", "-m", "prior pr commit")
+    _run_git(repo, "push", "-u", "origin", pr_branch)
+    prior_sha = _run_git(repo, "rev-parse", "HEAD").stdout.strip()
+    _run_git(repo, "checkout", "main")
+    return repo, prior_sha
+
+
+@pytest.fixture
+def fake_gh(tmp_path, monkeypatch):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    gh = bin_dir / "gh"
+    gh.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    gh.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+    return bin_dir
+
+
+def _make_plan(repo, patched_text):
+    return RemediationPlan(
+        config_path=repo / "mcp.json",
+        original_text='{"version": "0.9.0"}',
+        patched_text=patched_text,
+        diff_text="- 0.9.0\n+ 1.0.1",
+        changes=[
+            {
+                "server_name": "srv",
+                "package_name": "pkg",
+                "old_version": "1.0.0",
+                "new_version": "1.0.1",
+            }
+        ],
+        report=AuditReport(findings=[], scanned_servers=[]),
+    )
+
+
+def test_update_existing_remote_pr_branch(tmp_path, monkeypatch, fake_gh):
+    pr_branch = "mcp-vuln/fix-pkg-20260101000000"
+    repo, prior_sha = _setup_remote_pr_repo(
+        tmp_path, pr_branch, '{"version": "0.9.0"}'
+    )
+
+    plan = _make_plan(repo, '{"version": "1.0.1"}')
+
+    monkeypatch.setattr(
+        PRBuilder,
+        "_get_existing_prs",
+        lambda self: [{"headRefName": pr_branch, "url": "http://example.com/pr/1"}],
+    )
+
+    PRBuilder(repo).create_or_update_pr(plan)
+
+    _run_git(repo, "fetch", "origin")
+    new_sha = _run_git(repo, "rev-parse", f"origin/{pr_branch}").stdout.strip()
+    parent_sha = _run_git(
+        repo, "rev-parse", f"origin/{pr_branch}^"
+    ).stdout.strip()
+    assert new_sha != prior_sha
+    assert parent_sha == prior_sha
+
+
+def test_noop_update_skips_commit_and_push(tmp_path, monkeypatch, fake_gh):
+    pr_branch = "mcp-vuln/fix-pkg-20260101000000"
+    patched = '{"version": "1.0.1"}'
+    repo, prior_sha = _setup_remote_pr_repo(tmp_path, pr_branch, patched)
+
+    plan = _make_plan(repo, patched)
+
+    monkeypatch.setattr(
+        PRBuilder,
+        "_get_existing_prs",
+        lambda self: [{"headRefName": pr_branch, "url": "http://example.com/pr/1"}],
+    )
+
+    PRBuilder(repo).create_or_update_pr(plan)
+
+    _run_git(repo, "fetch", "origin")
+    remote_sha = _run_git(repo, "rev-parse", f"origin/{pr_branch}").stdout.strip()
+    assert remote_sha == prior_sha

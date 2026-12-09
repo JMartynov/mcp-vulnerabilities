@@ -114,31 +114,49 @@ class PRBuilder:
         branch_name = f"mcp-vuln/fix-{pkgs}-{timestamp}"
 
         existing_prs = self._get_existing_prs()
+        pr_exists = False
         for pr in existing_prs:
             if pr.get("headRefName", "").startswith(f"mcp-vuln/fix-{pkgs}"):
                 logger.info(f"Open PR already exists for these packages: {pr['url']}")
                 branch_name = pr['headRefName']
+                pr_exists = True
                 # Continue and update the existing branch
 
         logger.info(f"Using branch {branch_name}")
 
+        committed_and_pushed = False
         if not self.dry_run:
             # Checkout existing or create new
-            res = self._run_cmd(["git", "checkout", branch_name], check=False)
-            if res.returncode != 0:
-                self._run_cmd(["git", "checkout", "-b", branch_name])
+            if pr_exists:
+                self._run_cmd(["git", "fetch", "origin", branch_name], check=False)
+                res = self._run_cmd(
+                    ["git", "checkout", "-B", branch_name, f"origin/{branch_name}"],
+                    check=False,
+                )
+                if res.returncode != 0:
+                    self._run_cmd(["git", "checkout", "-b", branch_name])
+            else:
+                res = self._run_cmd(["git", "checkout", branch_name], check=False)
+                if res.returncode != 0:
+                    self._run_cmd(["git", "checkout", "-b", branch_name])
 
             # Write patched text to file
             plan.config_path.write_text(plan.patched_text, encoding="utf-8")
 
-            # Commit changes
+            # Stage changes
             self._run_cmd(["git", "add", str(plan.config_path)])
-            commit_msg = "Security: Update MCP servers to safe versions\n\nUpdates:\n" + \
-                         "\n".join([f"- {c['package_name']}: {c['old_version']} -> {c['new_version']}" for c in plan.changes])
-            self._run_cmd(["git", "commit", "-m", commit_msg])
 
-            # Push branch
-            self._run_cmd(["git", "push", "-u", "origin", branch_name])
+            diff_res = self._run_cmd(["git", "diff", "--cached", "--quiet"], check=False)
+            if diff_res.returncode == 0:
+                logger.info("No staged changes to commit; skipping commit and push.")
+            else:
+                commit_msg = "Security: Update MCP servers to safe versions\n\nUpdates:\n" + \
+                             "\n".join([f"- {c['package_name']}: {c['old_version']} -> {c['new_version']}" for c in plan.changes])
+                self._run_cmd(["git", "commit", "-m", commit_msg])
+
+                # Push branch
+                self._run_cmd(["git", "push", "-u", "origin", branch_name])
+                committed_and_pushed = True
 
         pr_title = f"Security: Update vulnerable MCP servers ({len(plan.changes)} packages)"
         pr_body = self.format_pr_body(plan)
@@ -151,8 +169,6 @@ class PRBuilder:
             return
 
         # Create PR if we didn't just update an existing one
-        pr_exists = any(pr.get("headRefName") == branch_name for pr in existing_prs)
-
         if not pr_exists:
             gh_cmd = ["gh", "pr", "create", "--title", pr_title, "--body", pr_body, "--head", branch_name]
             if self.assignee:
@@ -168,6 +184,8 @@ class PRBuilder:
             else:
                 stderr_msg = res.stderr.decode("utf-8", errors="replace")
                 logger.error(f"Failed to create PR: {stderr_msg}")
+        elif committed_and_pushed:
+            self._run_cmd(["gh", "pr", "edit", branch_name, "--body", pr_body], check=False)
 
         # Checkout previous branch
         self._run_cmd(["git", "checkout", "-"])
