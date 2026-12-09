@@ -6,6 +6,7 @@ import json
 import logging
 import os
 import re
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -40,18 +41,86 @@ class ClientConfigParser:
 
     @staticmethod
     def get_standard_config_paths() -> list[Path]:
-        """Returns standard locations for Claude Desktop and other AI client MCP configs."""
+        """Returns standard locations for AI client MCP configs cross-platform."""
         home = Path.home()
-        paths = [
+        cwd = Path.cwd()
+        is_win = sys.platform == "win32"
+        appdata = os.environ.get("APPDATA")
+        localappdata = os.environ.get("LOCALAPPDATA")
+
+        paths: list[Path | None] = []
+
+        if is_win and appdata:
+            paths.extend([
+                Path(appdata) / "Claude" / "claude_desktop_config.json",
+                Path(appdata) / "Code" / "User" / "globalStorage" / "saoudrizwan.claude-dev" / "settings" / "cline_mcp_settings.json",
+                Path(appdata) / "Code" / "User" / "globalStorage" / "rooveterinaryinc.roo-cline" / "settings" / "cline_mcp_settings.json",
+                Path(appdata) / "Code" / "User" / "globalStorage" / "github.copilot" / "mcp.json",
+            ])
+        if is_win and localappdata:
+            paths.extend([
+                Path(localappdata) / "Zed" / "settings.json",
+                Path(localappdata) / "goose" / "config.yaml",
+            ])
+
+        paths.extend([
+            # Claude Desktop
             home / "Library" / "Application Support" / "Claude" / "claude_desktop_config.json",
+            home / ".config" / "claude-desktop" / "config.json",
             home / ".config" / "Claude" / "claude_desktop_config.json",
-            Path(os.environ.get("APPDATA", "")) / "Claude" / "claude_desktop_config.json" if os.environ.get("APPDATA") else None,
-            home / ".cursor" / "mcp.json",
+            # Claude Code
             home / ".claude.json",
-            home / ".config" / "zed" / "settings.json",
+            cwd / ".mcp.json",
+            # Cursor
+            home / ".cursor" / "mcp.json",
+            cwd / ".cursor" / "mcp.json",
+            # Windsurf
             home / ".codeium" / "windsurf" / "mcp_config.json",
-        ]
-        return [p for p in paths if p and p.exists() and p.is_file()]
+            # Zed
+            home / ".config" / "zed" / "settings.json",
+            home / "Library" / "Application Support" / "Zed" / "settings.json",
+            # Cline
+            home / "Library" / "Application Support" / "Code" / "User" / "globalStorage" / "saoudrizwan.claude-dev" / "settings" / "cline_mcp_settings.json",
+            home / ".config" / "Code" / "User" / "globalStorage" / "saoudrizwan.claude-dev" / "settings" / "cline_mcp_settings.json",
+            # Roo Code
+            home / "Library" / "Application Support" / "Code" / "User" / "globalStorage" / "rooveterinaryinc.roo-cline" / "settings" / "cline_mcp_settings.json",
+            home / ".config" / "Code" / "User" / "globalStorage" / "rooveterinaryinc.roo-cline" / "settings" / "cline_mcp_settings.json",
+            # Goose
+            home / ".config" / "goose" / "config.yaml",
+            # Continue
+            home / ".continue" / "config.json",
+            # JetBrains Junie
+            cwd / ".idea" / "mcp.json",
+            home / ".idea" / "mcp.json",
+            home / "Library" / "Application Support" / "JetBrains" / "Junie" / "mcp.json",
+            # VS Code
+            home / "Library" / "Application Support" / "Code" / "User" / "globalStorage" / "github.copilot" / "mcp.json",
+            home / ".config" / "Code" / "User" / "globalStorage" / "github.copilot" / "mcp.json",
+            cwd / ".vscode" / "mcp.json",
+            home / ".vscode" / "mcp.json",
+            # Antigravity
+            home / ".gemini" / "config" / "mcp_config.json",
+            home / ".gemini" / "antigravity" / "mcp_config.json",
+            # OpenHands
+            home / ".openhands" / "mcp.json",
+            # Trae
+            home / ".trae" / "mcp.json",
+            # LM Studio
+            home / ".lmstudio" / "mcp.json",
+            home / ".cache" / "lm-studio" / "mcp" / "config.json",
+        ])
+
+        result: list[Path] = []
+        seen: set[Path] = set()
+        for p in paths:
+            if p is None:
+                continue
+            if p in seen:
+                continue
+            seen.add(p)
+            if p.exists() and p.is_file():
+                result.append(p)
+        return result
 
     @classmethod
     def parse_file(cls, path: Path, client_name: str | None = None) -> list[DiscoveredClientServer]:
@@ -106,13 +175,15 @@ class ClientConfigParser:
     ) -> list[DiscoveredClientServer]:
         """Parses a loaded config dictionary containing server configurations."""
         servers: list[DiscoveredClientServer] = []
+        mcp_block = data.get("mcp")
+        mcp_servers = mcp_block.get("servers") if isinstance(mcp_block, dict) else None
         raw_servers = (
             data.get("mcpServers")
             or data.get("mcp_servers")
             or data.get("context_servers")
             or data.get("servers")
-            or data.get("extensions") # Goose
-            or data.get("mcp", {}).get("servers") # OpenHands
+            or data.get("extensions")  # Goose
+            or mcp_servers  # OpenHands
         )
 
         if not raw_servers and "experimental" in data and "modelContextProtocolServers" in data["experimental"]:
@@ -126,21 +197,41 @@ class ClientConfigParser:
                 parsed = cls._parse_server_entry(name, srv_conf, source_file, client_name=client_name)
                 if parsed:
                     servers.append(parsed)
-            return servers
-
-        if not isinstance(raw_servers, dict):
+        elif isinstance(raw_servers, dict):
+            for name, srv_conf in raw_servers.items():
+                if not isinstance(srv_conf, dict):
+                    continue
+                parsed = cls._parse_server_entry(name, srv_conf, source_file, client_name=client_name)
+                if parsed:
+                    servers.append(parsed)
+        else:
             # Check if root itself is a dictionary of server configs
-            if all(isinstance(v, dict) and ("command" in v or "args" in v or "cmd" in v or "url" in v) for v in data.values()):
-                raw_servers = data
-            else:
-                return servers
+            if data and all(
+                isinstance(v, dict) and ("command" in v or "args" in v or "cmd" in v or "url" in v)
+                for v in data.values()
+            ):
+                for name, srv_conf in data.items():
+                    parsed = cls._parse_server_entry(name, srv_conf, source_file, client_name=client_name)
+                    if parsed:
+                        servers.append(parsed)
 
-        for name, srv_conf in raw_servers.items():
-            if not isinstance(srv_conf, dict):
-                continue
-            parsed = cls._parse_server_entry(name, srv_conf, source_file, client_name=client_name)
-            if parsed:
-                servers.append(parsed)
+        # Claude Code per-project servers: projects.<project>.mcpServers
+        projects = data.get("projects")
+        if isinstance(projects, dict):
+            for proj, proj_data in projects.items():
+                if not isinstance(proj_data, dict):
+                    continue
+                proj_servers = proj_data.get("mcpServers")
+                if not isinstance(proj_servers, dict):
+                    continue
+                for srv_name, srv_conf in proj_servers.items():
+                    if not isinstance(srv_conf, dict):
+                        continue
+                    parsed = cls._parse_server_entry(
+                        f"{proj}:{srv_name}", srv_conf, source_file, client_name=client_name
+                    )
+                    if parsed:
+                        servers.append(parsed)
 
         return servers
 
@@ -158,18 +249,30 @@ class ClientConfigParser:
             conf = {**conf, **transport_conf}
 
         command_val = conf.get("command", conf.get("cmd", ""))
-        url_val = conf.get("url", "")
+        url_val = conf.get("url", conf.get("uri", ""))
+
+        def _pick_env(source: Any) -> Any:
+            if not isinstance(source, dict):
+                return {}
+            if "env" in source:
+                return source["env"]
+            if "envs" in source:
+                return source["envs"]
+            return {}
 
         if isinstance(command_val, dict):
             # Zed context_servers format: command: { path: "...", args: [...] }
             cmd_path = command_val.get("path") or command_val.get("command", command_val.get("cmd", ""))
             command = str(cmd_path).strip()
             args = [str(a) for a in command_val.get("args", conf.get("args", []))]
-            env = command_val.get("env", conf.get("env", {}))
+            if "env" in command_val or "envs" in command_val:
+                env = _pick_env(command_val)
+            else:
+                env = _pick_env(conf)
         else:
             command = str(command_val).strip()
             args = [str(a) for a in conf.get("args", [])]
-            env = conf.get("env", {})
+            env = _pick_env(conf)
 
         if not isinstance(env, dict):
             env = {}
@@ -345,120 +448,142 @@ class UniversalClientConfigScanner:
 
     def get_client_paths(self, client_name: str) -> list[Path]:
         c = client_name.lower()
+        cwd = Path.cwd()
+        is_win = sys.platform == "win32"
+        appdata = os.environ.get("APPDATA")
+        localappdata = os.environ.get("LOCALAPPDATA")
+
+        paths: list[Path] = []
+
         if c in ("claude", "claude_desktop"):
-            return [
+            if is_win and appdata:
+                paths.append(Path(appdata) / "Claude" / "claude_desktop_config.json")
+            paths.extend([
                 self.root / "Library/Application Support/Claude/claude_desktop_config.json",
+                self.root / ".config/claude-desktop/config.json",
                 self.root / ".config/Claude/claude_desktop_config.json",
-            ]
+            ])
         elif c == "claude_code":
-            return [
+            paths.extend([
                 self.root / ".claude.json",
+                cwd / ".mcp.json",
+                self.root / ".mcp.json",
                 self.root / ".claude/config.json",
-            ]
+            ])
         elif c == "cursor":
-            return [
+            paths.extend([
                 self.root / ".cursor/mcp.json",
+                cwd / ".cursor/mcp.json",
                 self.root / ".cursorrules",
-            ]
+            ])
         elif c == "windsurf":
-            return [
-                self.root / ".codeium/windsurf/mcp_config.json",
-            ]
+            paths.append(self.root / ".codeium/windsurf/mcp_config.json")
         elif c == "zed":
-            return [
-                self.root / ".config/zed/settings.json",
-                self.root / "Library/Application Support/Zed/settings.json",
-            ]
+            paths.append(self.root / ".config/zed/settings.json")
+            paths.append(self.root / "Library/Application Support/Zed/settings.json")
+            if is_win and localappdata:
+                paths.append(Path(localappdata) / "Zed" / "settings.json")
         elif c == "cline":
-            return [
-                self.root / "Library/Application Support/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json",
-                self.root / ".config/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json",
-            ]
+            paths.append(self.root / "Library/Application Support/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json")
+            paths.append(self.root / ".config/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json")
+            if is_win and appdata:
+                paths.append(Path(appdata) / "Code" / "User" / "globalStorage" / "saoudrizwan.claude-dev" / "settings" / "cline_mcp_settings.json")
         elif c == "roo_code":
-            return [
-                self.root / "Library/Application Support/Code/User/globalStorage/rooveterinaryinc.roo-cline/settings/cline_mcp_settings.json",
-            ]
+            paths.append(self.root / "Library/Application Support/Code/User/globalStorage/rooveterinaryinc.roo-cline/settings/cline_mcp_settings.json")
+            paths.append(self.root / ".config/Code/User/globalStorage/rooveterinaryinc.roo-cline/settings/cline_mcp_settings.json")
+            if is_win and appdata:
+                paths.append(Path(appdata) / "Code" / "User" / "globalStorage" / "rooveterinaryinc.roo-cline" / "settings" / "cline_mcp_settings.json")
         elif c == "goose":
-            return [
-                self.root / ".config/goose/config.yaml",
-            ]
+            paths.append(self.root / ".config/goose/config.yaml")
+            if is_win and localappdata:
+                paths.append(Path(localappdata) / "goose" / "config.yaml")
         elif c == "continue":
-            return [
+            paths.extend([
                 self.root / ".continue/config.json",
                 self.root / ".continue/config.yaml",
-            ]
+            ])
         elif c == "jetbrains_junie":
-            return [
+            paths.extend([
+                cwd / ".idea/mcp.json",
+                self.root / ".idea/mcp.json",
                 self.root / "Library/Application Support/JetBrains/Junie/mcp.json",
-            ]
+            ])
         elif c == "vscode":
-            return [
+            paths.append(self.root / "Library/Application Support/Code/User/globalStorage/github.copilot/mcp.json")
+            paths.append(self.root / ".config/Code/User/globalStorage/github.copilot/mcp.json")
+            if is_win and appdata:
+                paths.append(Path(appdata) / "Code" / "User" / "globalStorage" / "github.copilot" / "mcp.json")
+            paths.extend([
+                cwd / ".vscode/mcp.json",
                 self.root / ".vscode/mcp.json",
                 self.root / "Library/Application Support/Code/User/settings.json",
                 self.root / ".config/Code/User/settings.json",
-            ]
+            ])
         elif c == "antigravity":
-            return [
+            paths.extend([
+                self.root / ".gemini/config/mcp_config.json",
                 self.root / ".gemini/antigravity/mcp_config.json",
-            ]
+            ])
         elif c == "openhands":
-            return [
+            paths.extend([
                 self.root / ".openhands/mcp.json",
                 self.root / ".openhands/config.toml",
-            ]
+            ])
         elif c == "trae":
-            return [
-                self.root / ".trae/mcp.json",
-            ]
+            paths.append(self.root / ".trae/mcp.json")
         elif c == "lm_studio":
-            return [
+            paths.extend([
+                self.root / ".lmstudio/mcp.json",
                 self.root / ".cache/lm-studio/mcp/config.json",
-            ]
+            ])
         elif c == "librechat":
-            return [
+            paths.extend([
                 self.root / "librechat.yaml",
                 self.root / ".librechat/librechat.yaml",
-            ]
+            ])
         elif c == "openwebui":
-            return [
+            paths.extend([
                 self.root / "openwebui_mcp.json",
                 self.root / ".openwebui/config.json",
-            ]
+            ])
         elif c == "copilot_cli":
-            return [
+            paths.extend([
                 self.root / ".github/copilot-cli/mcp.json",
                 self.root / ".config/github-copilot/mcp.json",
-            ]
+            ])
         elif c == "typingmind":
-            return [
+            paths.extend([
                 self.root / "Library/Application Support/TypingMind/mcp.json",
                 self.root / ".config/typingmind/mcp.json",
-            ]
+            ])
         elif c == "chatbox":
-            return [
+            paths.extend([
                 self.root / "Library/Application Support/chatbox/mcp.json",
                 self.root / ".config/chatbox/mcp.json",
-            ]
+            ])
         elif c == "bolt":
-            return [
-                self.root / ".bolt/mcp.json",
-            ]
+            paths.append(self.root / ".bolt/mcp.json")
         elif c == "jan":
-            return [
+            paths.extend([
                 self.root / "Library/Application Support/jan/mcp.json",
                 self.root / ".config/jan/mcp.json",
                 self.root / "jan/mcp.json",
-            ]
+            ])
         elif c == "enso":
-            return [
-                self.root / ".enso/mcp.json",
-            ]
+            paths.append(self.root / ".enso/mcp.json")
         elif c == "sourcegraph_cody":
-            return [
+            paths.extend([
                 self.root / "Library/Application Support/Code/User/globalStorage/sourcegraph.cody-ai/mcp.json",
                 self.root / ".config/Code/User/globalStorage/sourcegraph.cody-ai/mcp.json",
-            ]
-        return []
+            ])
+
+        result: list[Path] = []
+        seen: set[Path] = set()
+        for p in paths:
+            if p not in seen:
+                seen.add(p)
+                result.append(p)
+        return result
 
     def scan_client(self, client_name: str) -> list[DiscoveredClientServer]:
         servers: list[DiscoveredClientServer] = []
@@ -481,24 +606,46 @@ class UniversalClientConfigScanner:
     def scan_global(self) -> list[DiscoveredClientServer]:
         """Discovers globally installed npm and npx cached MCP servers."""
         discovered: list[DiscoveredClientServer] = []
-        try:
-            raw_global = self.global_scanner.scan_global_npm()
-            for item in raw_global:
-                pkg_name = item.get("package_name", item.get("name", ""))
+
+        def _convert(items: Any, default_client: str) -> list[DiscoveredClientServer]:
+            converted: list[DiscoveredClientServer] = []
+            for item in items or []:
+                if not isinstance(item, dict):
+                    continue
+                pkg_name = item.get("package_name") or item.get("name") or ""
+                if not pkg_name:
+                    continue
                 version = item.get("version")
-                source = item.get("source", "global_npm")
-                discovered.append(
+                raw_client = item.get("client")
+                if raw_client == "npx-cache":
+                    client_label = "npx_cache"
+                elif raw_client == "npm-global":
+                    client_label = "global_npm"
+                else:
+                    client_label = default_client
+                source = item.get("path") or item.get("source") or default_client
+                converted.append(
                     DiscoveredClientServer(
                         server_name=pkg_name,
                         package_name=pkg_name,
                         version=version,
                         ecosystem="npm",
-                        command="npx",
+                        command=item.get("command") or "npx",
                         args=[f"{pkg_name}@{version}"] if version else [pkg_name],
-                        source_file=Path(item.get("path", source)),
-                        client_name="global_npm",
+                        source_file=Path(source),
+                        client_name=client_label,
                     )
                 )
+            return converted
+
+        try:
+            discovered.extend(_convert(self.global_scanner.scan_global_npm(), "global_npm"))
         except Exception as e:
-            logger.debug(f"Error in scan_global: {e}")
+            logger.debug(f"Error scanning global npm packages: {e}")
+
+        try:
+            discovered.extend(_convert(self.global_scanner.scan_npx_cache(), "npx_cache"))
+        except Exception as e:
+            logger.debug(f"Error scanning npx cache: {e}")
+
         return discovered
