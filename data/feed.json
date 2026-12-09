@@ -6,6 +6,72 @@
   "description": "Real-time feed of OSV-compliant security advisories, CVEs, and vulnerabilities across MCP servers.",
   "items": [
     {
+      "id": "urn:mcp:vulnerability:CVE-2026-147799",
+      "url": "https://github.com/mksglu/context-mode/commit/772c31e0f80c5edb9e968bd5ab995d2b9bd09bd9",
+      "title": "[MEDIUM] CVE-2026-147799: context-mode before 2.0.0 contains an incorrect authorization vulnerability in the command deny policy check of its MCP ",
+      "summary": "context-mode before 2.0.0 contains an incorrect authorization vulnerability in the command deny policy check of its MCP ",
+      "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-147799</p>\n<p><strong>Severity:</strong> MEDIUM (CVSS 6.3)</p>\n<p><strong>Affected Package(s):</strong> context-mode</p>\n<p><strong>Details:</strong><br>context-mode before 2.0.0 contains an incorrect authorization vulnerability in the command deny policy check of its MCP server that allows untrusted input steering the AI agent to execute shell commands blocked by the project's deny rules by issuing them on a host where the CLAUDE_PROJECT_DIR environment variable is unset. The checkDenyPolicy function passes process.env.CLAUDE_PROJECT_DIR to readBashPolicies instead of using the platform-aware getProjectDir() resolver used by the other file guards, so on non-Claude Code hosts, after a /ctx-upgrade respawn, or when the server is launched directly, the project .claude/settings.json and .claude/settings.local.json deny rules are silently skipped and denied commands run through ctx_execute without any warning.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/mksglu/context-mode/commit/772c31e0f80c5edb9e968bd5ab995d2b9bd09bd9\">https://github.com/mksglu/context-mode/commit/772c31e0f80c5edb9e968bd5ab995d2b9bd09bd9</a></li>\n<li><a href=\"https://github.com/mksglu/context-mode/commit/dd6d427e91578793c2381de23bf32645de75b031\">https://github.com/mksglu/context-mode/commit/dd6d427e91578793c2381de23bf32645de75b031</a></li>\n<li><a href=\"https://github.com/mksglu/context-mode/releases/tag/v2.0.0\">https://github.com/mksglu/context-mode/releases/tag/v2.0.0</a></li>\n<li><a href=\"https://www.vulncheck.com/advisories/context-mode-before-2.0.0-command-deny-policy-bypass-via-unset-claude-project-dir\">https://www.vulncheck.com/advisories/context-mode-before-2.0.0-command-deny-policy-bypass-via-unset-claude-project-dir</a></li>\n</ul></p>",
+      "date_published": "2026-12-09T15:14:30.706Z",
+      "date_modified": "2026-12-09T15:14:30.706Z",
+      "tags": [
+        "MEDIUM",
+        "context-mode"
+      ]
+    },
+    {
+      "id": "urn:mcp:vulnerability:CVE-2026-148142",
+      "url": "https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-h696-j8vf-685g",
+      "title": "[MEDIUM] CVE-2026-148142: When an application adds a value to an MCP App tool's arguments in a capability hook, such as before_tool_execute or wra",
+      "summary": "When an application adds a value to an MCP App tool's arguments in a capability hook, such as before_tool_execute or wra",
+      "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-148142</p>\n<p><strong>Severity:</strong> MEDIUM (CVSS 6.5)</p>\n<p><strong>Affected Package(s):</strong> pydantic-ai-slim, pydantic-ai</p>\n<p><strong>Details:</strong><br>When an application adds a value to an MCP App tool's arguments in a capability hook, such as before_tool_execute or wrap_tool_execute, or in a WrapperToolset, Pydantic AI sends that value to the chat frontend as part of the MCP App's tool input. A server-side credential added this way reaches every end user who triggers the tool.\n\nMCP Apps, added in 2.57.0, give the frontend the tool's input alongside its result. That input is documented as the model's arguments. MCPToolset instead built it from the arguments it received at execution time, which already include values added by capability hooks and wrapper toolsets. VercelAIAdapter and AGUIAdapter forward this input to the browser as toolInput, both in live streams and in dump_messages(). Only values added through MCPToolset(process_tool_call=...) were left out.\n\nThe project's documentation recommends adding credentials in before_tool_execute, so applications that followed that guidance and render an MCP App tool through a UI adapter are affected. The attacker is any user of the chat application: one message that makes the model call the tool is enough.\n\nUpgrade pydantic-ai-slim or pydantic-ai to 2.80.0 or later. Until then, for tools that render an MCP App, add credentials in MCPToolset(process_tool_call=...) or in the MCP client's transport headers, not in a capability hook or a wrapper toolset.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-h696-j8vf-685g\">https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-h696-j8vf-685g</a></li>\n</ul></p>",
+      "date_published": "2026-12-09T15:03:10.968Z",
+      "date_modified": "2026-12-09T15:03:10.968Z",
+      "tags": [
+        "MEDIUM",
+        "pydantic-ai-slim",
+        "pydantic-ai"
+      ]
+    },
+    {
+      "id": "urn:mcp:vulnerability:CVE-2026-77631",
+      "url": "https://github.com/isaacgounton/sqlite-mcp-server/commit/5e5d8d77dc07779710cdb48fff8b2755f7df58b5",
+      "title": "[CRITICAL] CVE-2026-77631: SQLite MCP Server is a Model Context Protocol server that provides SQLite database operations over stdio or Streamable H",
+      "summary": "SQLite MCP Server is a Model Context Protocol server that provides SQLite database operations over stdio or Streamable H",
+      "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-77631</p>\n<p><strong>Severity:</strong> CRITICAL</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>SQLite MCP Server is a Model Context Protocol server that provides SQLite database operations over stdio or Streamable HTTP. Prior to 1.1.0, the create_table tool passed user-supplied SQL to validateCreateTableQuery, which verified that the text started with CREATE TABLE but did not call queryHasMultipleStatements. An unauthenticated remote client of a Streamable HTTP deployment could append additional statements after a valid CREATE TABLE statement, allowing arbitrary SQL to read, modify, or destroy data in the configured SQLite database. This issue is fixed in version 1.1.0.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/isaacgounton/sqlite-mcp-server/commit/5e5d8d77dc07779710cdb48fff8b2755f7df58b5\">https://github.com/isaacgounton/sqlite-mcp-server/commit/5e5d8d77dc07779710cdb48fff8b2755f7df58b5</a></li>\n<li><a href=\"https://github.com/isaacgounton/sqlite-mcp-server/issues/3\">https://github.com/isaacgounton/sqlite-mcp-server/issues/3</a></li>\n<li><a href=\"https://github.com/isaacgounton/sqlite-mcp-server/releases/tag/v1.1.0\">https://github.com/isaacgounton/sqlite-mcp-server/releases/tag/v1.1.0</a></li>\n<li><a href=\"https://github.com/isaacgounton/sqlite-mcp-server/security/advisories/GHSA-459m-cfmm-c26v\">https://github.com/isaacgounton/sqlite-mcp-server/security/advisories/GHSA-459m-cfmm-c26v</a></li>\n</ul></p>",
+      "date_published": "2026-12-08T22:19:39.310Z",
+      "date_modified": "2026-12-08T22:19:39.310Z",
+      "tags": [
+        "CRITICAL",
+        "unknown"
+      ]
+    },
+    {
+      "id": "urn:mcp:vulnerability:CVE-2026-77625",
+      "url": "https://github.com/ymw0407/auth-fetch-mcp/commit/17ab69da7f8afb2de12a669a816c89e35b632cfe",
+      "title": "[HIGH] CVE-2026-77625: auth-fetch-mcp is an MCP server that lets AI assistants fetch content from authenticated web pages. Prior to 3.0.3, the ",
+      "summary": "auth-fetch-mcp is an MCP server that lets AI assistants fetch content from authenticated web pages. Prior to 3.0.3, the ",
+      "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-77625</p>\n<p><strong>Severity:</strong> HIGH</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>auth-fetch-mcp is an MCP server that lets AI assistants fetch content from authenticated web pages. Prior to 3.0.3, the SSRF protection in assertSafeUrl() validated only the initial URL, while the auth_fetch and download_media tools followed HTTP redirects without validating the redirect targets. An attacker who can influence the tool arguments, such as a malicious MCP peer or a prompt-injected agent, can supply a public URL that redirects to a loopback, private, link-local, or cloud metadata address, causing the server to request that address and return the response, even when AUTH_FETCH_ALLOW_PRIVATE is not enabled. This issue is fixed in version 3.0.3.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/ymw0407/auth-fetch-mcp/commit/17ab69da7f8afb2de12a669a816c89e35b632cfe\">https://github.com/ymw0407/auth-fetch-mcp/commit/17ab69da7f8afb2de12a669a816c89e35b632cfe</a></li>\n<li><a href=\"https://github.com/ymw0407/auth-fetch-mcp/commit/931d0fec8cc29b43eeeb846cc9f609e4be820020\">https://github.com/ymw0407/auth-fetch-mcp/commit/931d0fec8cc29b43eeeb846cc9f609e4be820020</a></li>\n<li><a href=\"https://github.com/ymw0407/auth-fetch-mcp/commit/97bd2053485df329fadc72d7a95e05910b7868ee\">https://github.com/ymw0407/auth-fetch-mcp/commit/97bd2053485df329fadc72d7a95e05910b7868ee</a></li>\n<li><a href=\"https://github.com/ymw0407/auth-fetch-mcp/security/advisories/GHSA-8252-gw22-5q42\">https://github.com/ymw0407/auth-fetch-mcp/security/advisories/GHSA-8252-gw22-5q42</a></li>\n</ul></p>",
+      "date_published": "2026-12-08T20:18:38.240Z",
+      "date_modified": "2026-12-08T20:18:38.353Z",
+      "tags": [
+        "HIGH",
+        "unknown"
+      ]
+    },
+    {
+      "id": "urn:mcp:vulnerability:CVE-2026-68556",
+      "url": "https://github.com/vincentmakes/turbo-ea/commit/1db22c55be61b3efaf21c151f3aac3c1850c0051",
+      "title": "[HIGH] CVE-2026-68556: Turbo EA is a source-available enterprise architecture management solution. Prior to 1.64.4, the MCP OAuth server in mcp",
+      "summary": "Turbo EA is a source-available enterprise architecture management solution. Prior to 1.64.4, the MCP OAuth server in mcp",
+      "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-68556</p>\n<p><strong>Severity:</strong> HIGH (CVSS 8.1)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>Turbo EA is a source-available enterprise architecture management solution. Prior to 1.64.4, the MCP OAuth server in mcp-server/turbo_ea_mcp/oauth.py accepts arbitrary client_id and redirect_uri values at /oauth/authorize without matching the client and redirect destination to a registered OAuth client. The vulnerable configuration requires Turbo EA to run with --profile mcp and SSO enabled. After a victim with an active SSO session follows the crafted authorization URL, PendingAuth preserves the attacker-controlled redirect_uri and the server sends the authorization code to that destination. Because the attacker also controls the PKCE challenge, /oauth/token accepts the stolen code and issues a bearer token bound to the victim's Turbo EA session, allowing MCP data access and write-capable tool use under the victim's RBAC permissions. This issue is fixed in version 1.64.4.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/vincentmakes/turbo-ea/commit/1db22c55be61b3efaf21c151f3aac3c1850c0051\">https://github.com/vincentmakes/turbo-ea/commit/1db22c55be61b3efaf21c151f3aac3c1850c0051</a></li>\n<li><a href=\"https://github.com/vincentmakes/turbo-ea/pull/757\">https://github.com/vincentmakes/turbo-ea/pull/757</a></li>\n<li><a href=\"https://github.com/vincentmakes/turbo-ea/releases/tag/v1.64.4\">https://github.com/vincentmakes/turbo-ea/releases/tag/v1.64.4</a></li>\n<li><a href=\"https://github.com/vincentmakes/turbo-ea/security/advisories/GHSA-wx5f-576r-gpcx\">https://github.com/vincentmakes/turbo-ea/security/advisories/GHSA-wx5f-576r-gpcx</a></li>\n</ul></p>",
+      "date_published": "2026-12-08T19:18:59.980Z",
+      "date_modified": "2026-12-08T19:18:59.980Z",
+      "tags": [
+        "HIGH",
+        "unknown"
+      ]
+    },
+    {
       "id": "urn:mcp:vulnerability:CVE-2026-62970",
       "url": "https://github.com/cbcoutinho/nextcloud-mcp-server/commit/9739058e94510433a587fdb9fa38aee2d5325e40",
       "title": "[HIGH] CVE-2026-62970: Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.12",
@@ -196,7 +262,7 @@
       "summary": "MCPJungle 0.1.11 through 0.4.7 contains a missing authentication vulnerability in the POST /init endpoint that allows un",
       "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-145359</p>\n<p><strong>Severity:</strong> HIGH (CVSS 8.1)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>MCPJungle 0.1.11 through 0.4.7 contains a missing authentication vulnerability in the POST /init endpoint that allows unauthenticated attackers to initialize uninitialized enterprise-mode servers. Attackers can obtain the admin access token or switch to development mode to disable authentication, then register STDIO MCP servers for remote code execution.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/Teycir/mcpjungle-init-rce\">https://github.com/Teycir/mcpjungle-init-rce</a></li>\n<li><a href=\"https://github.com/mcpjungle/MCPJungle\">https://github.com/mcpjungle/MCPJungle</a></li>\n<li><a href=\"https://github.com/mcpjungle/MCPJungle/blob/0.4.7/internal/api/server.go#L196\">https://github.com/mcpjungle/MCPJungle/blob/0.4.7/internal/api/server.go#L196</a></li>\n<li><a href=\"https://github.com/mcpjungle/MCPJungle/blob/0.4.7/internal/api/server_config.go#L10-L49\">https://github.com/mcpjungle/MCPJungle/blob/0.4.7/internal/api/server_config.go#L10-L49</a></li>\n</ul></p>",
       "date_published": "2026-12-04T22:18:17.097Z",
-      "date_modified": "2026-12-07T20:18:04.953Z",
+      "date_modified": "2026-12-08T16:18:49.300Z",
       "tags": [
         "HIGH",
         "unknown"
@@ -209,7 +275,7 @@
       "summary": "markdownify-mcp before 2.0.0 contains an uncontrolled resource consumption vulnerability that allows attackers to exhaus",
       "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-145358</p>\n<p><strong>Severity:</strong> MEDIUM (CVSS 6.5)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>markdownify-mcp before 2.0.0 contains an uncontrolled resource consumption vulnerability that allows attackers to exhaust server memory or hang requests by supplying URLs to slow or oversized responses. Attackers can steer an LLM agent via prompt injection into calling webpage-to-markdown or related tools, causing safeFetch() to buffer unbounded bodies without timeout and crash the MCP server.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/Teycir/markdownify-mcp-repo-ssrf\">https://github.com/Teycir/markdownify-mcp-repo-ssrf</a></li>\n<li><a href=\"https://github.com/zcaceres/markdownify-mcp\">https://github.com/zcaceres/markdownify-mcp</a></li>\n<li><a href=\"https://github.com/zcaceres/markdownify-mcp/blob/v1.1.0/src/Markdownify.ts#L83-L127\">https://github.com/zcaceres/markdownify-mcp/blob/v1.1.0/src/Markdownify.ts#L83-L127</a></li>\n<li><a href=\"https://github.com/zcaceres/markdownify-mcp/commit/6749a13fafcee5e0ca112c451451f847659d923f\">https://github.com/zcaceres/markdownify-mcp/commit/6749a13fafcee5e0ca112c451451f847659d923f</a></li>\n</ul></p>",
       "date_published": "2026-12-04T22:18:16.903Z",
-      "date_modified": "2026-12-04T22:18:16.903Z",
+      "date_modified": "2026-12-08T16:18:49.300Z",
       "tags": [
         "MEDIUM",
         "unknown"
@@ -248,7 +314,7 @@
       "summary": "AgentCrew before 0.25.1 contains a server-side request forgery and local file read vulnerability that allows malicious M",
       "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-144453</p>\n<p><strong>Severity:</strong> MEDIUM (CVSS 6.5)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>AgentCrew before 0.25.1 contains a server-side request forgery and local file read vulnerability that allows malicious MCP servers to fetch internal URLs and local files by supplying crafted $ref values in tool inputSchema. Attackers controlling an added MCP server can return schemas referencing credential files or internal metadata endpoints, which MCPService._format_tool_definition resolves via jsonref without user approval.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/saigontechnology/AgentCrew/blob/v0.25.0/AgentCrew/modules/mcpclient/service.py#L844-L870\">https://github.com/saigontechnology/AgentCrew/blob/v0.25.0/AgentCrew/modules/mcpclient/service.py#L844-L870</a></li>\n<li><a href=\"https://github.com/saigontechnology/AgentCrew/commit/9b566e7e924cefc53f2fd64073998a63feb6428d\">https://github.com/saigontechnology/AgentCrew/commit/9b566e7e924cefc53f2fd64073998a63feb6428d</a></li>\n<li><a href=\"https://github.com/saigontechnology/AgentCrew/issues/53\">https://github.com/saigontechnology/AgentCrew/issues/53</a></li>\n<li><a href=\"https://github.com/saigontechnology/AgentCrew/releases/tag/v0.25.1\">https://github.com/saigontechnology/AgentCrew/releases/tag/v0.25.1</a></li>\n</ul></p>",
       "date_published": "2026-12-04T00:19:13.040Z",
-      "date_modified": "2026-12-04T16:23:38.603Z",
+      "date_modified": "2026-12-08T18:23:41.097Z",
       "tags": [
         "MEDIUM",
         "unknown"
@@ -1185,7 +1251,7 @@
       "summary": "Supergateway 2.4.0 through 4.2.2 contains a cross-site WebSocket hijacking vulnerability in stdio-to-WebSocket mode that",
       "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-132121</p>\n<p><strong>Severity:</strong> HIGH (CVSS 8.1)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>Supergateway 2.4.0 through 4.2.2 contains a cross-site WebSocket hijacking vulnerability in stdio-to-WebSocket mode that allows malicious web pages to connect by bypassing missing Origin header validation. Attackers can open the /message WebSocket from a victim's browser, even against localhost-bound gateways, to initialize an MCP session and invoke wrapped stdio MCP server tools with victim privileges.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/Teycir/supergateway-security-research\">https://github.com/Teycir/supergateway-security-research</a></li>\n<li><a href=\"https://github.com/supercorp-ai/supergateway\">https://github.com/supercorp-ai/supergateway</a></li>\n<li><a href=\"https://github.com/supercorp-ai/supergateway/blob/v4.2.2/src/gateways/stdioToWs.ts#L104-L126\">https://github.com/supercorp-ai/supergateway/blob/v4.2.2/src/gateways/stdioToWs.ts#L104-L126</a></li>\n<li><a href=\"https://github.com/supercorp-ai/supergateway/issues/378\">https://github.com/supercorp-ai/supergateway/issues/378</a></li>\n</ul></p>",
       "date_published": "2026-11-18T13:17:27.317Z",
-      "date_modified": "2026-11-19T17:18:02.627Z",
+      "date_modified": "2026-12-08T16:18:49.300Z",
       "tags": [
         "HIGH",
         "unknown"
@@ -1238,71 +1304,6 @@
       "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-126681</p>\n<p><strong>Severity:</strong> MEDIUM (CVSS 5.5)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>Improper restriction of intended endpoints in the connection configuration handling of the AWS Labs Timestream for InfluxDB MCP Server (awslabs.timestream-for-influxdb-mcp-server) before 0.0.19 might allow a remote unauthenticated actor (via prompt injection) to obtain the InfluxDB API token configured on the server, sent to a crafted endpoint controlled through an InfluxDB URL introduced in the MCP client context.\n\n\n\nTo remediate this issue, users should upgrade to version 0.0.19 or later and rotate any InfluxDB API tokens configured for the server.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://aws.amazon.com/security/security-bulletins/2026-185-aws\">https://aws.amazon.com/security/security-bulletins/2026-185-aws</a></li>\n<li><a href=\"https://github.com/awslabs/mcp/security/advisories/GHSA-2f9r-g4f3-wc2j\">https://github.com/awslabs/mcp/security/advisories/GHSA-2f9r-g4f3-wc2j</a></li>\n<li><a href=\"https://pypi.org/project/awslabs.timestream-for-influxdb-mcp-server/0.0.19\">https://pypi.org/project/awslabs.timestream-for-influxdb-mcp-server/0.0.19</a></li>\n</ul></p>",
       "date_published": "2026-11-16T21:17:25.240Z",
       "date_modified": "2026-11-24T15:05:47.063Z",
-      "tags": [
-        "MEDIUM",
-        "unknown"
-      ]
-    },
-    {
-      "id": "urn:mcp:vulnerability:CVE-2026-115563",
-      "url": "https://github.com/modelcontextprotocol/python-sdk/commit/3eed7ce0a6aba76e8d94c4cfb9b266f41935392c",
-      "title": "[HIGH] CVE-2026-115563: The Model Context Protocol Python SDK is the official Python SDK for Model Context Protocol servers and clients. From 1.",
-      "summary": "The Model Context Protocol Python SDK is the official Python SDK for Model Context Protocol servers and clients. From 1.",
-      "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-115563</p>\n<p><strong>Severity:</strong> HIGH (CVSS 7.5)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>The Model Context Protocol Python SDK is the official Python SDK for Model Context Protocol servers and clients. From 1.9.1 until 1.30.0 and 2.2.0, OAuth client support in mcp.client.auth can send credentials to an authorization server chosen by an untrusted MCP server. ClientCredentialsOAuthProvider and PrivateKeyJWTOAuthProvider cannot identify the authorization server that owns their credentials. Affected HTTP clients using those providers, OAuthClientProvider, or the deprecated 1.x RFC7523OAuthClientProvider can disclose a client_secret, authorization code, PKCE code_verifier, or signed client assertion. MCP servers, stdio clients, and clients that attach their own tokens or headers are not affected. Interactive OAuthClientProvider use requires a person to start sign-in, while the unattended providers do not. For ClientCredentialsOAuthProvider and PrivateKeyJWTOAuthProvider, callers must configure issuer= after upgrading because omission still follows the MCP server's advertised authorization server, and the deprecated RFC7523OAuthClientProvider must be replaced because it has no issuer option. A stored client registration without an issuer remains unbound after upgrading, so stored OAuth client information must be cleared once to register again or a manually pre-registered record must be updated with its issuer. This issue is fixed in versions 1.30.0 and 2.2.0.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/modelcontextprotocol/python-sdk/commit/3eed7ce0a6aba76e8d94c4cfb9b266f41935392c\">https://github.com/modelcontextprotocol/python-sdk/commit/3eed7ce0a6aba76e8d94c4cfb9b266f41935392c</a></li>\n<li><a href=\"https://github.com/modelcontextprotocol/python-sdk/commit/979208c1157661eac0151f90974a1f96528003fa\">https://github.com/modelcontextprotocol/python-sdk/commit/979208c1157661eac0151f90974a1f96528003fa</a></li>\n<li><a href=\"https://github.com/modelcontextprotocol/python-sdk/commit/d060b36e1d095ef6e93e07ba5d59bb69b2ad449a\">https://github.com/modelcontextprotocol/python-sdk/commit/d060b36e1d095ef6e93e07ba5d59bb69b2ad449a</a></li>\n<li><a href=\"https://github.com/modelcontextprotocol/python-sdk/pull/3398\">https://github.com/modelcontextprotocol/python-sdk/pull/3398</a></li>\n</ul></p>",
-      "date_published": "2026-11-16T21:17:20.683Z",
-      "date_modified": "2026-11-16T22:18:13.897Z",
-      "tags": [
-        "HIGH",
-        "unknown"
-      ]
-    },
-    {
-      "id": "urn:mcp:vulnerability:CVE-2026-126816",
-      "url": "https://github.com/awslabs/mcp/security/advisories/GHSA-mqm3-w68j-75mw",
-      "title": "[MEDIUM] CVE-2026-126816: Improper limitation of a pathname to a restricted directory in the cost report generation tool in AWS Pricing MCP Server",
-      "summary": "Improper limitation of a pathname to a restricted directory in the cost report generation tool in AWS Pricing MCP Server",
-      "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-126816</p>\n<p><strong>Severity:</strong> MEDIUM (CVSS 5.5)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>Improper limitation of a pathname to a restricted directory in the cost report generation tool in AWS Pricing MCP Server (aws-pricing-mcp-server) before 1.0.31 might allow an actor who can influence the MCP agent to write actor controlled content to arbitrary locations outside the intended output directory via absolute paths or directory traversal sequences in the report output path.\n\n\n\nTo remediate this issue, users should upgrade to version 1.0.31 or later. Users of the deprecated awslabs.cost-analysis-mcp-server package should migrate to awslabs.aws-pricing-mcp-server version 1.0.31 or later.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://aws.amazon.com/security/security-bulletins/2026-184-aws\">https://aws.amazon.com/security/security-bulletins/2026-184-aws</a></li>\n<li><a href=\"https://github.com/awslabs/mcp/security/advisories/GHSA-mqm3-w68j-75mw\">https://github.com/awslabs/mcp/security/advisories/GHSA-mqm3-w68j-75mw</a></li>\n<li><a href=\"https://pypi.org/project/awslabs.aws-pricing-mcp-server/1.0.31\">https://pypi.org/project/awslabs.aws-pricing-mcp-server/1.0.31</a></li>\n</ul></p>",
-      "date_published": "2026-11-16T20:19:00.210Z",
-      "date_modified": "2026-11-24T15:05:47.063Z",
-      "tags": [
-        "MEDIUM",
-        "unknown"
-      ]
-    },
-    {
-      "id": "urn:mcp:vulnerability:CVE-2026-125771",
-      "url": "https://github.com/JMartynov/mcp-vulnerabilities/blob/main/data/vulnerabilities/CVE-2026-125771.json",
-      "title": "[HIGH] CVE-2026-125771: Incorrect Privilege Assignment vulnerability in AtlasAiDev MCP Server for WordPress ai-workflow-automation-ai-agent-hub ",
-      "summary": "Incorrect Privilege Assignment vulnerability in AtlasAiDev MCP Server for WordPress ai-workflow-automation-ai-agent-hub ",
-      "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-125771</p>\n<p><strong>Severity:</strong> HIGH (CVSS 7.2)</p>\n<p><strong>Affected Package(s):</strong> ai-workflow-automation-ai-agent-hub</p>\n<p><strong>Details:</strong><br>Incorrect Privilege Assignment vulnerability in AtlasAiDev MCP Server for WordPress ai-workflow-automation-ai-agent-hub allows Privilege Escalation.This issue affects MCP Server for WordPress: from n/a through 2.0.3.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://patchstack.com/database/wordpress/plugin/ai-workflow-automation-ai-agent-hub/vulnerability/wordpress-mcp-server-for-wordpress-plugin-2-0-3-privilege-escalation-vulnerability?_s_id=cve\">https://patchstack.com/database/wordpress/plugin/ai-workflow-automation-ai-agent-hub/vulnerability/wordpress-mcp-server-for-wordpress-plugin-2-0-3-privilege-escalation-vulnerability?_s_id=cve</a></li>\n</ul></p>",
-      "date_published": "2026-11-15T15:16:46.890Z",
-      "date_modified": "2026-11-16T12:17:48.620Z",
-      "tags": [
-        "HIGH",
-        "ai-workflow-automation-ai-agent-hub"
-      ]
-    },
-    {
-      "id": "urn:mcp:vulnerability:CVE-2026-110278",
-      "url": "https://github.com/JMartynov/mcp-vulnerabilities/blob/main/data/vulnerabilities/CVE-2026-110278.json",
-      "title": "[HIGH] CVE-2026-110278: IBM ContextForge MCP Gateway 1.0.0 through 1.1.0 could allow an attacker to replay identity propagation claims signature",
-      "summary": "IBM ContextForge MCP Gateway 1.0.0 through 1.1.0 could allow an attacker to replay identity propagation claims signature",
-      "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-110278</p>\n<p><strong>Severity:</strong> HIGH (CVSS 7.4)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>IBM ContextForge MCP Gateway 1.0.0 through 1.1.0 could allow an attacker to replay identity propagation claims signatures or expose sensitive user identity information to third-party MCP servers due to static signature payloads and missing per-gateway configuration checks during tool invocation.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://www.ibm.com/support/pages/node/7296489\">https://www.ibm.com/support/pages/node/7296489</a></li>\n</ul></p>",
-      "date_published": "2026-11-13T22:17:20.900Z",
-      "date_modified": "2026-11-16T20:17:48.387Z",
-      "tags": [
-        "HIGH",
-        "unknown"
-      ]
-    },
-    {
-      "id": "urn:mcp:vulnerability:CVE-2026-110194",
-      "url": "https://github.com/JMartynov/mcp-vulnerabilities/blob/main/data/vulnerabilities/CVE-2026-110194.json",
-      "title": "[MEDIUM] CVE-2026-110194: IBM ContextForge MCP Gateway 1.0.0 through 1.0.11 is vulnerable to server-side request forgery (SSRF). This may allow an",
-      "summary": "IBM ContextForge MCP Gateway 1.0.0 through 1.0.11 is vulnerable to server-side request forgery (SSRF). This may allow an",
-      "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-110194</p>\n<p><strong>Severity:</strong> MEDIUM (CVSS 5.4)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>IBM ContextForge MCP Gateway 1.0.0 through 1.0.11 is vulnerable to server-side request forgery (SSRF). This may allow an authenticated attacker to send unauthorized requests from the system, potentially leading to network enumeration or facilitating other attacks.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://www.ibm.com/support/pages/node/7296696\">https://www.ibm.com/support/pages/node/7296696</a></li>\n</ul></p>",
-      "date_published": "2026-11-13T22:17:20.493Z",
-      "date_modified": "2026-11-16T18:29:23.680Z",
       "tags": [
         "MEDIUM",
         "unknown"
