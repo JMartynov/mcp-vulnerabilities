@@ -19459,10 +19459,10 @@
     "repository_url": "https://github.com/joeyg6393/agentbreakwatch-mcp",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `agentbreakwatch-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 2 safe version(s).",
+    "security_summary": "Server `agentbreakwatch-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 3 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
-    "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "toolset_canonical_hash": "sha256:7c12263c9a3f18de0935e1e6717170f7474782f7558164595aa4cff6da0c2611",
     "transport": "stdio",
     "versions": [
       {
@@ -19477,6 +19477,118 @@
         "tools": [],
         "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "version": "0.0.0-stage"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:2bc18d93fe897e844167c512cdfda6ae77ecd3a78903ad31e2dea8e2ca4d3cab",
+            "description": "Read-only audit of a package.json, requirements.txt, pyproject.toml, or .mcp.json configuration string against ${countLabel} live AI Agent SDKs and MCP servers. Flags breaking major version deltas, unpinned @latest MCP servers, and outdated dependencies with exact pin commands. Requires no authentication and returns a structured JSON report.",
+            "name": "check_stack_drift",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "manifest",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `check_stack_drift` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:71212f07b298070ae2309c52d003bc2c45d8c3ad8f176b1540f0c38f8e520a5b",
+            "description": "Read-only lookup returning the complete migration matrix for archived or frozen @modelcontextprotocol/server-* reference packages and their official 2026 vendor-maintained replacements. Takes no parameters and requires no authentication.",
+            "name": "get_archived_mcp_replacements",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_archived_mcp_replacements` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:535ea2cac8e70a770e979e02a493f5d15a83cb91f3e57ff88d62b8e5f3ffdf38",
+            "description": "Read-only lookup of live npm or PyPI version, publish timestamp, 90-day release velocity, stability score (0-100), MCP tools/list schema drift risk, and before/after migration code for any of the ${countLabel} tracked AI Agent SDKs or MCP servers. Prefer this over check_stack_drift when inspecting one specific package by name or slug.",
+            "name": "get_package_stability",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "package",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `get_package_stability` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:40ced4a79dad00c9a69e13060c87fda1bd10e925ead7e7058f01eb8809a6fc56",
+            "description": "Read-only query that lists the fastest-changing or highest schema-drift-risk AI Agent SDKs and MCP servers from the live ${countLabel} AgentBreakWatch telemetry index, sorted descending by 90-day release velocity. Supports filtering by kind (",
+            "name": "list_volatile_packages",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "category",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "kind",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `list_volatile_packages` [MEDIUM] issues raw database queries that could lead to SQL injection."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:7c12263c9a3f18de0935e1e6717170f7474782f7558164595aa4cff6da0c2611",
+        "version": "1.0.0"
       },
       {
         "advisories": [],
@@ -55147,19 +55259,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "0.3.0",
+    "latest_version": "0.4.0",
     "license": null,
     "malicious_advisory_id": null,
     "package_name": "ontoprune",
     "prompts_count": 0,
     "purl": "pkg:pypi/ontoprune",
     "quarantine_tier": null,
-    "recommended_safe_version": "0.3.0",
+    "recommended_safe_version": "0.4.0",
     "repo_http_status": 200,
-    "repository_url": "https://github.com/vigmarcarlo/OntoPrune",
+    "repository_url": "https://smithery.ai/servers/ontoprune",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `ontoprune` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 4 safe version(s).",
+    "security_summary": "Server `ontoprune` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 5 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:f31dd47a4b832c8e81433a374565e9715abc3b0882498e289e592655fdae02fd",
@@ -55327,6 +55439,130 @@
         ],
         "toolset_canonical_hash": "sha256:f31dd47a4b832c8e81433a374565e9715abc3b0882498e289e592655fdae02fd",
         "version": "0.3.0"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-09T22:43:29.903953Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:aa6e3456cbcef84b2c3a91192bc340fc3a65e888835a42b16c3272936be12b85",
+            "description": "Extracts a minimal, hallucination-resistant context contract for a given function or method.",
+            "name": "prune_context",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Absolute or relative path to the Python source file.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "file_path",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": "stubs",
+                "description": "Desired output format: 'stubs' (default, optimal for code LLMs), 'turtle' (RDF), 'json', or 'nl'.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "format",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": false,
+                "description": "Whether to include the raw source code body of the target function.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "include_body",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": "Optional root directory of the project (auto-detected if omitted).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "project_root",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Identifier of the function or method (e.g. 'procesar_orden' or 'OrderService.procesar_orden').",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "target_symbol",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 3.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `prune_context` [MEDIUM] reads, writes, or modifies host filesystem paths."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:a23f86ba3159f5c90dfc95252f86c1e0077cb9ea95ba7754e6f96211f0170297",
+            "description": "Verifies LLM-generated code against an ontological software contract to detect",
+            "name": "verify_response",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Either the rendered contract string OR the path to the original Python file.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "contract_or_file",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The Python code snippet or markdown text produced by the model.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "response_code",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "If contract_or_file is a file path, specify the target symbol to extract its contract.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "target_symbol",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 3.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `verify_response` [MEDIUM] reads, writes, or modifies host filesystem paths."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:f31dd47a4b832c8e81433a374565e9715abc3b0882498e289e592655fdae02fd",
+        "version": "0.4.0"
       }
     ]
   },
@@ -55335,7 +55571,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "CRITICAL",
-    "description": "OpenClaw: MCP stdio server env could load dangerous startup variables from workspace config",
+    "description": "OpenClaw: Agent gateway config mutations could change protected operator settings",
     "display_name": "openclaw",
     "dual_axis_security": null,
     "ecosystem": "npm",
@@ -55368,22 +55604,22 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-44995",
+            "id": "GHSA-7jm2-g593-4qrc",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 2026.4.20 or above.",
             "severity": "CRITICAL",
-            "summary": "OpenClaw: MCP stdio server env could load dangerous startup variables from workspace config",
+            "summary": "OpenClaw: Agent gateway config mutations could change protected operator settings",
             "vulnerable_tools": []
           },
           {
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "GHSA-7jm2-g593-4qrc",
+            "id": "CVE-2026-44995",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 2026.4.20 or above.",
             "severity": "CRITICAL",
-            "summary": "OpenClaw: Agent gateway config mutations could change protected operator settings",
+            "summary": "OpenClaw: MCP stdio server env could load dangerous startup variables from workspace config",
             "vulnerable_tools": []
           },
           {

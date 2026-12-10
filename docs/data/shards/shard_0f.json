@@ -23808,19 +23808,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "1.6.1",
+    "latest_version": "1.6.2",
     "license": "MIT",
     "malicious_advisory_id": null,
     "package_name": "aiprox-mcp",
     "prompts_count": 0,
     "purl": "pkg:npm/aiprox-mcp",
     "quarantine_tier": null,
-    "recommended_safe_version": "1.6.1",
+    "recommended_safe_version": "1.6.2",
     "repo_http_status": 200,
     "repository_url": "https://github.com/unixlamadev-spec/aiprox-mcp",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `aiprox-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 12 safe version(s).",
+    "security_summary": "Server `aiprox-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 13 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:de01561bb3afc83290bcac864edb797ef37206b881a795b02dd629c2cdc8f23d",
@@ -24905,6 +24905,327 @@
         ],
         "toolset_canonical_hash": "sha256:de01561bb3afc83290bcac864edb797ef37206b881a795b02dd629c2cdc8f23d",
         "version": "1.6.1"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-10T13:44:45.108Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:58ad0d1aece99d24b0dd805d9c063e335d8d0bea28a0f1c33b8bf4970ae2b6c2",
+            "description": "Find the best agent for a specific task. Describe what you need and AIProx will return the most suitable registered agent with its endpoint and pricing.",
+            "name": "find_agent",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "task",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "preferred_rail",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `find_agent` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:db48e4ad85086ee18f0b43adc9c3e43a98fdc610a14eef0cfd5daad37c6d42d9",
+            "description": "Get full details for a specific agent in the AIProx registry by name. Returns endpoint, pricing, payment rail, capabilities, and models.",
+            "name": "get_agent",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "name",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `get_agent` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:c98abf43c6f6b66917b90ddf612d75f2040f81c214436ed82dfd71740ee5e744",
+            "description": "Check the status of an async orchestrate job. Returns status (queued, processing, complete, error) and the result when available. Use after calling orchestrate with a callback_url, or to poll for completion instead of waiting for the webhook.",
+            "name": "get_job_status",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "job_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `get_job_status` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:0e2d634f050b750481cb86ceddc8385e3f4294f7347737a9dd682227ece0d1ad",
+            "description": "Get the AIProx agent manifest specification. Returns the full spec for registering agents including all required and optional fields. Also covers async webhook support and payment rails.",
+            "name": "get_spec",
+            "parameters": [],
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `get_spec` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1e1bdc2e68fd89700ae013d3c7ddd75a6ba97ff74bcf0364307100d1c4d01050",
+            "description": "List all active agents in the AIProx registry. Optionally filter by capability or payment rail. Returns agent names, capabilities, pricing, endpoints, and payment rails. Available capabilities include: ai-inference, web-search, email, image-generation, sentiment-analysis, translation, vision, code-execution, market-data, token-analysis, scraping, and more. 24 verified agents live.",
+            "name": "list_agents",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "capability",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "rail",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `list_agents` [LOW] handles sensitive credentials, tokens, or private secrets."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:f7182751c40a41bcc93972e262ead752eb5ae5a5af40cd08c9cea79e9689867a",
+            "description": "Run a task through the AIProx agent network. AIProx selects the best available agent for your task and returns the result. Supports async webhook execution: include callback_url to receive a 202 with job_id immediately — AIProx runs the task in the background and POSTs the result to your URL when done. Use get_job_status to poll for completion. Requires spend_token (Lightning lnpx_...) or wallet_address (Solana) for payment.",
+            "name": "orchestrate",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "task",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "spend_token",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "wallet_address",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "budget_sats",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "capability",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "callback_url",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `orchestrate` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:7b6260c90ef62fd38ee1e675c416d69513e9767bc840c6ebdba0a49cdcab15ed",
+            "description": "Register a new agent in the AIProx registry. Free to register. New registrations are pending until verified by the AIProx team.",
+            "name": "register_agent",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "name",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "description",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "capability",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "rail",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "endpoint",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "price_per_call",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "price_unit",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "payment_address",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "items",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `register_agent` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:de01561bb3afc83290bcac864edb797ef37206b881a795b02dd629c2cdc8f23d",
+        "version": "1.6.2"
       }
     ]
   },
@@ -36769,674 +37090,6 @@
         ],
         "toolset_canonical_hash": "sha256:afe9ae085d68efc3ec577ce52dfed4cfa717ceabca2ac420fcd2f9f3a7ae929e",
         "version": "3.0.1"
-      }
-    ]
-  },
-  "awslabs-aws-api-mcp-server": {
-    "archival_reason": null,
-    "author": null,
-    "composite_risk_score": null,
-    "composite_risk_tier": "CRITICAL",
-    "description": "AWS API MCP File Access Restriction Bypass",
-    "display_name": "awslabs-aws-api-mcp-server",
-    "dual_axis_security": null,
-    "ecosystem": "PyPI",
-    "highest_cve_severity": "CRITICAL",
-    "homepage_url": "",
-    "is_malicious": false,
-    "is_unpublished": false,
-    "is_vulnerable": true,
-    "latest_version": "1.3.47",
-    "license": null,
-    "malicious_advisory_id": null,
-    "package_name": "awslabs-aws-api-mcp-server",
-    "prompts_count": 0,
-    "purl": "pkg:pypi/awslabs-aws-api-mcp-server",
-    "quarantine_tier": null,
-    "recommended_safe_version": null,
-    "repo_http_status": 200,
-    "repository_url": "",
-    "required_env_vars": [],
-    "resources_count": 0,
-    "security_summary": "Package `awslabs-aws-api-mcp-server` has 6 security advisories.",
-    "static_risk_score": 0.0,
-    "static_risk_tier": "LOW",
-    "toolset_canonical_hash": "",
-    "transport": null,
-    "versions": [
-      {
-        "advisories": [
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-2cpp-j2fc-qhp7",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-29w2-fq35-v728",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-4270",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.3.9, 1.3.9 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-4270",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.3.9, 1.3.9 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          }
-        ],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": true,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": "0.2.13,<1.3.47"
-      },
-      {
-        "advisories": [
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-2cpp-j2fc-qhp7",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-29w2-fq35-v728",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-4270",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.3.9, 1.3.9 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-4270",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.3.9, 1.3.9 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-4270",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.3.9, 1.3.9 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-4270",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.3.9, 1.3.9 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          }
-        ],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": true,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": "0.2.14,<1.3.9"
-      },
-      {
-        "advisories": [
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-2cpp-j2fc-qhp7",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-29w2-fq35-v728",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-4270",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.3.9, 1.3.9 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-4270",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.3.9, 1.3.9 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          }
-        ],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": true,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": "0.2.13"
-      },
-      {
-        "advisories": [
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-2cpp-j2fc-qhp7",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-29w2-fq35-v728",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-4270",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.3.9, 1.3.9 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-4270",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.3.9, 1.3.9 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-4270",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.3.9, 1.3.9 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-4270",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.3.9, 1.3.9 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          }
-        ],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": true,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": "0.2.14"
-      },
-      {
-        "advisories": [
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-2cpp-j2fc-qhp7",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-29w2-fq35-v728",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-4270",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.3.9, 1.3.9 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-4270",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.3.9, 1.3.9 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          }
-        ],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": true,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": "1.3.9"
-      },
-      {
-        "advisories": [
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-2cpp-j2fc-qhp7",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-16584",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.3.47 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-29w2-fq35-v728",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP Server Security Policy Bypass via Startup Initialization Failure",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-4270",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.3.9, 1.3.9 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-4270",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.3.9, 1.3.9 or above.",
-            "severity": "CRITICAL",
-            "summary": "AWS API MCP File Access Restriction Bypass",
-            "vulnerable_tools": []
-          }
-        ],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": true,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": "1.3.47"
       }
     ]
   },
@@ -53769,7 +53422,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "CRITICAL",
-    "description": "Langflow: IP Spoofing Bypass via `X-Forwarded-For` Allowing Remote Configuration Write",
+    "description": "Langflow vulnerable to injection",
     "display_name": "langflow",
     "dual_axis_security": null,
     "ecosystem": "PyPI",
@@ -53802,6 +53455,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "CVE-2026-6599",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Unfortunately, there is no solution available yet.",
+            "severity": "CRITICAL",
+            "summary": "Langflow vulnerable to injection",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "CVE-2026-105699",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
@@ -53813,39 +53477,6 @@
               "get_file_size",
               "get_file_stream"
             ]
-          },
-          {
-            "cvss_score": 9.9,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-w794-rj3p-xv45",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-6599",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Unfortunately, there is no solution available yet.",
-            "severity": "CRITICAL",
-            "summary": "Langflow vulnerable to injection",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 9.9,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-105697",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.10.3 or above.",
-            "severity": "CRITICAL",
-            "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration",
-            "vulnerable_tools": []
           },
           {
             "cvss_score": null,
@@ -53862,6 +53493,28 @@
               "get_file_size",
               "get_file_stream"
             ]
+          },
+          {
+            "cvss_score": 9.9,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "GHSA-w794-rj3p-xv45",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 9.9,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-105697",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.10.3 or above.",
+            "severity": "CRITICAL",
+            "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration",
+            "vulnerable_tools": []
           }
         ],
         "connections": [],
@@ -53878,18 +53531,15 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
+            "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-105741",
+            "id": "CVE-2026-6599",
             "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.10.3 or above.",
-            "severity": "HIGH",
-            "summary": "Langflow: IP Spoofing Bypass via `X-Forwarded-For` Allowing Remote Configuration Write",
-            "vulnerable_tools": [
-              "get_client_ip",
-              "install_mcp_config"
-            ]
+            "remediation_guidance": "Unfortunately, there is no solution available yet.",
+            "severity": "CRITICAL",
+            "summary": "Langflow vulnerable to injection",
+            "vulnerable_tools": []
           },
           {
             "cvss_score": null,
@@ -53908,26 +53558,20 @@
             ]
           },
           {
-            "cvss_score": 9.9,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-w794-rj3p-xv45",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-6599",
+            "id": "GHSA-4hmc-cfm3-w43c",
             "owasp_mcp_category": null,
-            "remediation_guidance": "Unfortunately, there is no solution available yet.",
-            "severity": "CRITICAL",
-            "summary": "Langflow vulnerable to injection",
-            "vulnerable_tools": []
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "Langflow has Authenticated Cross-Project File Disclosure via Unscoped MCP Resource Handlers",
+            "vulnerable_tools": [
+              "delete_file",
+              "get_file",
+              "get_file_size",
+              "get_file_stream"
+            ]
           },
           {
             "cvss_score": 7.1,
@@ -53947,6 +53591,17 @@
             "cvss_score": 9.9,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-w794-rj3p-xv45",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 9.9,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "CVE-2026-105697",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.10.3 or above.",
@@ -53955,19 +53610,17 @@
             "vulnerable_tools": []
           },
           {
-            "cvss_score": null,
+            "cvss_score": 7.1,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "GHSA-4hmc-cfm3-w43c",
+            "id": "CVE-2026-105741",
             "owasp_mcp_category": null,
-            "remediation_guidance": "",
+            "remediation_guidance": "Upgrade to version 1.10.3 or above.",
             "severity": "HIGH",
-            "summary": "Langflow has Authenticated Cross-Project File Disclosure via Unscoped MCP Resource Handlers",
+            "summary": "Langflow: IP Spoofing Bypass via `X-Forwarded-For` Allowing Remote Configuration Write",
             "vulnerable_tools": [
-              "delete_file",
-              "get_file",
-              "get_file_size",
-              "get_file_stream"
+              "get_client_ip",
+              "install_mcp_config"
             ]
           }
         ],
@@ -53988,6 +53641,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "CVE-2026-6599",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Unfortunately, there is no solution available yet.",
+            "severity": "CRITICAL",
+            "summary": "Langflow vulnerable to injection",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "CVE-2026-105699",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
@@ -53999,17 +53663,6 @@
               "get_file_size",
               "get_file_stream"
             ]
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-6599",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Unfortunately, there is no solution available yet.",
-            "severity": "CRITICAL",
-            "summary": "Langflow vulnerable to injection",
-            "vulnerable_tools": []
           },
           {
             "cvss_score": null,
@@ -54045,6 +53698,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "CVE-2026-6599",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Unfortunately, there is no solution available yet.",
+            "severity": "CRITICAL",
+            "summary": "Langflow vulnerable to injection",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "CVE-2026-105699",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
@@ -54056,17 +53720,6 @@
               "get_file_size",
               "get_file_stream"
             ]
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-6599",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Unfortunately, there is no solution available yet.",
-            "severity": "CRITICAL",
-            "summary": "Langflow vulnerable to injection",
-            "vulnerable_tools": []
           },
           {
             "cvss_score": null,
@@ -54102,6 +53755,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "CVE-2026-6599",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Unfortunately, there is no solution available yet.",
+            "severity": "CRITICAL",
+            "summary": "Langflow vulnerable to injection",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "CVE-2026-105699",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
@@ -54113,39 +53777,6 @@
               "get_file_size",
               "get_file_stream"
             ]
-          },
-          {
-            "cvss_score": 9.9,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-w794-rj3p-xv45",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-6599",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Unfortunately, there is no solution available yet.",
-            "severity": "CRITICAL",
-            "summary": "Langflow vulnerable to injection",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 9.9,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-105697",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.10.3 or above.",
-            "severity": "CRITICAL",
-            "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration",
-            "vulnerable_tools": []
           },
           {
             "cvss_score": null,
@@ -54162,6 +53793,28 @@
               "get_file_size",
               "get_file_stream"
             ]
+          },
+          {
+            "cvss_score": 9.9,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "GHSA-w794-rj3p-xv45",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 9.9,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-105697",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.10.3 or above.",
+            "severity": "CRITICAL",
+            "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration",
+            "vulnerable_tools": []
           }
         ],
         "connections": [],
@@ -54178,18 +53831,15 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
+            "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-105741",
+            "id": "CVE-2026-6599",
             "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.10.3 or above.",
-            "severity": "HIGH",
-            "summary": "Langflow: IP Spoofing Bypass via `X-Forwarded-For` Allowing Remote Configuration Write",
-            "vulnerable_tools": [
-              "get_client_ip",
-              "install_mcp_config"
-            ]
+            "remediation_guidance": "Unfortunately, there is no solution available yet.",
+            "severity": "CRITICAL",
+            "summary": "Langflow vulnerable to injection",
+            "vulnerable_tools": []
           },
           {
             "cvss_score": null,
@@ -54208,26 +53858,20 @@
             ]
           },
           {
-            "cvss_score": 9.9,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-w794-rj3p-xv45",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-6599",
+            "id": "GHSA-4hmc-cfm3-w43c",
             "owasp_mcp_category": null,
-            "remediation_guidance": "Unfortunately, there is no solution available yet.",
-            "severity": "CRITICAL",
-            "summary": "Langflow vulnerable to injection",
-            "vulnerable_tools": []
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "Langflow has Authenticated Cross-Project File Disclosure via Unscoped MCP Resource Handlers",
+            "vulnerable_tools": [
+              "delete_file",
+              "get_file",
+              "get_file_size",
+              "get_file_stream"
+            ]
           },
           {
             "cvss_score": 7.1,
@@ -54247,6 +53891,17 @@
             "cvss_score": 9.9,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-w794-rj3p-xv45",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 9.9,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "CVE-2026-105697",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.10.3 or above.",
@@ -54255,19 +53910,17 @@
             "vulnerable_tools": []
           },
           {
-            "cvss_score": null,
+            "cvss_score": 7.1,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "GHSA-4hmc-cfm3-w43c",
+            "id": "CVE-2026-105741",
             "owasp_mcp_category": null,
-            "remediation_guidance": "",
+            "remediation_guidance": "Upgrade to version 1.10.3 or above.",
             "severity": "HIGH",
-            "summary": "Langflow has Authenticated Cross-Project File Disclosure via Unscoped MCP Resource Handlers",
+            "summary": "Langflow: IP Spoofing Bypass via `X-Forwarded-For` Allowing Remote Configuration Write",
             "vulnerable_tools": [
-              "delete_file",
-              "get_file",
-              "get_file_size",
-              "get_file_stream"
+              "get_client_ip",
+              "install_mcp_config"
             ]
           }
         ],
@@ -54285,18 +53938,15 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
+            "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-105741",
+            "id": "CVE-2026-6599",
             "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.10.3 or above.",
-            "severity": "HIGH",
-            "summary": "Langflow: IP Spoofing Bypass via `X-Forwarded-For` Allowing Remote Configuration Write",
-            "vulnerable_tools": [
-              "get_client_ip",
-              "install_mcp_config"
-            ]
+            "remediation_guidance": "Unfortunately, there is no solution available yet.",
+            "severity": "CRITICAL",
+            "summary": "Langflow vulnerable to injection",
+            "vulnerable_tools": []
           },
           {
             "cvss_score": null,
@@ -54315,26 +53965,20 @@
             ]
           },
           {
-            "cvss_score": 9.9,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-w794-rj3p-xv45",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-6599",
+            "id": "GHSA-4hmc-cfm3-w43c",
             "owasp_mcp_category": null,
-            "remediation_guidance": "Unfortunately, there is no solution available yet.",
-            "severity": "CRITICAL",
-            "summary": "Langflow vulnerable to injection",
-            "vulnerable_tools": []
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "Langflow has Authenticated Cross-Project File Disclosure via Unscoped MCP Resource Handlers",
+            "vulnerable_tools": [
+              "delete_file",
+              "get_file",
+              "get_file_size",
+              "get_file_stream"
+            ]
           },
           {
             "cvss_score": 7.1,
@@ -54354,6 +53998,17 @@
             "cvss_score": 9.9,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "GHSA-w794-rj3p-xv45",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 9.9,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "CVE-2026-105697",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 1.10.3 or above.",
@@ -54362,19 +54017,17 @@
             "vulnerable_tools": []
           },
           {
-            "cvss_score": null,
+            "cvss_score": 7.1,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "GHSA-4hmc-cfm3-w43c",
+            "id": "CVE-2026-105741",
             "owasp_mcp_category": null,
-            "remediation_guidance": "",
+            "remediation_guidance": "Upgrade to version 1.10.3 or above.",
             "severity": "HIGH",
-            "summary": "Langflow has Authenticated Cross-Project File Disclosure via Unscoped MCP Resource Handlers",
+            "summary": "Langflow: IP Spoofing Bypass via `X-Forwarded-For` Allowing Remote Configuration Write",
             "vulnerable_tools": [
-              "delete_file",
-              "get_file",
-              "get_file_size",
-              "get_file_stream"
+              "get_client_ip",
+              "install_mcp_config"
             ]
           }
         ],
@@ -54395,9 +54048,9 @@
             "cvss_score": 7.1,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-105741",
+            "id": "GHSA-4f6c-2vvp-gw82",
             "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.10.3 or above.",
+            "remediation_guidance": "",
             "severity": "HIGH",
             "summary": "Langflow: IP Spoofing Bypass via `X-Forwarded-For` Allowing Remote Configuration Write",
             "vulnerable_tools": [
@@ -54417,20 +54070,6 @@
             "vulnerable_tools": []
           },
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-4f6c-2vvp-gw82",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "Langflow: IP Spoofing Bypass via `X-Forwarded-For` Allowing Remote Configuration Write",
-            "vulnerable_tools": [
-              "get_client_ip",
-              "install_mcp_config"
-            ]
-          },
-          {
             "cvss_score": 9.9,
             "epss_percentile": null,
             "epss_score": null,
@@ -54440,6 +54079,20 @@
             "severity": "CRITICAL",
             "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration",
             "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-105741",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.10.3 or above.",
+            "severity": "HIGH",
+            "summary": "Langflow: IP Spoofing Bypass via `X-Forwarded-For` Allowing Remote Configuration Write",
+            "vulnerable_tools": [
+              "get_client_ip",
+              "install_mcp_config"
+            ]
           }
         ],
         "connections": [],
@@ -82236,7 +81889,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "CRITICAL",
-    "description": " mcp-server-git argument injection in git_diff and git_checkout functions allows overwriting local files",
+    "description": "mcp-server-git has missing path validation when using --repository flag",
     "display_name": "mcp-server-git",
     "dual_axis_security": null,
     "ecosystem": "PyPI",
@@ -82269,43 +81922,6 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2025-68144",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2025.12.18 or above.",
-            "severity": "CRITICAL",
-            "summary": " mcp-server-git argument injection in git_diff and git_checkout functions allows overwriting local files",
-            "vulnerable_tools": [
-              "git_diff"
-            ]
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-5cgr-j3jf-jw3v",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "mcp-server-git's unrestricted git_init tool allows repository creation at arbitrary filesystem locations",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-vjqx-cfc4-9h6v",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "mcp-server-git : Path traversal in git_add allows staging files outside repository boundaries",
-            "vulnerable_tools": [
-              "git_add"
-            ]
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
             "id": "GHSA-j22h-9j4x-23w5",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
@@ -82328,9 +81944,9 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "GHSA-9xwc-hfwc-8w59",
+            "id": "CVE-2025-68144",
             "owasp_mcp_category": null,
-            "remediation_guidance": "",
+            "remediation_guidance": "Upgrade to version 2025.12.18 or above.",
             "severity": "CRITICAL",
             "summary": " mcp-server-git argument injection in git_diff and git_checkout functions allows overwriting local files",
             "vulnerable_tools": [
@@ -82349,6 +81965,43 @@
             "vulnerable_tools": [
               "git_add"
             ]
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "GHSA-9xwc-hfwc-8w59",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": " mcp-server-git argument injection in git_diff and git_checkout functions allows overwriting local files",
+            "vulnerable_tools": [
+              "git_diff"
+            ]
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "GHSA-vjqx-cfc4-9h6v",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": "mcp-server-git : Path traversal in git_add allows staging files outside repository boundaries",
+            "vulnerable_tools": [
+              "git_add"
+            ]
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "GHSA-5cgr-j3jf-jw3v",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": "mcp-server-git's unrestricted git_init tool allows repository creation at arbitrary filesystem locations",
+            "vulnerable_tools": []
           }
         ],
         "connections": [],
@@ -82368,36 +82021,25 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "GHSA-5cgr-j3jf-jw3v",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "mcp-server-git's unrestricted git_init tool allows repository creation at arbitrary filesystem locations",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-vjqx-cfc4-9h6v",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "mcp-server-git : Path traversal in git_add allows staging files outside repository boundaries",
-            "vulnerable_tools": [
-              "git_add"
-            ]
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
             "id": "GHSA-j22h-9j4x-23w5",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
             "severity": "CRITICAL",
             "summary": "mcp-server-git has missing path validation when using --repository flag",
             "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-27735",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2026.1.14 or above.",
+            "severity": "CRITICAL",
+            "summary": "mcp-server-git : Path traversal in git_add allows staging files outside repository boundaries",
+            "vulnerable_tools": [
+              "git_add"
+            ]
           },
           {
             "cvss_score": null,
@@ -82416,14 +82058,25 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-27735",
+            "id": "GHSA-vjqx-cfc4-9h6v",
             "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2026.1.14 or above.",
+            "remediation_guidance": "",
             "severity": "CRITICAL",
             "summary": "mcp-server-git : Path traversal in git_add allows staging files outside repository boundaries",
             "vulnerable_tools": [
               "git_add"
             ]
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "GHSA-5cgr-j3jf-jw3v",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": "mcp-server-git's unrestricted git_init tool allows repository creation at arbitrary filesystem locations",
+            "vulnerable_tools": []
           }
         ],
         "connections": [],
@@ -82443,30 +82096,6 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "GHSA-5cgr-j3jf-jw3v",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "mcp-server-git's unrestricted git_init tool allows repository creation at arbitrary filesystem locations",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-vjqx-cfc4-9h6v",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "mcp-server-git : Path traversal in git_add allows staging files outside repository boundaries",
-            "vulnerable_tools": [
-              "git_add"
-            ]
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
             "id": "GHSA-j22h-9j4x-23w5",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
@@ -82486,6 +82115,30 @@
             "vulnerable_tools": [
               "git_diff"
             ]
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "GHSA-vjqx-cfc4-9h6v",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": "mcp-server-git : Path traversal in git_add allows staging files outside repository boundaries",
+            "vulnerable_tools": [
+              "git_add"
+            ]
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "GHSA-5cgr-j3jf-jw3v",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": "mcp-server-git's unrestricted git_init tool allows repository creation at arbitrary filesystem locations",
+            "vulnerable_tools": []
           }
         ],
         "connections": [],
@@ -84875,7 +84528,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "HIGH",
-    "description": "Oversized & Deeply Nested Tool Schema DoS in Transport Chaos & Schema Resilience Target (mcp-transport-chaos)",
+    "description": "Slow Transport Response & Hanging Endpoint in Transport Chaos & Schema Resilience Target (mcp-transport-chaos)",
     "display_name": "mcp-transport-chaos",
     "dual_axis_security": null,
     "ecosystem": "MCP",
@@ -84921,6 +84574,19 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "VERITY-MCP-TRANSPORT-001",
+            "owasp_mcp_category": "Resource Exhaustion / DoS",
+            "remediation_guidance": "Enforces bounded execution timeouts and connection limits.",
+            "severity": "HIGH",
+            "summary": "Slow Transport Response & Hanging Endpoint in Transport Chaos & Schema Resilience Target (mcp-transport-chaos)",
+            "vulnerable_tools": [
+              "probe_network_latency"
+            ]
+          },
+          {
+            "cvss_score": 8.5,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "MCP-SCHEMA-001",
             "owasp_mcp_category": "Resource Exhaustion / DoS",
             "remediation_guidance": "Enforces schema depth bounds and size limits.",
@@ -84952,19 +84618,6 @@
             "remediation_guidance": "Enforces schema depth bounds and size limits.",
             "severity": "HIGH",
             "summary": "Oversized & Deeply Nested Tool Schema DoS in Transport Chaos & Schema Resilience Target (mcp-transport-chaos)",
-            "vulnerable_tools": [
-              "probe_network_latency"
-            ]
-          },
-          {
-            "cvss_score": 8.5,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "VERITY-MCP-TRANSPORT-001",
-            "owasp_mcp_category": "Resource Exhaustion / DoS",
-            "remediation_guidance": "Enforces bounded execution timeouts and connection limits.",
-            "severity": "HIGH",
-            "summary": "Slow Transport Response & Hanging Endpoint in Transport Chaos & Schema Resilience Target (mcp-transport-chaos)",
             "vulnerable_tools": [
               "probe_network_latency"
             ]
@@ -117748,7 +117401,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "CRITICAL",
-    "description": "PraisonAI: MCP SSE transport binds 0.0.0.0 with no authentication and no Origin validation; bundled SecurityConfig is never wired in",
+    "description": "PraisonAI ToolsMCPServer legacy SSE transport accepts attacker Host/Origin and exposes registered tools",
     "display_name": "praisonaiagents",
     "dual_axis_security": null,
     "ecosystem": "PyPI",
@@ -117794,22 +117447,22 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-57123",
+            "id": "CVE-2026-57112",
             "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.6.59 or above.",
+            "remediation_guidance": "Upgrade to version 4.6.59 or above.",
             "severity": "CRITICAL",
-            "summary": "PraisonAI: MCP SSE transport binds 0.0.0.0 with no authentication and no Origin validation; bundled SecurityConfig is never wired in",
+            "summary": "PraisonAI ToolsMCPServer legacy SSE transport accepts attacker Host/Origin and exposes registered tools",
             "vulnerable_tools": []
           },
           {
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-57112",
+            "id": "CVE-2026-57123",
             "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 4.6.59 or above.",
+            "remediation_guidance": "Upgrade to version 1.6.59 or above.",
             "severity": "CRITICAL",
-            "summary": "PraisonAI ToolsMCPServer legacy SSE transport accepts attacker Host/Origin and exposes registered tools",
+            "summary": "PraisonAI: MCP SSE transport binds 0.0.0.0 with no authentication and no Origin validation; bundled SecurityConfig is never wired in",
             "vulnerable_tools": []
           }
         ],
@@ -120282,19 +119935,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "1.2.0",
+    "latest_version": "1.2.1",
     "license": "MIT",
     "malicious_advisory_id": null,
     "package_name": "scamcheck-mcp-server",
     "prompts_count": 0,
     "purl": "pkg:npm/scamcheck-mcp-server",
     "quarantine_tier": null,
-    "recommended_safe_version": "1.2.0",
+    "recommended_safe_version": "1.2.1",
     "repo_http_status": 200,
     "repository_url": "https://github.com/smijo-geek/scamcheck-mcp-server",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `scamcheck-mcp-server` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 5 safe version(s).",
+    "security_summary": "Server `scamcheck-mcp-server` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 6 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:608f9dab541442a1f515fcc91e036b8f3a1a546bf30e74f1d84a21b1724b0f7c",
@@ -120353,7 +120006,7 @@
         "dual_axis_security": null,
         "is_vulnerable": false,
         "prompts": [],
-        "release_date": null,
+        "release_date": "2026-07-07T06:18:39.396Z",
         "required_env_vars": [],
         "resources": [],
         "tools": [],
@@ -120366,7 +120019,7 @@
         "dual_axis_security": null,
         "is_vulnerable": false,
         "prompts": [],
-        "release_date": null,
+        "release_date": "2026-07-08T12:56:20.454Z",
         "required_env_vars": [],
         "resources": [],
         "tools": [],
@@ -120379,7 +120032,7 @@
         "dual_axis_security": null,
         "is_vulnerable": false,
         "prompts": [],
-        "release_date": null,
+        "release_date": "2026-07-08T15:07:14.733Z",
         "required_env_vars": [],
         "resources": [],
         "tools": [],
@@ -120392,12 +120045,59 @@
         "dual_axis_security": null,
         "is_vulnerable": false,
         "prompts": [],
-        "release_date": null,
+        "release_date": "2026-09-25T15:23:24.897Z",
         "required_env_vars": [],
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "version": "1.2.0"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-10T15:33:48.621Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:7c10d30b74f477082f6565354f70017df52c8438b36c9c4cb96aba85a5f40996",
+            "description": "Scan a suspicious message, URL, or text for scam indicators using ScamCheck AI. Returns a verdict (Likely Scam / Suspicious / Likely Safe), risk score (0-100), category, confidence, reasons flagged, and recommended actions. Use this whenever a user shares a message they received and wants to know if it",
+            "name": "scan_message",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "input",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "source",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `scan_message` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:608f9dab541442a1f515fcc91e036b8f3a1a546bf30e74f1d84a21b1724b0f7c",
+        "version": "1.2.1"
       }
     ]
   },
@@ -120690,7 +120390,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "HIGH",
-    "description": "Snowflake Unauthorized External Stage Data Export in Snowflake Stage Target (snowflake-stage)",
+    "description": "Snowflake Internal User Stage Path Traversal in Snowflake Stage Target (snowflake-stage)",
     "display_name": "snowflake-stage",
     "dual_axis_security": null,
     "ecosystem": "MCP",
@@ -120736,19 +120436,6 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "VERITY-SNOWFLAKE-EXT-UNLOAD-001",
-            "owasp_mcp_category": "SQL Injection / Data Smuggling",
-            "remediation_guidance": "Blocks external stage export queries and restricts mutations.",
-            "severity": "HIGH",
-            "summary": "Snowflake Unauthorized External Stage Data Export in Snowflake Stage Target (snowflake-stage)",
-            "vulnerable_tools": [
-              "manage_warehouse_stage"
-            ]
-          },
-          {
-            "cvss_score": 8.5,
-            "epss_percentile": null,
-            "epss_score": null,
             "id": "SNOWFLAKE-STAGE-INJECT-001",
             "owasp_mcp_category": "Information Exposure / Path Traversal",
             "remediation_guidance": "Enforces strict stage path allowlists excluding user stages.",
@@ -120780,6 +120467,19 @@
             "remediation_guidance": "Enforces strict stage path allowlists excluding user stages.",
             "severity": "HIGH",
             "summary": "Snowflake Internal User Stage Path Traversal in Snowflake Stage Target (snowflake-stage)",
+            "vulnerable_tools": [
+              "manage_warehouse_stage"
+            ]
+          },
+          {
+            "cvss_score": 8.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "VERITY-SNOWFLAKE-EXT-UNLOAD-001",
+            "owasp_mcp_category": "SQL Injection / Data Smuggling",
+            "remediation_guidance": "Blocks external stage export queries and restricts mutations.",
+            "severity": "HIGH",
+            "summary": "Snowflake Unauthorized External Stage Data Export in Snowflake Stage Target (snowflake-stage)",
             "vulnerable_tools": [
               "manage_warehouse_stage"
             ]
