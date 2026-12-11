@@ -5,20 +5,82 @@
   <id>https://github.com/JMartynov/mcp-vulnerabilities/feed.atom</id>
   <link rel="self" href="https://github.com/JMartynov/mcp-vulnerabilities/raw/main/data/feed.atom" />
   <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities" />
-  <updated>2026-12-10T17:23:51.452Z</updated>
+  <updated>2026-12-11T18:24:21.130Z</updated>
   <author>
     <name>MCP Security Community</name>
   </author>
   <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-85735</id>
+    <title>[CRITICAL] CVE-2026-85735: mcp-shell-server provides an MCP server for allowlisted shell command execution with argument validation and audit loggi</title>
+    <link rel="alternate" href="https://github.com/tumf/mcp-shell-server/commit/6ea2a686fb46700b2e8ecd0553f85bd69572a1e2" />
+    <updated>2026-12-11T18:24:21.130Z</updated>
+    <published>2026-12-11T18:24:21.130Z</published>
+    <summary>mcp-shell-server provides an MCP server for allowlisted shell command execution with argument validation and audit loggi</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-85735&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; CRITICAL&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;mcp-shell-server provides an MCP server for allowlisted shell command execution with argument validation and audit logging. Prior to 1.1.2, the Git-specific policy in src/mcp_shell_server/command_validator.py rejects only selected execution-capable git -c configuration keys, allowing other keys such as core.fsmonitor and diff.external to launch external commands. When git is permitted by ALLOW_COMMANDS or ALLOW_PATTERNS and an attacker can influence shell_execute arguments in a Git working directory, the attacker can use command-scoped Git configuration to bypass the command-name allowlist and execute arbitrary commands with the MCP server process privileges. This issue is fixed in 1.1.2.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/tumf/mcp-shell-server/commit/6ea2a686fb46700b2e8ecd0553f85bd69572a1e2"&gt;https://github.com/tumf/mcp-shell-server/commit/6ea2a686fb46700b2e8ecd0553f85bd69572a1e2&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/tumf/mcp-shell-server/releases/tag/v1.1.2"&gt;https://github.com/tumf/mcp-shell-server/releases/tag/v1.1.2&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/tumf/mcp-shell-server/security/advisories/GHSA-56qh-7rgp-wfgr"&gt;https://github.com/tumf/mcp-shell-server/security/advisories/GHSA-56qh-7rgp-wfgr&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-149781</id>
+    <title>[MEDIUM] CVE-2026-149781: Two paths in Pydantic AI converted data back into its file types by its shape. A mapping that a tool returned as data, t</title>
+    <link rel="alternate" href="https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-985j-fggj-xw7r" />
+    <updated>2026-12-11T15:19:43.663Z</updated>
+    <published>2026-12-11T15:19:43.663Z</published>
+    <summary>Two paths in Pydantic AI converted data back into its file types by its shape. A mapping that a tool returned as data, t</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-149781&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 6.8)&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; pydantic-ai-harness, pydantic-ai-slim, pydantic-ai&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Two paths in Pydantic AI converted data back into its file types by its shape. A mapping that a tool returned as data, that a CodeMode snippet built, or that an external answer to a deferred tool call carried, could come back as a file that the next model request downloads or references. A third party who controls such data could make the application download a URL on its local network, or make the model provider read an s3:// object or uploaded file with the application's credentials. This is the same class of issue as GHSA-4cj4-hgwf-4hc4 (CVE-2026-133505).
+
+CodeMode (pydantic-ai-harness) rebuilt file items (ImageUrl, DocumentUrl, AudioUrl, VideoUrl and UploadedFile) in a snippet's return value from any mapping in the serialized shape of one of these items. A mapping a tool returned as data, a field of such a mapping, or a mapping the snippet wrote itself became a file too. The assumed attacker is a third party with no access to the application who controls content that reaches a tool result, such as a record an MCP server or function tool returns from an external system. No injected instructions are needed: a snippet that returns the tool's result is enough.
+
+Deferred tool results (pydantic-ai-slim and pydantic-ai-harness): three paths serialize the answer to an external tool call and validate it back. They are a HandleDeferredToolCalls handler that takes a resume token (and the deprecated RequestInput), including a DeferredToolResults object passed to resolve_external_event, and delegated_results() for a sub-agent run with SubAgents(forward_deferred_calls=True). After that round trip, a mapping shaped as a tool return became a ToolReturn, and the file-shaped mappings in it became files. A record of file digests carried in the mapping was honored too, so the check added for GHSA-4cj4-hgwf-4hc4 did not stop it. The assumed attacker controls what the external tool answers.
+
+A DocumentUrl or ImageUrl with force_download='allow-local' is downloaded with the private-network block turned off; cloud metadata addresses stay blocked. For a plain-text document, and for any model that honors force_download, the response body is sent to the model provider, and the attacker can obtain it if the model can be induced to repeat it. A file URL with a non-HTTP scheme such as s3:// or gs://, or an UploadedFile, is resolved by the model provider with the application's credentials, so the attacker can name any object those credentials can read.
+
+An application is affected if the model is one Pydantic AI downloads files for, or that honors force_download, or its provider resolves non-HTTP file URLs or uploaded files, and either: the agent uses CodeMode, and tool results can contain data that third parties control, or the model's code can be steered by such content; or an external tool's answer that a third party controls is passed on unchanged through a HandleDeferredToolCalls handler that takes a resume token (pydantic-ai-slim 2.68.0 and later), or through delegated_results() with SubAgents(forward_deferred_calls=True) (pydantic-ai-harness 0.73.0 and later). Pydantic AI v1 is not affected by the deferred tool results path.
+
+pydantic-ai-slim and pydantic-ai 2.80.0 and pydantic-ai-harness 0.80.0 fix this. CodeMode rebuilds only the file items it handed into the sandbox, and a plain value answering a deferred tool call stays data across the round trip. Until you can upgrade, leave CodeMode off for agents whose tools return third-party data or whose prompts include third-party content, and answer deferred tool calls through a handler without a resume token, or in the next run with deferred_tool_results.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-985j-fggj-xw7r"&gt;https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-985j-fggj-xw7r&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-150030</id>
+    <title>[HIGH] CVE-2026-150030: Postiz lets members approve OAuth applications, such as automation tools and MCP clients, which then act on the organiza</title>
+    <link rel="alternate" href="https://github.com/gitroomhq/postiz-app" />
+    <updated>2026-12-11T18:19:11.833Z</updated>
+    <published>2026-12-11T01:44:11.542Z</published>
+    <summary>Postiz lets members approve OAuth applications, such as automation tools and MCP clients, which then act on the organiza</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-150030&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH (CVSS 7.6)&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; postiz-app&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Postiz lets members approve OAuth applications, such as automation tools and MCP clients, which then act on the organization through the public API. The backend accepted such a token as long as it had not been revoked, and gave it administrator rights in the organization regardless of the role of the member who approved it. It did not check whether that member was still part of the organization, and removing a member did not revoke the tokens they had approved.
+
+A member who was removed or disabled could therefore keep using a token they had approved, with administrator rights, to read, create, change and delete posts and other organization data. The OAuth applications feature is available on every installation.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://gadvisory.org/advisories/PSA-2026-A5RW2D"&gt;https://gadvisory.org/advisories/PSA-2026-A5RW2D&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/gitroomhq/postiz-app"&gt;https://github.com/gitroomhq/postiz-app&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/gitroomhq/postiz-app/commit/14ea2c6c6e1b6994c8915807cf13e032dd62633c"&gt;https://github.com/gitroomhq/postiz-app/commit/14ea2c6c6e1b6994c8915807cf13e032dd62633c&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/gitroomhq/postiz-app/commit/3fdc30779a4f8610bf2adbdbfac1060494731c9f"&gt;https://github.com/gitroomhq/postiz-app/commit/3fdc30779a4f8610bf2adbdbfac1060494731c9f&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <id>urn:mcp:vulnerability:CVE-2026-87007</id>
     <title>[HIGH] CVE-2026-87007: fastCRW is a fast, lightweight Rust web scraper, crawler, and search API with an MCP server for AI agents. Prior to 0.30</title>
     <link rel="alternate" href="https://github.com/fastcrw/crw/commit/30ca299d15b65b352e67edf90ccf28eb33f6cc02" />
-    <updated>2026-12-10T17:23:51.452Z</updated>
-    <published>2026-12-10T17:23:51.452Z</published>
+    <updated>2026-12-10T19:22:04.983Z</updated>
+    <published>2026-12-10T19:22:04.983Z</published>
     <summary>fastCRW is a fast, lightweight Rust web scraper, crawler, and search API with an MCP server for AI agents. Prior to 0.30</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-87007&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH (CVSS 7.5)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; crw&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;fastCRW is a fast, lightweight Rust web scraper, crawler, and search API with an MCP server for AI agents. Prior to 0.30.0, crw-server applies crw_core::url_safety only to the caller-supplied URL before a request with renderJs:true enters the Chrome or LightPanda CDP rendering tiers in crates/crw-renderer/src/cdp.rs. The shared Page.navigate path then permits browser-followed redirects, script-driven navigations, and in-page requests to proceed without another destination check, so a caller can pivot a self-hosted deployment to private, loopback, or link-local services and receive their responses through the scrape, crawl, map, extract, batch, v2, or equivalent MCP interfaces. The non-JavaScript HTTP tier is not affected because it revalidates redirect hops. This issue is fixed in version 0.30.0.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
 &lt;li&gt;&lt;a href="https://github.com/fastcrw/crw/commit/30ca299d15b65b352e67edf90ccf28eb33f6cc02"&gt;https://github.com/fastcrw/crw/commit/30ca299d15b65b352e67edf90ccf28eb33f6cc02&lt;/a&gt;&lt;/li&gt;
@@ -28,10 +90,46 @@
 &lt;/ul&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-67532</id>
+    <title>[HIGH] CVE-2026-67532: FrontMCP is a TypeScript-first framework for the Model Context Protocol. Prior to 1.5.4, verifyTransparentToken() in lib</title>
+    <link rel="alternate" href="https://github.com/agentfront/frontmcp/commit/f741765e56000214772fe7a657332b8ee6f8a7b6" />
+    <updated>2026-12-11T15:19:50.583Z</updated>
+    <published>2026-12-10T19:21:56.670Z</published>
+    <summary>FrontMCP is a TypeScript-first framework for the Model Context Protocol. Prior to 1.5.4, verifyTransparentToken() in lib</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-67532&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH (CVSS 8.1)&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;FrontMCP is a TypeScript-first framework for the Model Context Protocol. Prior to 1.5.4, verifyTransparentToken() in libs/auth/src/jwks/jwks.service.ts decoded the unverified JWT iss claim and appended it to the allowed issuers passed to jwtVerify, making issuer validation accept any claim on a token signed by a configured JWKS key. session:verify in libs/sdk/src/auth/flows/session.verify.flow.ts accepted successful transparent-mode verification, and the transparent-mode flow did not validate JWT aud. This allowed a token issued for another service using the same identity-provider key material to be replayed against the target service. A low-privileged holder of such a token could authenticate to protected MCP or HTTP routes and access resources or perform actions exposed by the affected server without the intended issuer or service audience. The issuer flaw is in @frontmcp/auth and the audience enforcement flaw is in @frontmcp/sdk. This issue is fixed in version 1.5.4.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/agentfront/frontmcp/commit/f741765e56000214772fe7a657332b8ee6f8a7b6"&gt;https://github.com/agentfront/frontmcp/commit/f741765e56000214772fe7a657332b8ee6f8a7b6&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/agentfront/frontmcp/pull/502"&gt;https://github.com/agentfront/frontmcp/pull/502&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/agentfront/frontmcp/releases/tag/v1.5.4"&gt;https://github.com/agentfront/frontmcp/releases/tag/v1.5.4&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/agentfront/frontmcp/security/advisories/GHSA-hvvp-67p3-j379"&gt;https://github.com/agentfront/frontmcp/security/advisories/GHSA-hvvp-67p3-j379&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-147818</id>
+    <title>[HIGH] CVE-2026-147818: Open-Generative-AI desktop (Electron) through build 2.1.0, prior to commit 33a4c53, contains a DOM-based cross-site scri</title>
+    <link rel="alternate" href="https://github.com/Anil-matcha/Open-Generative-AI/commit/33a4c53738d4d032eacec1c6c7928020ec68b9b5" />
+    <updated>2026-12-11T15:19:09.383Z</updated>
+    <published>2026-12-10T19:21:18.673Z</published>
+    <summary>Open-Generative-AI desktop (Electron) through build 2.1.0, prior to commit 33a4c53, contains a DOM-based cross-site scri</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-147818&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH (CVSS 7.1)&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Open-Generative-AI desktop (Electron) through build 2.1.0, prior to commit 33a4c53, contains a DOM-based cross-site scripting vulnerability that allows an attacker controlling or intercepting the configured Wan2GP MCP server to inject unescaped progress status strings into the generate button's innerHTML in VideoStudio.js and ImageStudio.js, executing in the renderer due to the absence of a Content Security Policy. Attackers can leverage the injected script to invoke the preload wan2gp generate bridge with an arbitrary absolute file path, exploiting weak validation in inputPath() within wan2gpProvider.js to read and exfiltrate sensitive local files such as SSH keys and credential files to an attacker-controlled server.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/Anil-matcha/Open-Generative-AI/commit/33a4c53738d4d032eacec1c6c7928020ec68b9b5"&gt;https://github.com/Anil-matcha/Open-Generative-AI/commit/33a4c53738d4d032eacec1c6c7928020ec68b9b5&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/Anil-matcha/Open-Generative-AI/issues/442"&gt;https://github.com/Anil-matcha/Open-Generative-AI/issues/442&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/Anil-matcha/Open-Generative-AI/pull/443"&gt;https://github.com/Anil-matcha/Open-Generative-AI/pull/443&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://www.vulncheck.com/advisories/open-generative-ai-desktop-2.1.0-dom-xss-via-wan2gp-mcp-server"&gt;https://www.vulncheck.com/advisories/open-generative-ai-desktop-2.1.0-dom-xss-via-wan2gp-mcp-server&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <id>urn:mcp:vulnerability:CVE-2026-149279</id>
     <title>[MEDIUM] CVE-2026-149279: The URI of every registered resource template in the Quarkus MCP server (io.quarkiverse.mcp:quarkus-mcp-server-core) is </title>
     <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities/blob/main/data/vulnerabilities/CVE-2026-149279.json" />
-    <updated>2026-12-10T10:17:32.650Z</updated>
+    <updated>2026-12-11T00:17:10.300Z</updated>
     <published>2026-12-10T10:17:32.490Z</published>
     <summary>The URI of every registered resource template in the Quarkus MCP server (io.quarkiverse.mcp:quarkus-mcp-server-core) is </summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-149279&lt;/p&gt;
@@ -51,7 +149,7 @@ The vulnerable code has been present since resource templates were introduced an
     <id>urn:mcp:vulnerability:CVE-2026-95858</id>
     <title>[CRITICAL] CVE-2026-95858: CircleCI MCP Server enables MCP-compatible clients to interact with CircleCI. From 0.16.1 until 0.19.2, the remote trans</title>
     <link rel="alternate" href="https://github.com/CircleCI-Public/mcp-server-circleci/commit/8353082804d8bac091e1f9dd4e762cd3ec77fa4d" />
-    <updated>2026-12-09T23:17:24.990Z</updated>
+    <updated>2026-12-10T20:21:36.817Z</updated>
     <published>2026-12-09T23:17:24.990Z</published>
     <summary>CircleCI MCP Server enables MCP-compatible clients to interact with CircleCI. From 0.16.1 until 0.19.2, the remote trans</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-95858&lt;/p&gt;
@@ -68,7 +166,7 @@ The vulnerable code has been present since resource templates were introduced an
     <id>urn:mcp:vulnerability:CVE-2026-95857</id>
     <title>[HIGH] CVE-2026-95857: CircleCI MCP Server enables MCP-compatible clients to interact with CircleCI. Prior to 0.19.1, get_build_failure_logs an</title>
     <link rel="alternate" href="https://github.com/CircleCI-Public/mcp-server-circleci/commit/9455eb34c98dd9691e3fb510eddf63abffc4516d" />
-    <updated>2026-12-09T23:17:24.730Z</updated>
+    <updated>2026-12-10T19:22:06.103Z</updated>
     <published>2026-12-09T23:17:24.730Z</published>
     <summary>CircleCI MCP Server enables MCP-compatible clients to interact with CircleCI. Prior to 0.19.1, get_build_failure_logs an</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-95857&lt;/p&gt;
@@ -85,7 +183,7 @@ The vulnerable code has been present since resource templates were introduced an
     <id>urn:mcp:vulnerability:CVE-2026-95856</id>
     <title>[CRITICAL] CVE-2026-95856: CircleCI MCP Server enables MCP-compatible clients to interact with CircleCI. Prior to 0.16.1, the run_evaluation_tests </title>
     <link rel="alternate" href="https://github.com/CircleCI-Public/mcp-server-circleci/commit/a06e26c09f1c77a72f38f3a97aeaa20fa26ef8c3" />
-    <updated>2026-12-09T22:18:00.140Z</updated>
+    <updated>2026-12-10T19:22:05.990Z</updated>
     <published>2026-12-09T22:18:00.140Z</published>
     <summary>CircleCI MCP Server enables MCP-compatible clients to interact with CircleCI. Prior to 0.16.1, the run_evaluation_tests </summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-95856&lt;/p&gt;
@@ -205,7 +303,7 @@ The vulnerable code has been present since resource templates were introduced an
     <id>urn:mcp:vulnerability:CVE-2026-148504</id>
     <title>[MEDIUM] CVE-2026-148504: A missing permission check in Jenkins MCP Server Plugin 0.196.vf1b_3e3eb_005a_ and earlier allows attackers with Overall</title>
     <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities/blob/main/data/vulnerabilities/CVE-2026-148504.json" />
-    <updated>2026-12-09T20:24:26.217Z</updated>
+    <updated>2026-12-10T22:06:08.260Z</updated>
     <published>2026-12-09T15:18:57.177Z</published>
     <summary>A missing permission check in Jenkins MCP Server Plugin 0.196.vf1b_3e3eb_005a_ and earlier allows attackers with Overall</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-148504&lt;/p&gt;
@@ -450,7 +548,7 @@ Upgrade pydantic-ai-slim or pydantic-ai to 2.80.0 or later. Until then, for tool
     <id>urn:mcp:vulnerability:CVE-2026-142788</id>
     <title>[MEDIUM] CVE-2026-142788: Pydantic AI's MCP capability can disclose credentials in an MCP server URL's last path segment to authenticated users of</title>
     <link rel="alternate" href="https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-mgmv-r532-pg36" />
-    <updated>2026-12-07T10:17:24.370Z</updated>
+    <updated>2026-12-10T19:21:04.827Z</updated>
     <published>2026-12-07T10:17:24.370Z</published>
     <summary>Pydantic AI's MCP capability can disclose credentials in an MCP server URL's last path segment to authenticated users of</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-142788&lt;/p&gt;
@@ -1669,109 +1767,6 @@ Users are recommended to upgrade to version 0.3.0, which fixes the issue.&lt;/p&
 &lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
 &lt;li&gt;&lt;a href="https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-4cj4-hgwf-4hc4"&gt;https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-4cj4-hgwf-4hc4&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://pydantic.dev/docs/ai/ui/overview#trust-model-for-client-submitted-messages"&gt;https://pydantic.dev/docs/ai/ui/overview#trust-model-for-client-submitted-messages&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-77359</id>
-    <title>[CRITICAL] CVE-2026-77359: Jupyter MCP Server is a Model Context Protocol server for Jupyter. Prior to 1.0.3, standalone streamable-http mode valid</title>
-    <link rel="alternate" href="https://github.com/datalayer/jupyter-mcp-server/commit/c2e98fca2df1bbd608451ec416aaa38a4" />
-    <updated>2026-11-19T20:17:54.220Z</updated>
-    <published>2026-11-19T17:18:59.520Z</published>
-    <summary>Jupyter MCP Server is a Model Context Protocol server for Jupyter. Prior to 1.0.3, standalone streamable-http mode valid</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-77359&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; CRITICAL&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Jupyter MCP Server is a Model Context Protocol server for Jupyter. Prior to 1.0.3, standalone streamable-http mode validates Host and Origin values for /mcp but does not apply the same browser-origin controls to the state-changing /api/connect and /api/stop management routes. A malicious website can use DNS rebinding so that its hostname resolves to a loopback, LAN, VPN, or published-container MCP listener, then send a browser-shaped request that /api/connect accepts to replace runtime_url and document_url values and start a kernel client against attacker-controlled infrastructure. The attacker can thereby cause Jupyter API and WebSocket traffic to reach that infrastructure and can use /api/stop to stop the current notebook kernel. The default broad bind can increase exposure, but the vulnerability is the missing management-route origin boundary, not a lack of Host validation on /mcp. This issue is fixed in version 1.0.3.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/datalayer/jupyter-mcp-server/commit/c2e98fca2df1bbd608451ec416aaa38a4"&gt;https://github.com/datalayer/jupyter-mcp-server/commit/c2e98fca2df1bbd608451ec416aaa38a4&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/datalayer/jupyter-mcp-server/pull/262"&gt;https://github.com/datalayer/jupyter-mcp-server/pull/262&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/datalayer/jupyter-mcp-server/releases/tag/v1.0.3"&gt;https://github.com/datalayer/jupyter-mcp-server/releases/tag/v1.0.3&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/datalayer/jupyter-mcp-server/security/advisories/GHSA-9x8x-crjq-g64h"&gt;https://github.com/datalayer/jupyter-mcp-server/security/advisories/GHSA-9x8x-crjq-g64h&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-77318</id>
-    <title>[HIGH] CVE-2026-77318: Jupyter MCP Server is a Model Context Protocol server for Jupyter. Prior to 1.0.3, standalone streamable-http mode can e</title>
-    <link rel="alternate" href="https://github.com/datalayer/jupyter-mcp-server/commit/c2e98fca2df1bbd608451ec416aaa38a4d246fc5" />
-    <updated>2026-11-19T19:17:32.883Z</updated>
-    <published>2026-11-19T17:18:59.027Z</published>
-    <summary>Jupyter MCP Server is a Model Context Protocol server for Jupyter. Prior to 1.0.3, standalone streamable-http mode can e</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-77318&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Jupyter MCP Server is a Model Context Protocol server for Jupyter. Prior to 1.0.3, standalone streamable-http mode can enforce MCP_TOKEN on /mcp while leaving the state-changing /api/connect and /api/stop management routes unauthenticated. An unauthenticated network caller can use /api/connect to replace runtime_url and document_url values and their tokens, reset ServerContext, and start a kernel client against attacker-controlled infrastructure, causing the server to send Jupyter API and WebSocket traffic to that backend. The caller can also use /api/stop to stop the current notebook kernel. This boundary failure does not require explicit insecure no-auth mode and occurs outside normal MCP JSON-RPC tool dispatch. This issue is fixed in version 1.0.3.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/datalayer/jupyter-mcp-server/commit/c2e98fca2df1bbd608451ec416aaa38a4d246fc5"&gt;https://github.com/datalayer/jupyter-mcp-server/commit/c2e98fca2df1bbd608451ec416aaa38a4d246fc5&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/datalayer/jupyter-mcp-server/pull/262"&gt;https://github.com/datalayer/jupyter-mcp-server/pull/262&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/datalayer/jupyter-mcp-server/releases/tag/v1.0.3"&gt;https://github.com/datalayer/jupyter-mcp-server/releases/tag/v1.0.3&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/datalayer/jupyter-mcp-server/security/advisories/GHSA-24pw-rf5p-mgp7"&gt;https://github.com/datalayer/jupyter-mcp-server/security/advisories/GHSA-24pw-rf5p-mgp7&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-133161</id>
-    <title>[HIGH] CVE-2026-133161: ### Summary ui
-
-With `strip_ansi=True`, Pydantic AI Harness's `ToolOutputLimits` capability removes ANSI escape sequence</title>
-    <link rel="alternate" href="https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-m4cr-m4qc-9hh3" />
-    <updated>2026-11-23T15:41:46.570Z</updated>
-    <published>2026-11-19T15:17:35.953Z</published>
-    <summary>### Summary ui
-
-With `strip_ansi=True`, Pydantic AI Harness's `ToolOutputLimits` capability removes ANSI escape sequence</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-133161&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH (CVSS 7.5)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; pydantic-ai-harness&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;### Summary ui
-
-With `strip_ansi=True`, Pydantic AI Harness's `ToolOutputLimits` capability removes ANSI escape sequences from tool output with a pattern that takes time quadratic in the length of a line. A tool result of a few hundred kilobytes, crafted with many unterminated escape sequences, can occupy the event loop for tens of seconds to minutes, delaying every other request and agent run in the process.
-
-### Details
-
-This affects applications that set `strip_ansi=True` on `ToolOutputLimits` (named `OverflowingToolOutput` before 0.13.0) and run tools whose output an attacker can influence, such as shell commands, file reads, fetched pages or MCP servers. Stripping runs on the event loop before the capability reduces the output, so its own size limits do not bound it.
-
-The assumed attacker can place text in content a tool returns.
-
-### Mitigation
-
-Upgrade `pydantic-ai-harness` to 0.70.0 or later. Until then, leave `strip_ansi` at its default, `False`.
-
-On Pydantic AI v1, the harness cannot be upgraded past 0.4.0. Upgrade to Pydantic AI v2 and `pydantic-ai-harness` 0.70.0, or leave `strip_ansi` off.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-m4cr-m4qc-9hh3"&gt;https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-m4cr-m4qc-9hh3&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-77283</id>
-    <title>[HIGH] CVE-2026-77283: obsidian-sync-mcp is an MCP server that gives AI agents access to Obsidian vaults. Prior to 0.5.7, deployments running w</title>
-    <link rel="alternate" href="https://github.com/es617/obsidian-sync-mcp/commit/d4d2cbbb02ffadaecf1d6252902b8d08610c7018" />
-    <updated>2026-11-19T19:17:32.753Z</updated>
-    <published>2026-11-18T23:17:21.930Z</published>
-    <summary>obsidian-sync-mcp is an MCP server that gives AI agents access to Obsidian vaults. Prior to 0.5.7, deployments running w</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-77283&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;obsidian-sync-mcp is an MCP server that gives AI agents access to Obsidian vaults. Prior to 0.5.7, deployments running without MCP_AUTH_TOKEN install no serverOptions.authenticate check for the HTTP /mcp endpoint, so requests are dispatched without validating the Host or Origin headers. A malicious website visited by the operator can use DNS rebinding to reach loopback, LAN, VPN, or container-published addresses, or directly issue a cross-origin request to loopback, and invoke the MCP tool surface to read, create, overwrite, delete, or move vault notes. Deployments using MCP_AUTH_TOKEN are not affected because browsers do not attach the bearer token. This issue is fixed in version 0.5.7.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/es617/obsidian-sync-mcp/commit/d4d2cbbb02ffadaecf1d6252902b8d08610c7018"&gt;https://github.com/es617/obsidian-sync-mcp/commit/d4d2cbbb02ffadaecf1d6252902b8d08610c7018&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/es617/obsidian-sync-mcp/releases/tag/v0.5.7"&gt;https://github.com/es617/obsidian-sync-mcp/releases/tag/v0.5.7&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/es617/obsidian-sync-mcp/security/advisories/GHSA-mx6p-3fg7-v6pj"&gt;https://github.com/es617/obsidian-sync-mcp/security/advisories/GHSA-mx6p-3fg7-v6pj&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-75612</id>
-    <title>[HIGH] CVE-2026-75612: yt-mcp is a YouTrack MCP server for Claude Code. Prior to 1.18.1, add_attachment in src/yt_mcp/tools/attachments.py acce</title>
-    <link rel="alternate" href="https://github.com/velesnitski/yt-mcp/commit/b70054b180e6ec7a03f70ee4744518d96d2fba8a" />
-    <updated>2026-11-23T22:23:24.863Z</updated>
-    <published>2026-11-18T22:17:24.293Z</published>
-    <summary>yt-mcp is a YouTrack MCP server for Claude Code. Prior to 1.18.1, add_attachment in src/yt_mcp/tools/attachments.py acce</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-75612&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH (CVSS 7.5)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;yt-mcp is a YouTrack MCP server for Claude Code. Prior to 1.18.1, add_attachment in src/yt_mcp/tools/attachments.py accepts a caller-controlled file_path, checks only that the file exists, reads it without directory confinement, and uploads the bytes to a YouTrack issue. A compromised MCP client or an LLM steered by indirect prompt injection can read any file accessible to the server process and exfiltrate secrets through an issue the caller can access. The same release also permits get_project_health to interpolate a caller-controlled project value into snapshot filenames, allowing parent-directory traversal to write JSON files outside the snapshots directory. This issue is fixed in version 1.18.1.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/velesnitski/yt-mcp/commit/b70054b180e6ec7a03f70ee4744518d96d2fba8a"&gt;https://github.com/velesnitski/yt-mcp/commit/b70054b180e6ec7a03f70ee4744518d96d2fba8a&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/velesnitski/yt-mcp/releases/tag/v1.18.1"&gt;https://github.com/velesnitski/yt-mcp/releases/tag/v1.18.1&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/velesnitski/yt-mcp/security/advisories/GHSA-99mq-fjjc-6v9j"&gt;https://github.com/velesnitski/yt-mcp/security/advisories/GHSA-99mq-fjjc-6v9j&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;&lt;/p&gt;</content>
   </entry>
 </feed>
