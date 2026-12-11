@@ -67078,19 +67078,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "0.3.3",
+    "latest_version": "0.3.4",
     "license": null,
     "malicious_advisory_id": null,
     "package_name": "memanto",
     "prompts_count": 0,
     "purl": "pkg:pypi/memanto",
     "quarantine_tier": null,
-    "recommended_safe_version": "0.3.3",
+    "recommended_safe_version": "0.3.4",
     "repo_http_status": 200,
     "repository_url": "https://smithery.ai/servers/memanto",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `memanto` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 49 safe version(s).",
+    "security_summary": "Server `memanto` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 50 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:b9909d0fe5ebc4260df8d3761fee760af173faf928016589b78a20b477ed40bc",
@@ -68884,6 +68884,163 @@
         ],
         "toolset_canonical_hash": "sha256:b9909d0fe5ebc4260df8d3761fee760af173faf928016589b78a20b477ed40bc",
         "version": "0.3.3"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-10T19:28:41.010575Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:453673e13ae5668f4f0e7b79576d505b1e1f32b6e5c726dc5a9e31aa08555210",
+            "description": "Ask a question and get an AI-generated answer grounded in the agent's stored memories using Retrieval-Augmented Generation (RAG). This is useful for synthesizing insights from multiple stored memories into a coherent answer.",
+            "name": "memanto_answer",
+            "parameters": [
+              {
+                "default": null,
+                "description": "A question to answer using RAG over the agent's stored memories.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "question",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "low",
+            "security_comment": "Tool `memanto_answer` operates with safe parameters and poses minimal static capability risk."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:9ad685fe0b466fb8698dc104e39fffcd031298d8d916682cc333adf1db69175c",
+            "description": "Search Memanto's persistent memory database using natural language. Returns stored memories ranked by semantic relevance. Use this to retrieve facts, research findings, decisions, or any previously stored information from any agent that shares this memory namespace.",
+            "name": "memanto_recall",
+            "parameters": [
+              {
+                "default": 10,
+                "description": "Maximum number of memories to retrieve.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": false,
+                "type": "integer"
+              },
+              {
+                "default": "",
+                "description": "Comma-separated memory types to filter by (e.g. 'fact,observation'). Leave empty for all types.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "memory_types",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Minimum similarity score from 0.0 to 1.0 to filter low-relevance memories.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "min_similarity",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Natural language search query to find relevant memories.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "query",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `memanto_recall` [MEDIUM] issues raw database queries that could lead to SQL injection."
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:629ae75eb351a8a4725546a61cf9bebd86c1c070ca956a99428ed9752b6dba1b",
+            "description": "Store a structured memory in Memanto for long-term persistence. Use this to save facts, observations, decisions, preferences, or any information that should be available to other agents or future sessions. Each memory has a type, title (max 100 chars), content (max 10000 chars), confidence score, and optional tags.",
+            "name": "memanto_remember",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Confidence score from 0.0 to 1.0. The agent must evaluate the certainty of the memory. Use 1.0 for verified explicit facts, 0.7-0.85 for observations/estimates, and lower for unverified information.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "confidence",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "The memory content to store (1-10000 characters). Be concise and atomic.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "content",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "memory_type",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": "",
+                "description": "Comma-separated tags for categorization (e.g. 'market,ai,trend'). Use lowercase.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tags",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Short title for the memory (1-100 characters).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "title",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 3.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `memanto_remember` [MEDIUM] reads, writes, or modifies host filesystem paths."
+          }
+        ],
+        "toolset_canonical_hash": "sha256:b9909d0fe5ebc4260df8d3761fee760af173faf928016589b78a20b477ed40bc",
+        "version": "0.3.4"
       }
     ]
   },
