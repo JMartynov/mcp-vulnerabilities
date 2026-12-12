@@ -122,11 +122,28 @@ class ClientConfigParser:
                 result.append(p)
         return result
 
+    @staticmethod
+    def is_instruction_file(path: Path) -> bool:
+        """Returns True if the path is an agent instruction file, not an MCP config."""
+        name = path.name.lower()
+        if name in (
+            ".cursorrules",
+            "skill.md",
+            "claude.md",
+            "agents.md",
+            "copilot-instructions.md",
+        ):
+            return True
+        return path.suffix.lower() == ".mdc"
+
     @classmethod
     def parse_file(cls, path: Path, client_name: str | None = None) -> list[DiscoveredClientServer]:
         """Parses a specific client config file (JSON, JSONC, or YAML)."""
         if not path.exists():
             raise FileNotFoundError(f"Configuration file not found: {path}")
+
+        if cls.is_instruction_file(path):
+            return []
 
         # Read text, strip BOM if present
         text = path.read_text(encoding="utf-8")
@@ -412,7 +429,7 @@ class ClientConfigParser:
 
 
 class UniversalClientConfigScanner:
-    """Discovers and parses MCP configurations across 17 AI clients + global npm/npx packages."""
+    """Discovers and parses MCP configurations across 24 AI clients + global npm/npx packages."""
 
     SUPPORTED_CLIENTS = (
         "claude_desktop",
@@ -474,7 +491,6 @@ class UniversalClientConfigScanner:
             paths.extend([
                 self.root / ".cursor/mcp.json",
                 cwd / ".cursor/mcp.json",
-                self.root / ".cursorrules",
             ])
         elif c == "windsurf":
             paths.append(self.root / ".codeium/windsurf/mcp_config.json")
@@ -583,6 +599,68 @@ class UniversalClientConfigScanner:
             if p not in seen:
                 seen.add(p)
                 result.append(p)
+        return result
+
+    def get_instruction_paths(self, client_name: str) -> list[Path]:
+        """Returns existing, client-scoped agent instruction files.
+
+        Workspace-wide conventions (``AGENTS.md``, ``SKILL.md``) are deliberately
+        excluded here; they are discovered once by ``scan_instruction_files``.
+        """
+        c = client_name.lower()
+        cwd = Path.cwd()
+        candidates: list[Path] = []
+
+        if c == "cursor":
+            candidates.extend([self.root / ".cursorrules", cwd / ".cursorrules"])
+            for base in (
+                self.root / ".cursor" / "rules",
+                cwd / ".cursor" / "rules",
+            ):
+                if base.is_dir():
+                    candidates.extend(sorted(base.glob("*.mdc")))
+        elif c in ("claude", "claude_code"):
+            candidates.extend([cwd / "CLAUDE.md", self.root / "CLAUDE.md"])
+        elif c in ("copilot_cli", "vscode"):
+            candidates.extend([
+                cwd / ".github" / "copilot-instructions.md",
+                self.root / ".github" / "copilot-instructions.md",
+            ])
+
+        result: list[Path] = []
+        seen: set[Path] = set()
+        for p in candidates:
+            if p in seen:
+                continue
+            seen.add(p)
+            if p.exists():
+                result.append(p)
+        return result
+
+    def scan_instruction_files(self) -> list[Path]:
+        """Discovers every existing agent instruction file across clients and workspace.
+
+        Iterates all supported clients, so client-scoped files (``.cursorrules``,
+        ``.cursor/rules/*.mdc``, ``CLAUDE.md``, ``copilot-instructions.md``) are found
+        alongside workspace-wide ``AGENTS.md`` / ``SKILL.md`` conventions. Results are
+        deduplicated, since the scan root and the working directory often overlap.
+        """
+        result: list[Path] = []
+        seen: set[Path] = set()
+        for client in self.SUPPORTED_CLIENTS:
+            for p in self.get_instruction_paths(client):
+                if p not in seen:
+                    seen.add(p)
+                    result.append(p)
+        for extra in (
+            Path.cwd() / "AGENTS.md",
+            Path.cwd() / "SKILL.md",
+            self.root / "AGENTS.md",
+            self.root / "SKILL.md",
+        ):
+            if extra.exists() and extra not in seen:
+                seen.add(extra)
+                result.append(extra)
         return result
 
     def scan_client(self, client_name: str) -> list[DiscoveredClientServer]:

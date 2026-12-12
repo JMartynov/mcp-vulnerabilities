@@ -372,7 +372,7 @@ def create_parser() -> argparse.ArgumentParser:
     fix_p.add_argument(
         "--all-clients",
         action="store_true",
-        help="Fix configurations across all 9 supported AI clients",
+        help="Fix configurations across all 24 supported AI clients",
     )
     fix_p.add_argument(
         "--dry-run",

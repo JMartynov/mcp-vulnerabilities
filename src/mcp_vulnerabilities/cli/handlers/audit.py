@@ -739,7 +739,16 @@ def handle_remediate_pr(args: argparse.Namespace) -> None:
 
 
 def handle_fix(args: argparse.Namespace) -> None:
+    dry_run_flag = bool(getattr(args, "dry_run", False))
+    write_flag = bool(getattr(args, "write", False))
+    if dry_run_flag and write_flag:
+        print("Cannot pass both --dry-run and --write.")
+        sys.exit(2)
+
+    effective_dry_run = dry_run_flag or not write_flag
+
     matcher_cls = getattr(cli, "VulnerabilityMatcher", VulnerabilityMatcher)
+    fixer_cls = getattr(cli, "ClientConfigFixer", ClientConfigFixer)
 
     snap_p = Path(args.snapshot)
     data_p = Path(args.data_dir)
@@ -751,20 +760,30 @@ def handle_fix(args: argparse.Namespace) -> None:
         logger.error("No vulnerability database found at %s or %s", snap_p, data_p)
         sys.exit(2)
 
-    fixer = ClientConfigFixer(matcher)
-    cfg_p = Path(args.config)
+    fixer = fixer_cls(matcher)
 
-    try:
-        result = fixer.fix_config(cfg_p, dry_run=args.dry_run)
+    config_arg = getattr(args, "config", None)
+    if config_arg:
+        cfg_p = Path(config_arg)
+        try:
+            result = fixer.fix_config(cfg_p, dry_run=effective_dry_run)
+        except Exception as e:
+            logger.error("Failed to fix config: %s", e)
+            sys.exit(1)
 
         print("\n" + "=" * 70)
         print(" MCP CLIENT CONFIG REMEDIATION")
         print("=" * 70)
 
-        if result["status"] == "no_servers_found":
+        status = result["status"]
+        if status == "no_servers_found":
             print("No MCP servers found in the configuration.")
-        elif result["status"] == "no_changes_needed":
+        elif status == "no_changes_needed":
             print("✓ All scanned MCP servers are safe. No changes needed.")
+        elif status == "error":
+            logger.error(result.get("error", "Unknown error"))
+            print(result.get("error", "Unknown error"))
+            sys.exit(1)
         else:
             for change in result["changes"]:
                 print(
@@ -774,17 +793,50 @@ def handle_fix(args: argparse.Namespace) -> None:
                 print(f"  New version: {change['new_version']}")
                 print()
 
-            if args.dry_run:
-                print("-" * 70)
+            print("-" * 70)
+            if effective_dry_run or status == "dry_run":
                 print("DRY RUN: No files were modified.")
             else:
-                print("-" * 70)
                 print("Configuration successfully updated.")
-                print(f"Backup saved to: {result['backup_path']}")
+                backup_path = result.get("backup_path")
+                if backup_path:
+                    print(f"Backup saved to: {backup_path}")
+    else:
+        try:
+            results = fixer.fix_all_clients(
+                dry_run=effective_dry_run,
+                specific_client=getattr(args, "client", None),
+            )
+        except Exception as e:
+            logger.error("Failed to fix configs: %s", e)
+            sys.exit(1)
 
-    except Exception as e:
-        logger.error("Failed to fix config: %s", e)
-        sys.exit(1)
+        if not results:
+            print(
+                "No vulnerable MCP servers found across selected client configurations."
+            )
+            return
+
+        print("\n" + "=" * 70)
+        print(" MCP CLIENT CONFIG REMEDIATION")
+        print("=" * 70)
+
+        for result in results:
+            print(f"\nClient: {result.get('client', '')}")
+            print(f"Config: {result.get('path', '')}")
+            for change in result.get("changes", []):
+                print(
+                    f"Server: {change['server_name']} ({change['package_name']})"
+                )
+                print(f"  Old version: {change['old_version']}")
+                print(f"  New version: {change['new_version']}")
+            print("-" * 70)
+            if result.get("status") == "dry_run" or effective_dry_run:
+                print("DRY RUN: No files were modified.")
+            else:
+                print("Configuration successfully updated.")
+                if result.get("backup_path"):
+                    print(f"Backup saved to: {result['backup_path']}")
 
 
 def handle_resolve_config(args: argparse.Namespace) -> None:

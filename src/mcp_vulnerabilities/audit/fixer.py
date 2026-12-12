@@ -106,6 +106,8 @@ class ClientConfigFixer:
             raise FileNotFoundError(f"Configuration file not found: {config_path}")
 
         servers = ClientConfigParser.parse_file(config_path, client_name=client_name)
+        if not servers:
+            return {"status": "no_servers_found", "changes": []}
         original_text = config_path.read_text(encoding="utf-8")
         patched_text = original_text
 
