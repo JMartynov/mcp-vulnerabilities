@@ -6,13 +6,26 @@
   "description": "Real-time feed of OSV-compliant security advisories, CVEs, and vulnerabilities across MCP servers.",
   "items": [
     {
+      "id": "urn:mcp:vulnerability:CVE-2026-102288",
+      "url": "https://github.com/fastcrw/crw/commit/1a662473da9a98173c4f7e6d42280049799d3895",
+      "title": "[HIGH] CVE-2026-102288: fastCRW is a fast, lightweight Rust web scraper, crawler, and search API with an MCP server for AI agents. Prior to 0.26",
+      "summary": "fastCRW is a fast, lightweight Rust web scraper, crawler, and search API with an MCP server for AI agents. Prior to 0.26",
+      "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-102288</p>\n<p><strong>Severity:</strong> HIGH (CVSS 7.3)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>fastCRW is a fast, lightweight Rust web scraper, crawler, and search API with an MCP server for AI agents. Prior to 0.26.1, crw-server applies API-key authentication only to the API router, leaving POST /admin/breakers/reset, GET /metrics, and GET /metrics/renderer-breakers on the unauthenticated base router even when API keys are configured. An unauthenticated caller can reset renderer circuit breakers and read internal telemetry, causing availability tampering and information disclosure. A permissive application-wide CORS layer returns Access-Control-Allow-Origin: * and additionally allows websites visited by an operator to drive these routes cross-origin. Deployments without configured API keys are intentionally open, but the permissive CORS default extends that exposure to browser-based callers. This issue is not remote code execution, and the SSRF protections in url_safety.rs are unaffected. This issue is fixed in version 0.26.1.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/fastcrw/crw/commit/1a662473da9a98173c4f7e6d42280049799d3895\">https://github.com/fastcrw/crw/commit/1a662473da9a98173c4f7e6d42280049799d3895</a></li>\n<li><a href=\"https://github.com/fastcrw/crw/releases/tag/v0.26.1\">https://github.com/fastcrw/crw/releases/tag/v0.26.1</a></li>\n<li><a href=\"https://github.com/fastcrw/crw/security/advisories/GHSA-qq8c-fch4-cxq7\">https://github.com/fastcrw/crw/security/advisories/GHSA-qq8c-fch4-cxq7</a></li>\n</ul></p>",
+      "date_published": "2026-12-11T23:17:46.913Z",
+      "date_modified": "2026-12-11T23:17:46.913Z",
+      "tags": [
+        "HIGH",
+        "unknown"
+      ]
+    },
+    {
       "id": "urn:mcp:vulnerability:CVE-2026-85735",
       "url": "https://github.com/tumf/mcp-shell-server/commit/6ea2a686fb46700b2e8ecd0553f85bd69572a1e2",
       "title": "[CRITICAL] CVE-2026-85735: mcp-shell-server provides an MCP server for allowlisted shell command execution with argument validation and audit loggi",
       "summary": "mcp-shell-server provides an MCP server for allowlisted shell command execution with argument validation and audit loggi",
       "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-85735</p>\n<p><strong>Severity:</strong> CRITICAL</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>mcp-shell-server provides an MCP server for allowlisted shell command execution with argument validation and audit logging. Prior to 1.1.2, the Git-specific policy in src/mcp_shell_server/command_validator.py rejects only selected execution-capable git -c configuration keys, allowing other keys such as core.fsmonitor and diff.external to launch external commands. When git is permitted by ALLOW_COMMANDS or ALLOW_PATTERNS and an attacker can influence shell_execute arguments in a Git working directory, the attacker can use command-scoped Git configuration to bypass the command-name allowlist and execute arbitrary commands with the MCP server process privileges. This issue is fixed in 1.1.2.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/tumf/mcp-shell-server/commit/6ea2a686fb46700b2e8ecd0553f85bd69572a1e2\">https://github.com/tumf/mcp-shell-server/commit/6ea2a686fb46700b2e8ecd0553f85bd69572a1e2</a></li>\n<li><a href=\"https://github.com/tumf/mcp-shell-server/releases/tag/v1.1.2\">https://github.com/tumf/mcp-shell-server/releases/tag/v1.1.2</a></li>\n<li><a href=\"https://github.com/tumf/mcp-shell-server/security/advisories/GHSA-56qh-7rgp-wfgr\">https://github.com/tumf/mcp-shell-server/security/advisories/GHSA-56qh-7rgp-wfgr</a></li>\n</ul></p>",
       "date_published": "2026-12-11T18:24:21.130Z",
-      "date_modified": "2026-12-11T18:24:21.130Z",
+      "date_modified": "2026-12-11T20:18:39.300Z",
       "tags": [
         "CRITICAL",
         "unknown"
@@ -79,7 +92,7 @@
       "summary": "Open-Generative-AI desktop (Electron) through build 2.1.0, prior to commit 33a4c53, contains a DOM-based cross-site scri",
       "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-147818</p>\n<p><strong>Severity:</strong> HIGH (CVSS 7.1)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>Open-Generative-AI desktop (Electron) through build 2.1.0, prior to commit 33a4c53, contains a DOM-based cross-site scripting vulnerability that allows an attacker controlling or intercepting the configured Wan2GP MCP server to inject unescaped progress status strings into the generate button's innerHTML in VideoStudio.js and ImageStudio.js, executing in the renderer due to the absence of a Content Security Policy. Attackers can leverage the injected script to invoke the preload wan2gp generate bridge with an arbitrary absolute file path, exploiting weak validation in inputPath() within wan2gpProvider.js to read and exfiltrate sensitive local files such as SSH keys and credential files to an attacker-controlled server.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/Anil-matcha/Open-Generative-AI/commit/33a4c53738d4d032eacec1c6c7928020ec68b9b5\">https://github.com/Anil-matcha/Open-Generative-AI/commit/33a4c53738d4d032eacec1c6c7928020ec68b9b5</a></li>\n<li><a href=\"https://github.com/Anil-matcha/Open-Generative-AI/issues/442\">https://github.com/Anil-matcha/Open-Generative-AI/issues/442</a></li>\n<li><a href=\"https://github.com/Anil-matcha/Open-Generative-AI/pull/443\">https://github.com/Anil-matcha/Open-Generative-AI/pull/443</a></li>\n<li><a href=\"https://www.vulncheck.com/advisories/open-generative-ai-desktop-2.1.0-dom-xss-via-wan2gp-mcp-server\">https://www.vulncheck.com/advisories/open-generative-ai-desktop-2.1.0-dom-xss-via-wan2gp-mcp-server</a></li>\n</ul></p>",
       "date_published": "2026-12-10T19:21:18.673Z",
-      "date_modified": "2026-12-11T15:19:09.383Z",
+      "date_modified": "2026-12-11T21:18:47.267Z",
       "tags": [
         "HIGH",
         "unknown"
@@ -170,7 +183,7 @@
       "summary": "MetaMCP through 2.4.22 contains a missing authorization vulnerability in the tRPC logs.get and logs.clear procedures, wh",
       "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-149104</p>\n<p><strong>Severity:</strong> MEDIUM (CVSS 5.4)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>MetaMCP through 2.4.22 contains a missing authorization vulnerability in the tRPC logs.get and logs.clear procedures, which access the process-wide metamcpLogStore without per-user partitioning or administrator checks. Any authenticated user can read other accounts' private MCP server names and raw process stderr, and can clear the log history for the entire instance.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/metatool-ai/metamcp/blob/32b6e9813acfc13d1013eb2452be1899d6654bb9/apps/backend/src/trpc/logs.impl.ts#L11-L44\">https://github.com/metatool-ai/metamcp/blob/32b6e9813acfc13d1013eb2452be1899d6654bb9/apps/backend/src/trpc/logs.impl.ts#L11-L44</a></li>\n<li><a href=\"https://github.com/metatool-ai/metamcp/commit/ec54ade7f1ab3be096dca8aeb310e2937fb0d81c\">https://github.com/metatool-ai/metamcp/commit/ec54ade7f1ab3be096dca8aeb310e2937fb0d81c</a></li>\n<li><a href=\"https://github.com/metatool-ai/metamcp/issues/387\">https://github.com/metatool-ai/metamcp/issues/387</a></li>\n<li><a href=\"https://www.vulncheck.com/advisories/metamcp-through-2.4.22-missing-authorization-via-global-server-log-read-and-clear\">https://www.vulncheck.com/advisories/metamcp-through-2.4.22-missing-authorization-via-global-server-log-read-and-clear</a></li>\n</ul></p>",
       "date_published": "2026-12-09T20:25:04.377Z",
-      "date_modified": "2026-12-09T20:25:04.377Z",
+      "date_modified": "2026-12-11T21:18:47.267Z",
       "tags": [
         "MEDIUM",
         "unknown"
@@ -183,7 +196,7 @@
       "summary": "MetaMCP through 2.4.22 contains an insecure direct object reference vulnerability that allows authenticated users to rea",
       "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-149103</p>\n<p><strong>Severity:</strong> LOW (CVSS 3.1)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>MetaMCP through 2.4.22 contains an insecure direct object reference vulnerability that allows authenticated users to read other accounts' MCP server tools by supplying a server UUID to tools.getByMcpServerUuid. Attackers who know a victim's private MCP server UUID can retrieve its tool names, descriptions, and JSON input schemas because no ownership check is performed.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/metatool-ai/metamcp/blob/32b6e9813acfc13d1013eb2452be1899d6654bb9/apps/backend/src/trpc/tools.impl.ts#L13-L20\">https://github.com/metatool-ai/metamcp/blob/32b6e9813acfc13d1013eb2452be1899d6654bb9/apps/backend/src/trpc/tools.impl.ts#L13-L20</a></li>\n<li><a href=\"https://github.com/metatool-ai/metamcp/commit/ec54ade7f1ab3be096dca8aeb310e2937fb0d81c\">https://github.com/metatool-ai/metamcp/commit/ec54ade7f1ab3be096dca8aeb310e2937fb0d81c</a></li>\n<li><a href=\"https://github.com/metatool-ai/metamcp/issues/387\">https://github.com/metatool-ai/metamcp/issues/387</a></li>\n<li><a href=\"https://www.vulncheck.com/advisories/metamcp-through-2.4.22-insecure-direct-object-reference-via-tools-getbymcpserveruuid\">https://www.vulncheck.com/advisories/metamcp-through-2.4.22-insecure-direct-object-reference-via-tools-getbymcpserveruuid</a></li>\n</ul></p>",
       "date_published": "2026-12-09T20:25:04.073Z",
-      "date_modified": "2026-12-09T21:41:47.640Z",
+      "date_modified": "2026-12-11T21:18:47.267Z",
       "tags": [
         "LOW",
         "unknown"
@@ -209,7 +222,7 @@
       "summary": "context-mode before 2.0.0 contains an incorrect authorization vulnerability in the command deny policy check of its MCP ",
       "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-147799</p>\n<p><strong>Severity:</strong> MEDIUM (CVSS 6.3)</p>\n<p><strong>Affected Package(s):</strong> context-mode</p>\n<p><strong>Details:</strong><br>context-mode before 2.0.0 contains an incorrect authorization vulnerability in the command deny policy check of its MCP server that allows untrusted input steering the AI agent to execute shell commands blocked by the project's deny rules by issuing them on a host where the CLAUDE_PROJECT_DIR environment variable is unset. The checkDenyPolicy function passes process.env.CLAUDE_PROJECT_DIR to readBashPolicies instead of using the platform-aware getProjectDir() resolver used by the other file guards, so on non-Claude Code hosts, after a /ctx-upgrade respawn, or when the server is launched directly, the project .claude/settings.json and .claude/settings.local.json deny rules are silently skipped and denied commands run through ctx_execute without any warning.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/mksglu/context-mode/commit/772c31e0f80c5edb9e968bd5ab995d2b9bd09bd9\">https://github.com/mksglu/context-mode/commit/772c31e0f80c5edb9e968bd5ab995d2b9bd09bd9</a></li>\n<li><a href=\"https://github.com/mksglu/context-mode/commit/dd6d427e91578793c2381de23bf32645de75b031\">https://github.com/mksglu/context-mode/commit/dd6d427e91578793c2381de23bf32645de75b031</a></li>\n<li><a href=\"https://github.com/mksglu/context-mode/releases/tag/v2.0.0\">https://github.com/mksglu/context-mode/releases/tag/v2.0.0</a></li>\n<li><a href=\"https://www.vulncheck.com/advisories/context-mode-before-2.0.0-command-deny-policy-bypass-via-unset-claude-project-dir\">https://www.vulncheck.com/advisories/context-mode-before-2.0.0-command-deny-policy-bypass-via-unset-claude-project-dir</a></li>\n</ul></p>",
       "date_published": "2026-12-09T15:56:17.593Z",
-      "date_modified": "2026-12-09T20:24:21.807Z",
+      "date_modified": "2026-12-11T21:18:47.267Z",
       "tags": [
         "MEDIUM",
         "context-mode"
@@ -249,7 +262,7 @@
       "summary": "BerriAI LiteLLM from 1.81.9 before 1.89.0 contains an information disclosure vulnerability that allows unauthenticated a",
       "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-147683</p>\n<p><strong>Severity:</strong> MEDIUM (CVSS 5.3)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>BerriAI LiteLLM from 1.81.9 before 1.89.0 contains an information disclosure vulnerability that allows unauthenticated attackers to enumerate registered MCP servers via the /public/mcp_hub endpoint. Attackers can retrieve server names, aliases, IDs, transports, auth types, spec paths and internal target URLs to map internal infrastructure and target other MCP endpoints.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/BerriAI/litellm/security/advisories/GHSA-28j3-9x3h-556f\">https://github.com/BerriAI/litellm/security/advisories/GHSA-28j3-9x3h-556f</a></li>\n<li><a href=\"https://www.vulncheck.com/advisories/berriai-litellm-1.81.9-before-1.89.0-information-disclosure-via-public-mcp-hub\">https://www.vulncheck.com/advisories/berriai-litellm-1.81.9-before-1.89.0-information-disclosure-via-public-mcp-hub</a></li>\n</ul></p>",
       "date_published": "2026-12-09T07:22:44.443Z",
-      "date_modified": "2026-12-09T20:24:19.877Z",
+      "date_modified": "2026-12-11T21:17:16.960Z",
       "tags": [
         "MEDIUM",
         "unknown"
@@ -1295,20 +1308,6 @@
       "tags": [
         "HIGH",
         "unknown"
-      ]
-    },
-    {
-      "id": "urn:mcp:vulnerability:CVE-2026-133505",
-      "url": "https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-4cj4-hgwf-4hc4",
-      "title": "[MEDIUM] CVE-2026-133505: When message history is serialized and loaded again, a tool result that contains a JSON object in the serialized shape o",
-      "summary": "When message history is serialized and loaded again, a tool result that contains a JSON object in the serialized shape o",
-      "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-133505</p>\n<p><strong>Severity:</strong> MEDIUM (CVSS 5.9)</p>\n<p><strong>Affected Package(s):</strong> pydantic-ai, pydantic-ai-slim</p>\n<p><strong>Details:</strong><br>When message history is serialized and loaded again, a tool result that contains a JSON object in the serialized shape of one of Pydantic AI's file types is rebuilt as that file. A third party who controls data a tool returns, such as a record that an MCP server or a function tool returns from an external system, can use this to make the application download a URL on its local network, or make the model provider read an s3:// object or uploaded file with the application's credentials. Applications are affected when tool results can contain third-party data, message history containing those results is serialized and loaded again (stored history, history a UI adapter holds on the server, or Temporal, DBOS or Prefect durable execution), and the model is one Pydantic AI downloads files for, one that honors force_download, or one whose provider resolves non-HTTP file URLs or uploaded files. History that a client submits through the Vercel AI or AG-UI adapter in the default mode is not affected. The issue is fixed in pydantic-ai and pydantic-ai-slim 1.107.10 and 2.66.0.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-4cj4-hgwf-4hc4\">https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-4cj4-hgwf-4hc4</a></li>\n<li><a href=\"https://pydantic.dev/docs/ai/ui/overview#trust-model-for-client-submitted-messages\">https://pydantic.dev/docs/ai/ui/overview#trust-model-for-client-submitted-messages</a></li>\n</ul></p>",
-      "date_published": "2026-11-20T08:18:33.637Z",
-      "date_modified": "2026-11-23T15:41:46.570Z",
-      "tags": [
-        "MEDIUM",
-        "pydantic-ai",
-        "pydantic-ai-slim"
       ]
     }
   ]
