@@ -83,3 +83,6 @@ ruff check src/
 python -m mcp_vulnerabilities.cli validate --dir data/vulnerabilities
 pytest -v tests/
 ```
+
+- **Release Version Bump**: Run `uv run python scripts/release_bump.py <new_version>` (`--dry-run` / `--check`) to deterministically update and verify all release version locations.
+- **Blocking CI/PyPI Wait**: Run `scripts/wait_ci.sh [--pypi <pkg> <version>] [--run-id ID]` as a single blocking command for HEAD CI runs and PyPI publish verification.
