@@ -6,6 +6,19 @@
   "description": "Real-time feed of OSV-compliant security advisories, CVEs, and vulnerabilities across MCP servers.",
   "items": [
     {
+      "id": "urn:mcp:vulnerability:CVE-2026-148796",
+      "url": "https://github.com/JMartynov/mcp-vulnerabilities/blob/main/data/vulnerabilities/CVE-2026-148796.json",
+      "title": "[HIGH] CVE-2026-148796: Cross-Site Request Forgery (CSRF) vulnerability in miniOrange Secure MCP Server for Claude, ChatGPT, Gemini and other AI",
+      "summary": "Cross-Site Request Forgery (CSRF) vulnerability in miniOrange Secure MCP Server for Claude, ChatGPT, Gemini and other AI",
+      "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-148796</p>\n<p><strong>Severity:</strong> HIGH (CVSS 8.8)</p>\n<p><strong>Affected Package(s):</strong> miniorange-secure-mcp-server</p>\n<p><strong>Details:</strong><br>Cross-Site Request Forgery (CSRF) vulnerability in miniOrange Secure MCP Server for Claude, ChatGPT, Gemini and other AI Agents miniorange-secure-mcp-server allows Cross Site Request Forgery.This issue affects Secure MCP Server for Claude, ChatGPT, Gemini and other AI Agents: from n/a before 1.5.13.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://patchstack.com/database/wordpress/plugin/miniorange-secure-mcp-server/vulnerability/wordpress-secure-mcp-server-for-claude-chatgpt-gemini-and-other-ai-agents-plugin-1-5-13-cross-site-request-forgery-csrf-vulnerability?_s_id=cve\">https://patchstack.com/database/wordpress/plugin/miniorange-secure-mcp-server/vulnerability/wordpress-secure-mcp-server-for-claude-chatgpt-gemini-and-other-ai-agents-plugin-1-5-13-cross-site-request-forgery-csrf-vulnerability?_s_id=cve</a></li>\n</ul></p>",
+      "date_published": "2026-12-13T10:19:01.233Z",
+      "date_modified": "2026-12-13T10:19:01.377Z",
+      "tags": [
+        "HIGH",
+        "miniorange-secure-mcp-server"
+      ]
+    },
+    {
       "id": "urn:mcp:vulnerability:CVE-2026-102288",
       "url": "https://github.com/fastcrw/crw/commit/1a662473da9a98173c4f7e6d42280049799d3895",
       "title": "[HIGH] CVE-2026-102288: fastCRW is a fast, lightweight Rust web scraper, crawler, and search API with an MCP server for AI agents. Prior to 0.26",
@@ -1292,19 +1305,6 @@
       "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-129995</p>\n<p><strong>Severity:</strong> HIGH (CVSS 8.8)</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>mcp-ssh-manager is an MCP server for managing servers over SSH with human approval, an encrypted vault, and a live audit trail. Prior to 3.8.5, ssh_backup_create, ssh_backup_restore, ssh_backup_schedule, and ssh_backup_list build remote shell commands from caller-controlled values in src/backup-manager.js and inline backup handlers in src/index.js without neutralizing shell metacharacters. Crafted database, connection, backup directory, path, exclusion, schedule, or comment arguments can therefore execute arbitrary OS commands on managed remote servers as the configured SSH user. ssh_backup_schedule can persist execution through cron. ssh_backup_list does not pass through the server policy check and remains available in readonly and restricted modes, allowing command execution despite those restrictions. Tool arguments can be supplied by a malicious or compromised MCP client or steered through indirect prompt injection; fully trusted benign arguments do not trigger the issue. The earlier database-helper remediation for CVE-2026-77383 applied shell quoting to src/database-manager.js but did not cover these parallel backup builders. This issue is fixed in version 3.8.5.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/bvisible/mcp-ssh-manager/commit/d40daa8a43388dfaedf593bff18f0064d50f9633\">https://github.com/bvisible/mcp-ssh-manager/commit/d40daa8a43388dfaedf593bff18f0064d50f9633</a></li>\n<li><a href=\"https://github.com/bvisible/mcp-ssh-manager/releases/tag/v3.8.5\">https://github.com/bvisible/mcp-ssh-manager/releases/tag/v3.8.5</a></li>\n<li><a href=\"https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-qwwm-vrm9-4mw8\">https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-qwwm-vrm9-4mw8</a></li>\n</ul></p>",
       "date_published": "2026-11-20T19:18:44.467Z",
       "date_modified": "2026-11-25T05:18:29.553Z",
-      "tags": [
-        "HIGH",
-        "unknown"
-      ]
-    },
-    {
-      "id": "urn:mcp:vulnerability:CVE-2026-77329",
-      "url": "https://github.com/mihai-dinculescu/tapo/commit/cb9c5d4372bddfa11f19dc653a27c9aa4fa92833",
-      "title": "[HIGH] CVE-2026-77329: Tapo provides Rust and Python APIs and an MCP server for TP-Link Tapo smart devices. From 0.3.1 until 0.5.0, the Streama",
-      "summary": "Tapo provides Rust and Python APIs and an MCP server for TP-Link Tapo smart devices. From 0.3.1 until 0.5.0, the Streama",
-      "content_html": "<p><strong>Vulnerability ID:</strong> CVE-2026-77329</p>\n<p><strong>Severity:</strong> HIGH</p>\n<p><strong>Affected Package(s):</strong> unknown</p>\n<p><strong>Details:</strong><br>Tapo provides Rust and Python APIs and an MCP server for TP-Link Tapo smart devices. From 0.3.1 until 0.5.0, the Streamable HTTP implementation in tapo-mcp/src/server.rs calls disable_allowed_hosts() without replacement Host or Origin validation, while TAPO_MCP_API_KEY remains optional for a listener that can bind to all interfaces. A malicious website can use DNS rebinding to send same-origin browser requests to the victim's local or LAN Tapo MCP listener when it runs without an API key. The attacker can invoke exposed tools including control_device for smart-device actuation and take_snapshot for configured cameras. Deployments with TAPO_MCP_API_KEY set are not affected by the unauthenticated path, and exploitation requires a running listener configured with real Tapo credentials and devices, plus victim interaction with the malicious site. This issue is fixed in version 0.5.0.</p>\n<p><strong>References:</strong><ul>\n<li><a href=\"https://github.com/mihai-dinculescu/tapo/commit/cb9c5d4372bddfa11f19dc653a27c9aa4fa92833\">https://github.com/mihai-dinculescu/tapo/commit/cb9c5d4372bddfa11f19dc653a27c9aa4fa92833</a></li>\n<li><a href=\"https://github.com/mihai-dinculescu/tapo/releases/tag/tapo-mcp-v0.5.0\">https://github.com/mihai-dinculescu/tapo/releases/tag/tapo-mcp-v0.5.0</a></li>\n<li><a href=\"https://github.com/mihai-dinculescu/tapo/security/advisories/GHSA-2cwc-6wwp-62q6\">https://github.com/mihai-dinculescu/tapo/security/advisories/GHSA-2cwc-6wwp-62q6</a></li>\n</ul></p>",
-      "date_published": "2026-11-20T17:18:26.917Z",
-      "date_modified": "2026-11-20T21:17:39.293Z",
       "tags": [
         "HIGH",
         "unknown"
