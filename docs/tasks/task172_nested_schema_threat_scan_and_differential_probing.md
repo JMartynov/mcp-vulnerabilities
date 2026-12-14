@@ -24,3 +24,11 @@ Close the nested-schema and connect-time / selective-poisoning gaps identified i
    - Add an optional differential probing mode that compares `tools/list` hashes across multiple `clientInfo` profiles / sessions to flag selective poisoning.
 4. **Tests (`tests/`):**
    - Add tests for nested parameter/enum/default prompt injection in `ThreatEngine`, `annotations` spoofing, proxy `tools/list` drift blocking, Sigstore-pinned hosted baseline updates, and differential `clientInfo` probing.
+
+---
+
+## `v1.8.2` Follow-up Closure
+- **Import-Time `ThreatEngine` Linting (`catalog.py` & `PassportBuilder`):** Wired `ThreatEngine` linting into catalog ingestion (`src/mcp_vulnerabilities/catalog.py`) and `PassportBuilder` (`src/mcp_vulnerabilities/passport/builder.py`) so nested schema / description threats are flagged at import time.
+- **HTTP/SSE Gateway & Transport (`HttpSseTransport` & `McpHttpProxy`):** Fixed `HttpSseTransport` (`src/mcp_vulnerabilities/probe/transport.py`) default SSE event handling and `notifications/tools/list_changed` interception, and added `McpHttpProxy` (`src/mcp_vulnerabilities/proxy/http_proxy.py`) for Streamable HTTP/SSE lockfile & guardrail proxying.
+- **Remote HTTPS/SSE & Sigstore Discovery (`NetworkMCPScanner`):** Extended `NetworkMCPScanner` (`src/mcp_vulnerabilities/probe/network_scanner.py`) with HTTPS/TLS scanning, SSE response extraction, differential profiling, and remote `/.well-known/mcp-attestation.json` Sigstore verification.
+- **CLI & Documentation Parity (`parser.py`, `handlers/probe.py`, `handlers/proxy.py`, `README.md`):** Wired `--require-sigstore`, `--expected-oidc-identity`, `--expected-oidc-issuer`, `--sigstore-bundle`, `--sigstore-target`, `--differential-profiles`, `--tls`, `--insecure`, `--lockfile`, `--server-key`, `--workspace-dir`, `--enforce-lockfile`, `--http-listen`, and `--target-url` flags and updated `README.md`.

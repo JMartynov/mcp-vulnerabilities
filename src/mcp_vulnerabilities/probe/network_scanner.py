@@ -241,7 +241,15 @@ class NetworkMCPScanner:
                 ) as client:
                     resp = await client.post(url, json=payload, headers=hdrs)
                     status = resp.status_code
-                    data = _extract_rpc_response(resp.text)
+                    raw_text = getattr(resp, "text", None)
+                    data = _extract_rpc_response(raw_text) if isinstance(raw_text, str) else {}
+                    if not data and callable(getattr(resp, "json", None)):
+                        try:
+                            candidate = resp.json()
+                            if isinstance(candidate, dict):
+                                data = candidate
+                        except Exception:
+                            pass
                     if isinstance(status, int) and isinstance(data, dict):
                         return status, data
             except Exception:

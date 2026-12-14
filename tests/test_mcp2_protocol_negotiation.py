@@ -6,10 +6,6 @@ from mcp_vulnerabilities.probe.transport import BaseTransport
 from mcp_vulnerabilities.probe.network_scanner import NetworkMCPScanner
 from mcp_vulnerabilities.fingerprints.resolver import FingerprintVersionResolver
 from mcp_vulnerabilities.audit.parsers import DiscoveredClientServer
-import sys
-
-# Mock httpx since it might not be installed but is imported locally in the function
-sys.modules['httpx'] = MagicMock()
 
 class MockTransport(BaseTransport):
     def __init__(self, responses):

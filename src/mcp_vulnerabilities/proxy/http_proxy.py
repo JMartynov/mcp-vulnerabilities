@@ -94,6 +94,7 @@ class McpHttpProxy:
             canary_detection=canary_detection,
         )
         self._lock = threading.Lock()
+        self._stop_event = threading.Event()
         self._server: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
         self.listen_host = listen_host
@@ -106,6 +107,7 @@ class McpHttpProxy:
             self.listen_host = host
         if port is not None:
             self.listen_port = port
+        self._stop_event.clear()
         server = ThreadingHTTPServer((self.listen_host, self.listen_port), _McpProxyHandler)
         server.mcp_proxy = self  # type: ignore[attr-defined]
         self._server = server
@@ -119,6 +121,7 @@ class McpHttpProxy:
         return bound_host, bound_port
 
     def stop(self) -> None:
+        self._stop_event.set()
         server = self._server
         self._server = None
         if server is not None:
@@ -137,6 +140,19 @@ class McpHttpProxy:
                 thread.join(timeout=2.0)
             except Exception:
                 pass
+
+    def serve_forever(self) -> int:
+        """Start the HTTP proxy if not running and block until stop() or KeyboardInterrupt."""
+        if self._server is None:
+            self.start()
+        try:
+            while not self._stop_event.wait(timeout=0.5):
+                pass
+        except KeyboardInterrupt:
+            pass
+        finally:
+            self.stop()
+        return 0
 
     def _forward_headers(self, incoming: Any) -> dict[str, str]:
         headers = {

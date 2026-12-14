@@ -473,3 +473,56 @@ def test_run_network_scan_invokes_network_mcp_scanner(monkeypatch, capsys):
     assert invoked["scan_target"]["host"] == "127.0.0.1"
     out = capsys.readouterr().out
     assert "read_note" in out
+
+
+def test_handle_proxy_http_listen_wires_mcp_http_proxy(tmp_path: Path, monkeypatch):
+    """handle_proxy parses --http-listen and starts/stops McpHttpProxy with matching constructor args."""
+    from mcp_vulnerabilities.cli.handlers.proxy import handle_proxy
+    from mcp_vulnerabilities.proxy.http_proxy import McpHttpProxy
+
+    started: dict[str, Any] = {}
+    orig_start = McpHttpProxy.start
+
+    def tracked_start(self, host=None, port=None):
+        bound = orig_start(self, host=host, port=port)
+        started["instance"] = self
+        started["bound"] = bound
+        # Signal stop immediately from another thread so serve_forever() exits cleanly.
+        threading.Timer(0.05, self.stop).start()
+        return bound
+
+    monkeypatch.setattr(McpHttpProxy, "start", tracked_start)
+
+    def _fake_exit(code=0):
+        raise SystemExit(code)
+
+    monkeypatch.setattr("sys.exit", _fake_exit)
+
+    args = argparse.Namespace(
+        package=None,
+        mode="block",
+        blocked_tools=[],
+        strict_passport=False,
+        enable_payload_guardrails=True,
+        audit_log=str(tmp_path / "audit.jsonl"),
+        dir=None,
+        sandbox="none",
+        canary_detection=False,
+        lockfile=None,
+        server_key=None,
+        workspace_dir=None,
+        enforce_lockfile=False,
+        http_listen="127.0.0.1:0",
+        target_url="http://127.0.0.1:9999/mcp",
+        command_args=[],
+    )
+
+    try:
+        handle_proxy(args)
+    except SystemExit as exc:
+        assert exc.code == 0
+
+    proxy_inst = started["instance"]
+    assert proxy_inst.target_url == "http://127.0.0.1:9999/mcp"
+    assert started["bound"][0] == "127.0.0.1"
+    assert started["bound"][1] > 0

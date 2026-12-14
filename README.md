@@ -684,10 +684,10 @@ The `mcp-vuln` CLI provides 34 specialized subcommands structured into functiona
 ### 🌐 Network Probing & Runtime Sandboxing
 | Subcommand | Description | Key Flags |
 | :--- | :--- | :--- |
-| `proxy` | Inline bidirectional JSON-RPC firewall and guardrail filter | `--package`, `--mode [block\|audit]`, `--block-tool`, `--audit-log`, `--sandbox [docker\|subprocess\|none]`, `--canary-detection`, `-- <cmd>` |
-| `network-scan` | Scan local and network TCP ports for active MCP listeners | `--target`, `--cidr`, `--ports`, `--concurrency` |
+| `proxy` | Inline bidirectional JSON-RPC firewall and guardrail filter | `--package`, `--mode [block\|audit]`, `--block-tool`, `--audit-log`, `--sandbox [docker\|subprocess\|none]`, `--canary-detection`, `--lockfile`, `--server-key`, `--workspace-dir`, `--enforce-lockfile`, `--http-listen`, `--target-url`, `-- <cmd>` |
+| `network-scan` | Scan local and network TCP ports for active MCP listeners | `--target`, `--cidr`, `--ports`, `--concurrency`, `--tls`, `--insecure`, `--require-sigstore`, `--differential-profiles` |
 | `identify` | Probe and identify unknown servers using behavioral fingerprints | `--command`, `--url`, `--correlate`, `--min-confidence`, `--format` |
-| `probe` | Live protocol probe auditing tools, prompts, and resources | `--command`, `--url`, `--surfaces`, `--analyzers`, `--compliance` |
+| `probe` | Live protocol probe auditing tools, prompts, and resources | `--command`, `--url`, `--surfaces`, `--analyzers`, `--compliance`, `--require-sigstore`, `--expected-oidc-identity`, `--expected-oidc-issuer`, `--sigstore-bundle`, `--sigstore-target`, `--differential-profiles` |
 | `probe-safe` | Pre-execution sandboxed network prober using official `python:3.12-slim` containers with pre-flight availability check | `--url`, `--sandbox-type [docker\|subprocess]`, `--timeout`, `--allow-outbound` |
 | `sandbox` | Safely execute untrusted MCP packages in an isolated container | `ecosystem`, `package`, `--version`, `--timeout`, `--network [bridge\|none]` |
 

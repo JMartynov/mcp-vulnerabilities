@@ -7,6 +7,35 @@ import sys
 from pathlib import Path
 
 
+def _parse_listen_addr(listen_addr: str) -> tuple[str, int]:
+    """Parse ``[host]:port``, ``host:port``, ``:port``, or ``port`` into (host, port)."""
+    raw = listen_addr.strip()
+    if not raw:
+        raise ValueError("Empty --http-listen address")
+    if raw.startswith("["):
+        host, sep, port_str = raw[1:].partition("]:")
+        if not sep:
+            raise ValueError(f"Invalid IPv6 --http-listen address: {listen_addr!r}")
+    elif ":" in raw:
+        host, port_str = raw.rsplit(":", 1)
+        if not host:
+            host = "127.0.0.1"
+    elif raw.isdigit():
+        host, port_str = "127.0.0.1", raw
+    else:
+        raise ValueError(
+            f"--http-listen must include a port (e.g. 127.0.0.1:8787): {listen_addr!r}"
+        )
+
+    try:
+        port = int(port_str)
+    except ValueError as exc:
+        raise ValueError(f"Invalid port in --http-listen: {listen_addr!r}") from exc
+    if not (0 <= port <= 65535):
+        raise ValueError(f"Port out of range in --http-listen: {port}")
+    return host, port
+
+
 def handle_proxy(args: argparse.Namespace) -> None:
     from mcp_vulnerabilities.proxy.interceptor import McpStdioProxy
     from mcp_vulnerabilities.proxy.policy import ProxyPolicyEngine
@@ -33,20 +62,33 @@ def handle_proxy(args: argparse.Namespace) -> None:
             )
             sys.exit(1)
 
+        try:
+            listen_host, listen_port = _parse_listen_addr(http_listen)
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            sys.exit(1)
+
         from mcp_vulnerabilities.proxy.http_proxy import McpHttpProxy
 
         http_proxy = McpHttpProxy(
             policy_engine=policy_engine,
             target_url=target_url,
-            listen_addr=http_listen,
+            listen_host=listen_host,
+            listen_port=listen_port,
             mode=args.mode,
             audit_log_path=args.audit_log,
             canary_detection=args.canary_detection,
         )
-        serve = getattr(http_proxy, "serve_forever", None) or getattr(
-            http_proxy, "run", None
+        bound_host, bound_port = http_proxy.start()
+        print(
+            f"MCP HTTP/SSE proxy listening on http://{bound_host}:{bound_port} -> {target_url}",
+            file=sys.stderr,
         )
-        result = serve() if callable(serve) else 0
+        serve = getattr(http_proxy, "serve_forever", None)
+        try:
+            result = serve() if callable(serve) else 0
+        finally:
+            http_proxy.stop()
         sys.exit(result if isinstance(result, int) else 0)
 
     cmd_args = args.command_args
