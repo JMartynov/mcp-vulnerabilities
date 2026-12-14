@@ -9,7 +9,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from abc import ABC, abstractmethod
-from typing import Any, Dict, Optional
+from typing import Any, Callable, Dict, Optional
 
 from mcp_vulnerabilities.ssl_utils import get_ssl_context
 
@@ -203,11 +203,14 @@ class HttpSseTransport(BaseTransport):
         headers: Optional[Dict[str, str]] = None,
         timeout: float = 5.0,
         insecure: bool = False,
+        on_tools_list_changed: Optional[Callable[[Dict[str, Any]], None]] = None,
     ):
         self.url = url
         self.headers = headers or {}
         self.timeout = timeout
         self.insecure = insecure
+        self.on_tools_list_changed = on_tools_list_changed
+        self.tools_list_changed_count: int = 0
         self.endpoint: Optional[str] = None
         self.sse_response: Optional[Any] = None
         self.sse_thread: Optional[threading.Thread] = None
@@ -247,8 +250,8 @@ class HttpSseTransport(BaseTransport):
 
         def read_sse():
             try:
-                buffer = ""
-                event_name = None
+                data_lines: list[str] = []
+                event_name: Optional[str] = None
                 while not self._stop_event.is_set():
                     try:
                         line = self.sse_response.readline()
@@ -257,31 +260,49 @@ class HttpSseTransport(BaseTransport):
                     if not line:
                         break
                     try:
-                        decoded = line.decode("utf-8")
+                        decoded = line.decode("utf-8").rstrip("\r\n")
                     except UnicodeDecodeError:
                         continue
 
                     if not decoded.strip():
                         # End of event
-                        if event_name == "endpoint" and buffer:
+                        effective_event = event_name or "message"
+                        data = "\n".join(data_lines)
+                        if effective_event == "endpoint" and data:
                             self.endpoint = urllib.parse.urljoin(
-                                self.url, buffer.strip()
+                                self.url, data.strip()
                             )
                             self._endpoint_event.set()
-                        elif event_name == "message" and buffer:
+                        elif effective_event == "message" and data:
                             try:
-                                msg = json.loads(buffer)
-                                self.queue.put(msg)
+                                msg = json.loads(data)
                             except json.JSONDecodeError:
-                                pass
-                        buffer = ""
+                                msg = None
+                            if msg is not None:
+                                if (
+                                    isinstance(msg, dict)
+                                    and msg.get("method") == "notifications/tools/list_changed"
+                                ):
+                                    self.tools_list_changed_count += 1
+                                    if self.on_tools_list_changed is not None:
+                                        try:
+                                            self.on_tools_list_changed(msg)
+                                        except Exception:
+                                            logger.exception(
+                                                "on_tools_list_changed callback failed"
+                                            )
+                                self.queue.put(msg)
+                        data_lines = []
                         event_name = None
                         continue
 
                     if decoded.startswith("event:"):
                         event_name = decoded[6:].strip()
                     elif decoded.startswith("data:"):
-                        buffer += decoded[5:].strip()
+                        value = decoded[5:]
+                        if value.startswith(" "):
+                            value = value[1:]
+                        data_lines.append(value)
             except Exception as e:
                 if not self._stop_event.is_set():
                     self._error = e
