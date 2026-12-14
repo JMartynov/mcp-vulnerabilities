@@ -25,19 +25,34 @@ def _module_available(name: str) -> bool:
 
 
 def _canonical_tool_hashes(tools: List[Dict[str, Any]]) -> tuple[str, Dict[str, str]]:
-    payload = json.dumps(tools, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    toolset_hash = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    toolset_hash: Optional[str] = None
+    try:
+        from mcp_fingerprints.canonicalizer import (
+            compute_toolset_canonical_hash,
+            compute_toolset_description_hash,
+        )
+
+        canonical_hash = compute_toolset_canonical_hash(tools)
+        description_hash = compute_toolset_description_hash(tools)
+        toolset_hash = f"{canonical_hash}:{description_hash}"
+    except Exception:
+        toolset_hash = None
+
     per_tool: Dict[str, str] = {}
     for tool in tools:
         name = str(tool.get("name", ""))
         tool_payload = json.dumps(tool, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         per_tool[name] = hashlib.sha256(tool_payload.encode("utf-8")).hexdigest()
+
+    if toolset_hash is None:
+        payload = json.dumps(tools, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        toolset_hash = hashlib.sha256(payload.encode("utf-8")).hexdigest()
     return toolset_hash, per_tool
 
 
 def _diff_tool_profiles(profile_tools: Dict[str, List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
     discrepancies: List[Dict[str, Any]] = []
-    keys = list(profile_tools.keys())
+    keys = [key for key in profile_tools.keys() if key]
     if len(keys) < 2:
         return discrepancies
     baseline_key = keys[0]
@@ -78,8 +93,8 @@ def _diff_tool_profiles(profile_tools: Dict[str, List[Dict[str, Any]]]) -> List[
 
 
 def _check_sigstore(
-    target_path: Optional[str],
-    bundle_path: Optional[str],
+    target_path: Optional[str | Path],
+    bundle_path: Optional[str | Path],
     expected_identity: str,
     expected_issuer: str,
     require_sigstore: bool,
@@ -305,8 +320,8 @@ class NetworkMCPScanner:
         require_sigstore: bool = False,
         expected_oidc_identity: Optional[str] = None,
         expected_oidc_issuer: str = "https://token.actions.githubusercontent.com",
-        sigstore_bundle_path: Optional[str] = None,
-        sigstore_target_path: Optional[str] = None,
+        sigstore_bundle_path: Optional[str | Path] = None,
+        sigstore_target_path: Optional[str | Path] = None,
         client_info: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Perform JSON-RPC 2.0 handshake across candidate paths."""
@@ -341,8 +356,16 @@ class NetworkMCPScanner:
 
             if differential_profiles:
                 profile_tools: Dict[str, List[Dict[str, Any]]] = {}
-                for profile in differential_profiles:
-                    profile_key = str(profile.get("name", ""))
+                for index, profile in enumerate(differential_profiles):
+                    raw_key = str(profile.get("name", "")) if isinstance(profile, dict) else ""
+                    profile_key = raw_key.strip()
+                    if not profile_key:
+                        profile_key = f"profile-{index}"
+                    if profile_key in profile_tools:
+                        suffix = 2
+                        while f"{profile_key}#{suffix}" in profile_tools:
+                            suffix += 1
+                        profile_key = f"{profile_key}#{suffix}"
                     profile_result = await self._handshake(url, client_info=profile)
                     profile_tools[profile_key] = profile_result.get("tools", []) or []
                 discrepancies = _diff_tool_profiles(profile_tools)

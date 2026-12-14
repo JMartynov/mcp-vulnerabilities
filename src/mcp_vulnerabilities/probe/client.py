@@ -290,13 +290,21 @@ class McpProbeClient:
         profile_tool_hashes: Dict[str, str] = {}
         profile_per_tool: Dict[str, Dict[str, str]] = {}
 
-        for profile in profiles:
+        for index, profile in enumerate(profiles):
             self.connect_and_discover(
                 timeout=timeout,
                 surfaces={"tools"},
                 client_info=profile,
             )
-            key = str(profile.get("name", ""))
+            raw_key = str(profile.get("name", "")) if isinstance(profile, dict) else ""
+            key = raw_key.strip()
+            if not key:
+                key = f"profile-{index}"
+            if key in profile_tools:
+                suffix = 2
+                while f"{key}#{suffix}" in profile_tools:
+                    suffix += 1
+                key = f"{key}#{suffix}"
             tools = list(self.surface.tools)
             profile_tools[key] = tools
             toolset_hash, per_tool = _compute_profile_hashes(tools)

@@ -31,8 +31,8 @@ def _load_sigstore():
 
 
 def verify_sigstore_bundle(
-    target_path: Path,
-    bundle_path: Path,
+    target_path: Path | None,
+    bundle_path: Path | None,
     expected_identity: str = "https://github.com/JMartynov/mcp-vulnerabilities/.github/workflows/sign_release.yml@refs/heads/main",
     expected_issuer: str = "https://token.actions.githubusercontent.com",
     offline: bool = False,
@@ -49,6 +49,16 @@ def verify_sigstore_bundle(
                 "issuer": None,
                 "timestamp": "N/A",
                 "reason": "Sigstore library unavailable while require_sigstore=True",
+            })
+        if target_path is None or bundle_path is None:
+            return VerificationResult({
+                "verified": False,
+                "method": "sigstore-required",
+                "artifact": str(target_path),
+                "signer": None,
+                "issuer": None,
+                "timestamp": "N/A",
+                "reason": "Required target or Sigstore bundle missing",
             })
         if not Path(bundle_path).exists() or not Path(target_path).exists():
             return VerificationResult({
