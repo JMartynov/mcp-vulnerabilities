@@ -25,6 +25,32 @@ DEFAULT_SIGSTORE_IDENTITY = (
 )
 COMMON_PORTS = [80, 443, 3000, 3001, 5000, 8000, 8080, 8443, 8765]
 
+_MAX_ATTESTATION_BYTES = 1024 * 1024
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Refuse HTTP redirects to prevent SSRF and credential leakage."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _open_url_no_redirect(
+    req: urllib.request.Request, timeout: float, insecure: bool
+) -> Any:
+    opener = urllib.request.build_opener(
+        _NoRedirectHandler(),
+        urllib.request.HTTPSHandler(context=get_ssl_context(insecure=insecure)),
+    )
+    return opener.open(req, timeout=timeout)
+
+
+def _read_bounded(resp: Any, max_bytes: int = _MAX_ATTESTATION_BYTES) -> bytes:
+    data = resp.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise ValueError("Response exceeded maximum allowed size")
+    return data
+
 
 def _parse_sse_data_blocks(text: str) -> List[str]:
     blocks: List[str] = []
@@ -473,15 +499,12 @@ class NetworkMCPScanner:
             url, headers={"Accept": "application/json"}, method="GET"
         )
         try:
-            with urllib.request.urlopen(
-                req,
-                timeout=self.timeout,
-                context=get_ssl_context(insecure=insecure),
-            ) as resp:
-                return resp.status, resp.read(), resp.headers.get("Content-Type", "")
+            with _open_url_no_redirect(req, self.timeout, insecure) as resp:
+                body = _read_bounded(resp)
+                return resp.status, body, resp.headers.get("Content-Type", "")
         except urllib.error.HTTPError as err:
             try:
-                body = err.read()
+                body = _read_bounded(err)
             except Exception:
                 body = b""
             ctype = err.headers.get("Content-Type", "") if getattr(err, "headers", None) else ""
@@ -529,6 +552,15 @@ class NetworkMCPScanner:
         base_url = f"{scheme}://{host}:{port}/"
         bundle_url = urllib.parse.urljoin(base_url, str(bundle_ref))
         target_url = urllib.parse.urljoin(base_url, str(target_ref))
+
+        base_parsed = urllib.parse.urlparse(base_url)
+        for candidate in (bundle_url, target_url):
+            parsed_candidate = urllib.parse.urlparse(candidate)
+            if (
+                parsed_candidate.scheme != base_parsed.scheme
+                or parsed_candidate.netloc != base_parsed.netloc
+            ):
+                return False
 
         bundle_status, bundle_bytes, _ = await asyncio.to_thread(
             self._http_get_sync, bundle_url, insecure

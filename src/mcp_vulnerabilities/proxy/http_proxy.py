@@ -42,6 +42,31 @@ def _parse_sse_data_blocks(text: str) -> list[str]:
     return blocks
 
 
+_MAX_UPSTREAM_BYTES = 10 * 1024 * 1024
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Refuse HTTP redirects to prevent SSRF and credential leakage."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _open_upstream(req: urllib.request.Request, timeout: float, insecure: bool) -> Any:
+    opener = urllib.request.build_opener(
+        _NoRedirectHandler(),
+        urllib.request.HTTPSHandler(context=get_ssl_context(insecure=insecure)),
+    )
+    return opener.open(req, timeout=timeout)
+
+
+def _read_bounded(resp: Any, max_bytes: int = _MAX_UPSTREAM_BYTES) -> bytes:
+    data = resp.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise ValueError("Upstream response exceeded maximum allowed size")
+    return data
+
+
 class McpHttpProxy:
     def __init__(
         self,
@@ -194,14 +219,10 @@ class McpHttpProxy:
             self.target_url, data=data, headers=headers, method="POST"
         )
         try:
-            resp = urllib.request.urlopen(
-                req,
-                timeout=self.timeout,
-                context=get_ssl_context(insecure=self.insecure),
-            )
+            resp = _open_upstream(req, self.timeout, self.insecure)
         except urllib.error.HTTPError as err:
             try:
-                body = err.read()
+                body = _read_bounded(err)
             except Exception:
                 body = b""
             ctype = err.headers.get("Content-Type", "") if getattr(err, "headers", None) else ""
@@ -211,7 +232,11 @@ class McpHttpProxy:
             logger.debug("Upstream POST failed: %s", exc)
             return 502, None, False
         with resp:
-            body = resp.read()
+            try:
+                body = _read_bounded(resp)
+            except Exception as exc:
+                logger.debug("Upstream response read failed: %s", exc)
+                return 502, None, False
             ctype = resp.headers.get("Content-Type", "")
             parsed, is_sse = self._decode_upstream(ctype, body)
             return resp.status, parsed, is_sse
@@ -311,14 +336,10 @@ class McpHttpProxy:
         headers["Accept"] = handler.headers.get("Accept") or "text/event-stream"
         req = urllib.request.Request(self.target_url, headers=headers, method="GET")
         try:
-            resp = urllib.request.urlopen(
-                req,
-                timeout=self.timeout,
-                context=get_ssl_context(insecure=self.insecure),
-            )
+            resp = _open_upstream(req, self.timeout, self.insecure)
         except urllib.error.HTTPError as err:
             try:
-                body = err.read()
+                body = _read_bounded(err)
             except Exception:
                 body = b""
             ctype = err.headers.get("Content-Type", "application/json") if getattr(err, "headers", None) else "application/json"
@@ -375,7 +396,15 @@ class McpHttpProxy:
                     pass
             return
 
-        body = resp.read()
+        try:
+            body = _read_bounded(resp)
+        except Exception:
+            try:
+                resp.close()
+            except Exception:
+                pass
+            self._send_json(handler, 502, {"error": "Upstream response too large"})
+            return
         handler.send_response(200)
         handler.send_header("Content-Type", ctype or "application/json")
         handler.send_header("Content-Length", str(len(body)))
