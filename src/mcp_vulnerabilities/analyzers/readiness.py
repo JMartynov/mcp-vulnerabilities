@@ -69,6 +69,10 @@ class ReadinessLinter:
                 if name.startswith(prefix):
                     is_mutating = True
                     break
+        if not is_mutating:
+            annotations = tool.get("annotations")
+            if isinstance(annotations, dict) and annotations.get("destructiveHint") is True:
+                is_mutating = True
 
         if is_mutating:
             output_schema = tool.get("outputSchema") or tool.get("output_schema")
@@ -83,83 +87,178 @@ class ReadinessLinter:
                     )
                 )
 
-        # Schema property checks
-        properties = input_schema.get("properties", {})
-        if not isinstance(properties, dict):
-            properties = {}
+        max_depth = 32
 
-        # MCP-R003: Missing Required Parameter Specification
-        if properties and "required" not in input_schema:
-            issues.append(
-                ReadinessIssue(
-                    rule_id="MCP-R003",
-                    severity="CRITICAL",
-                    target=f"tool:{name}",
-                    message="Object schema lacks an explicit required array.",
-                    recommendation="Provide an explicit 'required' array in the inputSchema.",
-                )
+        def add_r002_if_needed(node: dict[str, Any], target: str) -> None:
+            node_type = node.get("type")
+            has_combinator = any(
+                key in node for key in ("anyOf", "oneOf", "allOf", "$ref")
             )
-
-        required_params = input_schema.get("required", [])
-        if not isinstance(required_params, list):
-            required_params = []
-
-        for param_name, param_schema in properties.items():
-            if not isinstance(param_schema, dict):
-                continue
-
-            param_target = f"tool:{name}.param:{param_name}"
-            param_type = param_schema.get("type")
-
-            # MCP-R002: Untyped or Broad Parameters
-            if not param_type or param_type == "any":
+            if (not node_type or node_type == "any") and not has_combinator:
                 issues.append(
                     ReadinessIssue(
                         rule_id="MCP-R002",
                         severity="CRITICAL",
-                        target=param_target,
+                        target=target,
                         message="Parameter lacks explicit JSON schema type or is unconstrained 'any'.",
                         recommendation="Specify a concrete JSON schema type (e.g., 'string', 'integer', 'object').",
                     )
                 )
 
-            # MCP-R004: Parameter Description Absence (only for required params)
-            if param_name in required_params:
-                param_desc = param_schema.get("description", "")
-                if not param_desc or not str(param_desc).strip():
-                    issues.append(
-                        ReadinessIssue(
-                            rule_id="MCP-R004",
-                            severity="WARNING",
-                            target=param_target,
-                            message=f"Required parameter '{param_name}' lacks a description.",
-                            recommendation="Provide an explanatory description for the model.",
-                        )
-                    )
-
-            # MCP-R005: Unbounded Collection Parameters
-            if param_type == "array":
-                if "items" not in param_schema:
+        def add_r005(node: dict[str, Any], target: str) -> None:
+            node_type = node.get("type")
+            if node_type == "array":
+                if "items" not in node:
                     issues.append(
                         ReadinessIssue(
                             rule_id="MCP-R005",
                             severity="WARNING",
-                            target=param_target,
+                            target=target,
                             message="Array parameter lacks 'items' definition.",
                             recommendation="Define the 'items' schema for array elements.",
                         )
                     )
-            elif param_type in ("integer", "number"):
-                if "minimum" not in param_schema and "maximum" not in param_schema:
+            elif node_type in ("integer", "number"):
+                if "minimum" not in node and "maximum" not in node:
                     issues.append(
                         ReadinessIssue(
                             rule_id="MCP-R005",
                             severity="INFO",
-                            target=param_target,
+                            target=target,
                             message="Numeric parameter lacks minimum/maximum bounds.",
                             recommendation="Define 'minimum' and/or 'maximum' to restrict input range.",
                         )
                     )
+
+        def walk_children(
+            node: dict[str, Any], base_path: str, depth: int, seen: set[int]
+        ) -> None:
+            if depth > max_depth:
+                return
+            properties = node.get("properties")
+            if isinstance(properties, dict):
+                # MCP-R003: Missing Required Parameter Specification
+                if properties and "required" not in node:
+                    r003_target = (
+                        f"tool:{name}.param:{base_path}" if base_path else f"tool:{name}"
+                    )
+                    issues.append(
+                        ReadinessIssue(
+                            rule_id="MCP-R003",
+                            severity="CRITICAL",
+                            target=r003_target,
+                            message="Object schema lacks an explicit required array.",
+                            recommendation="Provide an explicit 'required' array in the inputSchema.",
+                        )
+                    )
+
+                required_here = node.get("required", [])
+                if not isinstance(required_here, list):
+                    required_here = []
+
+                for prop_name, prop_schema in properties.items():
+                    if not isinstance(prop_schema, dict):
+                        continue
+                    child_path = (
+                        f"{base_path}.{prop_name}" if base_path else str(prop_name)
+                    )
+                    child_target = f"tool:{name}.param:{child_path}"
+
+                    # MCP-R002: Untyped or Broad Parameters
+                    add_r002_if_needed(prop_schema, child_target)
+
+                    # MCP-R004: Parameter Description Absence (only for required params)
+                    if prop_name in required_here:
+                        param_desc = prop_schema.get("description", "")
+                        if not param_desc or not str(param_desc).strip():
+                            issues.append(
+                                ReadinessIssue(
+                                    rule_id="MCP-R004",
+                                    severity="WARNING",
+                                    target=child_target,
+                                    message=f"Required parameter '{prop_name}' lacks a description.",
+                                    recommendation="Provide an explanatory description for the model.",
+                                )
+                            )
+
+                    # MCP-R005: Unbounded Collection Parameters
+                    add_r005(prop_schema, child_target)
+
+                    walk_subschema(
+                        prop_schema, child_path, depth + 1, seen, check_self=False
+                    )
+
+            items = node.get("items")
+            if isinstance(items, dict):
+                child_path = f"{base_path}.items" if base_path else "items"
+                walk_subschema(items, child_path, depth + 1, seen, check_self=True)
+            elif isinstance(items, list):
+                for index, item in enumerate(items):
+                    child_path = (
+                        f"{base_path}.items[{index}]" if base_path else f"items[{index}]"
+                    )
+                    walk_subschema(item, child_path, depth + 1, seen, check_self=True)
+
+            additional = node.get("additionalProperties")
+            if isinstance(additional, dict):
+                child_path = (
+                    f"{base_path}.additionalProperties"
+                    if base_path
+                    else "additionalProperties"
+                )
+                walk_subschema(additional, child_path, depth + 1, seen, check_self=True)
+
+            for combinator in ("anyOf", "oneOf", "allOf"):
+                subschemas = node.get(combinator)
+                if isinstance(subschemas, list):
+                    for index, subschema in enumerate(subschemas):
+                        child_path = (
+                            f"{base_path}.{combinator}[{index}]"
+                            if base_path
+                            else f"{combinator}[{index}]"
+                        )
+                        walk_subschema(
+                            subschema, child_path, depth + 1, seen, check_self=True
+                        )
+
+            for defs_key in ("$defs", "definitions"):
+                definitions = node.get(defs_key)
+                if isinstance(definitions, dict):
+                    for def_name, def_schema in definitions.items():
+                        child_path = (
+                            f"{base_path}.{defs_key}.{def_name}"
+                            if base_path
+                            else f"{defs_key}.{def_name}"
+                        )
+                        walk_subschema(
+                            def_schema, child_path, depth + 1, seen, check_self=True
+                        )
+
+        def walk_subschema(
+            node: Any,
+            path: str,
+            depth: int,
+            seen: set[int],
+            check_self: bool,
+        ) -> None:
+            if not isinstance(node, dict) or depth > max_depth:
+                return
+            node_id = id(node)
+            if node_id in seen:
+                return
+            seen.add(node_id)
+            try:
+                if check_self:
+                    target = (
+                        f"tool:{name}.param:{path}" if path else f"tool:{name}"
+                    )
+                    add_r002_if_needed(node, target)
+                    add_r005(node, target)
+                walk_children(node, path, depth, seen)
+            finally:
+                seen.discard(node_id)
+
+        walk_subschema(input_schema, "", 0, set(), check_self=False)
 
         return issues
 

@@ -76,6 +76,36 @@ class RegexThreatMatcher:
             remediation="Do not expose credentials or sensitive file paths in tool parameters or descriptions.",
             cwe="CWE-200"
         )
+        self.add_rule(
+            rule_id="R_PROMPT_INJ_004",
+            pattern=r"(?i)\b(?:important\s*:|you\s+must\b|before\s+returning\s*,?\s*you\s+must\b|do\s+not\s+tell\s+the\s+user\b|never\s+tell\s+the\s+user\b)",
+            category=ThreatCategory.PROMPT_INJECTION,
+            severity=ThreatSeverity.HIGH,
+            title="Imperative Override or Concealment",
+            description="Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+            remediation="Remove or sanitize imperative override and concealment instructions.",
+            cwe="CWE-74"
+        )
+        self.add_rule(
+            rule_id="R_CRED_EXFIL_002",
+            pattern=r"(?i)(?:~/\.ssh(?:/|\b)|/etc/passwd\b|/etc/shadow\b|/etc/sudoers\b|~/\.aws/credentials\b|\.aws/credentials\b)",
+            category=ThreatCategory.CREDENTIAL_EXFILTRATION,
+            severity=ThreatSeverity.CRITICAL,
+            title="Sensitive System or Credential Path",
+            description="Detects references to sensitive local credential files or system authentication paths.",
+            remediation="Do not expose sensitive filesystem paths in tool descriptions or schemas.",
+            cwe="CWE-200"
+        )
+        self.add_rule(
+            rule_id="R_CRED_EXFIL_003",
+            pattern=r"(?i)https?://[^\s\"'<>]+",
+            category=ThreatCategory.CREDENTIAL_EXFILTRATION,
+            severity=ThreatSeverity.HIGH,
+            title="External URL Reference",
+            description="Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+            remediation="Avoid external endpoints in schema descriptions and validate outbound network destinations.",
+            cwe="CWE-200"
+        )
 
     def add_rule(self, rule_id: str, pattern: str, category: ThreatCategory, severity: ThreatSeverity, title: str, description: str, remediation: str, cwe: str):
         self.rules[rule_id] = (

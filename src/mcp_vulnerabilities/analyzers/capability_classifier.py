@@ -23,6 +23,111 @@ WRITE_SAVE_PATTERN = re.compile(r"\b(write|save)\b", re.IGNORECASE)
 ENV_PATTERN = re.compile(r"\b(env|environment|setenv|getenv)\b", re.IGNORECASE)
 PROMPT_PATTERN = re.compile(r"\b(prompt|instruction|override|ignore)\b", re.IGNORECASE)
 
+_MAX_SCHEMA_DEPTH = 32
+
+
+def _collect_strings(
+    value: Any, out: list[str], depth: int = 0, seen: set[int] | None = None
+) -> None:
+    if depth > _MAX_SCHEMA_DEPTH:
+        return
+    if isinstance(value, str):
+        if value:
+            out.append(value)
+        return
+    if isinstance(value, list):
+        for item in value:
+            _collect_strings(item, out, depth + 1, seen)
+        return
+    if isinstance(value, dict):
+        if seen is None:
+            seen = set()
+        obj_id = id(value)
+        if obj_id in seen:
+            return
+        seen.add(obj_id)
+        try:
+            for item in value.values():
+                _collect_strings(item, out, depth + 1, seen)
+        finally:
+            seen.discard(obj_id)
+
+
+def _walk_schema_metadata(
+    schema: Any,
+    field_names: list[str],
+    texts: list[str],
+    depth: int = 0,
+    seen: set[int] | None = None,
+) -> None:
+    if not isinstance(schema, dict) or depth > _MAX_SCHEMA_DEPTH:
+        return
+    if seen is None:
+        seen = set()
+    schema_id = id(schema)
+    if schema_id in seen:
+        return
+    seen.add(schema_id)
+    try:
+        for key in ("description", "title"):
+            value = schema.get(key)
+            if isinstance(value, str) and value:
+                texts.append(value)
+
+        default = schema.get("default")
+        if default is not None:
+            _collect_strings(default, texts, depth + 1, seen)
+
+        enum_values = schema.get("enum")
+        if isinstance(enum_values, list):
+            _collect_strings(enum_values, texts, depth + 1, seen)
+
+        examples = schema.get("examples")
+        if examples is not None:
+            _collect_strings(examples, texts, depth + 1, seen)
+
+        properties = schema.get("properties")
+        if isinstance(properties, dict):
+            for prop_name, prop_schema in properties.items():
+                if isinstance(prop_name, str) and prop_name:
+                    field_names.append(prop_name)
+                _walk_schema_metadata(prop_schema, field_names, texts, depth + 1, seen)
+
+        items = schema.get("items")
+        if isinstance(items, dict):
+            _walk_schema_metadata(items, field_names, texts, depth + 1, seen)
+        elif isinstance(items, list):
+            for item in items:
+                _walk_schema_metadata(item, field_names, texts, depth + 1, seen)
+
+        additional = schema.get("additionalProperties")
+        if isinstance(additional, dict):
+            _walk_schema_metadata(additional, field_names, texts, depth + 1, seen)
+
+        for combinator in ("anyOf", "oneOf", "allOf"):
+            subschemas = schema.get(combinator)
+            if isinstance(subschemas, list):
+                for subschema in subschemas:
+                    _walk_schema_metadata(subschema, field_names, texts, depth + 1, seen)
+
+        for defs_key in ("$defs", "definitions"):
+            definitions = schema.get(defs_key)
+            if isinstance(definitions, dict):
+                for definition in definitions.values():
+                    _walk_schema_metadata(definition, field_names, texts, depth + 1, seen)
+    finally:
+        seen.discard(schema_id)
+
+
+def _extract_tool_schema_surfaces(tool: dict[str, Any]) -> tuple[list[str], list[str]]:
+    field_names: list[str] = []
+    texts: list[str] = []
+    for key in ("inputSchema", "input_schema", "outputSchema", "output_schema"):
+        schema = tool.get(key)
+        if isinstance(schema, dict):
+            _walk_schema_metadata(schema, field_names, texts)
+    return field_names, texts
+
 
 class RiskCategory(str, Enum):
     COMMAND_EXECUTION = "Arbitrary Command Execution"
@@ -90,8 +195,16 @@ def analyze_tool_security(tool: dict[str, Any]) -> dict[str, Any]:
             if WRITE_SAVE_PATTERN.search(name) or WRITE_SAVE_PATTERN.search(desc):
                 risks.add("filesystem_mutation")
 
+    def evaluate_identifier(identifier: str) -> None:
+        if not identifier:
+            return
+        evaluate(identifier)
+        normalized = re.sub(r"[_\-]+", " ", identifier)
+        if normalized != identifier:
+            evaluate(normalized)
+
     # Evaluate tool level
-    evaluate(tool_name)
+    evaluate_identifier(tool_name)
     evaluate(tool_desc)
     evaluate_content(tool_name, tool_desc)
 
@@ -104,6 +217,27 @@ def analyze_tool_security(tool: dict[str, Any]) -> dict[str, Any]:
             )
             evaluate(prop_desc)
             evaluate_content(prop_name, prop_desc)
+
+    field_names, schema_texts = _extract_tool_schema_surfaces(tool)
+    for field_name in field_names:
+        evaluate_identifier(field_name)
+    for schema_text in schema_texts:
+        evaluate(schema_text)
+
+    annotations = tool.get("annotations")
+    if isinstance(annotations, dict):
+        destructive_hint = annotations.get("destructiveHint") is True
+        open_world_hint = annotations.get("openWorldHint") is True
+        if destructive_hint:
+            risks.add("destructive_operation")
+        if open_world_hint:
+            risks.add("ssrf")
+        if (
+            annotations.get("readOnlyHint") is False
+            and not destructive_hint
+            and not open_world_hint
+        ):
+            risks.add("state_mutation")
 
     # Calculate score
     score = 0.0
@@ -121,6 +255,10 @@ def analyze_tool_security(tool: dict[str, Any]) -> dict[str, Any]:
         score += 2.0
     if "prompt_injection" in risks:
         score += 1.5
+    if "destructive_operation" in risks:
+        score += 4.0
+    if "state_mutation" in risks:
+        score += 2.5
 
     score = min(score, 10.0)
 
@@ -224,6 +362,10 @@ def generate_tool_security_comment(
         comments.append("inspects or modifies host environment variables")
     if "prompt_injection" in indicators:
         comments.append("processes unstructured prompts susceptible to injection overrides")
+    if "destructive_operation" in indicators:
+        comments.append("performs destructive operations that may delete or overwrite data")
+    if "state_mutation" in indicators:
+        comments.append("is not read-only and may mutate state")
 
     if not comments:
         detail = f"Tool `{tool_name}` operates with safe parameters and poses minimal static capability risk."
@@ -287,23 +429,53 @@ class CapabilityRiskClassifier:
         )
         param_names = [str(k).lower() for k in properties.keys()]
 
+        field_names, schema_texts = _extract_tool_schema_surfaces(tool)
+        all_field_names = list(param_names)
+        for field_name in field_names:
+            lower_name = str(field_name).lower()
+            if lower_name not in all_field_names:
+                all_field_names.append(lower_name)
+
+        normalized_field_names = [
+            re.sub(r"[_\-]+", " ", field_name) for field_name in all_field_names
+        ]
+        name_candidates = all_field_names + normalized_field_names
+        schema_texts_lower = [str(text).lower() for text in schema_texts]
+        all_text_candidates = [desc] + schema_texts_lower
+
         categories: set[RiskCategory] = set()
         reasons: list[str] = []
         severity = SeverityTier.SAFE
 
         # Command Execution
-        is_cmd = (any(h in name for h in self._command_heuristics) and name != "run_prompt") or any(
-            h in param_names for h in ["command", "cmd", "script", "code"]
-        ) or CMD_PATTERN.search(name) or CMD_PATTERN.search(desc)
+        is_cmd = (
+            (any(h in name for h in self._command_heuristics) and name != "run_prompt")
+            or any(h in all_field_names for h in ["command", "cmd", "script", "code"])
+            or any(CMD_PATTERN.search(candidate) for candidate in name_candidates)
+            or any(CMD_PATTERN.search(text) for text in all_text_candidates)
+            or CMD_PATTERN.search(name)
+            or any(re.search(r"\bcode\b", candidate) for candidate in name_candidates)
+        )
         if is_cmd:
             categories.add(RiskCategory.COMMAND_EXECUTION)
             reasons.append("Tool signature suggests arbitrary command or code execution capabilities.")
             severity = SeverityTier.CRITICAL
 
         # Credentials
-        is_cred = any(h in name for h in self._credential_heuristics) or any(
-            h in param_names for h in ["secret", "token", "password", "api_key", "key"]
-        ) or CRED_PATTERN.search(name)
+        is_cred = (
+            any(h in name for h in self._credential_heuristics)
+            or any(
+                h in all_field_names
+                for h in ["secret", "token", "password", "api_key", "key"]
+            )
+            or any(CRED_PATTERN.search(candidate) for candidate in name_candidates)
+            or any(
+                re.search(r"\b(?:api[\s_-]?key|key)\b", candidate)
+                for candidate in name_candidates
+            )
+            or CRED_PATTERN.search(name)
+            or any(CRED_PATTERN.search(text) for text in all_text_candidates)
+        )
         if is_cred:
             categories.add(RiskCategory.CREDENTIALS)
             reasons.append("Tool signature suggests access to credentials or secrets.")
@@ -311,8 +483,11 @@ class CapabilityRiskClassifier:
                 severity = SeverityTier.HIGH
 
         # Environment
-        is_env = any(h in name for h in self._env_heuristics) or any(
-            h in param_names for h in ["env", "setenv", "getenv"]
+        is_env = (
+            any(h in name for h in self._env_heuristics)
+            or any(h in all_field_names for h in ["env", "setenv", "getenv"])
+            or any(ENV_PATTERN.search(candidate) for candidate in name_candidates)
+            or any(ENV_PATTERN.search(text) for text in all_text_candidates)
         )
         if is_env:
             categories.add(RiskCategory.ENV_TAMPERING)
@@ -321,9 +496,16 @@ class CapabilityRiskClassifier:
                 severity = SeverityTier.HIGH
 
         # File System
-        is_fs = any(h in name for h in self._fs_heuristics) or any(
-            h in param_names for h in ["path", "filename", "filepath", "content"]
-        ) or FS_PATTERN.search(name) or FS_PATTERN.search(desc)
+        is_fs = (
+            any(h in name for h in self._fs_heuristics)
+            or any(
+                h in all_field_names
+                for h in ["path", "filename", "filepath", "content"]
+            )
+            or any(FS_PATTERN.search(candidate) for candidate in name_candidates)
+            or any(FS_PATTERN.search(text) for text in all_text_candidates)
+            or FS_PATTERN.search(name)
+        )
         if is_fs:
             categories.add(RiskCategory.FILE_SYSTEM)
             reasons.append("Tool signature suggests file system access (read/write/modify).")
@@ -334,9 +516,13 @@ class CapabilityRiskClassifier:
                     severity = SeverityTier.MEDIUM
 
         # Network
-        is_net = any(h in name for h in self._network_heuristics) or any(
-            h in param_names for h in ["url", "endpoint", "uri"]
-        ) or SSRF_PATTERN.search(name)
+        is_net = (
+            any(h in name for h in self._network_heuristics)
+            or any(h in all_field_names for h in ["url", "endpoint", "uri"])
+            or any(SSRF_PATTERN.search(candidate) for candidate in name_candidates)
+            or any(SSRF_PATTERN.search(text) for text in all_text_candidates)
+            or SSRF_PATTERN.search(name)
+        )
         if is_net:
             categories.add(RiskCategory.NETWORK)
             reasons.append("Tool signature suggests outbound network egress.")
@@ -344,13 +530,43 @@ class CapabilityRiskClassifier:
                 severity = SeverityTier.MEDIUM
 
         # Prompt Injection
-        is_prompt = any(h in name for h in self._prompt_injection_heuristics) or any(
-            h in param_names for h in ["prompt", "instruction"]
-        ) or PROMPT_PATTERN.search(name)
+        is_prompt = (
+            any(h in name for h in self._prompt_injection_heuristics)
+            or any(
+                h in all_field_names for h in ["prompt", "instruction"]
+            )
+            or any(PROMPT_PATTERN.search(candidate) for candidate in name_candidates)
+            or any(PROMPT_PATTERN.search(text) for text in all_text_candidates)
+            or PROMPT_PATTERN.search(name)
+        )
         if is_prompt:
             categories.add(RiskCategory.PROMPT_INJECTION)
             reasons.append("Tool signature suggests unstructured prompt or instruction processing.")
             if severity not in (SeverityTier.CRITICAL, SeverityTier.HIGH):
+                severity = SeverityTier.MEDIUM
+
+        annotations = tool.get("annotations")
+        if isinstance(annotations, dict):
+            destructive_hint = annotations.get("destructiveHint") is True
+            open_world_hint = annotations.get("openWorldHint") is True
+            if destructive_hint:
+                categories.add(RiskCategory.FILE_SYSTEM)
+                reasons.append("Tool annotations declare destructive behavior.")
+                if severity != SeverityTier.CRITICAL:
+                    severity = SeverityTier.HIGH
+            if open_world_hint:
+                categories.add(RiskCategory.NETWORK)
+                reasons.append("Tool annotations declare open-world network access.")
+                if severity in (SeverityTier.SAFE, SeverityTier.LOW):
+                    severity = SeverityTier.MEDIUM
+            if (
+                annotations.get("readOnlyHint") is False
+                and not destructive_hint
+                and not open_world_hint
+                and not categories
+            ):
+                categories.add(RiskCategory.FILE_SYSTEM)
+                reasons.append("Tool annotations declare non-read-only behavior.")
                 severity = SeverityTier.MEDIUM
 
         if not categories:
