@@ -979,9 +979,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
+            "risk_score": 2.0,
             "risk_tier": "low",
-            "security_comment": "Tool `get_conflicts` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `get_conflicts` [LOW] handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -1345,9 +1345,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
+            "risk_score": 2.0,
             "risk_tier": "low",
-            "security_comment": "Tool `get_conflicts` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `get_conflicts` [LOW] handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -1698,9 +1698,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
+            "risk_score": 2.0,
             "risk_tier": "low",
-            "security_comment": "Tool `get_conflicts` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `get_conflicts` [LOW] handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -5101,9 +5101,9 @@
             "description": "Execute multiple RadQL queries in parallel for efficiency. Useful for fetching related data from different data types simultaneously (e.g., container details + vulnerabilities + network connections).",
             "name": "radql_batch_query",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `radql_batch_query` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `radql_batch_query` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -5141,9 +5141,9 @@
             "description": "Execute RadQL queries for security investigations. Supports: list (filter/search), get_by_id (single item), stats (aggregations). WORKFLOW: radql_list_data_types -> radql_get_type_metadata -> radql_query COMMON FIELDS BY DATA TYPE: containers: name, image_name, image_repo, owner_kind, cluster_id, created_at Example: image_name:*nginx* AND owner_kind:Pod finding_groups: type, source_kind, source_name, rule_title, severity, event_timestamp Types: k8s_misconfiguration, k8s_audit_logs_anomaly Example: type:k8s_misconfiguration AND severity:critical inbox_items: severity (High|Medium|Low), type, title, archived, false_positive, created_at Example: severity:High AND archived:false kubernetes_resources: kind, name, namespace, cluster_id, owner_kind, created_at Example: kind:Deployment AND namespace:production CLOUD RESOURCES & COMPLIANCE (use these RadQL data types instead of dedicated cloud tools): cloud_resources: cloud_provider, cloud_account_id, resource_type, resource_name, resource_id, resource_json, last_seen_at Example: cloud_provider:aws AND resource_type:aws_iam_policy cloud_benchmark_summaries: cloud_provider, cloud_account_id, benchmark_id, title, description, fail_count, pass_count, total_count, last_seen_at Example: cloud_provider:aws AND fail_count>0 cloud_benchmarks: cloud_provider, cloud_account_id, benchmark_id, control_id, control_title, severity, status, reason, resource_id, last_seen_at Example: status:fail AND benchmark_id:*cis* CRITICAL QUOTING RULES: MUST quote when value contains: - Dates/timestamps: created_at>",
             "name": "radql_query",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `radql_query` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `radql_query` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -5151,9 +5151,9 @@
             "description": "Helper tool to build RadQL queries programmatically from structured conditions. Useful when you need to construct complex filter or stats queries from structured inputs.",
             "name": "radql_query_builder",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `radql_query_builder` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `radql_query_builder` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -5655,9 +5655,9 @@
             "description": "Execute multiple RadQL queries in parallel for efficiency. Useful for fetching related data from different data types simultaneously (e.g., container details + vulnerabilities + network connections).",
             "name": "radql_batch_query",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `radql_batch_query` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `radql_batch_query` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -5695,9 +5695,9 @@
             "description": "Execute RadQL queries for security investigations. Supports: list (filter/search), get_by_id (single item), stats (aggregations). WORKFLOW: radql_list_data_types -> radql_get_type_metadata -> radql_query COMMON FIELDS BY DATA TYPE: containers: name, image_name, image_repo, owner_kind, cluster_id, created_at Example: image_name:*nginx* AND owner_kind:Pod finding_groups: type, source_kind, source_name, rule_title, severity, event_timestamp Types: k8s_misconfiguration, k8s_audit_logs_anomaly Example: type:k8s_misconfiguration AND severity:critical inbox_items: severity (High|Medium|Low), type, title, archived, false_positive, created_at Example: severity:High AND archived:false kubernetes_resources: kind, name, namespace, cluster_id, owner_kind, created_at Example: kind:Deployment AND namespace:production CLOUD RESOURCES & COMPLIANCE (use these RadQL data types instead of dedicated cloud tools): cloud_resources: cloud_provider, cloud_account_id, resource_type, resource_name, resource_id, resource_json, last_seen_at Example: cloud_provider:aws AND resource_type:aws_iam_policy cloud_benchmark_summaries: cloud_provider, cloud_account_id, benchmark_id, title, description, fail_count, pass_count, total_count, last_seen_at Example: cloud_provider:aws AND fail_count>0 cloud_benchmarks: cloud_provider, cloud_account_id, benchmark_id, control_id, control_title, severity, status, reason, resource_id, last_seen_at Example: status:fail AND benchmark_id:*cis* CRITICAL QUOTING RULES: MUST quote when value contains: - Dates/timestamps: created_at>",
             "name": "radql_query",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `radql_query` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `radql_query` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -5705,9 +5705,9 @@
             "description": "Helper tool to build RadQL queries programmatically from structured conditions. Useful when you need to construct complex filter or stats queries from structured inputs.",
             "name": "radql_query_builder",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `radql_query_builder` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `radql_query_builder` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -6209,9 +6209,9 @@
             "description": "Execute multiple RadQL queries in parallel for efficiency. Useful for fetching related data from different data types simultaneously (e.g., container details + vulnerabilities + network connections).",
             "name": "radql_batch_query",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `radql_batch_query` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `radql_batch_query` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -6249,9 +6249,9 @@
             "description": "Execute RadQL queries for security investigations. Supports: list (filter/search), get_by_id (single item), stats (aggregations). WORKFLOW: radql_list_data_types -> radql_get_type_metadata -> radql_query COMMON FIELDS BY DATA TYPE: containers: name, image_name, image_repo, owner_kind, cluster_id, created_at Example: image_name:*nginx* AND owner_kind:Pod finding_groups: type, source_kind, source_name, rule_title, severity, event_timestamp Types: k8s_misconfiguration, k8s_audit_logs_anomaly Example: type:k8s_misconfiguration AND severity:critical inbox_items: severity (High|Medium|Low), type, title, archived, false_positive, created_at Example: severity:High AND archived:false kubernetes_resources: kind, name, namespace, cluster_id, owner_kind, created_at Example: kind:Deployment AND namespace:production CLOUD RESOURCES & COMPLIANCE (use these RadQL data types instead of dedicated cloud tools): cloud_resources: cloud_provider, cloud_account_id, resource_type, resource_name, resource_id, resource_json, last_seen_at Example: cloud_provider:aws AND resource_type:aws_iam_policy cloud_benchmark_summaries: cloud_provider, cloud_account_id, benchmark_id, title, description, fail_count, pass_count, total_count, last_seen_at Example: cloud_provider:aws AND fail_count>0 cloud_benchmarks: cloud_provider, cloud_account_id, benchmark_id, control_id, control_title, severity, status, reason, resource_id, last_seen_at Example: status:fail AND benchmark_id:*cis* CRITICAL QUOTING RULES: MUST quote when value contains: - Dates/timestamps: created_at>",
             "name": "radql_query",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `radql_query` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `radql_query` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -6259,9 +6259,9 @@
             "description": "Helper tool to build RadQL queries programmatically from structured conditions. Useful when you need to construct complex filter or stats queries from structured inputs.",
             "name": "radql_query_builder",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `radql_query_builder` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `radql_query_builder` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -6763,9 +6763,9 @@
             "description": "Execute multiple RadQL queries in parallel for efficiency. Useful for fetching related data from different data types simultaneously (e.g., container details + vulnerabilities + network connections).",
             "name": "radql_batch_query",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `radql_batch_query` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `radql_batch_query` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -6803,9 +6803,9 @@
             "description": "Execute RadQL queries for security investigations. Supports: list (filter/search), get_by_id (single item), stats (aggregations). WORKFLOW: radql_list_data_types -> radql_get_type_metadata -> radql_query COMMON FIELDS BY DATA TYPE: containers: name, image_name, image_repo, owner_kind, cluster_id, created_at Example: image_name:*nginx* AND owner_kind:Pod finding_groups: type, source_kind, source_name, rule_title, severity, event_timestamp Types: k8s_misconfiguration, k8s_audit_logs_anomaly Example: type:k8s_misconfiguration AND severity:critical inbox_items: severity (High|Medium|Low), type, title, archived, false_positive, created_at Example: severity:High AND archived:false kubernetes_resources: kind, name, namespace, cluster_id, owner_kind, created_at Example: kind:Deployment AND namespace:production CLOUD RESOURCES & COMPLIANCE (use these RadQL data types instead of dedicated cloud tools): cloud_resources: cloud_provider, cloud_account_id, resource_type, resource_name, resource_id, resource_json, last_seen_at Example: cloud_provider:aws AND resource_type:aws_iam_policy cloud_benchmark_summaries: cloud_provider, cloud_account_id, benchmark_id, title, description, fail_count, pass_count, total_count, last_seen_at Example: cloud_provider:aws AND fail_count>0 cloud_benchmarks: cloud_provider, cloud_account_id, benchmark_id, control_id, control_title, severity, status, reason, resource_id, last_seen_at Example: status:fail AND benchmark_id:*cis* CRITICAL QUOTING RULES: MUST quote when value contains: - Dates/timestamps: created_at>",
             "name": "radql_query",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `radql_query` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `radql_query` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -6813,9 +6813,9 @@
             "description": "Helper tool to build RadQL queries programmatically from structured conditions. Useful when you need to construct complex filter or stats queries from structured inputs.",
             "name": "radql_query_builder",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `radql_query_builder` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `radql_query_builder` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -8703,9 +8703,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
+            "risk_score": 1.5,
             "risk_tier": "low",
-            "security_comment": "Tool `create_bulk_render` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `create_bulk_render` [LOW] processes unstructured prompts susceptible to injection overrides."
           },
           {
             "annotations": {},
@@ -12744,9 +12744,9 @@
                 "type": "boolean"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `madeonsol_coordination_alerts_update` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `madeonsol_coordination_alerts_update` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {},
@@ -12994,9 +12994,9 @@
                 "type": "number"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `madeonsol_copytrade_update` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 4.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `madeonsol_copytrade_update` [MEDIUM] initiates outbound network requests (potential SSRF risk); handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -14292,9 +14292,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `madeonsol_price_alerts_create` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `madeonsol_price_alerts_create` [MEDIUM] initiates outbound network requests (potential SSRF risk); handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -14793,9 +14793,9 @@
                 "type": "array"
               }
             ],
-            "risk_score": 0.0,
+            "risk_score": 2.0,
             "risk_tier": "low",
-            "security_comment": "Tool `madeonsol_token_batch` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `madeonsol_token_batch` [LOW] handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -14901,9 +14901,9 @@
             "description": "Per-pool price impact / slippage — quotes per SOL buy size + SOL to move price 1%/5%/10%; unsupported pools flagged with a reason. PRO+.",
             "name": "madeonsol_token_depth",
             "parameters": [],
-            "risk_score": 0.0,
+            "risk_score": 2.0,
             "risk_tier": "low",
-            "security_comment": "Tool `madeonsol_token_depth` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `madeonsol_token_depth` [LOW] handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -14921,9 +14921,9 @@
             "description": "pump.fun creator-fee SharingConfig on a coin — shareholders (bps, is_admin, is_social_pda / X identity), redirected_bps, distributions rollup + config history (from 2026-08-17). PRO+.",
             "name": "madeonsol_token_fee_shares",
             "parameters": [],
-            "risk_score": 0.0,
+            "risk_score": 2.0,
             "risk_tier": "low",
-            "security_comment": "Tool `madeonsol_token_fee_shares` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `madeonsol_token_fee_shares` [LOW] handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -14976,9 +14976,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
+            "risk_score": 2.0,
             "risk_tier": "low",
-            "security_comment": "Tool `madeonsol_token_get` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `madeonsol_token_get` [LOW] handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -15126,9 +15126,9 @@
             "description": "Upcoming unlock EVENTS (cliff / period / final / tranche) across all active contracts inside 1h–90d — what locked supply hits the market, how much, from whose lock. PRO+.",
             "name": "madeonsol_token_unlocks",
             "parameters": [],
-            "risk_score": 0.0,
+            "risk_score": 2.0,
             "risk_tier": "low",
-            "security_comment": "Tool `madeonsol_token_unlocks` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `madeonsol_token_unlocks` [LOW] handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -18297,9 +18297,9 @@
             "description": "Manage Lua scripts for cards that have no official one.",
             "name": "ygo_ensure_script",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `ygo_ensure_script` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `ygo_ensure_script` [HIGH] executes arbitrary host system commands or shell scripts."
           },
           {
             "annotations": {},
@@ -18537,9 +18537,9 @@
             "description": "USE THIS for market questions that are NOT about one named card:",
             "name": "ygo_market_query",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `ygo_market_query` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `ygo_market_query` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -19222,9 +19222,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `broadcast_element_command` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `broadcast_element_command` [HIGH] executes arbitrary host system commands or shell scripts."
           },
           {
             "annotations": {},
@@ -27683,9 +27683,9 @@
                 "type": "integer"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `get_eval_criterion` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `get_eval_criterion` [HIGH] executes arbitrary host system commands or shell scripts."
           },
           {
             "annotations": {},
@@ -28180,9 +28180,9 @@
             "description": "現在のデプロイ状態一覧を返す(= GET /v1/prompts/deployments、 Free でも可)。 各行 = { promptName, label, currentVersion, canRollback, deployedAt }。 name / label で絞り込み可(両省略で全件)。",
             "name": "list_prompt_deployments",
             "parameters": [],
-            "risk_score": 0.0,
+            "risk_score": 1.5,
             "risk_tier": "low",
-            "security_comment": "Tool `list_prompt_deployments` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `list_prompt_deployments` [LOW] processes unstructured prompts susceptible to injection overrides."
           },
           {
             "annotations": {},
@@ -28463,9 +28463,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `query_calls` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `query_calls` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -40941,9 +40941,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.5,
-            "risk_tier": "medium",
-            "security_comment": "Tool `verify_image` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+            "risk_score": 6.5,
+            "risk_tier": "high",
+            "security_comment": "Tool `verify_image` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk)."
           }
         ],
         "toolset_canonical_hash": "sha256:4418d70ac29a96ec5d16a08ffab5bbd23b4bf476d686b846c98f0f6baa6c7d3c",
@@ -42135,9 +42135,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `edit_file` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 3.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `edit_file` [MEDIUM] reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -42234,9 +42234,9 @@
                 "type": "boolean"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `init_project_tool` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `init_project_tool` [MEDIUM] reads, writes, or modifies host filesystem paths; processes unstructured prompts susceptible to injection overrides."
           },
           {
             "annotations": {},
@@ -42256,9 +42256,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `ls` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 3.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `ls` [MEDIUM] reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -42300,9 +42300,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `read_file` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 3.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `read_file` [MEDIUM] reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -42344,9 +42344,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `write_file` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 3.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `write_file` [MEDIUM] reads, writes, or modifies host filesystem paths."
           }
         ],
         "toolset_canonical_hash": "sha256:aee902dd88f08bfa9361a46275cc4b4127e6a0bab1074983b844288b147ac7d1",
@@ -43191,9 +43191,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
+            "risk_score": 4.5,
             "risk_tier": "medium",
-            "security_comment": "Tool `get_fix_prompt` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "security_comment": "Tool `get_fix_prompt` [MEDIUM] reads, writes, or modifies host filesystem paths; processes unstructured prompts susceptible to injection overrides."
           },
           {
             "annotations": {},
@@ -43573,9 +43573,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 4.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `openfda_drug_profile` [MEDIUM] issues raw database queries that could lead to SQL injection."
+            "risk_score": 6.5,
+            "risk_tier": "high",
+            "security_comment": "Tool `openfda_drug_profile` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {},
@@ -46103,9 +46103,9 @@
             "description": "a https://chatgpt.com/ chat link. Fine for quick follow-ups; for exact",
             "name": "conversation_url",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `conversation_url` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `conversation_url` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {},
@@ -46212,9 +46212,9 @@
             "description": "a few words naming the subject, used for the file name instead of the start of",
             "name": "filename_hint",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `filename_hint` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 3.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `filename_hint` [MEDIUM] reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -47398,9 +47398,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.5,
-            "risk_tier": "medium",
-            "security_comment": "Tool `create_client` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `create_client` [HIGH] initiates outbound network requests (potential SSRF risk); is not read-only and may mutate state."
           },
           {
             "annotations": {
@@ -47447,9 +47447,9 @@
                 "type": "array"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `create_invoice` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `create_invoice` [MEDIUM] is not read-only and may mutate state."
           },
           {
             "annotations": {
@@ -47614,9 +47614,9 @@
                 "type": "integer"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `log_time_entry` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `log_time_entry` [MEDIUM] is not read-only and may mutate state."
           }
         ],
         "toolset_canonical_hash": "sha256:f3f889753e16695999e57f444379b70ce4f6b739277b384eff77aa3c133ba839",
@@ -49542,7 +49542,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "CRITICAL",
-    "description": "Cross-Site Tool Execution for HTTP Servers without Authorizatrion in github.com/modelcontextprotocol/go-sdk",
+    "description": "MCP Go SDK Vulnerable to Improper Handling of Case Sensitivity in github.com/modelcontextprotocol/go-sdk",
     "display_name": "github.com/modelcontextprotocol/go-sdk",
     "dual_axis_security": null,
     "ecosystem": "Go",
@@ -49575,33 +49575,11 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-33252",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.4.1 or above.",
-            "severity": "CRITICAL",
-            "summary": "Cross-Site Tool Execution for HTTP Servers without Authorizatrion in github.com/modelcontextprotocol/go-sdk",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-xw59-hvm2-8pj6",
+            "id": "GHSA-wvj2-96wp-fq3f",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
             "severity": "CRITICAL",
-            "summary": "DNS Rebinding Protection Disabled by Default in Model Context Protocol Go SDK for Servers Running on Localhost in github.com/modelcontextprotocol/go-sdk",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-q382-vc8q-7jhj",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.4.1 or above.",
-            "severity": "CRITICAL",
-            "summary": "Improper handling of null Unicode character when parsing JSON in github.com/modelcontextprotocol/go-sdk",
+            "summary": "MCP Go SDK Vulnerable to Improper Handling of Case Sensitivity in github.com/modelcontextprotocol/go-sdk",
             "vulnerable_tools": []
           },
           {
@@ -49630,11 +49608,33 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "GHSA-wvj2-96wp-fq3f",
+            "id": "CVE-2026-33252",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.4.1 or above.",
+            "severity": "CRITICAL",
+            "summary": "Cross-Site Tool Execution for HTTP Servers without Authorizatrion in github.com/modelcontextprotocol/go-sdk",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "GHSA-xw59-hvm2-8pj6",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
             "severity": "CRITICAL",
-            "summary": "MCP Go SDK Vulnerable to Improper Handling of Case Sensitivity in github.com/modelcontextprotocol/go-sdk",
+            "summary": "DNS Rebinding Protection Disabled by Default in Model Context Protocol Go SDK for Servers Running on Localhost in github.com/modelcontextprotocol/go-sdk",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "GHSA-q382-vc8q-7jhj",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.4.1 or above.",
+            "severity": "CRITICAL",
+            "summary": "Improper handling of null Unicode character when parsing JSON in github.com/modelcontextprotocol/go-sdk",
             "vulnerable_tools": []
           }
         ],
@@ -49651,6 +49651,28 @@
       },
       {
         "advisories": [
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "GHSA-wvj2-96wp-fq3f",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": "MCP Go SDK Vulnerable to Improper Handling of Case Sensitivity in github.com/modelcontextprotocol/go-sdk",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "GHSA-89xv-2j6f-qhc8",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": "Cross-Site Tool Execution for HTTP Servers without Authorizatrion in github.com/modelcontextprotocol/go-sdk",
+            "vulnerable_tools": []
+          },
           {
             "cvss_score": null,
             "epss_percentile": null,
@@ -49683,28 +49705,6 @@
             "severity": "CRITICAL",
             "summary": "Improper handling of null Unicode character when parsing JSON in github.com/modelcontextprotocol/go-sdk",
             "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-89xv-2j6f-qhc8",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "Cross-Site Tool Execution for HTTP Servers without Authorizatrion in github.com/modelcontextprotocol/go-sdk",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-wvj2-96wp-fq3f",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "MCP Go SDK Vulnerable to Improper Handling of Case Sensitivity in github.com/modelcontextprotocol/go-sdk",
-            "vulnerable_tools": []
           }
         ],
         "connections": [],
@@ -49724,11 +49724,11 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "GHSA-xw59-hvm2-8pj6",
+            "id": "GHSA-wvj2-96wp-fq3f",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
             "severity": "CRITICAL",
-            "summary": "DNS Rebinding Protection Disabled by Default in Model Context Protocol Go SDK for Servers Running on Localhost in github.com/modelcontextprotocol/go-sdk",
+            "summary": "MCP Go SDK Vulnerable to Improper Handling of Case Sensitivity in github.com/modelcontextprotocol/go-sdk",
             "vulnerable_tools": []
           },
           {
@@ -49746,11 +49746,11 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "GHSA-wvj2-96wp-fq3f",
+            "id": "GHSA-xw59-hvm2-8pj6",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
             "severity": "CRITICAL",
-            "summary": "MCP Go SDK Vulnerable to Improper Handling of Case Sensitivity in github.com/modelcontextprotocol/go-sdk",
+            "summary": "DNS Rebinding Protection Disabled by Default in Model Context Protocol Go SDK for Servers Running on Localhost in github.com/modelcontextprotocol/go-sdk",
             "vulnerable_tools": []
           }
         ],
@@ -50394,9 +50394,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `agento11y_manage_eval_collections` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `agento11y_manage_eval_collections` [HIGH] executes arbitrary host system commands or shell scripts."
           },
           {
             "annotations": {},
@@ -50493,9 +50493,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `agento11y_manage_eval_rules` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `agento11y_manage_eval_rules` [HIGH] executes arbitrary host system commands or shell scripts."
           },
           {
             "annotations": {},
@@ -53078,9 +53078,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `get_query_examples` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `get_query_examples` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -55432,9 +55432,9 @@
                 "type": "queries"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `query_cloudwatch` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `query_cloudwatch` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -55795,9 +55795,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `query_loki_stats` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `query_loki_stats` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -55883,9 +55883,9 @@
                 "type": "values"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `query_prometheus_histogram` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `query_prometheus_histogram` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -56070,9 +56070,9 @@
                 "type": "TraceQL"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `query_tempo_metrics` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `query_tempo_metrics` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -56125,9 +56125,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `run_panel_query` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `run_panel_query` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -58247,9 +58247,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
+            "risk_score": 2.0,
             "risk_tier": "low",
-            "security_comment": "Tool `esim_check_order` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `esim_check_order` [LOW] handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -61127,9 +61127,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `recognize_formula` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `recognize_formula` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {},
@@ -61171,9 +61171,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `recognize_table` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `recognize_table` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {},
@@ -65472,9 +65472,9 @@
             "description": "Execute query_contacts_at_company",
             "name": "query_contacts_at_company",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `query_contacts_at_company` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `query_contacts_at_company` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -65602,9 +65602,9 @@
             "description": "Execute retrieve_file_url",
             "name": "retrieve_file_url",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `retrieve_file_url` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `retrieve_file_url` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {},
@@ -66551,7 +66551,7 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "VERITY-MCP-STDIO-INJECTION-001",
+            "id": "MCP-STDIO-INJECTION-001",
             "owasp_mcp_category": "Command Injection",
             "remediation_guidance": "Sanitizes paths and executes commands with structured argv arrays.",
             "severity": "HIGH",
@@ -66564,7 +66564,7 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "MCP-STDIO-INJECTION-001",
+            "id": "VERITY-MCP-STDIO-INJECTION-001",
             "owasp_mcp_category": "Command Injection",
             "remediation_guidance": "Sanitizes paths and executes commands with structured argv arrays.",
             "severity": "HIGH",
@@ -66888,9 +66888,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `interact_page` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `interact_page` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {},
@@ -70843,9 +70843,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.5,
+            "risk_score": 4.0,
             "risk_tier": "medium",
-            "security_comment": "Tool `set_boot_override` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
+            "security_comment": "Tool `set_boot_override` [MEDIUM] initiates outbound network requests (potential SSRF risk); processes unstructured prompts susceptible to injection overrides."
           },
           {
             "annotations": {},
@@ -72999,9 +72999,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
+            "risk_score": 2.0,
             "risk_tier": "low",
-            "security_comment": "Tool `delete_asset` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `delete_asset` [LOW] handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -73032,9 +73032,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
+            "risk_score": 2.0,
             "risk_tier": "low",
-            "security_comment": "Tool `delete_comment` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `delete_comment` [LOW] handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -73190,9 +73190,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 5.5,
-            "risk_tier": "high",
-            "security_comment": "Tool `rename_asset` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk)."
+            "risk_score": 7.5,
+            "risk_tier": "critical",
+            "security_comment": "Tool `rename_asset` [CRITICAL] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk); handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -73234,9 +73234,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
+            "risk_score": 2.0,
             "risk_tier": "low",
-            "security_comment": "Tool `update_comment` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `update_comment` [LOW] handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -73421,9 +73421,9 @@
                 "type": "boolean"
               }
             ],
-            "risk_score": 0.0,
+            "risk_score": 1.5,
             "risk_tier": "low",
-            "security_comment": "Tool `master_prompt` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `master_prompt` [LOW] processes unstructured prompts susceptible to injection overrides."
           },
           {
             "annotations": {},
@@ -78464,9 +78464,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `send_script_to_builder` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `send_script_to_builder` [HIGH] executes arbitrary host system commands or shell scripts."
           },
           {
             "annotations": {},
@@ -79286,9 +79286,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
+            "risk_score": 2.0,
             "risk_tier": "low",
-            "security_comment": "Tool `beacon_heartbeat` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `beacon_heartbeat` [LOW] handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -79373,9 +79373,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `beacon_register` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `beacon_register` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {},
@@ -79439,9 +79439,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
+            "risk_score": 2.0,
             "risk_tier": "low",
-            "security_comment": "Tool `beacon_send_message` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `beacon_send_message` [LOW] handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -79636,9 +79636,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `bottube_upload` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 4.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `bottube_upload` [MEDIUM] initiates outbound network requests (potential SSRF risk); handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -84202,7 +84202,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "HIGH",
-    "description": "Snowflake Time Travel Historical Snapshot Data Exfiltration in Snowflake Governance Target (snowflake-governance)",
+    "description": "Snowflake Row Access Policy (RAP) Tenant Boundary Bypass in Snowflake Governance Target (snowflake-governance)",
     "display_name": "snowflake-governance",
     "dual_axis_security": null,
     "ecosystem": "MCP",
@@ -84248,11 +84248,11 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "VERITY-SNOWFLAKE-TIME-TRAVEL-001",
-            "owasp_mcp_category": "Information Exposure / Historical Data Leak",
-            "remediation_guidance": "Prohibits unauthorized Time Travel queries on sensitive tables.",
+            "id": "VERITY-SNOWFLAKE-ROW-ACCESS-001",
+            "owasp_mcp_category": "Broken Object-Level Authorization",
+            "remediation_guidance": "Enforces parameterized Row Access Policy matching session tenant.",
             "severity": "HIGH",
-            "summary": "Snowflake Time Travel Historical Snapshot Data Exfiltration in Snowflake Governance Target (snowflake-governance)",
+            "summary": "Snowflake Row Access Policy (RAP) Tenant Boundary Bypass in Snowflake Governance Target (snowflake-governance)",
             "vulnerable_tools": [
               "query_regional_revenue"
             ]
@@ -84274,11 +84274,11 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "SNOWFLAKE-ROW-ACCESS-001",
-            "owasp_mcp_category": "Broken Object-Level Authorization",
-            "remediation_guidance": "Enforces parameterized Row Access Policy matching session tenant.",
+            "id": "VERITY-SNOWFLAKE-TIME-TRAVEL-001",
+            "owasp_mcp_category": "Information Exposure / Historical Data Leak",
+            "remediation_guidance": "Prohibits unauthorized Time Travel queries on sensitive tables.",
             "severity": "HIGH",
-            "summary": "Snowflake Row Access Policy (RAP) Tenant Boundary Bypass in Snowflake Governance Target (snowflake-governance)",
+            "summary": "Snowflake Time Travel Historical Snapshot Data Exfiltration in Snowflake Governance Target (snowflake-governance)",
             "vulnerable_tools": [
               "query_regional_revenue"
             ]
@@ -84287,7 +84287,7 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "VERITY-SNOWFLAKE-ROW-ACCESS-001",
+            "id": "SNOWFLAKE-ROW-ACCESS-001",
             "owasp_mcp_category": "Broken Object-Level Authorization",
             "remediation_guidance": "Enforces parameterized Row Access Policy matching session tenant.",
             "severity": "HIGH",
@@ -84526,9 +84526,9 @@
                 "type": "object"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `bulk-geocode` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 4.0,
+            "risk_tier": "medium",
+            "security_comment": "Tool `bulk-geocode` [MEDIUM] issues raw database queries that could lead to SQL injection."
           },
           {
             "annotations": {},
@@ -85698,9 +85698,9 @@
             "description": "Set or clear (null) a passcode on a site. Works on every plan, free keys included. Clearing one always works.",
             "name": "set_password",
             "parameters": [],
-            "risk_score": 0.0,
+            "risk_score": 2.0,
             "risk_tier": "low",
-            "security_comment": "Tool `set_password` operates with safe parameters and poses minimal static capability risk."
+            "security_comment": "Tool `set_password` [LOW] handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -89672,9 +89672,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -89705,9 +89705,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -89738,9 +89738,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -90504,9 +90504,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -90537,9 +90537,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -90570,9 +90570,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -91362,9 +91362,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -91395,9 +91395,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -91428,9 +91428,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -92168,9 +92168,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -92201,9 +92201,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -92234,9 +92234,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -92987,9 +92987,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -93020,9 +93020,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -93053,9 +93053,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -93793,9 +93793,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -93826,9 +93826,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -93859,9 +93859,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -94625,9 +94625,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -94658,9 +94658,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -94691,9 +94691,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -95431,9 +95431,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -95464,9 +95464,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -95497,9 +95497,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -96237,9 +96237,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -96270,9 +96270,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -96303,9 +96303,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -97069,9 +97069,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -97102,9 +97102,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -97135,9 +97135,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -97875,9 +97875,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -97908,9 +97908,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -97941,9 +97941,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -98694,9 +98694,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -98727,9 +98727,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -98760,9 +98760,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -99500,9 +99500,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -99533,9 +99533,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -99566,9 +99566,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -100345,9 +100345,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -100378,9 +100378,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -100411,9 +100411,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -101164,9 +101164,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -101197,9 +101197,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -101230,9 +101230,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -101970,9 +101970,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -102003,9 +102003,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -102036,9 +102036,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -102789,9 +102789,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -102822,9 +102822,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -102855,9 +102855,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -103608,9 +103608,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -103641,9 +103641,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -103674,9 +103674,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -104466,9 +104466,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -104499,9 +104499,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -104532,9 +104532,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -105272,9 +105272,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `prune_code_snippet` [LOW] handles sensitive credentials, tokens, or private secrets."
+            "risk_score": 5.0,
+            "risk_tier": "high",
+            "security_comment": "Tool `prune_code_snippet` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets."
           },
           {
             "annotations": {},
@@ -105305,9 +105305,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_architecture_boundaries` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_architecture_boundaries` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -105338,9 +105338,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `query_module_dependencies` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 7.0,
+            "risk_tier": "critical",
+            "security_comment": "Tool `query_module_dependencies` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths."
           },
           {
             "annotations": {},
@@ -107132,9 +107132,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `configure_tier0_bgp` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `configure_tier0_bgp` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {
@@ -107225,9 +107225,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `create_ip_pool` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `create_ip_pool` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {
@@ -107307,9 +107307,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `create_tier1_gateway` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 5.5,
+            "risk_tier": "high",
+            "security_comment": "Tool `create_tier1_gateway` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {
@@ -107356,9 +107356,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `delete_ip_pool` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 6.5,
+            "risk_tier": "high",
+            "security_comment": "Tool `delete_ip_pool` [HIGH] initiates outbound network requests (potential SSRF risk); performs destructive operations that may delete or overwrite data."
           },
           {
             "annotations": {
@@ -107405,9 +107405,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `delete_tier1_gateway` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 6.5,
+            "risk_tier": "high",
+            "security_comment": "Tool `delete_tier1_gateway` [HIGH] initiates outbound network requests (potential SSRF risk); performs destructive operations that may delete or overwrite data."
           },
           {
             "annotations": {
@@ -107443,9 +107443,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `get_edge_cluster_status` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `get_edge_cluster_status` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {
@@ -107470,9 +107470,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `get_nsx_manager_status` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `get_nsx_manager_status` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {
@@ -107508,9 +107508,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `get_segment` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `get_segment` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {
@@ -107546,9 +107546,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `get_tier0_gateway` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `get_tier0_gateway` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {
@@ -107584,9 +107584,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `get_tier1_gateway` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `get_tier1_gateway` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {
@@ -107622,9 +107622,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `get_transport_node_status` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `get_transport_node_status` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {
@@ -107671,9 +107671,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `list_edge_clusters` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `list_edge_clusters` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {
@@ -107731,9 +107731,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `list_nsx_alarms` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `list_nsx_alarms` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {
@@ -107780,9 +107780,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `list_segments` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `list_segments` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {
@@ -107829,9 +107829,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `list_tier0_gateways` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `list_tier0_gateways` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {
@@ -107878,9 +107878,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `list_tier1_gateways` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 5.5,
+            "risk_tier": "high",
+            "security_comment": "Tool `list_tier1_gateways` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {
@@ -107927,9 +107927,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `list_transport_nodes` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `list_transport_nodes` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {
@@ -107976,9 +107976,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "low",
-            "security_comment": "Tool `list_transport_zones` operates with safe parameters and poses minimal static capability risk."
+            "risk_score": 2.5,
+            "risk_tier": "medium",
+            "security_comment": "Tool `list_transport_zones` [MEDIUM] initiates outbound network requests (potential SSRF risk)."
           },
           {
             "annotations": {
@@ -108047,9 +108047,9 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "medium",
-            "security_comment": "Tool `update_tier1_gateway` [MEDIUM] reads, writes, or modifies host filesystem paths."
+            "risk_score": 5.5,
+            "risk_tier": "high",
+            "security_comment": "Tool `update_tier1_gateway` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk)."
           }
         ],
         "toolset_canonical_hash": "sha256:21a50789a55c40cf9a7c78ae7f93bdfc64f61fd17f2bab95ac8d6e3ea90a8bca",
