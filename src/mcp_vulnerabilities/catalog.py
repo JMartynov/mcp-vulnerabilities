@@ -13,6 +13,7 @@ from typing import Any
 from packaging.version import InvalidVersion, Version
 
 from mcp_vulnerabilities.state import atomic_save_json
+from mcp_vulnerabilities.analyzers import AnalysisTarget, ThreatEngine
 from mcp_vulnerabilities.analyzers.capability_classifier import (
     analyze_tool_security,
     classify_server_security_profile,
@@ -327,6 +328,7 @@ class ToolSecurityAssessment:
     security_comment: str = ""
     parameters: tuple[ParameterMetadata, ...] = ()
     annotations: dict[str, bool] = field(default_factory=dict)
+    threat_findings: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -340,6 +342,7 @@ class ToolSecurityAssessment:
                 p.to_dict() if hasattr(p, "to_dict") else p for p in self.parameters
             ],
             "annotations": self.annotations,
+            "threat_findings": [dict(f) for f in self.threat_findings],
         }
 
     @classmethod
@@ -349,6 +352,10 @@ class ToolSecurityAssessment:
             ParameterMetadata.from_dict(p) if isinstance(p, dict) else p
             for p in raw_params
         )
+        raw_findings = data.get("threat_findings", ())
+        threat_findings = [
+            dict(f) if isinstance(f, dict) else f for f in raw_findings
+        ]
         return cls(
             name=data["name"],
             canonical_hash=data.get("canonical_hash", ""),
@@ -358,6 +365,7 @@ class ToolSecurityAssessment:
             security_comment=data.get("security_comment", ""),
             parameters=params,
             annotations=dict(data.get("annotations", {})),
+            threat_findings=threat_findings,
         )
 
 
@@ -705,6 +713,7 @@ def evaluate_passport_security(
 
     version_records: list[VersionSecurityRecord] = []
     all_tools_for_scoring: list[dict[str, Any]] = []
+    threat_engine = ThreatEngine()
 
     for vf in spec_obj.versions:
         ver_str = vf.version
@@ -747,8 +756,38 @@ def evaluate_passport_security(
         tool_assessments: list[ToolSecurityAssessment] = []
         for tool in vf.tool_signatures:
             tool_dict = tool.to_dict()
+            raw_schema = getattr(tool, "input_schema", None)
+            if raw_schema:
+                tool_dict["inputSchema"] = raw_schema
             all_tools_for_scoring.append(tool_dict)
             analysis = analyze_tool_security(tool_dict)
+
+            raw_threat_findings = threat_engine.analyze(
+                AnalysisTarget(
+                    tools=[tool_dict], prompts=[], resources=[], instructions=""
+                )
+            )
+            serialized_findings = [f.to_dict() for f in raw_threat_findings]
+
+            risk_score = float(analysis.get("risk_score", 0.0))
+            risk_tier = str(analysis.get("risk_tier", "LOW")).upper()
+            if serialized_findings:
+                severities = {
+                    str(f.get("severity", "")).upper()
+                    for f in serialized_findings
+                }
+                if "CRITICAL" in severities:
+                    risk_score = max(risk_score, 9.0)
+                    risk_tier = "CRITICAL"
+                elif "HIGH" in severities:
+                    risk_score = max(risk_score, 7.5)
+                    if risk_tier != "CRITICAL":
+                        risk_tier = "HIGH"
+                elif "MEDIUM" in severities:
+                    risk_score = max(risk_score, 5.0)
+                    if risk_tier in ("LOW", "INFO"):
+                        risk_tier = "MEDIUM"
+
             comment = generate_tool_security_comment(
                 tool=tool_dict,
                 analysis=analysis,
@@ -758,11 +797,12 @@ def evaluate_passport_security(
                 name=tool.name,
                 canonical_hash=tool.canonical_hash,
                 description=tool.description,
-                risk_score=float(analysis.get("risk_score", 0.0)),
-                risk_tier=analysis.get("risk_tier", "LOW"),
+                risk_score=risk_score,
+                risk_tier=risk_tier,
                 security_comment=comment,
                 parameters=tool.parameters,
                 annotations=tool.annotations,
+                threat_findings=serialized_findings,
             )
             tool_assessments.append(assessment)
 

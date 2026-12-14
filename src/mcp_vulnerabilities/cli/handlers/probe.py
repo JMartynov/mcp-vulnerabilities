@@ -22,6 +22,34 @@ from mcp_vulnerabilities.probe.fingerprinter import McpFingerprinter
 from mcp_vulnerabilities.probe.transport import HttpSseTransport, StdioTransport
 
 
+def _parse_differential_profiles(raw: str | None) -> list[dict[str, Any]]:
+    if not raw:
+        return []
+    import json
+
+    stripped = raw.strip()
+    parsed: Any = None
+    try:
+        parsed = json.loads(stripped)
+    except Exception:
+        parsed = None
+
+    if isinstance(parsed, list):
+        profiles: list[dict[str, Any]] = []
+        for item in parsed:
+            if isinstance(item, dict):
+                profiles.append(item)
+            elif isinstance(item, str) and item.strip():
+                profiles.append({"name": item.strip()})
+        return profiles
+
+    return [
+        {"name": part.strip()}
+        for part in stripped.split(",")
+        if part.strip()
+    ]
+
+
 def handle_identify(args: argparse.Namespace) -> None:
     import mcp_vulnerabilities.cli as cli
     from mcp_vulnerabilities.fingerprints.correlator import VulnerabilityCorrelator
@@ -392,6 +420,77 @@ def handle_probe(args: argparse.Namespace) -> None:
         )
         _has_strict_failure = tamper_report.status == "TAMPERED"
 
+    sigstore_verification: dict[str, Any] | None = None
+    require_sigstore = bool(getattr(args, "require_sigstore", False))
+    sigstore_bundle = getattr(args, "sigstore_bundle", None)
+    sigstore_target = getattr(args, "sigstore_target", None)
+    if require_sigstore or (sigstore_bundle and sigstore_target):
+        if sigstore_bundle and sigstore_target:
+            try:
+                from mcp_vulnerabilities.attestation.verifier import (
+                    verify_sigstore_bundle,
+                )
+
+                verification = verify_sigstore_bundle(
+                    Path(sigstore_target),
+                    Path(sigstore_bundle),
+                    expected_identity=getattr(
+                        args, "expected_oidc_identity", None
+                    )
+                    or "https://github.com/JMartynov/mcp-vulnerabilities/.github/workflows/sign_release.yml@refs/heads/main",
+                    expected_issuer=getattr(
+                        args, "expected_oidc_issuer", None
+                    )
+                    or "https://token.actions.githubusercontent.com",
+                    require_sigstore=require_sigstore,
+                )
+                if isinstance(verification, dict):
+                    sigstore_verification = dict(verification)
+                    verified_ok = sigstore_verification.get("verified")
+                    if verified_ok is None:
+                        verified_ok = sigstore_verification.get("valid")
+                    if verified_ok is None:
+                        verified_ok = sigstore_verification.get("ok")
+                    if verified_ok is None:
+                        verified_ok = bool(
+                            sigstore_verification.get("success", True)
+                        )
+                else:
+                    verified_ok = bool(verification)
+                    sigstore_verification = {"verified": verified_ok}
+                if require_sigstore and not verified_ok:
+                    _has_strict_failure = True
+            except Exception as exc:
+                sigstore_verification = {"verified": False, "error": str(exc)}
+                if require_sigstore:
+                    _has_strict_failure = True
+        else:
+            sigstore_verification = {
+                "verified": False,
+                "error": "--require-sigstore requires --sigstore-bundle and --sigstore-target",
+            }
+            _has_strict_failure = True
+
+    differential_discrepancies: list[Any] = []
+    differential_profiles = _parse_differential_profiles(
+        getattr(args, "differential_profiles", None)
+    )
+    if differential_profiles and getattr(args, "server_url", None):
+        try:
+            from mcp_vulnerabilities.probe.network_scanner import NetworkMCPScanner
+
+            scanner = NetworkMCPScanner()
+            diff_fn = getattr(scanner, "_diff_tool_profiles", None)
+            if callable(diff_fn):
+                differential_discrepancies = list(
+                    diff_fn(
+                        getattr(args, "server_url"), differential_profiles
+                    )
+                    or []
+                )
+        except Exception as exc:
+            logger.debug("Differential profile check skipped: %s", exc)
+
     if args.format not in ("json", "cyclonedx", "sbom", "sarif"):
         print("Running fingerprint identification...")
         fm = FingerprintMatcher(Path(args.data_dir) / "passports.json.gz")
@@ -533,6 +632,8 @@ def handle_probe(args: argparse.Namespace) -> None:
         exit_code = 1
     if run_threat and threat_failed:
         exit_code = 1
+    if _has_strict_failure:
+        exit_code = 1
 
     compliance_report = None
     if getattr(args, "compliance", None):
@@ -576,6 +677,10 @@ def handle_probe(args: argparse.Namespace) -> None:
         out = report.to_dict()
         if run_threat:
             out["threat_findings"] = [f.to_dict() for f in findings]
+        if sigstore_verification is not None:
+            out["sigstore_verification"] = sigstore_verification
+        if differential_discrepancies:
+            out["differential_discrepancies"] = differential_discrepancies
         if getattr(args, "readiness", False) and readiness_report:
             out["readiness_score"] = readiness_report.score
             out["readiness_grade"] = readiness_report.grade

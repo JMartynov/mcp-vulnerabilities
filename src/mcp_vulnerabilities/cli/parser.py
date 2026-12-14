@@ -24,6 +24,12 @@ def create_parser() -> argparse.ArgumentParser:
     proxy_parser.add_argument("--dir", help="Path to vulnerabilities directory")
     proxy_parser.add_argument("--sandbox", choices=["docker", "subprocess", "none"], default="none", help="Sandbox execution driver")
     proxy_parser.add_argument("--canary-detection", action="store_true", help="Enable canary secret leak detection")
+    proxy_parser.add_argument("--lockfile", default=None, help="Path to MCP lockfile for contract verification")
+    proxy_parser.add_argument("--server-key", default=None, help="Server key for lockfile contract selection")
+    proxy_parser.add_argument("--workspace-dir", default=None, help="Workspace directory for lockfile discovery")
+    proxy_parser.add_argument("--enforce-lockfile", action="store_true", help="Enforce lockfile presence and verification")
+    proxy_parser.add_argument("--http-listen", default=None, help="Address to listen on for HTTP proxy mode")
+    proxy_parser.add_argument("--target-url", default=None, help="Target MCP HTTP URL for HTTP proxy mode")
     proxy_parser.add_argument("command_args", nargs=argparse.REMAINDER, help="-- <command> [args...]")
 
 
@@ -90,6 +96,10 @@ def create_parser() -> argparse.ArgumentParser:
     network_scan_p.add_argument("--concurrency", type=int, default=64, help="Maximum concurrent asynchronous socket connections.")
     network_scan_p.add_argument("--format", choices=["table", "json"], default="table", help="Output format.")
     network_scan_p.add_argument("--output", "-o", default=None, help="Optional file path to write results.")
+    network_scan_p.add_argument("--require-sigstore", action="store_true", help="Require Sigstore attestation on discovered servers")
+    network_scan_p.add_argument("--differential-profiles", default=None, help="JSON or comma-separated differential client profiles")
+    network_scan_p.add_argument("--tls", action="store_true", help="Enable TLS transport scanning")
+    network_scan_p.add_argument("--insecure", action="store_true", help="Skip TLS certificate verification")
 
     # tui
     tui_p = subparsers.add_parser("tui", help="Launch split-pane curses terminal dashboard for interactive security exploration")
@@ -525,6 +535,30 @@ def create_parser() -> argparse.ArgumentParser:
     )
     probe_p.add_argument(
         "--fail-on-non-compliant", action="store_true", help="Fail with exit code 1 if compliance tier is NON_COMPLIANT"
+    )
+    probe_p.add_argument(
+        "--require-sigstore", action="store_true", help="Require valid Sigstore attestation verification"
+    )
+    probe_p.add_argument(
+        "--expected-oidc-identity",
+        default=None,
+        help="Expected OIDC certificate identity for Sigstore verification",
+    )
+    probe_p.add_argument(
+        "--expected-oidc-issuer",
+        default="https://token.actions.githubusercontent.com",
+        help="Expected OIDC issuer for Sigstore verification",
+    )
+    probe_p.add_argument(
+        "--sigstore-bundle", default=None, help="Path to Sigstore bundle file"
+    )
+    probe_p.add_argument(
+        "--sigstore-target", default=None, help="Path to signed artifact target"
+    )
+    probe_p.add_argument(
+        "--differential-profiles",
+        default=None,
+        help="JSON or comma-separated differential client profiles",
     )
 
     # Scan Source
