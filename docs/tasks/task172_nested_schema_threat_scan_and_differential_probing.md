@@ -15,10 +15,12 @@ Close the nested-schema and connect-time / selective-poisoning gaps identified i
 
 ## Deliverables
 1. **`src/mcp_vulnerabilities/analyzers/threat_engine.py` & `capability_classifier.py`:**
-   - Recursively walk `inputSchema` and `outputSchema` to extract nested `properties.*.description`, `items`, `enum`, `default`, `examples`, `anyOf`/`oneOf`/`allOf`, and `annotations` into labeled scan surfaces.
-2. **`src/mcp_vulnerabilities/proxy/policy.py` & `interceptor.py`:**
-   - Enforce baseline `description_hash` and instruction-surface verification on `tools/list` responses in `McpStdioProxy` before allowing `tools/call` (blocking runtime/session rug pulls).
+   - Recursively walk `inputSchema` and `outputSchema` to extract nested `properties.*.description`, `title`, `examples`, `items`, `enum`, `default`, `anyOf`/`oneOf`/`allOf`, and `annotations` into labeled scan surfaces.
+   - Add import-time imperative & path/credential linting on description text (`IMPORTANT:`, `you must`, `do not tell the user`, paths, URLs).
+2. **`src/mcp_vulnerabilities/proxy/policy.py` & `interceptor.py` (Two-Tier Connect-Time Trust):**
+   - Enforce baseline `description_hash` and `canonical_hash` verification on `tools/list` responses in `McpStdioProxy` before allowing `tools/call` (storing lockfiles outside agent-writable workspace trees).
+   - For dynamic hosted servers, reuse `src/mcp_vulnerabilities/attestation/verifier.py` (`Sigstore` keyless OIDC bundle verification pinned to org publisher identity) rather than trusting self-asserted server baselines.
 3. **`src/mcp_vulnerabilities/probe/client.py` & `network_scanner.py`:**
    - Add an optional differential probing mode that compares `tools/list` hashes across multiple `clientInfo` profiles / sessions to flag selective poisoning.
 4. **Tests (`tests/`):**
-   - Add tests for nested parameter/enum/default prompt injection in `ThreatEngine`, `annotations` spoofing, proxy `tools/list` drift blocking, and differential `clientInfo` probing.
+   - Add tests for nested parameter/enum/default prompt injection in `ThreatEngine`, `annotations` spoofing, proxy `tools/list` drift blocking, Sigstore-pinned hosted baseline updates, and differential `clientInfo` probing.
