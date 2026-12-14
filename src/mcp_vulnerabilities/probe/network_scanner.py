@@ -5,7 +5,6 @@ Performs fast concurrent TCP port pre-check and JSON-RPC 2.0 handshake across ca
 
 import asyncio
 import hashlib
-import importlib.util
 import json
 import logging
 from pathlib import Path
@@ -16,12 +15,6 @@ logger = logging.getLogger(__name__)
 DEFAULT_CANDIDATE_PATHS = ["/", "/sse", "/mcp", "/v1/mcp"]
 DEFAULT_PORTS = [3000, 3001, 8000, 8080, 5000, 8765]
 
-
-def _module_available(name: str) -> bool:
-    try:
-        return importlib.util.find_spec(name) is not None
-    except Exception:
-        return False
 
 
 def _canonical_tool_hashes(tools: List[Dict[str, Any]]) -> tuple[str, Dict[str, str]]:
@@ -150,37 +143,46 @@ class NetworkMCPScanner:
         if headers:
             hdrs.update(headers)
 
-        if _module_available("httpx"):
+        try:
             import httpx
+        except ImportError:
+            httpx = None
 
+        if httpx is not None:
             try:
                 async with httpx.AsyncClient(timeout=self.timeout) as client:
                     resp = await client.post(url, json=payload, headers=hdrs)
+                    status = resp.status_code
                     try:
                         data = resp.json()
+                        if hasattr(data, "__await__"):
+                            data = await data
                     except Exception:
                         data = {}
-                    if not isinstance(data, dict):
-                        data = {}
-                    return resp.status_code, data
+                    if isinstance(status, int) and isinstance(data, dict):
+                        return status, data
             except Exception:
                 return 0, {}
 
-        if _module_available("aiohttp"):
+        try:
             import aiohttp
+        except ImportError:
+            aiohttp = None
 
+        if aiohttp is not None:
             try:
                 timeout = aiohttp.ClientTimeout(total=self.timeout)
                 async with aiohttp.ClientSession(timeout=timeout) as session:
                     async with session.post(url, json=payload, headers=hdrs) as resp:
                         status = resp.status
                         try:
-                            data = await resp.json()
+                            data = resp.json()
+                            if hasattr(data, "__await__"):
+                                data = await data
                         except Exception:
                             data = {}
-                        if not isinstance(data, dict):
-                            data = {}
-                        return status, data
+                        if isinstance(status, int) and isinstance(data, dict):
+                            return status, data
             except Exception:
                 return 0, {}
 
