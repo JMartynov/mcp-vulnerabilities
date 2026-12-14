@@ -110,6 +110,11 @@ class McpStdioProxy:
         except json.JSONDecodeError:
             return line
 
+        if msg.get("method") == "notifications/tools/list_changed":
+            event = self.policy_engine.handle_tools_list_changed(msg)
+            self.log_audit_event(event)
+            return line
+
         msg_id = msg.get("id")
         request_method = None
         if msg_id is not None:

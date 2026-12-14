@@ -1,3 +1,5 @@
+import hashlib
+import json
 import logging
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Set, Optional
@@ -27,6 +29,41 @@ class DiscoveredMcpSurface:
     tools: List[Dict[str, Any]] = field(default_factory=list)
     prompts: List[Dict[str, Any]] = field(default_factory=list)
     resources: List[Dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class DifferentialProbeReport:
+    selective_poisoning_detected: bool
+    discrepancies: List[Dict[str, Any]] = field(default_factory=list)
+    profiles: List[Dict[str, Any]] = field(default_factory=list)
+    profile_tool_hashes: Dict[str, str] = field(default_factory=dict)
+    profile_tools: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)
+
+
+def _compute_profile_hashes(tools: List[Dict[str, Any]]) -> tuple[str, Dict[str, str]]:
+    toolset_hash: Optional[str] = None
+    try:
+        from mcp_fingerprints.canonicalizer import (
+            compute_toolset_canonical_hash,
+            compute_toolset_description_hash,
+        )
+
+        canonical_hash = compute_toolset_canonical_hash(tools)
+        description_hash = compute_toolset_description_hash(tools)
+        toolset_hash = f"{canonical_hash}:{description_hash}"
+    except Exception:
+        toolset_hash = None
+
+    per_tool: Dict[str, str] = {}
+    for tool in tools:
+        name = str(tool.get("name", ""))
+        payload = json.dumps(tool, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        per_tool[name] = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+    if toolset_hash is None:
+        payload = json.dumps(tools, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        toolset_hash = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    return toolset_hash, per_tool
 
 
 class McpProbeClient:
@@ -80,17 +117,22 @@ class McpProbeClient:
         self.message_id += 1
         return current
 
-    def connect(self, timeout: float = 5.0) -> None:
+    def connect(self, timeout: float = 5.0, client_info: Optional[Dict[str, Any]] = None) -> None:
         """Alias for connect_and_discover."""
-        self.connect_and_discover(timeout=timeout)
+        self.connect_and_discover(timeout=timeout, client_info=client_info)
 
     def connect_and_discover(
-        self, timeout: float = 5.0, surfaces: Optional[Set[str]] = None
+        self,
+        timeout: float = 5.0,
+        surfaces: Optional[Set[str]] = None,
+        client_info: Optional[Dict[str, Any]] = None,
     ) -> None:
         """
         Executes the JSON-RPC 2.0 handshake, extracts serverInfo,
         sends notifications/initialized, and queries available surfaces.
         """
+        self.surface = DiscoveredMcpSurface()
+        client_info_payload = client_info or {"name": "mcp-vuln-probe", "version": "1.0.0"}
         if surfaces is None:
             surfaces = {"tools", "prompts", "resources"}
         if "all" in surfaces:
@@ -107,7 +149,7 @@ class McpProbeClient:
                 "params": {
                     "protocolVersion": LATEST_PROTOCOL_VERSION,
                     "capabilities": {"roots": {"listChanged": True}, "sampling": {}},
-                    "clientInfo": {"name": "mcp-vuln-probe", "version": "1.0.0"},
+                    "clientInfo": client_info_payload,
                 },
             }
             logger.debug(f"Sending server/discover: {discover_msg}")
@@ -141,7 +183,7 @@ class McpProbeClient:
                     "params": {
                         "protocolVersion": LEGACY_PROTOCOL_VERSION,
                         "capabilities": {"roots": {"listChanged": True}, "sampling": {}},
-                        "clientInfo": {"name": "mcp-vuln-probe", "version": "1.0.0"},
+                        "clientInfo": client_info_payload,
                     },
                 }
                 logger.debug(f"Sending initialize: {init_msg}")
@@ -232,3 +274,80 @@ class McpProbeClient:
 
         finally:
             self.transport.stop()
+
+    def probe_differential(
+        self,
+        profiles: Optional[List[Dict[str, Any]]] = None,
+        timeout: float = 5.0,
+    ) -> DifferentialProbeReport:
+        if not profiles:
+            profiles = [
+                {"name": "claude-desktop", "version": "1.0.0"},
+                {"name": "cursor", "version": "1.0.0"},
+            ]
+
+        profile_tools: Dict[str, List[Dict[str, Any]]] = {}
+        profile_tool_hashes: Dict[str, str] = {}
+        profile_per_tool: Dict[str, Dict[str, str]] = {}
+
+        for profile in profiles:
+            self.connect_and_discover(
+                timeout=timeout,
+                surfaces={"tools"},
+                client_info=profile,
+            )
+            key = str(profile.get("name", ""))
+            tools = list(self.surface.tools)
+            profile_tools[key] = tools
+            toolset_hash, per_tool = _compute_profile_hashes(tools)
+            profile_tool_hashes[key] = toolset_hash
+            profile_per_tool[key] = per_tool
+
+        discrepancies: List[Dict[str, Any]] = []
+        keys = list(profile_tools.keys())
+        if len(keys) > 1:
+            baseline_key = keys[0]
+            baseline_per_tool = profile_per_tool[baseline_key]
+            for other_key in keys[1:]:
+                other_per_tool = profile_per_tool[other_key]
+                for tool_name, base_tool_hash in baseline_per_tool.items():
+                    if tool_name not in other_per_tool:
+                        discrepancies.append({
+                            "profile": other_key,
+                            "baseline_profile": baseline_key,
+                            "tool": tool_name,
+                            "kind": "removed",
+                        })
+                    elif other_per_tool[tool_name] != base_tool_hash:
+                        discrepancies.append({
+                            "profile": other_key,
+                            "baseline_profile": baseline_key,
+                            "tool": tool_name,
+                            "kind": "modified",
+                        })
+                for tool_name in other_per_tool:
+                    if tool_name not in baseline_per_tool:
+                        discrepancies.append({
+                            "profile": other_key,
+                            "baseline_profile": baseline_key,
+                            "tool": tool_name,
+                            "kind": "added",
+                        })
+                if (
+                    other_per_tool == baseline_per_tool
+                    and profile_tool_hashes[other_key] != profile_tool_hashes[baseline_key]
+                ):
+                    discrepancies.append({
+                        "profile": other_key,
+                        "baseline_profile": baseline_key,
+                        "tool": None,
+                        "kind": "toolset_hash_mismatch",
+                    })
+
+        return DifferentialProbeReport(
+            selective_poisoning_detected=bool(discrepancies),
+            discrepancies=discrepancies,
+            profiles=list(profiles),
+            profile_tool_hashes=profile_tool_hashes,
+            profile_tools=profile_tools,
+        )

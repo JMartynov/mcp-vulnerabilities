@@ -36,31 +36,66 @@ def verify_sigstore_bundle(
     expected_identity: str = "https://github.com/JMartynov/mcp-vulnerabilities/.github/workflows/sign_release.yml@refs/heads/main",
     expected_issuer: str = "https://token.actions.githubusercontent.com",
     offline: bool = False,
+    require_sigstore: bool = False,
 ) -> VerificationResult:
     loaded = _load_sigstore()
+    if require_sigstore:
+        if loaded is None:
+            return VerificationResult({
+                "verified": False,
+                "method": "sigstore-required",
+                "artifact": str(target_path),
+                "signer": None,
+                "issuer": None,
+                "timestamp": "N/A",
+                "reason": "Sigstore library unavailable while require_sigstore=True",
+            })
+        if not Path(bundle_path).exists() or not Path(target_path).exists():
+            return VerificationResult({
+                "verified": False,
+                "method": "sigstore-required",
+                "artifact": str(target_path),
+                "signer": None,
+                "issuer": None,
+                "timestamp": "N/A",
+                "reason": f"Required target or Sigstore bundle missing: {bundle_path}",
+            })
+
     if loaded is not None:
         Verifier, Bundle, Identity = loaded
+        try:
+            with open(bundle_path, "r") as f:
+                bundle_data = json.load(f)
 
-        with open(bundle_path, "r") as f:
-            bundle_data = json.load(f)
+            bundle = Bundle.from_json(bundle_data)
 
-        bundle = Bundle.from_json(bundle_data)
+            auth_policy = Identity(
+                identity=expected_identity,
+                issuer=expected_issuer,
+            )
 
-        auth_policy = Identity(
-            identity=expected_identity,
-            issuer=expected_issuer,
-        )
+            verifier = Verifier.production(offline=offline)
 
-        verifier = Verifier.production(offline=offline)
+            with open(target_path, "rb") as f:
+                target_content = f.read()
 
-        with open(target_path, "rb") as f:
-            target_content = f.read()
-
-        verifier.verify_artifact(
-            input_=target_content,
-            bundle=bundle,
-            policy=auth_policy,
-        )
+            verifier.verify_artifact(
+                input_=target_content,
+                bundle=bundle,
+                policy=auth_policy,
+            )
+        except Exception as exc:
+            if require_sigstore:
+                return VerificationResult({
+                    "verified": False,
+                    "method": "sigstore-required",
+                    "artifact": str(target_path),
+                    "signer": None,
+                    "issuer": None,
+                    "timestamp": "N/A",
+                    "reason": f"Sigstore verification failed: {exc}",
+                })
+            raise
 
         return VerificationResult({
             "verified": True,
