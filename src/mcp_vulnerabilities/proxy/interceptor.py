@@ -49,13 +49,7 @@ class McpStdioProxy:
                 f.write(json.dumps(event.__dict__) + "\n")
         sys.stderr.write(f"[{event.severity}] {event.event_type}: {event.details}\n")
 
-    def process_client_line(self, line: str) -> tuple[str | None, str | None]:
-        # Returns (to_server, to_client)
-        try:
-            msg = json.loads(line)
-        except json.JSONDecodeError:
-            return line, None
-
+    def _process_client_msg(self, msg: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
         msg_id = msg.get("id")
         method = msg.get("method")
 
@@ -64,7 +58,8 @@ class McpStdioProxy:
 
         # Scan outbound payload for canary leaks if canary detection is enabled
         if self.canary_guard and method == "tools/call":
-            payload_str = json.dumps(msg.get("params", {}))
+            params = msg.get("params")
+            payload_str = json.dumps(params if isinstance(params, dict) else {})
             leaks = self.canary_guard.analyze_payload(payload_str)
             if leaks:
                 event = AuditEvent("CANARY_LEAK_DETECTED", "CRITICAL", f"Canary leak detected in tool call: {leaks}", {"leaks": leaks, "request": msg}, "Blocked execution")
@@ -80,7 +75,7 @@ class McpStdioProxy:
                             "data": {"rule_id": "CANARY_LEAK_DETECTED"}
                         }
                     }
-                    return None, json.dumps(error_resp)
+                    return None, error_resp
                 return None, None
 
         decision = self.policy_engine.evaluate_request(msg)
@@ -99,21 +94,49 @@ class McpStdioProxy:
                             "data": {"rule_id": decision.rule_id}
                         }
                     }
-                    return None, json.dumps(error_resp)
+                    return None, error_resp
                 return None, None
 
-        return json.dumps(msg), None
+        return msg, None
 
-    def process_server_line(self, line: str) -> str | None:
+    def process_client_line(self, line: str) -> tuple[str | None, str | None]:
+        # Returns (to_server, to_client)
         try:
             msg = json.loads(line)
         except json.JSONDecodeError:
-            return line
+            return line, None
 
+        if isinstance(msg, list):
+            to_server_batch: list[Any] = []
+            to_client_batch: list[Any] = []
+            for item in msg:
+                if not isinstance(item, dict):
+                    to_server_batch.append(item)
+                    continue
+                srv_item, cli_item = self._process_client_msg(item)
+                if srv_item is not None:
+                    to_server_batch.append(srv_item)
+                if cli_item is not None:
+                    to_client_batch.append(cli_item)
+            return (
+                json.dumps(to_server_batch) if to_server_batch else None,
+                json.dumps(to_client_batch) if to_client_batch else None,
+            )
+
+        if not isinstance(msg, dict):
+            return line, None
+
+        to_srv, to_cli = self._process_client_msg(msg)
+        return (
+            json.dumps(to_srv) if to_srv is not None else None,
+            json.dumps(to_cli) if to_cli is not None else None,
+        )
+
+    def _process_server_msg(self, msg: dict[str, Any]) -> dict[str, Any] | None:
         if msg.get("method") == "notifications/tools/list_changed":
             event = self.policy_engine.handle_tools_list_changed(msg)
             self.log_audit_event(event)
-            return line
+            return msg
 
         msg_id = msg.get("id")
         request_method = None
@@ -128,9 +151,40 @@ class McpStdioProxy:
 
             if request_method == "tools/list" and not self.strip_shadow_tools:
                 # Do not strip if disabled, use the original message
-                return json.dumps(msg)
+                return msg
 
-            return json.dumps(new_msg)
+            return new_msg
+
+        return msg
+
+    def process_server_line(self, line: str) -> str | None:
+        try:
+            msg = json.loads(line)
+        except json.JSONDecodeError:
+            return line
+
+        if isinstance(msg, list):
+            processed_batch: list[Any] = []
+            for item in msg:
+                if not isinstance(item, dict):
+                    processed_batch.append(item)
+                    continue
+                processed = self._process_server_msg(item)
+                if processed is not None:
+                    processed_batch.append(processed)
+            return json.dumps(processed_batch)
+
+        if not isinstance(msg, dict):
+            return line
+
+        if msg.get("method") == "notifications/tools/list_changed":
+            event = self.policy_engine.handle_tools_list_changed(msg)
+            self.log_audit_event(event)
+            return line
+
+        if "result" in msg or "error" in msg or msg.get("id") is not None:
+            new_msg = self._process_server_msg(msg)
+            return json.dumps(new_msg) if new_msg is not None else None
 
         return line
 

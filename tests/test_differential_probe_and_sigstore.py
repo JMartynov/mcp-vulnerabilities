@@ -299,3 +299,14 @@ def test_network_scanner_differential_profiles_and_require_sigstore():
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_verify_sigstore_bundle_none_paths_fail_closed(monkeypatch):
+    """None target/bundle paths fail closed cleanly without raising TypeError."""
+    res_with_sigstore = verifier.verify_sigstore_bundle(None, None)
+    assert res_with_sigstore.verified is False
+
+    monkeypatch.setitem(sys.modules, "sigstore", None)
+    reloaded = importlib.reload(verifier)
+    res_without_sigstore = reloaded.verify_sigstore_bundle(None, None)
+    assert res_without_sigstore.verified is False

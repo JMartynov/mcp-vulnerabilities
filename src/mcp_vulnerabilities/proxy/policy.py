@@ -72,10 +72,11 @@ class ProxyPolicyEngine:
             self._load_lockfile()
 
     def _load_lockfile(self) -> None:
+        strict_lockfile = self.enforce_lockfile or self.lockfile_path is not None
         try:
             from mcp_fingerprints import lockfile as lockfile_mod
         except Exception:
-            if self.enforce_lockfile:
+            if strict_lockfile:
                 self._lockfile_missing = True
                 self.drift_locked = True
                 self.drift_reason = "Enforced lockfile not found"
@@ -93,7 +94,7 @@ class ProxyPolicyEngine:
             resolved = Path(resolved)
 
         if resolved is None or not resolved.exists():
-            if self.enforce_lockfile:
+            if strict_lockfile:
                 self._lockfile_missing = True
                 self.drift_locked = True
                 self.drift_reason = "Enforced lockfile not found"
@@ -102,7 +103,7 @@ class ProxyPolicyEngine:
         try:
             doc = lockfile_mod.LockfileDocument.load(resolved)
         except Exception:
-            if self.enforce_lockfile:
+            if strict_lockfile:
                 self._lockfile_missing = True
                 self.drift_locked = True
                 self.drift_reason = "Enforced lockfile not found"
@@ -110,7 +111,7 @@ class ProxyPolicyEngine:
 
         contract = self._select_contract(doc)
         if contract is None:
-            if self.enforce_lockfile:
+            if strict_lockfile:
                 self._lockfile_missing = True
                 self.drift_locked = True
                 self.drift_reason = "No matching contract in enforced lockfile"
@@ -213,12 +214,15 @@ class ProxyPolicyEngine:
     def inspect_response(self, msg: dict[str, Any], request_method: str | None = None) -> tuple[dict[str, Any], list[AuditEvent]]:
         events = []
         if request_method == "tools/list":
-            result = msg.get("result", {})
-            if "tools" in result:
+            result = msg.get("result")
+            if isinstance(result, dict) and isinstance(result.get("tools"), list):
                 tools = result["tools"]
                 events.extend(self._verify_tools_contract(tools))
                 filtered_tools = []
                 for tool in tools:
+                    if not isinstance(tool, dict):
+                        filtered_tools.append(tool)
+                        continue
                     tool_name = tool.get("name")
                     if self.strict_passport and self.allowed_tools and tool_name not in self.allowed_tools:
                         events.append(AuditEvent("SHADOW_TOOL_DETECTED", "CRITICAL", f"Unadvertised tool {tool_name}", {"tool": tool_name}, "Stripped from tools/list"))
@@ -298,7 +302,8 @@ class ProxyPolicyEngine:
         schema_tools = list(_vr_field(vr, "schema_drift_tools") or [])
 
         is_drift = bool(drift_details) or (
-            isinstance(status_str, str) and status_str.upper() == "DRIFT_DETECTED"
+            not isinstance(status_str, str)
+            or status_str.upper() not in ("VERIFIED", "OK", "CLEAN")
         )
         if not is_drift:
             self._verified_once = True

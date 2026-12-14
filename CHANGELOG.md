@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.8.0] - 2026-12-14
+
+### 🛡️ Nested Schema Threat Scanning, Proxy Connect-Time Lockfile & Differential Client Probing (Task 172)
+
+This release closes nested-schema, connect-time verification, and selective-poisoning gaps across static analyzers, the inline runtime proxy, Sigstore attestation verification, and network/stdio MCP probers.
+
+#### Added
+- **Recursive Nested Schema & Annotation Scanning (`ThreatEngine`, `CapabilityRiskClassifier`, `ReadinessLinter`)**: Recursively walks `inputSchema` and `outputSchema` (`properties`, `items`, `additionalProperties`, `anyOf`/`oneOf`/`allOf`, `$defs`/`definitions`, `title`, `default`, `enum`, `examples`) plus `annotations` (`destructiveHint`, `openWorldHint`, `readOnlyHint`).
+- **Imperative Override & Path/URL Linting (`RegexThreatMatcher`)**: Added rules `R_PROMPT_INJ_004` (imperative override/concealment), `R_CRED_EXFIL_002` (sensitive credential/system paths), and `R_CRED_EXFIL_003` (external URL references).
+- **Proxy Connect-Time Lockfile Enforcement & Quarantine (`ProxyPolicyEngine`, `McpStdioProxy`)**: Enforces `mcp-fingerprints` `description_hash` / `canonical_hash` contracts on `tools/list` before permitting `tools/call`, pins session baselines when no lockfile is configured, and quarantines `tools/call` on `notifications/tools/list_changed` (including JSON-RPC batch frames) until `tools/list` is re-verified.
+- **Fail-Closed Sigstore Verification (`verify_sigstore_bundle`)**: Added `require_sigstore=True` fail-closed mode that rejects missing `sigstore` library, missing bundles, or signature errors without falling back to unsigned/manifest checks.
+- **Differential `clientInfo` Probing (`McpProbeClient.probe_differential`, `NetworkMCPScanner.probe_endpoint`)**: Compares `tools/list` hashes across multiple `clientInfo` profiles to flag selective client-targeted poisoning, with optional OIDC-pinned Sigstore verification.
+
 ## [1.5.0] - 2026-11-02
 
 ### 🚀 Wave 22 & 23: Live Workstation Scanner Bridge, Sandboxed Prober, Split-Pane TUI & CI Hardening

@@ -516,6 +516,7 @@ mcp-vuln proxy \
    ```
 3. **Payload Guardrails**: Path traversal patterns (`../../etc/passwd`) or SQL injection markers (`DROP TABLE`) in tool arguments are blocked before execution.
 4. **Audit Log**: Every tool invocation and blocked payload is written to `proxy_audit.jsonl`.
+5. **Connect-Time Lockfile & Quarantine**: When configured with a trusted `mcp-fingerprints` lockfile (`enforce_lockfile=True`) or session baseline pinning, `tools/list` responses are verified for `description_hash` and `canonical_hash` drift before `tools/call` is allowed, and `notifications/tools/list_changed` notifications quarantine `tools/call` until `tools/list` is re-verified.
 
 ---
 
@@ -612,7 +613,7 @@ mcp-vuln verify-feed \
 ```
 
 > [!NOTE]
-> `sigstore` is an optional runtime dependency: when `sigstore` is unavailable, `verify-feed` falls back deterministically to `"sha256-manifest"` verification against `manifest.json` and the target SHA-256 digest.
+> `sigstore` is an optional runtime dependency: when `sigstore` is unavailable, `verify-feed` falls back deterministically to `"sha256-manifest"` verification against `manifest.json` and the target SHA-256 digest. Programmatic callers requiring strict cryptographic attestation can pass `require_sigstore=True` to `verify_sigstore_bundle()` or `NetworkMCPScanner.probe_endpoint()` to fail closed.
 
 ---
 

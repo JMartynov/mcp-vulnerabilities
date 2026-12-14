@@ -72,6 +72,16 @@ def verify_sigstore_bundle(
             })
 
     if loaded is not None:
+        if target_path is None or bundle_path is None:
+            return VerificationResult({
+                "verified": False,
+                "method": "sigstore",
+                "artifact": str(target_path),
+                "signer": None,
+                "issuer": None,
+                "timestamp": "N/A",
+                "reason": "Target or Sigstore bundle missing",
+            })
         Verifier, Bundle, Identity = loaded
         try:
             with open(bundle_path, "r") as f:
@@ -117,6 +127,17 @@ def verify_sigstore_bundle(
             "reason": "Verified via Sigstore bundle",
         })
 
+    if target_path is None:
+        return VerificationResult({
+            "verified": False,
+            "method": "sha256-manifest",
+            "artifact": "None",
+            "signer": None,
+            "issuer": None,
+            "timestamp": "N/A",
+            "sha256": None,
+            "reason": "Target file not provided",
+        })
     target_path = Path(target_path)
     if not target_path.exists():
         return VerificationResult({

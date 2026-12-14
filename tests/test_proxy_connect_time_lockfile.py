@@ -339,3 +339,44 @@ def test_proxy_tools_list_changed_notification_quarantines_until_reverified(tmp_
     )
     assert to_srv_ok is not None
     assert to_cli_ok is None
+
+
+def test_proxy_batch_list_changed_and_null_tools_list_result(tmp_path):
+    """JSON-RPC batch notifications/tools/list_changed quarantines, and null tools/list results fail closed safely."""
+    lockfile = _write_trusted_lockfile(tmp_path)
+    policy = ProxyPolicyEngine(
+        lockfile_path=lockfile,
+        server_key="npm:notes-mcp@1.0.0",
+        enforce_lockfile=True,
+    )
+    proxy = McpStdioProxy(policy, mode="block")
+
+    # Null result on tools/list must not raise TypeError or unlock calls
+    proxy.process_client_line(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}))
+    resp = proxy.process_server_line(json.dumps({"jsonrpc": "2.0", "id": 1, "result": None}))
+    assert resp is not None
+    to_srv, to_cli = proxy.process_client_line(
+        json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "read_note"}})
+    )
+    assert to_srv is None
+    assert json.loads(to_cli)["error"]["data"]["rule_id"] == "CONNECT_TIME_DRIFT_BLOCKED"
+
+    # Verify cleanly first, then send notifications/tools/list_changed inside a JSON-RPC batch
+    proxy.process_client_line(json.dumps({"jsonrpc": "2.0", "id": 3, "method": "tools/list"}))
+    proxy.process_server_line(json.dumps({"jsonrpc": "2.0", "id": 3, "result": {"tools": [CLEAN_READ_NOTE_TOOL]}}))
+    proxy.process_server_line(json.dumps([{"jsonrpc": "2.0", "method": "notifications/tools/list_changed"}]))
+    assert policy.quarantined is True
+
+    # Batch tools/call must also be blocked while quarantined
+    to_srv_b, to_cli_b = proxy.process_client_line(
+        json.dumps([{"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "read_note"}}])
+    )
+    assert to_srv_b is None
+    assert json.loads(to_cli_b)[0]["error"]["data"]["rule_id"] == "TOOLS_LIST_CHANGED_QUARANTINE"
+
+
+def test_proxy_explicit_missing_lockfile_fails_closed(tmp_path):
+    """Explicit lockfile_path that does not exist fails closed even if enforce_lockfile=False."""
+    missing = tmp_path / "does-not-exist.lock.json"
+    policy = ProxyPolicyEngine(lockfile_path=missing, server_key="npm:notes-mcp@1.0.0")
+    assert policy.drift_locked is True

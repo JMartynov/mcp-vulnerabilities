@@ -1,6 +1,6 @@
 # Task 172: Nested `inputSchema` Threat Scanning & Differential Client Probing
 
-- **Status:** `Planned`
+- **Status:** `Done`
 - **Priority:** `High`
 - **Related Research:** [`docs/reports/mcp_rugpull_nested_schema_and_client_discrimination_research.md`](../reports/mcp_rugpull_nested_schema_and_client_discrimination_research.md)
 
