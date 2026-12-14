@@ -48928,22 +48928,22 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "1.4.2",
+    "latest_version": "1.5.1",
     "license": "MIT",
     "malicious_advisory_id": null,
     "package_name": "hono-telescope",
     "prompts_count": 0,
     "purl": "pkg:npm/hono-telescope",
     "quarantine_tier": null,
-    "recommended_safe_version": "1.4.2",
+    "recommended_safe_version": "1.5.1",
     "repo_http_status": 200,
     "repository_url": "https://github.com/Jubstaaa/hono-telescope",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `hono-telescope` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 34 safe version(s).",
+    "security_summary": "Server `hono-telescope` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 36 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
-    "toolset_canonical_hash": "sha256:94d5e9d5a6cb1380447079c3357b022df3ab38075d82a29bb85cf1734e83ebf6",
+    "toolset_canonical_hash": "sha256:f6d3a22e584dc41b6275e5c701fc3a087407f3e8c76b20eb826c134364b389be",
     "transport": "stdio",
     "versions": [
       {
@@ -50413,6 +50413,146 @@
         ],
         "toolset_canonical_hash": "sha256:94d5e9d5a6cb1380447079c3357b022df3ab38075d82a29bb85cf1734e83ebf6",
         "version": "1.4.2"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-13T18:55:22.041Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "version": "1.5.0"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-13T19:29:01.741Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:709633f6362d637defc7287f556c1b93142ac4ab0650fd92b3b2e10fe017082d",
+            "description": "Recent incoming requests with child counts. Filter with minStatus: 400 to find failures that returned an error status without throwing.",
+            "name": "recent_exceptions",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "minDuration",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "minStatus",
+                "nested_properties": null,
+                "required": false,
+                "type": "integer"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "status",
+                "nested_properties": null,
+                "required": false,
+                "type": "integer"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "uriContains",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `recent_exceptions` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:3e2eaa452084df62b9768949f934fd21aa131ad84dff2f817849c47b79027076",
+            "description": "One request in full — headers, payload, response body — with every log, query, exception and outgoing call recorded inside it. Nothing is truncated. Reach for it once a list tool has narrowed the search to one request.",
+            "name": "recent_requests",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `recent_requests` [MEDIUM] issues raw database queries that could lead to SQL injection.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:63b6214dc83184e0015b695fb5661268d02806f9ac53c8ae56d6ffc9f5e7f7ae",
+            "description": "Recent database queries sorted slowest first, each with the request it ran in. Use request_detail on that request to see everything else it did.",
+            "name": "request_detail",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "minMs",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `request_detail` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:d586e972efc7c633b58cb0c956fd88b0e7a568861e7b5100419edda9baf0961c",
+            "description": "How many entries of each type Telescope is holding right now. The counts cover what is still retained: the oldest entries are dropped once storage reaches maxEntries. Read it first to see whether there is anything to look at, then drill in with recent_exceptions or recent_requests.",
+            "name": "slow_queries",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `slow_queries` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          }
+        ],
+        "toolset_canonical_hash": "sha256:f6d3a22e584dc41b6275e5c701fc3a087407f3e8c76b20eb826c134364b389be",
+        "version": "1.5.1"
       }
     ]
   },
