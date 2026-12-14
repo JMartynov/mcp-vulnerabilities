@@ -477,17 +477,31 @@ def handle_probe(args: argparse.Namespace) -> None:
     )
     if differential_profiles and getattr(args, "server_url", None):
         try:
+            import asyncio
+            from urllib.parse import urlparse
+
             from mcp_vulnerabilities.probe.network_scanner import NetworkMCPScanner
 
+            parsed = urlparse(str(args.server_url))
+            host = parsed.hostname or "127.0.0.1"
+            port = parsed.port or (443 if parsed.scheme == "https" else 80)
+            path = parsed.path or "/"
+
             scanner = NetworkMCPScanner()
-            diff_fn = getattr(scanner, "_diff_tool_profiles", None)
-            if callable(diff_fn):
-                differential_discrepancies = list(
-                    diff_fn(
-                        getattr(args, "server_url"), differential_profiles
-                    )
-                    or []
+            diff_res = asyncio.run(
+                scanner.probe_endpoint(
+                    host,
+                    port,
+                    path,
+                    differential_profiles=differential_profiles,
                 )
+            )
+            if isinstance(diff_res, dict):
+                differential_discrepancies = list(
+                    diff_res.get("differential_discrepancies", []) or []
+                )
+                if diff_res.get("selective_poisoning_detected"):
+                    _has_strict_failure = True
         except Exception as exc:
             logger.debug("Differential profile check skipped: %s", exc)
 
