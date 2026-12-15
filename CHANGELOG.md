@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.8.6] - 2026-12-15
+
+### 🛡️ Strict Import/Connect Lint, Truncation Receipts, Outside-Tree Lockfiles & Pure-Move Policy (Task 173)
+
+#### Added
+- **Expanded Stealth-Unicode & Description Lint Rules (`RegexThreatMatcher`)**: Extended `R_PROMPT_INJ_003` across invisible format characters, variation selectors, Unicode Tags (`U+E0000..U+E007F`, `U+E0100..U+E01EF`), and Bidi overrides/isolates, and expanded `R_PROMPT_INJ_004`, `R_CRED_EXFIL_001`, `R_CRED_EXFIL_002`, and `R_CRED_EXFIL_003` with generic path/secret detection and benign documentation URL guards.
+- **Reject-on-Import & Connect-Time Lint Gates (`PassportBuilder`, `ProxyPolicyEngine`, `handle_probe`)**: Enforced rejection of un-allowlisted `HIGH`/`CRITICAL` description lint findings (`IMPORT_LINT_REJECTED`) with `--allow-lint-warnings` and `--lint-allowlist` overrides across `proxy` and `probe`.
+- **Outside-Tree Lockfile Enforcement (`ProxyPolicyEngine`)**: Rejected `workspace_unprotected` or workspace-contained lockfiles when `enforce_lockfile=True` (`WORKSPACE_LOCKFILE_REJECTED` / `UNTRUSTED_LOCKFILE_LOCATION`), emitting `WORKSPACE_LOCKFILE_UNPROTECTED` warnings otherwise.
+- **Truncation Receipts, Diff Digests & Pure-Move Policy (`ProxyPolicyEngine`, `proxy` CLI)**: Gated `truncation_violations` with `TRUNCATION_BOUND_EXCEEDED` and `rendered_fragments` audit metadata, attached `unified_diff` and `diff_digest` to drift events, and added `--allow-pure-moves` (`PURE_RELOCATION_ALLOWED` vs. `DESCRIPTION_TAMPERING`).
+
 ## [1.8.5] - 2026-12-15
 
 ### Changed

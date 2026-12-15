@@ -1,6 +1,6 @@
 # Task 173: Strict Import/Connect Lint, Truncation Receipts, Outside-Tree Lockfiles & Pure-Move Policy
 
-**Status:** Planned  
+**Status:** Done  
 **Priority:** High  
 **Context:** Post-`v1.8.2` (Task 172) hardening derived from Dev.to Article #11 reviewer feedback (Qingfeng `#1814319`, reply `#1818819`) and 6-turn architectural review.  
 **Related Report:** [`docs/reports/mcp_rugpull_nested_schema_and_client_discrimination_research.md`](../reports/mcp_rugpull_nested_schema_and_client_discrimination_research.md)  
@@ -31,8 +31,8 @@
 
 ## 2. Acceptance Criteria
 
-- [ ] `RegexThreatMatcher` detects Unicode Tags, Bidi isolates/overrides, generic absolute paths, and secret token shapes without false-blocking benign doc URLs.
-- [ ] `PassportBuilder.build_from_source`, `handle_probe`, and `ProxyPolicyEngine` reject un-allowlisted `HIGH`/`CRITICAL` description lint findings unless `--allow-lint-warnings` is set.
-- [ ] `ProxyPolicyEngine(enforce_lockfile=True)` rejects `workspace_unprotected` and workspace-contained lockfiles (`WORKSPACE_LOCKFILE_REJECTED`).
-- [ ] Truncation upper-bound violations lock the session (`TRUNCATION_BOUND_EXCEEDED`) and record `rendered_fragments` in `AuditEvent`.
-- [ ] Drift `AuditEvent`s carry `unified_diff` and `diff_digest`, and `--allow-pure-moves` cleanly toggles `PURE_RELOCATION_ALLOWED` vs. `DESCRIPTION_TAMPERING`.
+- [x] `RegexThreatMatcher` detects Unicode Tags, Bidi isolates/overrides, generic absolute paths, and secret token shapes without false-blocking benign doc URLs.
+- [x] `PassportBuilder.build_from_source`, `handle_probe`, and `ProxyPolicyEngine` reject un-allowlisted `HIGH`/`CRITICAL` description lint findings unless `--allow-lint-warnings` is set.
+- [x] `ProxyPolicyEngine(enforce_lockfile=True)` rejects `workspace_unprotected` and workspace-contained lockfiles (`WORKSPACE_LOCKFILE_REJECTED`).
+- [x] Truncation upper-bound violations lock the session (`TRUNCATION_BOUND_EXCEEDED`) and record `rendered_fragments` in `AuditEvent`.
+- [x] Drift `AuditEvent`s carry `unified_diff` and `diff_digest`, and `--allow-pure-moves` cleanly toggles `PURE_RELOCATION_ALLOWED` vs. `DESCRIPTION_TAMPERING`.
