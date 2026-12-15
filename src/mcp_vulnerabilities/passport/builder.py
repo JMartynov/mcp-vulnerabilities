@@ -83,14 +83,51 @@ def _discover_python_tool_definitions(repo_path: Path) -> list[dict[str, Any]]:
     return tools
 
 
-def lint_tools_at_import(tools: list[dict[str, Any]]) -> list[dict[str, Any]]:
+class ImportLintError(ValueError):
+    """Raised when import-time tool linting finds un-allowlisted HIGH/CRITICAL issues."""
+
+
+def _normalize_lint_allowlist(
+    lint_allowlist: set[str] | list[str] | tuple[str, ...] | str | None,
+) -> set[str]:
+    if not lint_allowlist:
+        return set()
+    if isinstance(lint_allowlist, str):
+        return {item.strip() for item in lint_allowlist.split(",") if item.strip()}
+    return {str(item).strip() for item in lint_allowlist if str(item).strip()}
+
+
+def lint_tools_at_import(
+    tools: list[dict[str, Any]],
+    fail_on_lint_error: bool = False,
+    allow_lint_warnings: bool = False,
+    lint_allowlist: set[str] | list[str] | tuple[str, ...] | str | None = None,
+) -> list[dict[str, Any]]:
     if not tools:
         return []
     engine = ThreatEngine()
     findings = engine.analyze(
         AnalysisTarget(tools=tools, prompts=[], resources=[], instructions="")
     )
-    return [f.to_dict() for f in findings]
+    results = [f.to_dict() for f in findings]
+    if fail_on_lint_error and not allow_lint_warnings:
+        allowlist = _normalize_lint_allowlist(lint_allowlist)
+        blocking = [
+            finding
+            for finding in results
+            if finding.get("severity") in ("HIGH", "CRITICAL")
+            and finding.get("rule_id") not in allowlist
+        ]
+        if blocking:
+            rule_ids = ", ".join(
+                sorted({str(finding.get("rule_id")) for finding in blocking})
+            )
+            raise ImportLintError(
+                "IMPORT_LINT_REJECTED: blocked "
+                f"{len(blocking)} un-allowlisted HIGH/CRITICAL lint finding(s): "
+                f"{rule_ids}"
+            )
+    return results
 
 
 class PassportBuilder:
@@ -103,6 +140,9 @@ class PassportBuilder:
         package_name: str,
         ecosystem: str,
         tool_definitions: list[dict[str, Any]] | None = None,
+        fail_on_lint_error: bool = True,
+        allow_lint_warnings: bool = False,
+        lint_allowlist: set[str] | list[str] | tuple[str, ...] | str | None = None,
     ) -> ServerPackageSpec:
         """Build a ServerPackageSpec from analyzing a local source directory."""
 
@@ -144,7 +184,12 @@ class PassportBuilder:
             tools_to_lint.extend(tool_definitions)
         tools_to_lint.extend(_discover_python_tool_definitions(Path(repo_path)))
         dependencies["__threat_findings__"] = json.dumps(
-            lint_tools_at_import(tools_to_lint)
+            lint_tools_at_import(
+                tools_to_lint,
+                fail_on_lint_error=fail_on_lint_error,
+                allow_lint_warnings=allow_lint_warnings,
+                lint_allowlist=lint_allowlist,
+            )
         )
 
         vf = VersionFingerprint(
