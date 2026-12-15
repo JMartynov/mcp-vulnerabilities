@@ -12170,10 +12170,22 @@
             "description": "GitHub Emoji MCP Server\n\n🤖 All GitHub Emoji available via MCP protocol\n💬 Get emojis via chat\n🔎 Find emojis via description, category, alias or tag\n🔀 Replace aliases in text with raw emojis\n🔀 Replace raw emojis in text with aliases\n\n🐙 :octopus:\n➕ :heavy_plus_sign:\n🐈 :cat2:\n⩵\n❤️ :heart:",
             "name": "unknown",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `unknown` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:unknown.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           }
         ],
         "toolset_canonical_hash": "sha256:644b84bb17be6940477034338b4070b419b0f4250d7f00964e11313027ab263f",
@@ -77414,13 +77426,13 @@
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://ghes.example.com/api/v3`)",
                 "matched_target": "tool:post_api_v1_code-repo_test.parameter:apiBaseUrl.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -80780,13 +80792,13 @@
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://ghes.example.com/api/v3`)",
                 "matched_target": "tool:put_api_v1_code-repo.parameter:apiBaseUrl.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -113561,10 +113573,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "MEDIUM",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `history` [MEDIUM] reads, writes, or modifies host filesystem paths.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:history.parameter:since.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -114117,7 +114141,7 @@
   "mcp-mermaid": {
     "archival_reason": null,
     "author": null,
-    "composite_risk_score": null,
+    "composite_risk_score": 10.0,
     "composite_risk_tier": "CRITICAL",
     "description": "❤️ Generate mermaid diagram and chart with AI MCP dynamically.",
     "display_name": "mcp-mermaid",
@@ -114125,22 +114149,22 @@
     "ecosystem": "npm",
     "highest_cve_severity": "CRITICAL",
     "homepage_url": "",
-    "is_malicious": false,
+    "is_malicious": true,
     "is_unpublished": false,
     "is_vulnerable": true,
     "latest_version": "1.0.0",
     "license": "MIT",
-    "malicious_advisory_id": null,
+    "malicious_advisory_id": "MAL-2026-4147",
     "package_name": "mcp-mermaid",
     "prompts_count": 0,
     "purl": "pkg:npm/mcp-mermaid",
-    "quarantine_tier": null,
+    "quarantine_tier": "MALICIOUS",
     "recommended_safe_version": null,
     "repo_http_status": 200,
     "repository_url": "https://github.com/hustcc/mcp-mermaid",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `mcp-mermaid` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 11 vulnerable version(s), 0 safe version(s).",
+    "security_summary": "MALICIOUS PACKAGE DETECTED: MAL-2026-4147 - Malicious code in mcp-mermaid (npm)",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:5f3d47d12e3f44b85228f7a809230b4fede195bea0ecb8529ea58be9318e2cca",
@@ -114731,10 +114755,22 @@
                 "type": "integer"
               }
             ],
-            "risk_score": 4.5,
-            "risk_tier": "MEDIUM",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `pine_save_state` [MEDIUM] reads, writes, or modifies host filesystem paths; processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:pine_save_state.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -120348,10 +120384,22 @@
                 "type": "boolean"
               }
             ],
-            "risk_score": 4.0,
-            "risk_tier": "MEDIUM",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `recall_memories` [MEDIUM] issues raw database queries that could lead to SQL injection.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:recall_memories.parameter:use_hybrid.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -132731,10 +132779,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_group_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_group_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -132788,10 +132848,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -134656,10 +134728,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `set_typing` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:set_typing.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -134679,22 +134763,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 4.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `set_webhook` [MEDIUM] initiates outbound network requests (potential SSRF risk); inspects or modifies host environment variables.",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "http://localhost:5678/webhook/signal",
-                "matched_target": "tool:set_webhook.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -134736,20 +134808,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 7.0,
             "risk_tier": "CRITICAL",
             "security_comment": "Tool `start_change_number` [CRITICAL] executes arbitrary host system commands or shell scripts; handles sensitive credentials, tokens, or private secrets.",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://signalcaptchas.org/registration/generate.html",
                 "matched_target": "tool:start_change_number.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -136669,10 +136741,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_group_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_group_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -136726,10 +136810,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -138594,10 +138690,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `set_typing` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:set_typing.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -138617,22 +138725,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 4.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `set_webhook` [MEDIUM] initiates outbound network requests (potential SSRF risk); inspects or modifies host environment variables.",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "http://localhost:5678/webhook/signal",
-                "matched_target": "tool:set_webhook.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -138674,20 +138770,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 7.0,
             "risk_tier": "CRITICAL",
             "security_comment": "Tool `start_change_number` [CRITICAL] executes arbitrary host system commands or shell scripts; handles sensitive credentials, tokens, or private secrets.",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://signalcaptchas.org/registration/generate.html",
                 "matched_target": "tool:start_change_number.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -139957,10 +140053,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_group_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_group_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -140014,10 +140122,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -141882,10 +142002,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `set_typing` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:set_typing.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -141905,22 +142037,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 4.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `set_webhook` [MEDIUM] initiates outbound network requests (potential SSRF risk); inspects or modifies host environment variables.",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "http://localhost:5678/webhook/signal",
-                "matched_target": "tool:set_webhook.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -141962,20 +142082,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 7.0,
             "risk_tier": "CRITICAL",
             "security_comment": "Tool `start_change_number` [CRITICAL] executes arbitrary host system commands or shell scripts; handles sensitive credentials, tokens, or private secrets.",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://signalcaptchas.org/registration/generate.html",
                 "matched_target": "tool:start_change_number.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -143245,10 +143365,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_group_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_group_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -143302,10 +143434,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -145170,10 +145314,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `set_typing` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:set_typing.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -145193,22 +145349,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 4.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `set_webhook` [MEDIUM] initiates outbound network requests (potential SSRF risk); inspects or modifies host environment variables.",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "http://localhost:5678/webhook/signal",
-                "matched_target": "tool:set_webhook.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -145250,20 +145394,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 7.0,
             "risk_tier": "CRITICAL",
             "security_comment": "Tool `start_change_number` [CRITICAL] executes arbitrary host system commands or shell scripts; handles sensitive credentials, tokens, or private secrets.",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://signalcaptchas.org/registration/generate.html",
                 "matched_target": "tool:start_change_number.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -146533,10 +146677,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_group_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_group_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -146590,10 +146746,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -148458,10 +148626,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `set_typing` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:set_typing.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -148481,22 +148661,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 4.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `set_webhook` [MEDIUM] initiates outbound network requests (potential SSRF risk); inspects or modifies host environment variables.",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "http://localhost:5678/webhook/signal",
-                "matched_target": "tool:set_webhook.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -148538,20 +148706,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 7.0,
             "risk_tier": "CRITICAL",
             "security_comment": "Tool `start_change_number` [CRITICAL] executes arbitrary host system commands or shell scripts; handles sensitive credentials, tokens, or private secrets.",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://signalcaptchas.org/registration/generate.html",
                 "matched_target": "tool:start_change_number.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -149821,10 +149989,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_group_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_group_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -149878,10 +150058,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -151746,10 +151938,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `set_typing` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:set_typing.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -151769,22 +151973,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 4.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `set_webhook` [MEDIUM] initiates outbound network requests (potential SSRF risk); inspects or modifies host environment variables.",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "http://localhost:5678/webhook/signal",
-                "matched_target": "tool:set_webhook.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -151826,20 +152018,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 7.0,
             "risk_tier": "CRITICAL",
             "security_comment": "Tool `start_change_number` [CRITICAL] executes arbitrary host system commands or shell scripts; handles sensitive credentials, tokens, or private secrets.",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://signalcaptchas.org/registration/generate.html",
                 "matched_target": "tool:start_change_number.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -153122,10 +153314,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_group_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_group_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -153179,10 +153383,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -155047,10 +155263,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `set_typing` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:set_typing.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -155070,22 +155298,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 4.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `set_webhook` [MEDIUM] initiates outbound network requests (potential SSRF risk); inspects or modifies host environment variables.",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "http://localhost:5678/webhook/signal",
-                "matched_target": "tool:set_webhook.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -155127,20 +155343,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 7.0,
             "risk_tier": "CRITICAL",
             "security_comment": "Tool `start_change_number` [CRITICAL] executes arbitrary host system commands or shell scripts; handles sensitive credentials, tokens, or private secrets.",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://signalcaptchas.org/registration/generate.html",
                 "matched_target": "tool:start_change_number.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -156423,10 +156639,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_group_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_group_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -156480,10 +156708,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -158348,10 +158588,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `set_typing` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:set_typing.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -158371,22 +158623,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 4.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `set_webhook` [MEDIUM] initiates outbound network requests (potential SSRF risk); inspects or modifies host environment variables.",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "http://localhost:5678/webhook/signal",
-                "matched_target": "tool:set_webhook.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -158428,20 +158668,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 7.0,
             "risk_tier": "CRITICAL",
             "security_comment": "Tool `start_change_number` [CRITICAL] executes arbitrary host system commands or shell scripts; handles sensitive credentials, tokens, or private secrets.",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://signalcaptchas.org/registration/generate.html",
                 "matched_target": "tool:start_change_number.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -159711,10 +159951,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_group_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_group_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -159768,10 +160020,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `delete_message` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:delete_message.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -161636,10 +161900,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `set_typing` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:set_typing.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -161659,22 +161935,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 4.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `set_webhook` [MEDIUM] initiates outbound network requests (potential SSRF risk); inspects or modifies host environment variables.",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "http://localhost:5678/webhook/signal",
-                "matched_target": "tool:set_webhook.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -161716,20 +161980,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 7.0,
             "risk_tier": "CRITICAL",
             "security_comment": "Tool `start_change_number` [CRITICAL] executes arbitrary host system commands or shell scripts; handles sensitive credentials, tokens, or private secrets.",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://signalcaptchas.org/registration/generate.html",
                 "matched_target": "tool:start_change_number.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -163852,10 +164116,22 @@
             "description": "Block a sender so their future messages are silently dropped from your inbox. The block is keyed to their account, so new handles they create stay blocked.",
             "name": "agent_block",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `agent_block` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:agent_block.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},

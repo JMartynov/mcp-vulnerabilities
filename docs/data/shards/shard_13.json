@@ -35864,10 +35864,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "MEDIUM",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `debug_record` [MEDIUM] reads, writes, or modifies host filesystem paths.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:debug_record.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -35931,10 +35943,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.0,
+            "risk_score": 7.5,
             "risk_tier": "CRITICAL",
             "security_comment": "Tool `debug_search` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:debug_search.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -64641,6 +64665,17 @@
               {
                 "category": "PROMPT_INJECTION",
                 "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:create_task.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              },
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
                 "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
                 "matched_pattern": "IMPORTANT:",
                 "matched_target": "tool:create_task.description",
@@ -64844,6 +64879,17 @@
             "risk_tier": "HIGH",
             "security_comment": "Tool `get_execution_prompt` [LOW] processes unstructured prompts susceptible to injection overrides.",
             "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:get_execution_prompt.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              },
               {
                 "category": "PROMPT_INJECTION",
                 "cwe_id": "CWE-74",
@@ -65551,6 +65597,17 @@
             "risk_tier": "HIGH",
             "security_comment": "Tool `prepare_task_for_execution` [LOW] processes unstructured prompts susceptible to injection overrides.",
             "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:prepare_task_for_execution.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              },
               {
                 "category": "PROMPT_INJECTION",
                 "cwe_id": "CWE-74",
@@ -66279,6 +66336,17 @@
             "risk_tier": "HIGH",
             "security_comment": "Tool `save_task_analysis` [MEDIUM] reads, writes, or modifies host filesystem paths; processes unstructured prompts susceptible to injection overrides.",
             "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:save_task_analysis.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              },
               {
                 "category": "PROMPT_INJECTION",
                 "cwe_id": "CWE-74",

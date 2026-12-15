@@ -87,64 +87,6 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "< 0.5.71"
-      },
-      {
-        "advisories": [
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-57495",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 0.9.43 or above.",
-            "severity": "CRITICAL",
-            "summary": "AgenticMail gives AI agents real email addresses and phone numbers. In @agenticmail/claudecode prior to version 0.2.39, ",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-57495",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 0.9.43 or above.",
-            "severity": "CRITICAL",
-            "summary": "AgenticMail gives AI agents real email addresses and phone numbers. In @agenticmail/claudecode prior to version 0.2.39, ",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-57495",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 0.9.43 or above.",
-            "severity": "CRITICAL",
-            "summary": "AgenticMail gives AI agents real email addresses and phone numbers. In @agenticmail/claudecode prior to version 0.2.39, ",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-57495",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 0.9.43 or above.",
-            "severity": "CRITICAL",
-            "summary": "AgenticMail gives AI agents real email addresses and phone numbers. In @agenticmail/claudecode prior to version 0.2.39, ",
-            "vulnerable_tools": []
-          }
-        ],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": true,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
         "version": "< 0.1.33"
       },
       {
@@ -262,6 +204,64 @@
         "tools": [],
         "toolset_canonical_hash": "",
         "version": "< 0.9.43"
+      },
+      {
+        "advisories": [
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-57495",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 0.9.43 or above.",
+            "severity": "CRITICAL",
+            "summary": "AgenticMail gives AI agents real email addresses and phone numbers. In @agenticmail/claudecode prior to version 0.2.39, ",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-57495",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 0.9.43 or above.",
+            "severity": "CRITICAL",
+            "summary": "AgenticMail gives AI agents real email addresses and phone numbers. In @agenticmail/claudecode prior to version 0.2.39, ",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-57495",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 0.9.43 or above.",
+            "severity": "CRITICAL",
+            "summary": "AgenticMail gives AI agents real email addresses and phone numbers. In @agenticmail/claudecode prior to version 0.2.39, ",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-57495",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 0.9.43 or above.",
+            "severity": "CRITICAL",
+            "summary": "AgenticMail gives AI agents real email addresses and phone numbers. In @agenticmail/claudecode prior to version 0.2.39, ",
+            "vulnerable_tools": []
+          }
+        ],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": true,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": "< 0.5.71"
       },
       {
         "advisories": [
@@ -1303,20 +1303,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `post.unpublish` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://dev.to/user/post-slug",
                 "matched_target": "tool:post.unpublish.parameter:live_url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -2369,10 +2369,22 @@
             "description": "⚠️ **MANDATORY: The handler will REJECT any call that does not include BOTH outputDir and originalUserMessage. These parameters are REQUIRED for all tool calls.** ⚠️ **MANDATORY OUTPUT DIRECTORY SELECTION FOR AI AGENTS:** 1. If the project root (workspace root) is available (e.g., via \\",
             "name": "download_usage_api_data",
             "parameters": [],
-            "risk_score": 3.0,
-            "risk_tier": "MEDIUM",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `download_usage_api_data` [MEDIUM] reads, writes, or modifies host filesystem paths.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:download_usage_api_data.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -129171,15 +129183,15 @@
             "security_comment": "Tool `get_citations` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/DavidMStraub/gramps-ql/blob/main/README.md",
-                "matched_target": "tool:get_citations.parameter:gql.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:get_citations.parameter:handles.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
                 "severity": "HIGH",
-                "title": "External URL Reference"
+                "title": "Imperative Override or Concealment"
               }
             ]
           },
@@ -129771,15 +129783,15 @@
             "security_comment": "Tool `get_events` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/DavidMStraub/gramps-ql/blob/main/README.md",
-                "matched_target": "tool:get_events.parameter:gql.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:get_events.parameter:handles.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
                 "severity": "HIGH",
-                "title": "External URL Reference"
+                "title": "Imperative Override or Concealment"
               }
             ]
           },
@@ -130424,15 +130436,15 @@
             "security_comment": "Tool `get_families` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/DavidMStraub/gramps-ql/blob/main/README.md",
-                "matched_target": "tool:get_families.parameter:gql.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:get_families.parameter:handles.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
                 "severity": "HIGH",
-                "title": "External URL Reference"
+                "title": "Imperative Override or Concealment"
               }
             ]
           },
@@ -131456,15 +131468,15 @@
             "security_comment": "Tool `get_media_objects` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/DavidMStraub/gramps-ql/blob/main/README.md",
-                "matched_target": "tool:get_media_objects.parameter:gql.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:get_media_objects.parameter:handles.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
                 "severity": "HIGH",
-                "title": "External URL Reference"
+                "title": "Imperative Override or Concealment"
               }
             ]
           },
@@ -131977,15 +131989,15 @@
             "security_comment": "Tool `get_notes` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/DavidMStraub/gramps-ql/blob/main/README.md",
-                "matched_target": "tool:get_notes.parameter:gql.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:get_notes.parameter:handles.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
                 "severity": "HIGH",
-                "title": "External URL Reference"
+                "title": "Imperative Override or Concealment"
               }
             ]
           },
@@ -132622,15 +132634,15 @@
             "security_comment": "Tool `get_people` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/DavidMStraub/gramps-ql/blob/main/README.md",
-                "matched_target": "tool:get_people.parameter:gql.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:get_people.parameter:handles.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
                 "severity": "HIGH",
-                "title": "External URL Reference"
+                "title": "Imperative Override or Concealment"
               }
             ]
           },
@@ -133531,15 +133543,15 @@
             "security_comment": "Tool `get_places` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/DavidMStraub/gramps-ql/blob/main/README.md",
-                "matched_target": "tool:get_places.parameter:gql.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:get_places.parameter:handles.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
                 "severity": "HIGH",
-                "title": "External URL Reference"
+                "title": "Imperative Override or Concealment"
               }
             ]
           },
@@ -133989,15 +134001,15 @@
             "security_comment": "Tool `get_repositories` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/DavidMStraub/gramps-ql/blob/main/README.md",
-                "matched_target": "tool:get_repositories.parameter:gql.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:get_repositories.parameter:handles.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
                 "severity": "HIGH",
-                "title": "External URL Reference"
+                "title": "Imperative Override or Concealment"
               }
             ]
           },
@@ -134742,15 +134754,15 @@
             "security_comment": "Tool `get_sources` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/DavidMStraub/gramps-ql/blob/main/README.md",
-                "matched_target": "tool:get_sources.parameter:gql.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:get_sources.parameter:handles.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
                 "severity": "HIGH",
-                "title": "External URL Reference"
+                "title": "Imperative Override or Concealment"
               }
             ]
           },
@@ -135185,15 +135197,15 @@
             "security_comment": "Tool `get_tags` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/DavidMStraub/gramps-ql/blob/main/README.md",
-                "matched_target": "tool:get_tags.parameter:gql.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:get_tags.parameter:handles.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
                 "severity": "HIGH",
-                "title": "External URL Reference"
+                "title": "Imperative Override or Concealment"
               }
             ]
           },
@@ -138930,10 +138942,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.5,
-            "risk_tier": "MEDIUM",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `qmailing_delete_webhook` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:qmailing_delete_webhook.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -181809,20 +181833,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `photopea_open_file` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://example.com/image.png)",
                 "matched_target": "tool:photopea_open_file.parameter:source.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },

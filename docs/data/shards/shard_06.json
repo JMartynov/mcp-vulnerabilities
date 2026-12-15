@@ -5411,10 +5411,22 @@
             "description": "UN/ECE Recommendation 20 — the unit a line item is measured in.\n\nA **shortlist**: twenty-one of hundreds, ordered by how often an invoice\nneeds them. `exhaustive` is false, and it means it — `unit_code` accepts any\nvalue, nothing validates against this list, and an uncommon code is still\ncorrect. Offered because the field takes a code rather than the printed\nlabel: mapping \"hrs\" to HUR is an inference that is right until it silently\nis not, and the audience for the result is a tax authority.",
             "name": "list_unit_codes",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `list_unit_codes` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:list_unit_codes.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -11345,10 +11357,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 4.0,
-            "risk_tier": "MEDIUM",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `search_docs` [MEDIUM] issues raw database queries that could lead to SQL injection.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:search_docs.parameter:package.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -14741,10 +14765,22 @@
             "description": "The assembly manifest: every placed instance with its pose, and whether its solid still exists in the drawing (an instance whose solid was consumed or erased is reported, not hidden - a manifest that cannot drift silently is the point of having one).",
             "name": "assembly_list",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `assembly_list` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:assembly_list.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -15850,10 +15886,22 @@
                 "type": "boolean"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `dim_linear` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:dim_linear.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -17658,10 +17706,22 @@
                 "type": "array"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `hole_report` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:hole_report.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -26395,20 +26455,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `attest_scan` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://api.example.com/resource",
                 "matched_target": "tool:attest_scan.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           }
@@ -59759,6 +59819,17 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "CVE-2026-116684",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to versions 1.30.0, 2.2.0 or above.",
+            "severity": "CRITICAL",
+            "summary": "Model Context Protocol Python SDK: Server bearer-token authentication accepts tokens issued for a different resource server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "GHSA-9h52-p55h-vw2f",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
@@ -59805,11 +59876,22 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2025-53366",
+            "id": "CVE-2026-116686",
             "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.9.4 or above.",
+            "remediation_guidance": "Upgrade to versions 1.30.0, 2.2.0 or above.",
             "severity": "CRITICAL",
-            "summary": "MCP Python SDK vulnerability in the FastMCP Server causes validation error, leading to DoS",
+            "summary": "Model Context Protocol Python SDK: Client fetched server-chosen $ref URLs while validating tool results against output schemas",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-116685",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to versions 1.30.0, 2.2.0 or above.",
+            "severity": "CRITICAL",
+            "summary": "Model Context Protocol Python SDK: HTTP client transports followed cross-origin redirects carrying custom headers and bodies",
             "vulnerable_tools": []
           },
           {
@@ -59857,7 +59939,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "< 1.28.1"
+        "version": "1.10.0,<1.30.0"
       },
       {
         "advisories": [
@@ -59982,17 +60064,6 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-116684",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.30.0, 2.2.0 or above.",
-            "severity": "CRITICAL",
-            "summary": "Model Context Protocol Python SDK: Server bearer-token authentication accepts tokens issued for a different resource server",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
             "id": "GHSA-9h52-p55h-vw2f",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
@@ -60039,22 +60110,11 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-116686",
+            "id": "CVE-2025-53366",
             "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.30.0, 2.2.0 or above.",
+            "remediation_guidance": "Upgrade to version 1.9.4 or above.",
             "severity": "CRITICAL",
-            "summary": "Model Context Protocol Python SDK: Client fetched server-chosen $ref URLs while validating tool results against output schemas",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-116685",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to versions 1.30.0, 2.2.0 or above.",
-            "severity": "CRITICAL",
-            "summary": "Model Context Protocol Python SDK: HTTP client transports followed cross-origin redirects carrying custom headers and bodies",
+            "summary": "MCP Python SDK vulnerability in the FastMCP Server causes validation error, leading to DoS",
             "vulnerable_tools": []
           },
           {
@@ -60102,7 +60162,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "1.10.0,<1.30.0"
+        "version": "< 1.28.1"
       },
       {
         "advisories": [
@@ -72852,20 +72912,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `x711_data_retrieval` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://docs.uniswap.org/contracts/v3/reference/core/UniswapV3Pool",
                 "matched_target": "tool:x711_data_retrieval.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },

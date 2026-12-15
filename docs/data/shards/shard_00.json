@@ -15200,20 +15200,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 6.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `hasdata_youtube_transcript_getYoutubeTranscript` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://www.youtube.com/watch?v=dQw4w9WgXcQ`).",
                 "matched_target": "tool:hasdata_youtube_transcript_getYoutubeTranscript.parameter:v.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -15271,20 +15271,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 6.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `hasdata_youtube_video_getYoutubeVideo` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://www.youtube.com/watch?v=dQw4w9WgXcQ`).",
                 "matched_target": "tool:hasdata_youtube_video_getYoutubeVideo.parameter:v.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           }
@@ -20515,10 +20515,22 @@
             "description": "Bind this configured local workspace to a remote project. Refuses to silently change an existing destination.",
             "name": "bind_workspace",
             "parameters": [],
-            "risk_score": 3.0,
-            "risk_tier": "MEDIUM",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `bind_workspace` [MEDIUM] reads, writes, or modifies host filesystem paths.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:bind_workspace.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -64066,20 +64078,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `gsc_delete_sitemap` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://example.com/sitemap.xml.",
                 "matched_target": "tool:gsc_delete_sitemap.parameter:feedpath.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -65963,22 +65975,10 @@
                 "type": "integer"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `delete_api_v1_projects_projectId` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/Delete_a_project.ipynb)",
-                "matched_target": "tool:delete_api_v1_projects_projectId.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -66009,22 +66009,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `delete_api_v1_projects_projectId_conversations_sessionId` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/Update_Delete_a_conversation.ipynb)",
-                "matched_target": "tool:delete_api_v1_projects_projectId_conversations_sessionId.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -66089,22 +66077,10 @@
                 "type": "integer"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `delete_api_v1_projects_projectId_pages_pageId` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/Delete_a_page_from_the_project.ipynb)",
-                "matched_target": "tool:delete_api_v1_projects_projectId_pages_pageId.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -66497,22 +66473,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
             "security_comment": "Tool `get_api_v1_projects` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/List_all_projects_for_an_account_with_pagination.ipynb)",
-                "matched_target": "tool:get_api_v1_projects.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -66588,22 +66552,10 @@
                 "type": "integer"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `get_api_v1_projects_projectId_citations_citationId` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/Get_citation_details.ipynb)",
-                "matched_target": "tool:get_api_v1_projects_projectId_citations_citationId.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -66734,22 +66686,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `get_api_v1_projects_projectId_conversations_sessionId_messages` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/Retrieve_messages_for_a_conversation.ipynb)",
-                "matched_target": "tool:get_api_v1_projects_projectId_conversations_sessionId_messages.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -66926,22 +66866,10 @@
                 "type": "integer"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `get_api_v1_projects_projectId_pages` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/List_all_pages_of_a_project.ipynb)",
-                "matched_target": "tool:get_api_v1_projects_projectId_pages.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -67232,22 +67160,10 @@
                 "type": "integer"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `get_api_v1_projects_projectId_settings` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/Get_Settings_for_a_particular_project.ipynb)",
-                "matched_target": "tool:get_api_v1_projects_projectId_settings.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -67290,22 +67206,10 @@
                 "type": "integer"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `get_api_v1_projects_projectId_stats` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/Get_Project_Stats.ipynb)",
-                "matched_target": "tool:get_api_v1_projects_projectId_stats.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -67834,22 +67738,10 @@
             "description": "Create a new agent by importing data either from a sitemap or an uploaded file. This endpoint enables you to initiate the creation of a new agent by supplying the necessary agent data that will be used as the context. You can choose to import the agent knowledge and content from a sitemap url or upload a specific file format that contains the context can be any text, audio or video format. The system will process the provided data and generate a new agent based on the imported or uploaded information.\nHere is an example to create an agent using a sitemap: [API](https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/Create_Bot_By_Sitemap.ipynb) [SDK](https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/SDK_Create_Bot_By_Sitemap.ipynb).",
             "name": "post_api_v1_projects",
             "parameters": [],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `post_api_v1_projects` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/Create_Bot_By_Sitemap.ipynb)",
-                "matched_target": "tool:post_api_v1_projects.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -67869,22 +67761,10 @@
                 "type": "integer"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `post_api_v1_projects_projectId` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/Update%20a%20project%20name.ipynb)",
-                "matched_target": "tool:post_api_v1_projects_projectId.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -67970,22 +67850,10 @@
                 "type": "boolean"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `post_api_v1_projects_projectId_chat_completions` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/Create_a_new_conversation_and_send_a_message_to_the_conversation.ipynb)",
-                "matched_target": "tool:post_api_v1_projects_projectId_chat_completions.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -68016,22 +67884,10 @@
                 "type": "integer"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `post_api_v1_projects_projectId_conversations` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/Create_a_new_conversation_and_send_a_message_to_the_conversation.ipynb)",
-                "matched_target": "tool:post_api_v1_projects_projectId_conversations.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -68153,33 +68009,10 @@
                 "type": "boolean"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `post_api_v1_projects_projectId_conversations_sessionId_messages` [MEDIUM] initiates outbound network requests (potential SSRF risk); processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/Create_a_new_conversation_and_send_a_message_to_the_conversation.ipynb)",
-                "matched_target": "tool:post_api_v1_projects_projectId_conversations_sessionId_messages.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              },
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/SDK_Create_a_new_conversation_and_send_a_message_to_the_conversation.ipynb).",
-                "matched_target": "tool:post_api_v1_projects_projectId_conversations_sessionId_messages.parameter:stream.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -68368,22 +68201,10 @@
                 "type": "integer"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `post_api_v1_projects_projectId_settings` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/Update_settings_for_a_particular_project.ipynb)",
-                "matched_target": "tool:post_api_v1_projects_projectId_settings.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -68403,22 +68224,10 @@
                 "type": "integer"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `post_api_v1_projects_projectId_sources` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/Add_a_sitemap_to_an_existing_project.ipynb)",
-                "matched_target": "tool:post_api_v1_projects_projectId_sources.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -68494,22 +68303,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `put_api_v1_projects_projectId_conversations_sessionId` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/Poll-The-People/customgpt-cookbook/blob/main/examples/Update_Delete_a_conversation.ipynb)",
-                "matched_target": "tool:put_api_v1_projects_projectId_conversations_sessionId.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -72647,10 +72444,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `apikeys_revoke_api_key` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:apikeys_revoke_api_key.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -72670,10 +72479,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `apikeys_rotate_api_key` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:apikeys_rotate_api_key.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -72894,20 +72715,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
             "security_comment": "Tool `domain_fetch_domain_rdap` operates with safe parameters and poses minimal static capability risk.",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://example.com.",
                 "matched_target": "tool:domain_fetch_domain_rdap.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -78493,14 +78314,14 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": true,
-    "latest_version": "0.0.0-20260813142104-b26a4a307b8a",
+    "latest_version": "0.0.0-20260813142806-dd2778b70d02",
     "license": null,
     "malicious_advisory_id": null,
     "package_name": "github.com/siyuan-note/siyuan/kernel",
     "prompts_count": 0,
     "purl": "pkg:go/github.com/siyuan-note/siyuan/kernel",
     "quarantine_tier": null,
-    "recommended_safe_version": "0.0.0-20260813142104-b26a4a307b8a",
+    "recommended_safe_version": "0.0.0-20260813142806-dd2778b70d02",
     "repo_http_status": 200,
     "repository_url": "",
     "required_env_vars": [],
@@ -78511,19 +78332,6 @@
     "toolset_canonical_hash": "",
     "transport": null,
     "versions": [
-      {
-        "advisories": [],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": false,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": "0.0.0-20260813142806-dd2778b70d02"
-      },
       {
         "advisories": [],
         "connections": [],
@@ -78549,6 +78357,19 @@
         "tools": [],
         "toolset_canonical_hash": "",
         "version": "0.0.0-20260813142104-b26a4a307b8a"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": "0.0.0-20260813142806-dd2778b70d02"
       }
     ]
   },
@@ -121828,20 +121649,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `check_url` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://example.com)",
                 "matched_target": "tool:check_url.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },

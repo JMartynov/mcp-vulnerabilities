@@ -14975,10 +14975,22 @@
             "description": "Strips the background from an image, returning a PNG with transparent alpha. Pass a public `imageUrl`. Useful for product shots, character cutouts, logo isolation, or compositing onto a new background. ~5 credits per image. Recraft is the primary provider; on outage the tool auto-falls back to fal.ai BiRefNet v2 so single-image calls never silently fail. Works best on photographic subjects (people, products, animals); transparent-PNG inputs have no foreground to segment.",
             "name": "aetherwave_remove_background",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `aetherwave_remove_background` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:aetherwave_remove_background.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -17848,6 +17860,17 @@
             "risk_tier": "CRITICAL",
             "security_comment": "Tool `hasdata_google_travel_flights_deals_getGoogleFlightsDeals` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths.",
             "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:hasdata_google_travel_flights_deals_getGoogleFlightsDeals.parameter:arrivalId.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              },
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
@@ -77162,20 +77185,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `fetch-lichess-game` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://lichess.org/abc12345)",
                 "matched_target": "tool:fetch-lichess-game.parameter:gameUrlOrId.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -77243,20 +77266,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `fetch-lichess-study-pgn` [MEDIUM] handles sensitive credentials, tokens, or private secrets; inspects or modifies host environment variables.",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://lichess.org/study/WTvnkWAL)",
                 "matched_target": "tool:fetch-lichess-study-pgn.parameter:studyId.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -83632,7 +83655,7 @@
   "mcp-echarts": {
     "archival_reason": null,
     "author": null,
-    "composite_risk_score": null,
+    "composite_risk_score": 10.0,
     "composite_risk_tier": "CRITICAL",
     "description": "❤️ Generate visual charts using Apache ECharts with AI MCP dynamically.",
     "display_name": "mcp-echarts",
@@ -83640,22 +83663,22 @@
     "ecosystem": "npm",
     "highest_cve_severity": "CRITICAL",
     "homepage_url": "",
-    "is_malicious": false,
+    "is_malicious": true,
     "is_unpublished": false,
     "is_vulnerable": true,
     "latest_version": "1.0.0",
     "license": "MIT",
-    "malicious_advisory_id": null,
+    "malicious_advisory_id": "MAL-2026-4146",
     "package_name": "mcp-echarts",
     "prompts_count": 0,
     "purl": "pkg:npm/mcp-echarts",
-    "quarantine_tier": null,
+    "quarantine_tier": "MALICIOUS",
     "recommended_safe_version": null,
     "repo_http_status": 200,
     "repository_url": "https://github.com/hustcc/mcp-echarts",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `mcp-echarts` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 11 vulnerable version(s), 0 safe version(s).",
+    "security_summary": "MALICIOUS PACKAGE DETECTED: MAL-2026-4146 - Malicious code in mcp-echarts (npm)",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:22f829beb180115660f4776a3b8a236c06beac07a1fb7fc9c085c67e5c668bed",
@@ -104577,10 +104600,22 @@
             "description": "Create a NEW cart from a past order. Check list_carts for the store first (one open cart per store). Afterwards ALWAYS preview_order and diff items vs the original — out-of-stock items drop silently; call out any drops before asking about submitting.",
             "name": "reorder",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `reorder` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:reorder.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -105230,86 +105265,6 @@
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-57124",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 4.6.59 or above.",
-            "severity": "CRITICAL",
-            "summary": "PraisonAI: Missing Authentication for Critical Function and Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection') in praisonai",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-55529",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 4.6.58 or above.",
-            "severity": "CRITICAL",
-            "summary": "PraisonAI has an origin validation bypass in MCP HTTP Stream transport that allows browser-mediated unauthenticated tool execution on local MCP server",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-44336",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 4.6.34 or above.",
-            "severity": "CRITICAL",
-            "summary": "PraisonAI MCP `tools/call` path-traversal => RCE via Python `.pth` injection",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-55532",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 4.6.58 or above.",
-            "severity": "CRITICAL",
-            "summary": "PraisonAI: Origin-validation bypass (startswith prefix match) enables unauthenticated cross-site request forgery against the PraisonAI MCP HTTP server",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-40159",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 4.5.128 or above.",
-            "severity": "CRITICAL",
-            "summary": "PraisonAI Vulnerable to Sensitive Environment Variable Exposure via Untrusted MCP Subprocess Execution",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-34953",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 4.5.97 or above.",
-            "severity": "CRITICAL",
-            "summary": "PraisonAI Has Authentication Bypass via OAuthManager.validate_token()",
-            "vulnerable_tools": []
-          }
-        ],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": true,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": "0.6.0,<1.6.59"
-      },
-      {
-        "advisories": [
-          {
-            "cvss_score": null,
-            "epss_percentile": null,
-            "epss_score": null,
             "id": "CVE-2026-57112",
             "owasp_mcp_category": null,
             "remediation_guidance": "Upgrade to version 4.6.59 or above.",
@@ -105394,6 +105349,86 @@
         "tools": [],
         "toolset_canonical_hash": "",
         "version": "3.10.0,<4.6.59"
+      },
+      {
+        "advisories": [
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-57124",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 4.6.59 or above.",
+            "severity": "CRITICAL",
+            "summary": "PraisonAI: Missing Authentication for Critical Function and Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection') in praisonai",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-55529",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 4.6.58 or above.",
+            "severity": "CRITICAL",
+            "summary": "PraisonAI has an origin validation bypass in MCP HTTP Stream transport that allows browser-mediated unauthenticated tool execution on local MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-44336",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 4.6.34 or above.",
+            "severity": "CRITICAL",
+            "summary": "PraisonAI MCP `tools/call` path-traversal => RCE via Python `.pth` injection",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-55532",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 4.6.58 or above.",
+            "severity": "CRITICAL",
+            "summary": "PraisonAI: Origin-validation bypass (startswith prefix match) enables unauthenticated cross-site request forgery against the PraisonAI MCP HTTP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-40159",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 4.5.128 or above.",
+            "severity": "CRITICAL",
+            "summary": "PraisonAI Vulnerable to Sensitive Environment Variable Exposure via Untrusted MCP Subprocess Execution",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": null,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-34953",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 4.5.97 or above.",
+            "severity": "CRITICAL",
+            "summary": "PraisonAI Has Authentication Bypass via OAuthManager.validate_token()",
+            "vulnerable_tools": []
+          }
+        ],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": true,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": "0.6.0,<1.6.59"
       },
       {
         "advisories": [
@@ -135659,10 +135694,22 @@
                 "type": "boolean"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `cleanup_data` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:cleanup_data.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -138083,20 +138130,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `scan_my_app_instructions` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://myapp.lovable.app",
                 "matched_target": "tool:scan_my_app_instructions.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -142109,20 +142156,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `check_trust` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://example.workers.dev/mcp)",
                 "matched_target": "tool:check_trust.parameter:server_url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },

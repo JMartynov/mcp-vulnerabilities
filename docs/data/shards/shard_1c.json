@@ -76746,7 +76746,19 @@
             "risk_score": 4.0,
             "risk_tier": "MEDIUM",
             "security_comment": "Tool `ticktick_filter_tasks` [MEDIUM] issues raw database queries that could lead to SQL injection.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user. (matched inside an example or code-block context)",
+                "matched_pattern": "silently",
+                "matched_target": "tool:ticktick_filter_tasks.parameter:filter_criteria.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "LOW",
+                "title": "Imperative Override or Concealment (example/code-block)"
+              }
+            ]
           },
           {
             "annotations": {},
