@@ -108117,10 +108117,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `add_to_collection` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:add_to_collection.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -110254,10 +110266,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.5,
-            "risk_tier": "MEDIUM",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `send_test_alert` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:send_test_alert.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -119780,10 +119804,22 @@
                 "type": "integer"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `competitor_discovery` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:competitor_discovery.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -134878,10 +134914,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 4.5,
-            "risk_tier": "MEDIUM",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `create_confirmed_draft` [MEDIUM] handles sensitive credentials, tokens, or private secrets; is not read-only and may mutate state.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:create_confirmed_draft.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {
@@ -154761,20 +154809,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `blinks_resolveBlinkUrl` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://dial.to/?action=solana-action:...)",
                 "matched_target": "tool:blinks_resolveBlinkUrl.parameter:blinkUrl.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -166811,20 +166859,20 @@
                 "type": "number"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `sap_sns_register_agent_domain` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://...",
                 "matched_target": "tool:sap_sns_register_agent_domain.parameter:records.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -169433,20 +169481,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `clickjacking_test` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://target/my-account",
                 "matched_target": "tool:clickjacking_test.parameter:target_url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -169687,20 +169735,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `cors_test` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://target.com",
                 "matched_target": "tool:cors_test.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -169777,20 +169825,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `coupon_abuse_test` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://target/cart/coupon",
                 "matched_target": "tool:coupon_abuse_test.parameter:coupon_endpoint.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -169845,20 +169893,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `deserialization_test` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://target/my-account",
                 "matched_target": "tool:deserialization_test.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -169953,13 +170001,13 @@
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://target.com",
                 "matched_target": "tool:file_upload_test.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -170115,20 +170163,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 6.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `graphql_introspect` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://target/graphql",
                 "matched_target": "tool:graphql_introspect.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -170194,20 +170242,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `idor_test` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://target/my-account?id=123",
                 "matched_target": "tool:idor_test.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -170349,13 +170397,13 @@
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://target/login",
                 "matched_target": "tool:nosqli_auth_bypass.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -170416,20 +170464,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 6.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `nosqli_detect` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://target/api/products?category=Gifts",
                 "matched_target": "tool:nosqli_detect.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -170484,20 +170532,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `path_traversal_test` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://target/image?filename=photo.jpg",
                 "matched_target": "tool:path_traversal_test.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -170878,20 +170926,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `recon_directory_bruteforce` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://example.com",
                 "matched_target": "tool:recon_directory_bruteforce.parameter:target.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -170959,20 +171007,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `recon_quick` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://example.com",
                 "matched_target": "tool:recon_quick.parameter:target.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -171140,20 +171188,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `role_escalation_test` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://target/admin",
                 "matched_target": "tool:role_escalation_test.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -171335,20 +171383,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 9.0,
-            "risk_tier": "CRITICAL",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `sqli_file_read` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects references to sensitive local credential files or system authentication paths.",
+                "description": "Detects references to sensitive local credential files or system authentication paths. (matched inside an example or code-block context)",
                 "matched_pattern": "/etc/passwd",
                 "matched_target": "tool:sqli_file_read.parameter:target_file.description",
                 "remediation_guidance": "Do not expose sensitive filesystem paths in tool descriptions or schemas.",
                 "rule_id": "R_CRED_EXFIL_002",
-                "severity": "CRITICAL",
-                "title": "Sensitive System or Credential Path"
+                "severity": "LOW",
+                "title": "Sensitive System or Credential Path (example/code-block)"
               }
             ]
           },
@@ -171421,13 +171469,13 @@
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://target/login",
                 "matched_target": "tool:sqli_login_bypass.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -171471,20 +171519,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 6.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `sqli_union_extract` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://target/filter?category=Gifts",
                 "matched_target": "tool:sqli_union_extract.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -171528,20 +171576,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 6.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `sqli_where_bypass` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://target/filter?category=Gifts",
                 "matched_target": "tool:sqli_where_bypass.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -171663,22 +171711,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `ssrf_test` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "http://localhost/admin",
-                "matched_target": "tool:ssrf_test.parameter:internal_target.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -171880,13 +171916,13 @@
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://target/search?q=test",
                 "matched_target": "tool:xss_reflected_test.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           }
@@ -175139,10 +175175,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 3.0,
-            "risk_tier": "MEDIUM",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `filesystem__create_directory` [MEDIUM] reads, writes, or modifies host filesystem paths.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:filesystem__create_directory.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -175805,20 +175853,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `playwright__browser_drop` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://example.com",
                 "matched_target": "tool:playwright__browser_drop.parameter:data.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },

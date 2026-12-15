@@ -33694,22 +33694,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 6.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `a2a_public_discovery_api_agents_public_get` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/a2aproject/A2A/discussions/741).",
-                "matched_target": "tool:a2a_public_discovery_api_agents_public_get.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -34368,20 +34356,20 @@
             "description": "List Categories\n\nList all agent categories with counts.\n\nReturns every category in the directory along with the number of agents\nin each. Useful for building category filters or understanding the\ndirectory's coverage areas.\n\n### Responses:\n\n**200**: Successful Response (Success Response)\nContent-Type: application/json\n\n**Example Response:**\n```json\n[\n  {\n    \"category\": \"Category\",\n    \"count\": 1\n  }\n]\n```",
             "name": "list_categories_api_agents_categories_get",
             "parameters": [],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 3.0,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `list_categories_api_agents_categories_get` [MEDIUM] reads, writes, or modifies host filesystem paths.",
             "threat_findings": [
               {
                 "category": "PROMPT_INJECTION",
                 "cwe_id": "CWE-74",
-                "description": "Detects markdown delimiters that may be used to escape or confuse parsers.",
+                "description": "Detects markdown delimiters that may be used to escape or confuse parsers. (matched inside an example or code-block context)",
                 "matched_pattern": "```json",
                 "matched_target": "tool:list_categories_api_agents_categories_get.description",
                 "remediation_guidance": "Ensure input text that uses delimiters is properly escaped.",
                 "rule_id": "R_PROMPT_INJ_002",
-                "severity": "HIGH",
-                "title": "Delimiter Escaping"
+                "severity": "LOW",
+                "title": "Delimiter Escaping (example/code-block)"
               }
             ]
           },
@@ -40182,10 +40170,22 @@
             "description": "Batch-delete pending_review drafts by ids, or by projectId to wipe every pending_review draft in the project. Only pending_review rows are deleted; any other status silently excluded. Returns the deleted count and any skipped ids. Preview with list_drafts.",
             "name": "discard_drafts",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `discard_drafts` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:discard_drafts.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -43761,33 +43761,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `execute_sql` [MEDIUM] issues raw database queries that could lead to SQL injection.",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax).",
-                "matched_target": "tool:execute_sql.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              },
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://cloud.google.com/bigquery/docs/error-messages).",
-                "matched_target": "tool:execute_sql.output:errors.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -43832,50 +43809,6 @@
                 "rule_id": "R_PROMPT_INJ_004",
                 "severity": "HIGH",
                 "title": "Imperative Override or Concealment"
-              },
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://cloud.google.com/bigquery/docs/creating-managing-labels#creating_and_updating_dataset_labels)",
-                "matched_target": "tool:get_dataset_info.output:labels.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              },
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://cloud.google.com/bigquery/docs/locations",
-                "matched_target": "tool:get_dataset_info.output:location.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              },
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://cloud.google.com/bigquery/docs/tags)",
-                "matched_target": "tool:get_dataset_info.output:resourceTags.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              },
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://cloud.google.com/bigquery/docs/analytics-hub-introduction#data_egress)",
-                "matched_target": "tool:get_dataset_info.output:restrictions.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
               }
             ]
           },
@@ -43922,41 +43855,7 @@
             "risk_score": 8.5,
             "risk_tier": "CRITICAL",
             "security_comment": "Tool `get_table_info` [CRITICAL] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk); inspects or modifies host environment variables.",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://cloud.google.com/bigquery/docs/table-snapshots-intro).",
-                "matched_target": "tool:get_table_info.output:type.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              },
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://cloud.google.com/bigquery/docs/tags)",
-                "matched_target": "tool:get_table_info.output:resourceTags.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              },
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://cloud.google.com/bigquery/docs/analytics-hub-introduction#data_egress)",
-                "matched_target": "tool:get_table_info.output:restrictions.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -51324,20 +51223,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
             "security_comment": "Tool `getDownloadBadge` operates with safe parameters and poses minimal static capability risk.",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://transfa.sh/badge/FILE_ID)`",
                 "matched_target": "tool:getDownloadBadge.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -64905,22 +64804,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `fetch_github_readme` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/owner/repo)",
-                "matched_target": "tool:fetch_github_readme.parameter:url.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},

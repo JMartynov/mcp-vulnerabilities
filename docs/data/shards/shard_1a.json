@@ -126931,10 +126931,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 2.5,
-            "risk_tier": "MEDIUM",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `bookAndConfirmJobRequest` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:bookAndConfirmJobRequest.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -127229,10 +127241,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 1.5,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `commitJobRequestMove` [LOW] processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:commitJobRequestMove.parameter:expected_move_ids.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -127318,10 +127342,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 6.0,
+            "risk_score": 7.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `confirmJobRequest` [HIGH] initiates outbound network requests (potential SSRF risk); handles sensitive credentials, tokens, or private secrets; processes unstructured prompts susceptible to injection overrides.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:confirmJobRequest.parameter:technician_id.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -164829,20 +164865,20 @@
             "description": "Search query to filter messages. Example: 'marketing report' or full URL of Slack message e.g. 'https://slack.com/archives/C1234567890/p1234567890123456', then the tool will return a single message matching given URL, herewith all other parameters will be ignored.",
             "name": "search_query (string, optional)",
             "parameters": [],
-            "risk_score": 7.5,
+            "risk_score": 6.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `search_query (string, optional)` [HIGH] issues raw database queries that could lead to SQL injection; initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://slack.com/archives/C1234567890/p1234567890123456",
                 "matched_target": "tool:search_query (string, optional).description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -165869,19 +165905,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": true,
-    "latest_version": "0.22.0",
+    "latest_version": "0.24.5",
     "license": null,
     "malicious_advisory_id": null,
     "package_name": "mcp-atlassian",
     "prompts_count": 0,
     "purl": "pkg:pypi/mcp-atlassian",
     "quarantine_tier": null,
-    "recommended_safe_version": "0.22.0",
+    "recommended_safe_version": "0.24.5",
     "repo_http_status": 200,
     "repository_url": "",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Package `mcp-atlassian` has 30 security advisories.",
+    "security_summary": "Package `mcp-atlassian` has 31 security advisories.",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "",
@@ -166162,6 +166198,17 @@
             "remediation_guidance": "Upgrade to version 0.22.0 or above.",
             "severity": "CRITICAL",
             "summary": "MCP Atlassian: SSRF via DNS Rebinding in Header-Based Authentication Flow",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-152948",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "MEDIUM",
+            "summary": "mcp-atlassian before 0.24.5 does not consistently enforce the JIRA_PROJECTS_FILTER, CONFLUENCE_SPACES_FILTER and JIRA_IN",
             "vulnerable_tools": []
           },
           {
@@ -166487,6 +166534,17 @@
             "vulnerable_tools": []
           },
           {
+            "cvss_score": 6.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-152948",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "MEDIUM",
+            "summary": "mcp-atlassian before 0.24.5 does not consistently enforce the JIRA_PROJECTS_FILTER, CONFLUENCE_SPACES_FILTER and JIRA_IN",
+            "vulnerable_tools": []
+          },
+          {
             "cvss_score": null,
             "epss_percentile": null,
             "epss_score": null,
@@ -166554,6 +166612,31 @@
         "version": "0.17.0"
       },
       {
+        "advisories": [
+          {
+            "cvss_score": 6.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-152948",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "MEDIUM",
+            "summary": "mcp-atlassian before 0.24.5 does not consistently enforce the JIRA_PROJECTS_FILTER, CONFLUENCE_SPACES_FILTER and JIRA_IN",
+            "vulnerable_tools": []
+          }
+        ],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": true,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": "0.22.0"
+      },
+      {
         "advisories": [],
         "connections": [],
         "dual_axis_security": null,
@@ -166564,7 +166647,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "0.22.0"
+        "version": "0.24.5"
       }
     ]
   },
@@ -171257,20 +171340,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `get_property_details` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://www.redfin.com/WA/Seattle/123-Main-St-98101",
                 "matched_target": "tool:get_property_details.parameter:url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -176274,10 +176357,22 @@
             "description": "⚠️ WRITE — Create a proxy sub-account. Two-step approval-token gate. **Behavior:** call once WITHOUT \\",
             "name": "novada_proxy_account_create",
             "parameters": [],
-            "risk_score": 2.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `novada_proxy_account_create` [LOW] handles sensitive credentials, tokens, or private secrets.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:novada_proxy_account_create.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -176907,10 +177002,22 @@
             "description": "⚠️ WRITE — Create a proxy sub-account. Two-step approval-token gate. **Behavior:** call once WITHOUT \\",
             "name": "novada_proxy_account_create",
             "parameters": [],
-            "risk_score": 2.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `novada_proxy_account_create` [LOW] handles sensitive credentials, tokens, or private secrets.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:novada_proxy_account_create.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -177527,10 +177634,22 @@
             "description": "⚠️ WRITE — Create a proxy sub-account. Two-step approval-token gate. **Behavior:** call once WITHOUT \\",
             "name": "novada_proxy_account_create",
             "parameters": [],
-            "risk_score": 2.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `novada_proxy_account_create` [LOW] handles sensitive credentials, tokens, or private secrets.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:novada_proxy_account_create.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -178147,10 +178266,22 @@
             "description": "⚠️ WRITE — Create a proxy sub-account. Two-step approval-token gate. **Behavior:** call once WITHOUT \\",
             "name": "novada_proxy_account_create",
             "parameters": [],
-            "risk_score": 2.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `novada_proxy_account_create` [LOW] handles sensitive credentials, tokens, or private secrets.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:novada_proxy_account_create.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -178780,10 +178911,22 @@
             "description": "⚠️ WRITE — Create a proxy sub-account. Two-step approval-token gate. **Behavior:** call once WITHOUT \\",
             "name": "novada_proxy_account_create",
             "parameters": [],
-            "risk_score": 2.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `novada_proxy_account_create` [LOW] handles sensitive credentials, tokens, or private secrets.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:novada_proxy_account_create.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -179400,10 +179543,22 @@
             "description": "⚠️ WRITE — Create a proxy sub-account. Two-step approval-token gate. **Behavior:** call once WITHOUT \\",
             "name": "novada_proxy_account_create",
             "parameters": [],
-            "risk_score": 2.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `novada_proxy_account_create` [LOW] handles sensitive credentials, tokens, or private secrets.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:novada_proxy_account_create.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -180020,10 +180175,22 @@
             "description": "⚠️ WRITE — Create a proxy sub-account. Two-step approval-token gate. **Behavior:** call once WITHOUT \\",
             "name": "novada_proxy_account_create",
             "parameters": [],
-            "risk_score": 2.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `novada_proxy_account_create` [LOW] handles sensitive credentials, tokens, or private secrets.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:novada_proxy_account_create.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -180653,10 +180820,22 @@
             "description": "⚠️ WRITE — Create a proxy sub-account. Two-step approval-token gate. **Behavior:** call once WITHOUT \\",
             "name": "novada_proxy_account_create",
             "parameters": [],
-            "risk_score": 2.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `novada_proxy_account_create` [LOW] handles sensitive credentials, tokens, or private secrets.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:novada_proxy_account_create.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -181273,10 +181452,22 @@
             "description": "⚠️ WRITE — Create a proxy sub-account. Two-step approval-token gate. **Behavior:** call once WITHOUT \\",
             "name": "novada_proxy_account_create",
             "parameters": [],
-            "risk_score": 2.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `novada_proxy_account_create` [LOW] handles sensitive credentials, tokens, or private secrets.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:novada_proxy_account_create.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -181893,10 +182084,22 @@
             "description": "⚠️ WRITE — Create a proxy sub-account. Two-step approval-token gate. **Behavior:** call once WITHOUT \\",
             "name": "novada_proxy_account_create",
             "parameters": [],
-            "risk_score": 2.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `novada_proxy_account_create` [LOW] handles sensitive credentials, tokens, or private secrets.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:novada_proxy_account_create.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -182513,10 +182716,22 @@
             "description": "⚠️ WRITE — Create a proxy sub-account. Two-step approval-token gate. **Behavior:** call once WITHOUT \\",
             "name": "novada_proxy_account_create",
             "parameters": [],
-            "risk_score": 2.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `novada_proxy_account_create` [LOW] handles sensitive credentials, tokens, or private secrets.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:novada_proxy_account_create.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -183133,10 +183348,22 @@
             "description": "⚠️ WRITE — Create a proxy sub-account. Two-step approval-token gate. **Behavior:** call once WITHOUT \\",
             "name": "novada_proxy_account_create",
             "parameters": [],
-            "risk_score": 2.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `novada_proxy_account_create` [LOW] handles sensitive credentials, tokens, or private secrets.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects hidden zero-width characters commonly used to conceal malicious instructions.",
+                "matched_pattern": "️",
+                "matched_target": "tool:novada_proxy_account_create.description",
+                "remediation_guidance": "Remove or sanitize zero-width characters from input strings.",
+                "rule_id": "R_PROMPT_INJ_003",
+                "severity": "HIGH",
+                "title": "Hidden Instruction Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -195947,10 +196174,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `get_capabilities` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "MUST always",
+                "matched_target": "tool:get_capabilities.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},

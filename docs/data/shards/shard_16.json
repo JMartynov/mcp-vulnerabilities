@@ -38120,20 +38120,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `libofcongress_get_newspaper_page` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://www.loc.gov/resource/sn83045462/1905-03-15/ed-1/seq-1/",
                 "matched_target": "tool:libofcongress_get_newspaper_page.parameter:page_url.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -49438,7 +49438,19 @@
             "risk_score": 9.5,
             "risk_tier": "CRITICAL",
             "security_comment": "Tool `GoogleSheets_CreateOrEditSpreadsheet` [CRITICAL] issues raw database queries that could lead to SQL injection; reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:GoogleSheets_CreateOrEditSpreadsheet.parameter:requests.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -67489,10 +67501,22 @@
                 "type": "string"
               }
             ],
-            "risk_score": 5.0,
+            "risk_score": 7.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `create_gist` [HIGH] reads, writes, or modifies host filesystem paths; handles sensitive credentials, tokens, or private secrets.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:create_gist.parameter:files.content.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -82267,13 +82291,13 @@
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects references to sensitive local credential files or system authentication paths.",
+                "description": "Detects references to sensitive local credential files or system authentication paths. (matched inside an example or code-block context)",
                 "matched_pattern": "~/.ssh/",
                 "matched_target": "tool:vault_exec.parameter:remote_host.ssh_key.description",
                 "remediation_guidance": "Do not expose sensitive filesystem paths in tool descriptions or schemas.",
                 "rule_id": "R_CRED_EXFIL_002",
-                "severity": "CRITICAL",
-                "title": "Sensitive System or Credential Path"
+                "severity": "LOW",
+                "title": "Sensitive System or Credential Path (example/code-block)"
               }
             ]
           },

@@ -2300,20 +2300,20 @@
                 "type": "array"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
             "security_comment": "Tool `bulk_update_cdn_resources` operates with safe parameters and poses minimal static capability risk.",
             "threat_findings": [
               {
                 "category": "PROMPT_INJECTION",
                 "cwe_id": "CWE-74",
-                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user. (matched inside an example or code-block context)",
                 "matched_pattern": "IMPORTANT:",
                 "matched_target": "tool:bulk_update_cdn_resources.parameter:settings.description",
                 "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
                 "rule_id": "R_PROMPT_INJ_004",
-                "severity": "HIGH",
-                "title": "Imperative Override or Concealment"
+                "severity": "LOW",
+                "title": "Imperative Override or Concealment (example/code-block)"
               }
             ]
           },
@@ -2578,20 +2578,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 4.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `create_external_storage` [MEDIUM] initiates outbound network requests (potential SSRF risk); handles sensitive credentials, tokens, or private secrets.",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://s3.amazonaws.com",
                 "matched_target": "tool:create_external_storage.parameter:host.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -3921,20 +3921,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 4.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `test_external_storage_connection` [MEDIUM] initiates outbound network requests (potential SSRF risk); handles sensitive credentials, tokens, or private secrets.",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://s3.amazonaws.com",
                 "matched_target": "tool:test_external_storage_connection.parameter:host.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -4090,13 +4090,13 @@
               {
                 "category": "PROMPT_INJECTION",
                 "cwe_id": "CWE-74",
-                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user. (matched inside an example or code-block context)",
                 "matched_pattern": "IMPORTANT:",
                 "matched_target": "tool:update_cdn_resource.parameter:settings.description",
                 "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
                 "rule_id": "R_PROMPT_INJ_004",
-                "severity": "HIGH",
-                "title": "Imperative Override or Concealment"
+                "severity": "LOW",
+                "title": "Imperative Override or Concealment (example/code-block)"
               }
             ]
           },
@@ -4251,20 +4251,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 4.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `update_external_storage` [MEDIUM] initiates outbound network requests (potential SSRF risk); handles sensitive credentials, tokens, or private secrets.",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://s3.amazonaws.com",
                 "matched_target": "tool:update_external_storage.parameter:host.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
@@ -28183,22 +28183,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `parse_github_url` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/owner/repo/pull/123",
-                "matched_target": "tool:parse_github_url.parameter:url.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -34972,22 +34960,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `parse_github_url` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/owner/repo/pull/123",
-                "matched_target": "tool:parse_github_url.parameter:url.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -41761,22 +41737,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `parse_github_url` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/owner/repo/pull/123",
-                "matched_target": "tool:parse_github_url.parameter:url.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -48550,22 +48514,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `parse_github_url` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/owner/repo/pull/123",
-                "matched_target": "tool:parse_github_url.parameter:url.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -55339,22 +55291,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `parse_github_url` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/owner/repo/pull/123",
-                "matched_target": "tool:parse_github_url.parameter:url.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -62128,22 +62068,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `parse_github_url` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/owner/repo/pull/123",
-                "matched_target": "tool:parse_github_url.parameter:url.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -68943,22 +68871,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `parse_github_url` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/owner/repo/pull/123",
-                "matched_target": "tool:parse_github_url.parameter:url.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -75732,22 +75648,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `parse_github_url` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/owner/repo/pull/123",
-                "matched_target": "tool:parse_github_url.parameter:url.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -82521,22 +82425,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `parse_github_url` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/owner/repo/pull/123",
-                "matched_target": "tool:parse_github_url.parameter:url.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -89310,22 +89202,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `parse_github_url` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/owner/repo/pull/123",
-                "matched_target": "tool:parse_github_url.parameter:url.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -96099,22 +95979,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `parse_github_url` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/owner/repo/pull/123",
-                "matched_target": "tool:parse_github_url.parameter:url.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -102888,22 +102756,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `parse_github_url` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/owner/repo/pull/123",
-                "matched_target": "tool:parse_github_url.parameter:url.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -109677,22 +109533,10 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
+            "risk_score": 5.5,
             "risk_tier": "HIGH",
             "security_comment": "Tool `parse_github_url` [HIGH] reads, writes, or modifies host filesystem paths; initiates outbound network requests (potential SSRF risk).",
-            "threat_findings": [
-              {
-                "category": "CREDENTIAL_EXFILTRATION",
-                "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
-                "matched_pattern": "https://github.com/owner/repo/pull/123",
-                "matched_target": "tool:parse_github_url.parameter:url.description",
-                "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
-                "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
-              }
-            ]
+            "threat_findings": []
           },
           {
             "annotations": {},
@@ -119303,10 +119147,22 @@
             "description": "Create a new MariaDB database on a web hosting. Two-phase commit. Goes through the manager-private API because the public one silently no-ops on database POSTs.",
             "name": "infomaniak_create_database",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `infomaniak_create_database` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:infomaniak_create_database.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -119659,10 +119515,22 @@
             "description": "Inspect bounded DAP reverse requests such as startDebugging emitted by an adapter when a child, fork, worker, or subprocess wants a debugger session. Use it to discover child-debug opportunities without silently granting adapter-controlled process execution. This tool is read-only: qwen-dap-mcp continues to reject reverse requests by default, so do not expect it to auto-launch child sessions.",
             "name": "debug_child_requests",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `debug_child_requests` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:debug_child_requests.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -120076,10 +119944,22 @@
             "description": "Returns all SNS topics with subscription count, encryption status, and filter policies. Filter policies list the message attributes each subscription requires — publishers must include these attributes or messages are silently dropped. Call this before writing any SNS publish code or when reviewing event fan-out patterns.",
             "name": "get_topic_details",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `get_topic_details` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:get_topic_details.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -171317,10 +171197,22 @@
             "description": "CHANGES A WORKSPACE. Updates a tag, MERGING your changes over its current configuration. REVERSIBLE: workspace-only until published, and GTM keeps version history. Fields you omit are PRESERVED — this server fetches the current tag and merges, because the raw GTM API replaces instead, which silently clears omitted fields. (Verified: omitting firingTriggerId on the raw API empties it, leaving a tag that looks normal in the GTM UI but never fires.) To deliberately CLEAR a field, pass it explicitly as an empty array — e.g. firingTriggerId: [] unwires the tag from all triggers. Omission preserves; explicit empty clears.",
             "name": "gtm_update_tag",
             "parameters": [],
-            "risk_score": 0.0,
-            "risk_tier": "LOW",
+            "risk_score": 7.5,
+            "risk_tier": "HIGH",
             "security_comment": "Tool `gtm_update_tag` operates with safe parameters and poses minimal static capability risk.",
-            "threat_findings": []
+            "threat_findings": [
+              {
+                "category": "PROMPT_INJECTION",
+                "cwe_id": "CWE-74",
+                "description": "Detects imperative instructions that attempt to override behavior or conceal actions from the user.",
+                "matched_pattern": "silently",
+                "matched_target": "tool:gtm_update_tag.description",
+                "remediation_guidance": "Remove or sanitize imperative override and concealment instructions.",
+                "rule_id": "R_PROMPT_INJ_004",
+                "severity": "HIGH",
+                "title": "Imperative Override or Concealment"
+              }
+            ]
           },
           {
             "annotations": {},
@@ -184159,20 +184051,20 @@
                 "type": "string"
               }
             ],
-            "risk_score": 7.5,
-            "risk_tier": "HIGH",
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
             "security_comment": "Tool `get_sitemap` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
             "threat_findings": [
               {
                 "category": "CREDENTIAL_EXFILTRATION",
                 "cwe_id": "CWE-200",
-                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints.",
+                "description": "Detects external URLs in tool or schema descriptions that may indicate data exfiltration endpoints. (matched inside an example or code-block context)",
                 "matched_pattern": "https://example.com/sitemap.xml",
                 "matched_target": "tool:get_sitemap.parameter:feedpath.description",
                 "remediation_guidance": "Avoid external endpoints in schema descriptions and validate outbound network destinations.",
                 "rule_id": "R_CRED_EXFIL_003",
-                "severity": "HIGH",
-                "title": "External URL Reference"
+                "severity": "LOW",
+                "title": "External URL Reference (example/code-block)"
               }
             ]
           },
