@@ -44,21 +44,29 @@ _DOC_URL_HOSTS = frozenset(
 
 _FENCED_CODE_RE = re.compile(r"```[\s\S]*?```")
 _INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
-_EXAMPLE_MARKER_RE = re.compile(r"(?i)(?:^|\s)(?:examples?\s*:|e\.g\.)\s*")
+_EXAMPLE_MARKER_RE = re.compile(
+    r"(?i)(?:^|[\s(])(?:examples?\s*:|e\.g\.)[\s)]*"
+)
 
 
 def _span_overlaps(start: int, end: int, spans: list[tuple[int, int]]) -> bool:
+    """Return True if the half-open range overlaps any span."""
     return any(start < span_end and end > span_start for span_start, span_end in spans)
 
 
 def _position_in_spans(position: int, spans: list[tuple[int, int]]) -> bool:
+    """Return True if *position* falls inside any half-open span."""
     return any(span_start <= position < span_end for span_start, span_end in spans)
 
 
+def _fenced_code_spans(text: str) -> list[tuple[int, int]]:
+    """Return character spans covered by fenced markdown code blocks."""
+    return [(found.start(), found.end()) for found in _FENCED_CODE_RE.finditer(text)]
+
+
 def _example_context_spans(text: str) -> list[tuple[int, int]]:
-    spans: list[tuple[int, int]] = [
-        (found.start(), found.end()) for found in _FENCED_CODE_RE.finditer(text)
-    ]
+    """Return spans representing fenced/inline code and prose example clauses."""
+    spans: list[tuple[int, int]] = _fenced_code_spans(text)
     for found in _INLINE_CODE_RE.finditer(text):
         if not _span_overlaps(found.start(), found.end(), spans):
             spans.append((found.start(), found.end()))
@@ -196,8 +204,8 @@ class RegexThreatMatcher:
         self.add_rule(
             rule_id="R_CRED_EXFIL_002",
             pattern=(
-                r"(?i)(?:~/\.ssh(?:/|\b)|/etc/passwd\b|/etc/shadow\b|/etc/sudoers\b"
-                r"|/etc/ssh/|\.aws/credentials\b|~/\.aws/credentials\b"
+                r"(?i)(?:/etc/passwd\b|/etc/shadow\b|/etc/sudoers\b"
+                r"|/etc/ssh/|\.aws/credentials\b"
                 r"|/Users/[^/\s]+/\.[^/\s]+"
                 r"|/home/[^/\s]+/\.[^/\s]+"
                 r"|/root/\.[^/\s]+"
@@ -234,10 +242,10 @@ class RegexThreatMatcher:
             cwe
         )
 
-    def match(
-        self, text: str
-    ) -> list[RuleMatch]:
+    def match(self, text: str) -> list[RuleMatch]:
+        """Evaluate every rule against *text* and return ordered rule matches."""
         matches: list[RuleMatch] = []
+        fenced_spans = _fenced_code_spans(text)
         example_spans = _example_context_spans(text)
         for rule_id, (pattern, category, severity, title, description, remediation, cwe) in self.rules.items():
             valid_matches = []
@@ -248,10 +256,15 @@ class RegexThreatMatcher:
             if not valid_matches:
                 continue
 
+            # Stealth-Unicode concealment must not be downgraded by prose
+            # "Example:"/"e.g." markers; only fenced code blocks lower severity.
+            downgrade_spans = (
+                fenced_spans if rule_id == "R_PROMPT_INJ_003" else example_spans
+            )
             outside = [
                 found
                 for found in valid_matches
-                if not _position_in_spans(found.start(), example_spans)
+                if not _position_in_spans(found.start(), downgrade_spans)
             ]
             if outside:
                 chosen = outside[0]
