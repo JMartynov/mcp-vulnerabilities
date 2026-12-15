@@ -5,6 +5,26 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from typing import Any
+
+
+def _normalize_lint_allowlist(raw: Any) -> set[str] | None:
+    if raw is None:
+        return None
+    if isinstance(raw, str):
+        raw_items = [raw]
+    else:
+        try:
+            raw_items = [str(item) for item in raw]
+        except TypeError:
+            raw_items = [str(raw)]
+    result: set[str] = set()
+    for item in raw_items:
+        for part in item.split(","):
+            stripped = part.strip()
+            if stripped and stripped != "--":
+                result.add(stripped)
+    return result
 
 
 def _parse_listen_addr(listen_addr: str) -> tuple[str, int]:
@@ -50,6 +70,11 @@ def handle_proxy(args: argparse.Namespace) -> None:
         server_key=getattr(args, "server_key", None),
         workspace_dir=getattr(args, "workspace_dir", None),
         enforce_lockfile=bool(getattr(args, "enforce_lockfile", False)),
+        allow_lint_warnings=bool(getattr(args, "allow_lint_warnings", False)),
+        lint_allowlist=_normalize_lint_allowlist(
+            getattr(args, "lint_allowlist", None)
+        ),
+        allow_pure_moves=bool(getattr(args, "allow_pure_moves", False)),
     )
 
     http_listen = getattr(args, "http_listen", None)

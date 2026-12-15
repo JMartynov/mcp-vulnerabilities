@@ -50,6 +50,25 @@ def _parse_differential_profiles(raw: str | None) -> list[dict[str, Any]]:
     ]
 
 
+def _normalize_lint_allowlist(raw: Any) -> set[str]:
+    if raw is None:
+        return set()
+    if isinstance(raw, str):
+        raw_items = [raw]
+    else:
+        try:
+            raw_items = [str(item) for item in raw]
+        except TypeError:
+            raw_items = [str(raw)]
+    result: set[str] = set()
+    for item in raw_items:
+        for part in item.split(","):
+            stripped = part.strip()
+            if stripped and stripped != "--":
+                result.add(stripped)
+    return result
+
+
 def handle_identify(args: argparse.Namespace) -> None:
     import mcp_vulnerabilities.cli as cli
     from mcp_vulnerabilities.fingerprints.correlator import VulnerabilityCorrelator
@@ -557,6 +576,8 @@ def handle_probe(args: argparse.Namespace) -> None:
     run_osv = "all" in analyzers_list or "osv" in analyzers_list
 
     findings = []
+    import_lint_rejected = False
+    import_lint_rule_ids: list[str] = []
     if run_threat:
         engine = ThreatEngine()
         target_obj = AnalysisTarget(
@@ -594,6 +615,32 @@ def handle_probe(args: argparse.Namespace) -> None:
                     print(f"  Remediation: {f.remediation_guidance}")
                     print(f"  CWE:         {f.cwe_id}")
             print("=" * 70)
+
+        allow_lint_warnings = bool(getattr(args, "allow_lint_warnings", False))
+        lint_allowlist = _normalize_lint_allowlist(
+            getattr(args, "lint_allowlist", None)
+        )
+        blocking_lint_findings = [
+            f
+            for f in findings
+            if f.severity in (ThreatSeverity.HIGH, ThreatSeverity.CRITICAL)
+            and f.rule_id not in lint_allowlist
+        ]
+        if blocking_lint_findings and not allow_lint_warnings:
+            import_lint_rule_ids = sorted(
+                {str(f.rule_id) for f in blocking_lint_findings if f.rule_id}
+            )
+            import_lint_rejected = True
+            _has_strict_failure = True
+            logger.error(
+                "IMPORT_LINT_REJECTED: un-allowlisted HIGH/CRITICAL description lint findings (%s)",
+                ", ".join(import_lint_rule_ids),
+            )
+            if args.format not in ("json", "cyclonedx", "sbom", "sarif"):
+                print(
+                    "\nIMPORT_LINT_REJECTED: un-allowlisted HIGH/CRITICAL threat findings: "
+                    + ", ".join(import_lint_rule_ids)
+                )
 
         if args.fail_on and findings:
             severity_order = {
@@ -691,6 +738,10 @@ def handle_probe(args: argparse.Namespace) -> None:
         out = report.to_dict()
         if run_threat:
             out["threat_findings"] = [f.to_dict() for f in findings]
+        if import_lint_rejected:
+            out["import_lint_rejected"] = True
+            out["import_lint_status"] = "IMPORT_LINT_REJECTED"
+            out["import_lint_rule_ids"] = import_lint_rule_ids
         if sigstore_verification is not None:
             out["sigstore_verification"] = sigstore_verification
         if differential_discrepancies:

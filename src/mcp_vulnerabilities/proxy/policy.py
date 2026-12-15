@@ -6,6 +6,25 @@ from typing import Any
 from mcp_vulnerabilities.audit.matcher import VulnerabilityMatcher
 
 
+def _normalize_rule_allowlist(raw: Any) -> set[str]:
+    if raw is None:
+        return set()
+    if isinstance(raw, str):
+        raw_items = [raw]
+    else:
+        try:
+            raw_items = [str(item) for item in raw]
+        except TypeError:
+            raw_items = [str(raw)]
+    result: set[str] = set()
+    for item in raw_items:
+        for part in item.split(","):
+            stripped = part.strip()
+            if stripped:
+                result.add(stripped)
+    return result
+
+
 def _vr_field(obj: Any, name: str, default: Any = None) -> Any:
     if isinstance(obj, dict):
         return obj.get(name, default)
@@ -46,6 +65,9 @@ class ProxyPolicyEngine:
         server_key: str | None = None,
         workspace_dir: str | Path | None = None,
         enforce_lockfile: bool = False,
+        allow_lint_warnings: bool = False,
+        lint_allowlist: set[str] | list[str] | tuple[str, ...] | str | None = None,
+        allow_pure_moves: bool = False,
     ):
         self.package_name = package_name
         self.blocked_tools = blocked_tools or set()
@@ -57,6 +79,9 @@ class ProxyPolicyEngine:
         self.server_key = server_key
         self.workspace_dir = workspace_dir
         self.enforce_lockfile = enforce_lockfile
+        self.allow_lint_warnings = bool(allow_lint_warnings)
+        self.allow_pure_moves = bool(allow_pure_moves)
+        self.lint_allowlist: set[str] = _normalize_rule_allowlist(lint_allowlist)
 
         self.drift_locked = False
         self.drift_reason: str | None = None
@@ -64,6 +89,7 @@ class ProxyPolicyEngine:
         self._baseline_contract: Any = None
         self._lockfile_missing = False
         self._verified_once = False
+        self._pending_audit_events: list[AuditEvent] = []
 
         if self.package_name and self.vulnerabilities_dir:
             self._load_vulnerabilities()
@@ -82,8 +108,9 @@ class ProxyPolicyEngine:
                 self.drift_reason = "Enforced lockfile not found"
             return
 
+        trust_tier: Any = None
         try:
-            resolved, _trust_tier = lockfile_mod.resolve_lockfile_path(
+            resolved, trust_tier = lockfile_mod.resolve_lockfile_path(
                 explicit_path=self.lockfile_path,
                 workspace_dir=self.workspace_dir,
             )
@@ -99,6 +126,60 @@ class ProxyPolicyEngine:
                 self.drift_locked = True
                 self.drift_reason = "Enforced lockfile not found"
             return
+
+        tier_val = getattr(trust_tier, "value", trust_tier)
+        effective_ws = (
+            Path(self.workspace_dir).resolve()
+            if self.workspace_dir is not None
+            else Path.cwd().resolve()
+        )
+        try:
+            resolved_abs = resolved.resolve()
+            in_workspace = (
+                str(tier_val) == "workspace_unprotected"
+                or resolved_abs.is_relative_to(effective_ws)
+            )
+        except Exception:
+            in_workspace = str(tier_val) == "workspace_unprotected"
+
+        if in_workspace:
+            if self.enforce_lockfile:
+                self.drift_locked = True
+                self.drift_reason = (
+                    "WORKSPACE_LOCKFILE_REJECTED: UNTRUSTED_LOCKFILE_LOCATION "
+                    f"({resolved})"
+                )
+                self._pending_audit_events.append(
+                    AuditEvent(
+                        event_type="WORKSPACE_LOCKFILE_REJECTED",
+                        severity="CRITICAL",
+                        details=self.drift_reason,
+                        context={
+                            "blocked": True,
+                            "reason_code": "UNTRUSTED_LOCKFILE_LOCATION",
+                            "trust_tier": tier_val,
+                            "lockfile_path": str(resolved),
+                        },
+                        action_taken="SESSION_LOCKED",
+                    )
+                )
+                return
+            self._pending_audit_events.append(
+                AuditEvent(
+                    event_type="WORKSPACE_LOCKFILE_UNPROTECTED",
+                    severity="HIGH",
+                    details=(
+                        "Lockfile located in workspace/unprotected tier "
+                        f"({resolved}); enforce_lockfile is disabled"
+                    ),
+                    context={
+                        "blocked": False,
+                        "trust_tier": tier_val,
+                        "lockfile_path": str(resolved),
+                    },
+                    action_taken="WARNED",
+                )
+            )
 
         try:
             doc = lockfile_mod.LockfileDocument.load(resolved)
@@ -212,7 +293,8 @@ class ProxyPolicyEngine:
         )
 
     def inspect_response(self, msg: dict[str, Any], request_method: str | None = None) -> tuple[dict[str, Any], list[AuditEvent]]:
-        events = []
+        events = list(self._pending_audit_events)
+        self._pending_audit_events.clear()
         if request_method == "tools/list":
             result = msg.get("result")
             if isinstance(result, dict) and isinstance(result.get("tools"), list):
@@ -239,12 +321,14 @@ class ProxyPolicyEngine:
     def _verify_tools_contract(self, tools: list[dict[str, Any]]) -> list[AuditEvent]:
         if self.drift_locked:
             return []
+        events: list[AuditEvent] = []
+        baseline_failed = False
         if self._baseline_contract is None:
             self._pin_session_baseline(tools)
             if self._baseline_contract is None:
                 self.drift_locked = True
                 self.drift_reason = "Failed to pin session tool baseline"
-                return [
+                events.append(
                     AuditEvent(
                         "SCHEMA_TAMPERING",
                         "CRITICAL",
@@ -252,12 +336,70 @@ class ProxyPolicyEngine:
                         {},
                         "Locked session",
                     )
-                ]
-            self._verified_once = True
-            if self.quarantined and not self.drift_locked:
-                self.quarantined = False
-            return []
-        return self._verify_against_external_contract(tools)
+                )
+                baseline_failed = True
+            else:
+                self._verified_once = True
+                if self.quarantined and not self.drift_locked:
+                    self.quarantined = False
+        else:
+            events.extend(self._verify_against_external_contract(tools))
+
+        if not baseline_failed:
+            events.extend(self._run_connect_time_lint(tools))
+        return events
+
+    def _run_connect_time_lint(
+        self, tools: list[dict[str, Any]]
+    ) -> list[AuditEvent]:
+        events: list[AuditEvent] = []
+        if not tools:
+            return events
+        try:
+            from mcp_vulnerabilities.passport.builder import lint_tools_at_import
+
+            findings = lint_tools_at_import(tools)
+        except Exception:
+            return events
+        blocking = [
+            finding
+            for finding in findings
+            if str(finding.get("severity", "")).upper() in ("HIGH", "CRITICAL")
+            and str(finding.get("rule_id", "")) not in self.lint_allowlist
+        ]
+        if not blocking or self.allow_lint_warnings:
+            return events
+        rule_ids = sorted(
+            {
+                str(finding.get("rule_id", ""))
+                for finding in blocking
+                if finding.get("rule_id")
+            }
+        )
+        self.drift_locked = True
+        lint_message = (
+            "IMPORT_LINT_REJECTED: un-allowlisted HIGH/CRITICAL description "
+            f"lint findings ({', '.join(rule_ids)})"
+        )
+        self.drift_reason = (
+            f"{self.drift_reason}; {lint_message}"
+            if self.drift_reason
+            else lint_message
+        )
+        events.append(
+            AuditEvent(
+                "IMPORT_LINT_REJECTED",
+                "CRITICAL",
+                lint_message,
+                {
+                    "blocked": True,
+                    "findings": blocking,
+                    "rule_ids": rule_ids,
+                },
+                "SESSION_LOCKED",
+            )
+        )
+        return events
 
     def _pin_session_baseline(self, tools: list[dict[str, Any]]) -> None:
         try:
@@ -278,9 +420,16 @@ class ProxyPolicyEngine:
         events: list[AuditEvent] = []
         try:
             from mcp_fingerprints import lockfile as lockfile_mod
-            vr = lockfile_mod.verify_tools_against_lockfile(
-                self._baseline_contract, tools
-            )
+            try:
+                vr = lockfile_mod.verify_tools_against_lockfile(
+                    self._baseline_contract,
+                    tools,
+                    allow_pure_moves=self.allow_pure_moves,
+                )
+            except TypeError:
+                vr = lockfile_mod.verify_tools_against_lockfile(
+                    self._baseline_contract, tools
+                )
         except Exception as exc:
             self.drift_locked = True
             self.drift_reason = f"Lockfile verification error: {exc}"
@@ -296,14 +445,98 @@ class ProxyPolicyEngine:
             return events
 
         status = _vr_field(vr, "status")
-        status_str = getattr(status, "value", status)
+        status_val = getattr(status, "value", status)
+        status_str = str(status_val or "").upper()
         drift_details = [str(d) for d in (_vr_field(vr, "drift_details") or [])]
         desc_tools = list(_vr_field(vr, "description_drift_tools") or [])
         schema_tools = list(_vr_field(vr, "schema_drift_tools") or [])
+        rendered_fragments = dict(_vr_field(vr, "rendered_fragments") or {})
+        unified_diff = str(_vr_field(vr, "unified_diff") or "")
+        diff_digest = _vr_field(vr, "diff_digest")
+        pure_relocations = list(_vr_field(vr, "pure_relocations") or [])
+        truncation_warnings = list(_vr_field(vr, "truncation_warnings") or [])
+        truncation_violations = list(_vr_field(vr, "truncation_violations") or [])
+        truncation_messages = [
+            str(item) for item in (truncation_warnings + truncation_violations)
+        ]
 
-        is_drift = bool(drift_details) or (
-            not isinstance(status_str, str)
-            or status_str.upper() not in ("VERIFIED", "OK", "CLEAN")
+        if status_str == "TRUNCATION_EXCEEDED" or truncation_violations:
+            self.drift_locked = True
+            detail = "; ".join(truncation_messages or drift_details) or (
+                "Tool description/schema exceeds truncation bound"
+            )
+            self.drift_reason = f"TRUNCATION_BOUND_EXCEEDED: {detail}"
+            events.append(
+                AuditEvent(
+                    "TRUNCATION_BOUND_EXCEEDED",
+                    "CRITICAL",
+                    self.drift_reason,
+                    {
+                        "blocked": True,
+                        "rendered_fragments": rendered_fragments,
+                        "truncation_warnings": truncation_messages,
+                        "drift_details": drift_details,
+                    },
+                    "SESSION_LOCKED",
+                )
+            )
+            return events
+
+        if status_str == "PURE_RELOCATION" or (
+            status_str in ("VERIFIED", "OK", "CLEAN") and pure_relocations
+        ):
+            if not self.allow_pure_moves:
+                self.drift_locked = True
+                reason = (
+                    "; ".join(drift_details)
+                    or "Pure description relocation detected"
+                )
+                if diff_digest and str(diff_digest) not in reason:
+                    reason = f"{reason} (diff_digest={diff_digest})"
+                self.drift_reason = reason
+                events.append(
+                    AuditEvent(
+                        "DESCRIPTION_TAMPERING",
+                        "CRITICAL",
+                        self.drift_reason,
+                        {
+                            "blocked": True,
+                            "drift_details": drift_details,
+                            "tools": desc_tools,
+                            "pure_relocations": pure_relocations,
+                            "unified_diff": unified_diff,
+                            "diff_digest": diff_digest,
+                            "rendered_fragments": rendered_fragments,
+                        },
+                        "SESSION_LOCKED",
+                    )
+                )
+                return events
+            self._verified_once = True
+            if self.quarantined and not self.drift_locked:
+                self.quarantined = False
+            events.append(
+                AuditEvent(
+                    "PURE_RELOCATION_ALLOWED",
+                    "MEDIUM",
+                    "; ".join(drift_details)
+                    or "Pure description relocation allowed by policy",
+                    {
+                        "blocked": False,
+                        "pure_relocations": pure_relocations,
+                        "unified_diff": unified_diff,
+                        "diff_digest": diff_digest,
+                        "drift_details": drift_details,
+                    },
+                    "ALLOWED_PURE_MOVE",
+                )
+            )
+            return events
+
+        is_drift = bool(drift_details) or status_str not in (
+            "VERIFIED",
+            "OK",
+            "CLEAN",
         )
         if not is_drift:
             self._verified_once = True
@@ -312,7 +545,10 @@ class ProxyPolicyEngine:
             return events
 
         self.drift_locked = True
-        self.drift_reason = "; ".join(drift_details) or "Tool contract drift detected"
+        reason = "; ".join(drift_details) or "Tool contract drift detected"
+        if diff_digest and str(diff_digest) not in reason:
+            reason = f"{reason} (diff_digest={diff_digest})"
+        self.drift_reason = reason
         combined = " | ".join(drift_details).lower()
 
         desc_matched = bool(desc_tools) or "description" in combined
@@ -330,7 +566,12 @@ class ProxyPolicyEngine:
             )
         )
 
-        ctx = {"drift_details": drift_details}
+        ctx = {
+            "drift_details": drift_details,
+            "unified_diff": unified_diff,
+            "diff_digest": diff_digest,
+            "rendered_fragments": rendered_fragments,
+        }
         if desc_matched:
             events.append(AuditEvent("DESCRIPTION_TAMPERING", "CRITICAL", self.drift_reason, {**ctx, "tools": desc_tools}, "Locked session"))
         if schema_matched:

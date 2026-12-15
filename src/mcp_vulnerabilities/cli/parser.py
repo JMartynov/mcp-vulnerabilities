@@ -30,6 +30,24 @@ def create_parser() -> argparse.ArgumentParser:
     proxy_parser.add_argument("--enforce-lockfile", action="store_true", help="Enforce lockfile presence and verification")
     proxy_parser.add_argument("--http-listen", default=None, help="Address to listen on for HTTP proxy mode")
     proxy_parser.add_argument("--target-url", default=None, help="Target MCP HTTP URL for HTTP proxy mode")
+    proxy_parser.add_argument(
+        "--allow-pure-moves",
+        action="store_true",
+        default=False,
+        help="Allow pure description relocations without locking the session",
+    )
+    proxy_parser.add_argument(
+        "--allow-lint-warnings",
+        action="store_true",
+        default=False,
+        help="Allow un-allowlisted HIGH/CRITICAL description lint findings",
+    )
+    proxy_parser.add_argument(
+        "--lint-allowlist",
+        nargs="*",
+        default=None,
+        help="Rule IDs to allowlist during connect-time description linting (comma- or space-separated)",
+    )
     proxy_parser.add_argument("command_args", nargs=argparse.REMAINDER, help="-- <command> [args...]")
 
 
@@ -559,6 +577,18 @@ def create_parser() -> argparse.ArgumentParser:
         "--differential-profiles",
         default=None,
         help="JSON or comma-separated differential client profiles",
+    )
+    probe_p.add_argument(
+        "--allow-lint-warnings",
+        action="store_true",
+        default=False,
+        help="Allow un-allowlisted HIGH/CRITICAL ThreatEngine description lint findings",
+    )
+    probe_p.add_argument(
+        "--lint-allowlist",
+        nargs="*",
+        default=None,
+        help="Rule IDs to allowlist during ThreatEngine description linting (comma- or space-separated)",
     )
 
     # Scan Source
