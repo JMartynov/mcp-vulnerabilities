@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import Mock
 
@@ -67,6 +68,47 @@ def _normalize_lint_allowlist(raw: Any) -> set[str]:
             if stripped and stripped != "--":
                 result.add(stripped)
     return result
+
+
+def _adapt_probe_client(client: Any) -> Any:
+    """Wrap minimal/mock clients so ``McpFingerprinter`` can read them safely."""
+    if (
+        hasattr(client, "server_info")
+        and getattr(client, "server_info", None) is not None
+        and hasattr(client, "surface")
+        and getattr(client, "surface", None) is not None
+    ):
+        return client
+
+    tools = list(getattr(client, "tools", None) or [])
+    prompts = list(getattr(client, "prompts", None) or [])
+    resources = list(getattr(client, "resources", None) or [])
+    raw_server_info = getattr(client, "server_info", None)
+    server_info = raw_server_info if isinstance(raw_server_info, dict) else {}
+
+    defaults = {
+        "instructions": getattr(client, "instructions", "") or "",
+        "capabilities": getattr(client, "capabilities", None) or {},
+        "tools": tools,
+        "prompts": prompts,
+        "resources": resources,
+    }
+
+    surface = getattr(client, "surface", None)
+    if surface is None:
+        surface = SimpleNamespace(**defaults)
+    else:
+        for attr, value in defaults.items():
+            if not hasattr(surface, attr):
+                setattr(surface, attr, value)
+
+    return SimpleNamespace(
+        server_info=server_info,
+        surface=surface,
+        tools=tools,
+        prompts=prompts,
+        resources=resources,
+    )
 
 
 def handle_identify(args: argparse.Namespace) -> None:
@@ -535,7 +577,7 @@ def handle_probe(args: argparse.Namespace) -> None:
             )
 
     fingerprinter = McpFingerprinter(matcher)
-    report = fingerprinter.scan(client, target)
+    report = fingerprinter.scan(_adapt_probe_client(client), target)
 
     if args.format not in ("json", "cyclonedx", "sbom", "sarif"):
         print("\n" + "=" * 70)
