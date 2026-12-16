@@ -122819,19 +122819,19 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "1.6.13",
+    "latest_version": "1.6.14",
     "license": null,
     "malicious_advisory_id": null,
     "package_name": "cognee",
     "prompts_count": 0,
     "purl": "pkg:pypi/cognee",
     "quarantine_tier": null,
-    "recommended_safe_version": "1.6.13",
+    "recommended_safe_version": "1.6.14",
     "repo_http_status": 200,
     "repository_url": "https://smithery.ai/servers/cognee",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `cognee` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 191 safe version(s).",
+    "security_summary": "Server `cognee` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 192 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
     "toolset_canonical_hash": "sha256:ac80182a0f0fb5f34663dbaf27eb34ad44b7cdcfa7e1ea6a86e228a0d7379c4a",
@@ -128883,6 +128883,415 @@
         ],
         "toolset_canonical_hash": "sha256:ac80182a0f0fb5f34663dbaf27eb34ad44b7cdcfa7e1ea6a86e228a0d7379c4a",
         "version": "1.6.13"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-16T00:27:56.130724Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:83ef5c814b9732ffa297d28ecc36cf9bf0096ec3dce06f06d560e0fa5bc8392d",
+            "description": "Search Cognee's indexed code graph with a structured operation.",
+            "name": "code_search",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Operation-specific structured arguments. Do not include an \"operation\" key here; select it with the operation parameter.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "arguments",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Comma-separated Cognee dataset names containing indexed code.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "datasets",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Code-graph operation: query_facts, explore, traverse, find_path, impact_analysis, insights, architecture, delta, capabilities, search, neighbors, subgraph, flows, hubs, or ask.",
+                "enum": [
+                  "query_facts",
+                  "explore",
+                  "traverse",
+                  "find_path",
+                  "impact_analysis",
+                  "insights",
+                  "architecture",
+                  "delta",
+                  "capabilities",
+                  "search",
+                  "neighbors",
+                  "subgraph",
+                  "flows",
+                  "hubs",
+                  "ask"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "operation",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": "",
+                "description": "Optional seed text, used by explore when no explicit seed is supplied in arguments, and the text or question for search and ask.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "query",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": 15,
+                "description": "Maximum number of results to return (default: 15).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "top_k",
+                "nested_properties": null,
+                "required": false,
+                "type": "integer"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `code_search` [MEDIUM] issues raw database queries that could lead to SQL injection.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:7f4d9d36850049b3f09afee71b6aab127e00d744d9a8857c8f49148c3c4184d7",
+            "description": "Check the progress of background ingestion started by remember(background=True). Reports active and completed pipeline jobs for a dataset, including failures that a backgrounded call could not return inline.",
+            "name": "cognify_status",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_name",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "pipelines",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `cognify_status` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:699e2a9d5ce26c1ab46a99b0caed711cc764047c26599266b5f2bf4a5fed79f2",
+            "description": "Delete data from memory.",
+            "name": "forget",
+            "parameters": [
+              {
+                "default": null,
+                "description": "UUID of a single data item to delete. Must be paired with `dataset` or `dataset_id` so the owning dataset is unambiguous.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "data_id",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Dataset name to delete entirely.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "UUID of the dataset to delete entirely, or to scope `data_id`.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_id",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": false,
+                "description": "If true, delete ALL data across all datasets.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "everything",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `forget` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:9c77c8b7716276fb7fb0446e41d15ade82fc11dbb3584bf955a06c2e8ba4557d",
+            "description": "Search memory with auto-routing and session awareness.",
+            "name": "recall",
+            "parameters": [
+              {
+                "default": null,
+                "description": "'code' scope only: structured operation and arguments for the deterministic code-graph query, e.g. {\"operation\": \"query_facts\", \"property\": \"language\", \"limit\": 500}. Supported operations: query_facts, explore, traverse, find_path, impact_analysis, insights, architecture, delta, capabilities, search, neighbors, subgraph, flows, hubs, ask. When omitted, 'code' scope runs an 'explore' seeded with the query text. Most operations take exact node names/IDs or structured filters; search and ask take natural-language text.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "code_query",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Comma-separated dataset names to search within.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "datasets",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Natural language query to search for.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "query",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Comma-separated memory sources to include: 'graph', 'session', 'session_first', 'trace', 'session_context', 'tools', 'code', 'all', 'auto'. Defaults to 'auto' (session first when session_id is set, else graph). 'tools' and 'code' are explicit opt-in only. 'code' runs a deterministic code-graph query and tags results source='code'.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "scope",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Override auto-routing with one SearchType name. Completion types (answer written by an LLM): HYBRID_COMPLETION (the default when routing is off), GRAPH_COMPLETION, GRAPH_COMPLETION_COT, GRAPH_COMPLETION_CONTEXT_EXTENSION, GRAPH_COMPLETION_DECOMPOSITION, GRAPH_SUMMARY_COMPLETION, RAG_COMPLETION, TEMPORAL, AGENTIC_COMPLETION. Retrieval-only types (no LLM): CHUNKS, CHUNKS_LEXICAL, SUMMARIES, SKILLS, CODE. Other: CYPHER, NATURAL_LANGUAGE, CODING_RULES, GRAPH_REPORT, FEELING_LUCKY. An unknown name is rejected with a validation error.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "search_type",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Session ID for session-first search.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "session_id",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Override the synthesis prompt for completion searches. When omitted, falls back to COGNEE_MCP_RECALL_SYSTEM_PROMPT / _FILE if configured on the server.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "system_prompt",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": 15,
+                "description": "Maximum results to return (default: 15).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "top_k",
+                "nested_properties": null,
+                "required": false,
+                "type": "integer"
+              }
+            ],
+            "risk_score": 5.5,
+            "risk_tier": "HIGH",
+            "security_comment": "Tool `recall` [HIGH] issues raw database queries that could lead to SQL injection; processes unstructured prompts susceptible to injection overrides.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:51a8aa064f6ccb2b918bb62b553aad9329fa3b172626279acf5b46a9c752319d",
+            "description": "Store data in memory.",
+            "name": "remember",
+            "parameters": [
+              {
+                "default": false,
+                "description": "Queue permanent ingestion as a background task and return immediately instead of waiting for the pipeline. Use when the caller has a request deadline shorter than ingestion takes. Ignored with session_id, which is already fast. Errors surface via cognify_status, not the return value.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "background",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": "Base64-encoded file content to ingest. Requires filename.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "content_base64",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Custom prompt for entity extraction (permanent mode only).",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "custom_prompt",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The text content to store. Mutually exclusive with filename/content_base64.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "data",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Target dataset name. Defaults to the current MCP client's agent-scoped dataset (e.g. \"cursor_vscode_memory\"), or \"main_dataset\" if no client identity is detected.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "dataset_name",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Original filename for a file upload. Used to derive the stored document's name. Requires content_base64.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "filename",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Node-set names to file the data under, the same names recall filters on with node_name. Permanent memory tags the ingested data. With session_id the first write that carries one pins it on the session; later writes must repeat it or omit it, and a different set is refused, so one session never spans two node sets. improve() keeps the pinned set on everything it bridges from the session into the graph. Used for per-project memory.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "node_set",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "One or more uploaded ontology keys for extraction (permanent mode only). API mode uses ontologies uploaded by the authenticated API user. Local mode uses the default user's ontology store. Omit to keep the configured server ontology.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "ontology_key",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": true,
+                "description": "False skips automatic improvement after permanent ingestion; add and cognify still run. In direct session mode, False disables the background session-to-graph bridge. API session entries are cache-only regardless of this flag. Default True.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "self_improvement",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": "Session ID. Stores in cache; direct mode may also bridge to the graph unless self_improvement is False.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "session_id",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.5,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `remember` [MEDIUM] reads, writes, or modifies host filesystem paths; processes unstructured prompts susceptible to injection overrides.",
+            "threat_findings": []
+          }
+        ],
+        "toolset_canonical_hash": "sha256:ac80182a0f0fb5f34663dbaf27eb34ad44b7cdcfa7e1ea6a86e228a0d7379c4a",
+        "version": "1.6.14"
       }
     ]
   },
