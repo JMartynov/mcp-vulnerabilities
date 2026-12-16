@@ -117,18 +117,20 @@ def test_correlate_package_resolution_never_calls_to_dict(monkeypatch):
         versions=(vf,),
     )
 
-    class _AliasedSpec:
-        package_name = "aliased-pkg"
-        ecosystem = "npm"
-        versions = (vf,)
-        aliases = ("old-aliased-name",)
+    aliased = ServerPackageSpec(
+        package_name="aliased-pkg",
+        purl="pkg:npm/aliased-pkg",
+        ecosystem="npm",
+        aliases=("old-aliased-name",),
+        versions=(vf,),
+    )
 
     correlator = VulnerabilityCorrelator(
         matcher=matcher,
         passports={
             "direct-pkg": direct,
             "different-key": differing,
-            "aliased-key": _AliasedSpec(),
+            "aliased-key": aliased,
         },
     )
 
@@ -159,15 +161,10 @@ def test_handle_correlate_prints_json_without_rich_markup_error(tmp_path, monkey
         def from_snapshot(cls, _path):
             return real_matcher
 
-    class _DummyConsole:
-        def status(self, _msg):
-            return contextlib.nullcontext()
-
-        def print(self, *_args, **_kwargs):
-            pass
-
     monkeypatch.setattr(catalog_handler, "VulnerabilityMatcher", _FakeMatcher)
-    monkeypatch.setattr(catalog_handler, "console", _DummyConsole())
+    monkeypatch.setattr(
+        catalog_handler.console, "status", lambda _msg: contextlib.nullcontext()
+    )
 
     args = argparse.Namespace(
         data_dir=str(tmp_path),
