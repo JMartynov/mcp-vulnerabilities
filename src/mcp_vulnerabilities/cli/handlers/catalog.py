@@ -378,4 +378,4 @@ def handle_correlate(args: argparse.Namespace) -> None:
             f"\n[bold green]Success:[/] Saved correlation dataset to {args.output}"
         )
     else:
-        console.print(json.dumps(out_data, indent=2))
+        print(json.dumps(out_data, indent=2))

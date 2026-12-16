@@ -56,6 +56,8 @@ jobs:
           GH_TOKEN="${GITHUB_TOKEN}" gh release download -R JMartynov/mcp-fingerprints -p "RELEASE_DELTA.md" -O /tmp/fingerprints_release_delta.md --clobber 2>/dev/null || rm -f /tmp/fingerprints_release_delta.md
 
       - name: Run Multi-Registry MCP Server Discovery
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python -m mcp_vulnerabilities.cli discover --catalog-file data/mcp_servers.json
 
@@ -91,7 +93,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python -m mcp_vulnerabilities.cli correlate || true
+          python -m mcp_vulnerabilities.cli correlate
 
       - name: Build Web Explorer Static Data & Release Feeds
         run: |

@@ -45,16 +45,20 @@ class VulnerabilityCorrelator:
 
     def correlate_package(self, package_name: str) -> CorrelatedTimeline | None:
         """Correlates vulnerability advisories for all versions of a specific package."""
-        package_spec = None
-        # Try to find the package in passports
-        for key, spec in self.passports.items():
-            if spec.package_name == package_name or package_name in spec.to_dict().get("aliases", []):
-                package_spec = spec
-                break
+        package_spec = self.passports.get(package_name)
+        if package_spec is None:
+            for spec in self.passports.values():
+                aliases = getattr(spec, "aliases", None) or ()
+                if spec.package_name == package_name or package_name in aliases:
+                    package_spec = spec
+                    break
 
-        if not package_spec:
+        if package_spec is None:
             return None
 
+        return self._correlate_spec(package_spec)
+
+    def _correlate_spec(self, package_spec: ServerPackageSpec) -> CorrelatedTimeline:
         timeline = []
         for v_fingerprint in package_spec.versions:
             version_str = v_fingerprint.version
@@ -134,10 +138,5 @@ class VulnerabilityCorrelator:
 
     def correlate_all(self) -> list[CorrelatedTimeline]:
         """Correlates vulnerabilities for all packages in the passports."""
-        results = []
-        for key, spec in self.passports.items():
-            timeline = self.correlate_package(spec.package_name)
-            if timeline:
-                results.append(timeline)
-        return results
+        return [self._correlate_spec(spec) for spec in self.passports.values()]
 
