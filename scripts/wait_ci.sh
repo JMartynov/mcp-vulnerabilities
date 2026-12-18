@@ -90,6 +90,11 @@ if ! [[ "$INTERVAL" =~ ^[0-9]+$ ]] || (( INTERVAL <= 0 )); then
   exit 1
 fi
 
+GH_TOKEN="${GH_TOKEN:-$(gh auth token --user JMartynov 2>/dev/null || true)}"
+if [[ -n "$GH_TOKEN" ]]; then
+  export GH_TOKEN
+fi
+
 START_TS=$(date +%s)
 DEADLINE=$((START_TS + TIMEOUT))
 
