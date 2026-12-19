@@ -3199,7 +3199,7 @@
     "author": "vcart",
     "composite_risk_score": null,
     "composite_risk_tier": "LOW",
-    "description": "MCP server for interacting with EVM-compatible blockchains - supports 22 tools and 10 prompts across 60+ networks",
+    "description": "MCP server for reading EVM chains: balances, tokens, transactions, contracts and ENS across hundreds of EVM chains",
     "display_name": "@mcpdotdirect/evm-mcp-server",
     "dual_axis_security": null,
     "ecosystem": "npm",
@@ -3208,22 +3208,22 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "2.0.5",
+    "latest_version": "3.0.0",
     "license": "MIT",
     "malicious_advisory_id": null,
     "package_name": "@mcpdotdirect/evm-mcp-server",
     "prompts_count": 0,
     "purl": "pkg:npm/@mcpdotdirect%2Fevm-mcp-server",
     "quarantine_tier": null,
-    "recommended_safe_version": "2.0.5",
+    "recommended_safe_version": "3.0.0",
     "repo_http_status": 200,
     "repository_url": "https://github.com/mcpdotdirect/evm-mcp-server",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `@mcpdotdirect/evm-mcp-server` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 2 safe version(s).",
+    "security_summary": "Server `@mcpdotdirect/evm-mcp-server` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 3 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
-    "toolset_canonical_hash": "sha256:0f3b7e60ed66fc30315ae43823a2db241c988dc55ab981291f931fa6f23e0b2c",
+    "toolset_canonical_hash": "sha256:e774825a60a43c18cc030f7441d4e2ed98dc276bf847654cc2ac21cb902f3a51",
     "transport": "stdio",
     "versions": [
       {
@@ -4274,6 +4274,1042 @@
         ],
         "toolset_canonical_hash": "sha256:0f3b7e60ed66fc30315ae43823a2db241c988dc55ab981291f931fa6f23e0b2c",
         "version": "2.0.5"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-18T04:09:32.736Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:2abfde3a8e3d032af2edb684b784d6ac3e0542c55e621c1b44728cbfb0108823",
+            "description": "Approve a spender (contract) to spend tokens on your behalf. Required before interacting with DEXes, lending protocols, etc.",
+            "name": "approve_token_spending",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "amount",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The address that will be allowed to spend tokens (usually a contract)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "spenderAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The ERC20 token contract address",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tokenAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `approve_token_spending` [LOW] handles sensitive credentials, tokens, or private secrets.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:64813f1a61c5d9288105f70d11f073d8588359821cff20dbe000bb05ef25c0a8",
+            "description": "Check the allowance granted to a spender for a token. This tells you how much of a token an address can spend on your behalf.",
+            "name": "get_allowance",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "ownerAddress",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The address allowed to spend the token (usually a contract address)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "spenderAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The ERC20 token contract address",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tokenAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `get_allowance` [LOW] handles sensitive credentials, tokens, or private secrets.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:f3b7b5bd045287c2204d103a7409b6a4721a80be9bf31a74c17d257fdbdb0db8",
+            "description": "Get the native token balance (ETH, MATIC, etc.) for an address",
+            "name": "get_balance",
+            "parameters": [
+              {
+                "default": null,
+                "description": "The wallet address or ENS name",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "address",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `get_balance` [LOW] handles sensitive credentials, tokens, or private secrets.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:0c623568591bc00e90766ae0246d8876bcc86246ea53601820f203e8e3c9e527",
+            "description": "Get block details by block number or hash",
+            "name": "get_block",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Block number (as string) or block hash",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "blockIdentifier",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `get_block` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:5f801c331fbe299e855ed3a21f9f13a5dfe5c9f091a2aa50128c74ae3d0cd4c0",
+            "description": "Get information about an EVM network: chain ID, current block number, and RPC endpoint",
+            "name": "get_chain_info",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.5,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `get_chain_info` [MEDIUM] initiates outbound network requests (potential SSRF risk).",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:c2f79ce61aad57beb6ef587529f81adbf63ec9b2ae58b73d1ccdbadc7873ead8",
+            "description": "Fetch a contract",
+            "name": "get_contract_abi",
+            "parameters": [
+              {
+                "default": null,
+                "description": "The contract address (0x...)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "contractAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to ethereum. Supported: ethereum, polygon, arbitrum, optimism, base, avalanche, gnosis, fantom, bsc, celo, scroll, linea, zksync, manta, blast, and testnets (sepolia, mumbai, arbitrum-sepolia, optimism-sepolia, base-sepolia, avalanche-fuji)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `get_contract_abi` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:d6a2693031de5c616b6902ff1977a4eae5cdcd9539f46c9f3c2c73211430c16a",
+            "description": "Get ERC1155 token balance for an address",
+            "name": "get_erc1155_balance",
+            "parameters": [
+              {
+                "default": null,
+                "description": "The owner address or ENS name",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "address",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The ERC1155 contract address",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "contractAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The token ID",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tokenId",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `get_erc1155_balance` [LOW] handles sensitive credentials, tokens, or private secrets.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:a93e47e471c30b40c4fcb98f1f37f8751d7fbcea4efec32e5f1d79c7f19e6046",
+            "description": "Get current gas prices (base fee, standard, and fast) for a network",
+            "name": "get_gas_price",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `get_gas_price` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:ae2f2289438a6473a8dd5ef88588005d536e7b704b3e716defe0b038b0c1f461",
+            "description": "Get the latest block from the network",
+            "name": "get_latest_block",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `get_latest_block` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:4f160b953c92b107640b33fdbb6dcecd2e2d12e7f8dc46cfea4afaa5e90b9a5b",
+            "description": "Get information about an ERC721 NFT including metadata URI",
+            "name": "get_nft_info",
+            "parameters": [
+              {
+                "default": null,
+                "description": "The NFT contract address",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "contractAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The NFT token ID",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tokenId",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.5,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `get_nft_info` [MEDIUM] initiates outbound network requests (potential SSRF risk); handles sensitive credentials, tokens, or private secrets.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:e4756198534dc4fce0a27e2b5800f25cc55193d8dfc0377edad0948c78e35dd2",
+            "description": "Get a list of all supported EVM networks",
+            "name": "get_supported_networks",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `get_supported_networks` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:f3caa241d5f79c9062e970263c7febcb1725eef12e7ef6887165e83e823f4e38",
+            "description": "Get the ERC20 token balance for an address",
+            "name": "get_token_balance",
+            "parameters": [
+              {
+                "default": null,
+                "description": "The wallet address or ENS name",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "address",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The ERC20 token contract address",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tokenAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `get_token_balance` [LOW] handles sensitive credentials, tokens, or private secrets.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:957bd7fa8540589102de512ab0ee346dc0899a5156042683b490c348b5fcedc7",
+            "description": "Get transaction details by transaction hash",
+            "name": "get_transaction",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Transaction hash (0x...)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "txHash",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `get_transaction` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:61fd618797557355a78d9e99bd40a443291e2f3469351c6008e7feb7ed288d82",
+            "description": "Get transaction receipt (confirmation status, gas used, logs). Use this to check if a transaction has been confirmed.",
+            "name": "get_transaction_receipt",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Transaction hash (0x...)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "txHash",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `get_transaction_receipt` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:3ed71da8f07d982fe3b6f3b3a0527c91a8981a4614a6cbdf8f8a770f0030b543",
+            "description": "Get the address of the configured wallet. Use this to verify which wallet is active.",
+            "name": "get_wallet_address",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `get_wallet_address` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:193f75f89d3c935d3ce9eaf68a7c3cc9daaeaed808cce2aa15b1f03d05b50870",
+            "description": "Lookup the ENS name for an Ethereum address (reverse resolution)",
+            "name": "lookup_ens_address",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Ethereum address to lookup",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "address",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `lookup_ens_address` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:2480de41f2634724b169d35a8d7de50062844110e51ebc49ec6d0094da049101",
+            "description": "Batch multiple contract read calls into a single RPC request. Significantly reduces latency and RPC usage when querying multiple functions. Uses the Multicall3 contract deployed on all major networks. Perfect for portfolio analysis, price aggregation, and querying multiple contract states efficiently.",
+            "name": "multicall",
+            "parameters": [
+              {
+                "default": null,
+                "description": "If true, returns partial results even if some calls fail. Defaults to true.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "allowFailure",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": "Array of contract calls to batch together",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "calls",
+                "nested_properties": {
+                  "abiJson": {
+                    "description": "Contract ABI as JSON string (optional - will auto-fetch if not provided)",
+                    "type": "string"
+                  },
+                  "args": {
+                    "description": "Function arguments as strings",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "contractAddress": {
+                    "description": "The contract address",
+                    "type": "string"
+                  },
+                  "functionName": {
+                    "description": "Function name to call",
+                    "type": "string"
+                  }
+                },
+                "required": true,
+                "type": "object"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `multicall` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:c7980db0515958140ed618738c2d9e119ec0a0b3df8e8ea970ec02802888c8c2",
+            "description": "Call read-only functions on a smart contract. Automatically fetches ABI from block explorer if not provided (requires ETHERSCAN_API_KEY). Falls back to common functions if contract is not verified. Use this to query contract state and data.",
+            "name": "read_contract",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Full contract ABI as JSON string (optional - will auto-fetch verified contract ABI if not provided)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "abiJson",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": "string",
+                "name": "args",
+                "nested_properties": null,
+                "required": false,
+                "type": "array"
+              },
+              {
+                "default": null,
+                "description": "The contract address",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "contractAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "functionName",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `read_contract` [MEDIUM] issues raw database queries that could lead to SQL injection.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:011175135eb691b06c608e13fbe244cea8135ba2a82b63d56e89c16b72c65c1b",
+            "description": "Resolve an ENS name to an Ethereum address",
+            "name": "resolve_ens_name",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "ensName",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. ENS resolution works best on Ethereum mainnet. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `resolve_ens_name` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:f15fcb0d0a72552a48666d17a356ec8f26d9ba6932fb74c38a46b58429dbd076",
+            "description": "Sign an arbitrary message using the configured wallet. Useful for authentication (SIWE), meta-transactions, and off-chain signatures. The signature can be verified on-chain or off-chain.",
+            "name": "sign_message",
+            "parameters": [
+              {
+                "default": null,
+                "description": "The message to sign (plain text or hex-encoded data)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "message",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `sign_message` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:72fb2607a5662380cf76a426f39e3a1cbae301d23913a0e9b6443296f106991e",
+            "description": "Sign structured data (EIP-712) using the configured wallet. Used for gasless transactions, meta-transactions, permit signatures, and protocol-specific signatures. The signature follows the EIP-712 standard.",
+            "name": "sign_typed_data",
+            "parameters": [
+              {
+                "default": null,
+                "description": "EIP-712 domain as JSON string with fields: name, version, chainId, verifyingContract, salt (all optional)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "domainJson",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The message data to sign as JSON string",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "messageJson",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "primaryType",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "typesJson",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `sign_typed_data` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:007b63978e2ac74e1e2dd2d07767d5f9d99eef38996b25845a6d208d59972031",
+            "description": "Transfer ERC20 tokens to an address. Uses the configured wallet.",
+            "name": "transfer_erc20",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Amount to send (in token units, accounting for decimals)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "amount",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Recipient address or ENS name",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "to",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The ERC20 token contract address",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tokenAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 2.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `transfer_erc20` [LOW] handles sensitive credentials, tokens, or private secrets.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:b079f19df39d1269a321df4b46da2116010e6ab660201609c19539005af288cc",
+            "description": "Transfer native tokens (ETH, MATIC, etc.) to an address. Uses the configured wallet.",
+            "name": "transfer_native",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "amount",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Recipient address or ENS name",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "to",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `transfer_native` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:d07fa88a1f42375f31eeb2d1b658058b8111ccaa3561f139a86e99267f84749b",
+            "description": "Wait for a transaction to be confirmed (mined). Polls the network until confirmation.",
+            "name": "wait_for_transaction",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Number of block confirmations required. Defaults to 1.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "confirmations",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Transaction hash (0x...)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "txHash",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `wait_for_transaction` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:e05376c8d22b3755eb4aab37678d6ff183d0d0e3a406c50f7a52af37799c99d7",
+            "description": "Execute state-changing functions on a smart contract. Automatically fetches ABI from block explorer if not provided (requires ETHERSCAN_API_KEY). Use this to call any write function on verified contracts. Requires wallet to be configured (via private key or mnemonic).",
+            "name": "write_contract",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Full contract ABI as JSON string (optional - will auto-fetch verified contract ABI if not provided)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "abiJson",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": "string",
+                "name": "args",
+                "nested_properties": null,
+                "required": false,
+                "type": "array"
+              },
+              {
+                "default": null,
+                "description": "The contract address",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "contractAddress",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "functionName",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Network name or chain ID. Defaults to Ethereum mainnet.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "network",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "value",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `write_contract` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          }
+        ],
+        "toolset_canonical_hash": "sha256:e774825a60a43c18cc030f7441d4e2ed98dc276bf847654cc2ac21cb902f3a51",
+        "version": "3.0.0"
       }
     ]
   },
