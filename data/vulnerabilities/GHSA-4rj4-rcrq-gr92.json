@@ -1,0 +1,66 @@
+{
+  "affected": [
+    {
+      "database_specific": {
+        "cvss_v3_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+        "remediation_guidance": "Upgrade to version 2.22.15 or above."
+      },
+      "package": {
+        "ecosystem": "npm",
+        "name": "safari-mcp",
+        "purl": "pkg:npm/safari-mcp"
+      },
+      "ranges": [
+        {
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "2.22.15"
+            }
+          ],
+          "type": "SEMVER"
+        }
+      ]
+    }
+  ],
+  "database_specific": {
+    "origin_sources": [
+      "GHSA-4rj4-rcrq-gr92"
+    ],
+    "sources_merged": [
+      "GHSA-4rj4-rcrq-gr92"
+    ]
+  },
+  "details": "Sixteen places in `safari.js` placed a tool argument inside a single-quoted JavaScript string literal and escaped the single quote without first escaping backslashes. An argument containing a backslash followed by a quote therefore closed the literal, and the rest of the argument ran as JavaScript in the page.\n\nSeven of the affected arguments belong to read-only tools that are exempt from the tab-ownership check: `filter` in `safari_network_details` and `safari_extract_links`, `level` in `safari_console_filter`, `selector` in `safari_snapshot`, `safari_accessibility_snapshot` and `safari_extract_tables`, and `dbName` / `storeName` in `safari_get_indexed_db`. An MCP client limited to read-only tools (with `safari_evaluate` and `safari_run_script` excluded from its allowlist) could still run arbitrary page JavaScript through them, including in a tab the session does not own. The other affected arguments are `ref` in `safari_select_option`, `safari_react_select_set` and `safari_react_select_list_options`, the key in `safari_press_key`, the file name in `safari_upload_file` and `safari_paste_image`, and the first line of the text in `safari_replace_editor`.",
+  "id": "GHSA-4rj4-rcrq-gr92",
+  "modified": "2026-11-19T00:00:00Z",
+  "published": "2026-11-19T00:00:00Z",
+  "references": [
+    {
+      "type": "WEB",
+      "url": "https://github.com/achiya-automation/safari-mcp/commit/23f1319defefd2c5cbd06b23189ab01876a8c5d3"
+    },
+    {
+      "type": "WEB",
+      "url": "https://github.com/achiya-automation/safari-mcp/releases/tag/v2.22.15"
+    },
+    {
+      "type": "WEB",
+      "url": "https://github.com/achiya-automation/safari-mcp/security/advisories/GHSA-4rj4-rcrq-gr92"
+    },
+    {
+      "type": "WEB",
+      "url": "https://github.com/advisories/GHSA-4rj4-rcrq-gr92"
+    }
+  ],
+  "schema_version": "1.6.0",
+  "severity": [
+    {
+      "score": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+      "type": "CVSS_V3"
+    }
+  ],
+  "summary": "Safari MCP: JavaScript injection through single-quoted tool arguments (backslash not escaped)"
+}
