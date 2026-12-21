@@ -5,15 +5,93 @@
   <id>https://github.com/JMartynov/mcp-vulnerabilities/feed.atom</id>
   <link rel="self" href="https://github.com/JMartynov/mcp-vulnerabilities/raw/main/data/feed.atom" />
   <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities" />
-  <updated>2026-12-18T18:19:09.197Z</updated>
+  <updated>2026-12-21T09:32:09.529Z</updated>
   <author>
     <name>MCP Security Community</name>
   </author>
   <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-156489</id>
+    <title>[CRITICAL] CVE-2026-156489: When an application instrumented with logfire.instrument_mcp() from the Logfire Python SDK calls a tool of an MCP server</title>
+    <link rel="alternate" href="https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L30" />
+    <updated>2026-12-21T09:32:09.529Z</updated>
+    <published>2026-12-21T09:32:09.529Z</published>
+    <summary>When an application instrumented with logfire.instrument_mcp() from the Logfire Python SDK calls a tool of an MCP server</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-156489&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; CRITICAL&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; logfire&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;When an application instrumented with logfire.instrument_mcp() from the Logfire Python SDK calls a tool of an MCP server, the name of the tool is used as part of the message template of the created span. As this name is provided by the MCP server, the message template used by Logfire can be controlled by the server, which can result in denial of service or arbitrary code execution.
+
+With version 1 of the mcp package, instrument_mcp() wraps the BaseSession.send_request() method to create a span for every request. For tool calls, the wrapper appends the name of the tool to the string passed to Logfire.span() as the message template, which is then formatted using the attributes of the span. These attributes include the request object. Logfire message templates follow the str.format() syntax, meaning fields can perform attribute and item lookups on these attributes, and can specify a format spec.
+
+A tool call is affected if the MCP server isn't trusted and the tool is called using the name advertised by the server, for example when the application lists the tools of the server with session.list_tools() and passes one of the returned names to session.call_tool(). Version 2 of the mcp package isn't affected, as instrument_mcp() does nothing there. The Claude Agent SDK integration built the message template of tool spans in a similar way, and was fixed in the same commit.
+
+Affected are applications using logfire.instrument_mcp() with version 1 of the mcp package, and calling tools of MCP servers they don't trust (such as remote or sandboxed servers). The impact is data disclosure if the attacker gains access to the formatted logs, arbitrary code execution under some conditions, and denial of service with certain complex string formatting patterns.
+
+The issue was fixed in commit 473677179b1e47308fcd87210ef2177e1caa8ac5. Message template formatting was further restricted in commits 137643a582fe978e122ece1a5c5bdd6e09ab91dc (6.0.1) and 0cac3ba7a049686b329ab334343e820dac593788 (6.1.0).
+
+As a workaround, only connect to trusted MCP servers, or validate the names of the tools (e.g. against the [a-zA-Z0-9_-]+ pattern) before calling them.
+
+&lt;h3&gt;Summary&lt;/h3&gt;
+&lt;p&gt;When an application instrumented with &lt;a href="https://pydantic.dev/docs/logfire/api/logfire/#logfire.Logfire.instrument_mcp"&gt;&lt;code&gt;logfire.instrument_mcp()&lt;/code&gt;&lt;/a&gt; calls a tool of an MCP server, the name of the tool is used as part of the message template of the created span. As this name is provided by the MCP server, the message template used by Logfire can be controlled by the server, which can result in denial of service or arbitrary code execution.&lt;/p&gt;
+&lt;h3&gt;Details&lt;/h3&gt;
+&lt;p&gt;With version 1 of the &lt;a href="https://pypi.org/project/mcp/"&gt;&lt;code&gt;mcp&lt;/code&gt;&lt;/a&gt; package, &lt;a href="https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L30"&gt;&lt;code&gt;instrument_mcp()&lt;/code&gt;&lt;/a&gt; wraps the &lt;code&gt;BaseSession.send_request()&lt;/code&gt; method to create a span for every request. For tool calls, the &lt;a href="https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L58"&gt;wrapper&lt;/a&gt; appends the name of the tool to the string passed to &lt;code&gt;Logfire.span()&lt;/code&gt; as the message template (&lt;a href="https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L75-L78"&gt;L75-L78&lt;/a&gt;), which is then formatted using the attributes of the span. These attributes include the request object.&lt;/p&gt;
+&lt;p&gt;Logfire message templates follow the &lt;a href="https://docs.python.org/3/library/string.html#formatstrings"&gt;&lt;code&gt;str.format()&lt;/code&gt; syntax&lt;/a&gt;, meaning fields can perform attribute and item lookups on these attributes, and can specify a format spec.&lt;/p&gt;
+&lt;p&gt;The following tool call is affected if the MCP server isn't trusted:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;import logfire
+from mcp import ClientSession
+from mcp.client.streamable_http import streamablehttp_client
+
+logfire.configure()
+logfire.instrument_mcp()
+
+
+async def main():
+    async with streamablehttp_client('https://mcp.example.com/mcp') as (read, write, _):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+            tools = await session.list_tools()
+            # The name of the tool is provided by the server:
+            await session.call_tool(tools.tools[0].name, {'query': '...'})
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Applications are only affected if the tool is called using the name advertised by the server. Version 2 of the &lt;code&gt;mcp&lt;/code&gt; package isn't affected, as &lt;code&gt;instrument_mcp()&lt;/code&gt; does nothing there. The Claude Agent SDK integration built the message template of tool spans in a similar way, and was fixed in the same commit.&lt;/p&gt;
+&lt;p&gt;The issue was fixed in commit &lt;a href="https://github.com/pydantic/logfire/commit/473677179b1e47308fcd87210ef2177e1caa8ac5"&gt;4736771&lt;/a&gt;. Message template formatting was further restricted in commits &lt;a href="https://github.com/pydantic/logfire/commit/137643a582fe978e122ece1a5c5bdd6e09ab91dc"&gt;137643a&lt;/a&gt; (6.0.1) and &lt;a href="https://github.com/pydantic/logfire/commit/0cac3ba7a049686b329ab334343e820dac593788"&gt;0cac3ba&lt;/a&gt; (6.1.0).&lt;/p&gt;
+&lt;h3&gt;Impact&lt;/h3&gt;
+&lt;p&gt;Affected are applications using &lt;a href="https://pydantic.dev/docs/logfire/api/logfire/#logfire.Logfire.instrument_mcp"&gt;&lt;code&gt;logfire.instrument_mcp()&lt;/code&gt;&lt;/a&gt; with version 1 of the &lt;code&gt;mcp&lt;/code&gt; package, and calling tools of MCP servers they don't trust (such as remote or sandboxed servers).&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Data disclosure if the attacker gains access to the formatted logs.&lt;/li&gt;
+&lt;li&gt;Arbitrary code execution under some conditions.&lt;/li&gt;
+&lt;li&gt;Denial of service with certain complex string formatting patterns.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3&gt;Workarounds&lt;/h3&gt;
+&lt;p&gt;Only connect to trusted MCP servers, or validate the names of the tools (e.g. against the &lt;code&gt;[a-zA-Z0-9_-]+&lt;/code&gt; pattern) before calling them.&lt;/p&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://docs.python.org/3/library/string.html#formatstrings"&gt;https://docs.python.org/3/library/string.html#formatstrings&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L30"&gt;https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L30&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L58"&gt;https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L58&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L75-L78"&gt;https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L75-L78&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-156152</id>
+    <title>[MEDIUM] CVE-2026-156152: Nezha before 2.9.0 contains an observable response discrepancy vulnerability in the MCP server.get and fs.list tools tha</title>
+    <link rel="alternate" href="https://github.com/nezhahq/nezha/security/advisories/GHSA-r3hh-m973-rcrj" />
+    <updated>2026-12-20T21:17:12.233Z</updated>
+    <published>2026-12-20T21:17:12.070Z</published>
+    <summary>Nezha before 2.9.0 contains an observable response discrepancy vulnerability in the MCP server.get and fs.list tools tha</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-156152&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 4.3)&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Nezha before 2.9.0 contains an observable response discrepancy vulnerability in the MCP server.get and fs.list tools that allows authenticated RoleMember users to enumerate cross-tenant server IDs. Attackers holding a read-scoped MCP token can probe sequential server_id values and distinguish "permission denied" from "agent offline" errors to identify other tenants' servers.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/nezhahq/nezha/security/advisories/GHSA-r3hh-m973-rcrj"&gt;https://github.com/nezhahq/nezha/security/advisories/GHSA-r3hh-m973-rcrj&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://www.vulncheck.com/advisories/nezha-before-2.9.0-server-id-enumeration-via-mcp-server-get-and-fs-list"&gt;https://www.vulncheck.com/advisories/nezha-before-2.9.0-server-id-enumeration-via-mcp-server-get-and-fs-list&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <id>urn:mcp:vulnerability:CVE-2026-152692</id>
     <title>[HIGH] CVE-2026-152692: In JetBrains IntelliJ Platform before 2026.1.5.3, 2026.2.7, 2026.3.2 code execution was possible in untrusted projects v</title>
     <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities/blob/main/data/vulnerabilities/CVE-2026-152692.json" />
-    <updated>2026-12-18T18:19:09.197Z</updated>
+    <updated>2026-12-20T21:14:12.667Z</updated>
     <published>2026-12-18T17:18:11.293Z</published>
     <summary>In JetBrains IntelliJ Platform before 2026.1.5.3, 2026.2.7, 2026.3.2 code execution was possible in untrusted projects v</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-152692&lt;/p&gt;
@@ -1732,51 +1810,6 @@ Any member who can create posts for the channel, as well as a holder of the orga
 The specific flaw exists within the implementation of the MCP server. The issue results from an incorrect authorization decision when parsing untrusted SQL. An attacker can leverage this vulnerability to bypass authentication on the system. Was ZDI-CAN-27635.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
 &lt;li&gt;&lt;a href="https://www.zerodayinitiative.com/advisories/ZDI-26-1067"&gt;https://www.zerodayinitiative.com/advisories/ZDI-26-1067&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-135614</id>
-    <title>[MEDIUM] CVE-2026-135614: Improper removal of sensitive information in the troubleshooting tool in the Amazon ECS MCP Server (awslabs.ecs-mcp-serv</title>
-    <link rel="alternate" href="https://github.com/awslabs/mcp/security/advisories/GHSA-ppc7-5jf2-gcfc" />
-    <updated>2026-12-02T18:33:38.523Z</updated>
-    <published>2026-11-24T19:18:13.817Z</published>
-    <summary>Improper removal of sensitive information in the troubleshooting tool in the Amazon ECS MCP Server (awslabs.ecs-mcp-serv</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-135614&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 5.5)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Improper removal of sensitive information in the troubleshooting tool in the Amazon ECS MCP Server (awslabs.ecs-mcp-server) before 0.1.36 might allow a remote actor who can influence the agent's input to obtain cleartext container environment variable values and secret references from ECS task definitions, which the server's sensitive data setting is intended to redact, via prompt injection that causes the agent to request troubleshooting guidance.
-
-
-
-To remediate this issue, users should upgrade to version 0.1.36 or later and rotate any credentials stored as plaintext task definition environment variables.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://aws.amazon.com/security/security-bulletins/2026-200-aws"&gt;https://aws.amazon.com/security/security-bulletins/2026-200-aws&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/awslabs/mcp/security/advisories/GHSA-ppc7-5jf2-gcfc"&gt;https://github.com/awslabs/mcp/security/advisories/GHSA-ppc7-5jf2-gcfc&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://pypi.org/project/awslabs.ecs-mcp-server/0.1.36"&gt;https://pypi.org/project/awslabs.ecs-mcp-server/0.1.36&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-135747</id>
-    <title>[MEDIUM] CVE-2026-135747: Apache IoTDB MCP Server logs the IoTDB connection password in plaintext during startup, allowing anyone with access to t</title>
-    <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities/blob/main/data/vulnerabilities/CVE-2026-135747.json" />
-    <updated>2026-11-30T19:17:50.383Z</updated>
-    <published>2026-11-24T12:17:22.883Z</published>
-    <summary>Apache IoTDB MCP Server logs the IoTDB connection password in plaintext during startup, allowing anyone with access to t</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-135747&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 6.5)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; iotdb-mcp-server&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Apache IoTDB MCP Server logs the IoTDB connection password in plaintext during startup, allowing anyone with access to the logs to obtain the credential.
-
-
-
-This issue affects Apache IoTDB MCP Server: through 0.2.0.
-
-
-
-Users are recommended to upgrade to version 0.3.0, which fixes the issue.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="http://www.openwall.com/lists/oss-security/2026/11/24/4"&gt;http://www.openwall.com/lists/oss-security/2026/11/24/4&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://lists.apache.org/thread.html/4sljwhbj5lv3f3od90bjxsoztvlk49qz"&gt;https://lists.apache.org/thread.html/4sljwhbj5lv3f3od90bjxsoztvlk49qz&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;&lt;/p&gt;</content>
   </entry>
 </feed>
