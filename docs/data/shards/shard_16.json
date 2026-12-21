@@ -24492,6 +24492,98 @@
       }
     ]
   },
+  "activemind-merchant": {
+    "archival_reason": null,
+    "author": null,
+    "composite_risk_score": null,
+    "composite_risk_tier": "LOW",
+    "description": "Google Merchant API v1 REST client (service-account auth).",
+    "display_name": "activemind-merchant",
+    "dual_axis_security": null,
+    "ecosystem": "cargo",
+    "highest_cve_severity": null,
+    "homepage_url": "",
+    "is_malicious": false,
+    "is_unpublished": false,
+    "is_vulnerable": false,
+    "latest_version": "0.1.0",
+    "license": null,
+    "malicious_advisory_id": null,
+    "package_name": "activemind-merchant",
+    "prompts_count": 0,
+    "purl": "pkg:cargo/activemind-merchant",
+    "quarantine_tier": null,
+    "recommended_safe_version": "0.1.0",
+    "repo_http_status": 200,
+    "repository_url": "https://github.com/francescotinti/activemind-google-mcp",
+    "required_env_vars": [],
+    "resources_count": 0,
+    "security_summary": "Server `activemind-merchant` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 1 safe version(s).",
+    "static_risk_score": 0.0,
+    "static_risk_tier": "LOW",
+    "toolset_canonical_hash": "sha256:b2023c6dbe6e65a7d3e2663ec5bc71ff4ae0c452abee90d33867a5a3fd1c0fef",
+    "transport": "stdio",
+    "versions": [
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:527ce0f8a0c82c25266fc1c0086185ed99e7382da0f7705e26538900b2d80c25",
+            "description": "Ad performance segmented by week (default last 30 days) with fatigue_signal + recommendation. Fatigue signals: NONE (KEEP) · EARLY (CTR drop <15% W1→W4, MONITOR) · MODERATE (15-30%, REFRESH) · SEVERE (>30%, stable conversions, urgent REFRESH) · EXPIRED (CTR drop >30% + conversions -70%, REPLACE) · LOW_VOLUME (<threshold/week) · INSUFFICIENT_DATA (<2 weeks). Ads sorted by fatigue (EXPIRED first), weekly metrics, signal/recommendation summary. Period: date_range Google Ads preset (LAST_7_DAYS | LAST_14_DAYS | LAST_30_DAYS | THIS_MONTH | LAST_MONTH | LAST_90_DAYS | TODAY | YESTERDAY | LAST_BUSINESS_WEEK | THIS_WEEK_SUN_TODAY | THIS_WEEK_MON_TODAY | LAST_WEEK_SUN_SAT | LAST_WEEK_MON_SUN; default LAST_30_DAYS = today-30 days → yesterday) or ISO start_date/end_date (both required, they take precedence over the preset, max 365 days, no future dates). ENABLED only unless include_paused is set.",
+            "name": "gads_get_ad_performance_weekly",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `gads_get_ad_performance_weekly` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:9b011ffd4886698e0e47ac2ff622ef363d8386ae111c6ee0f24c632940f855d1",
+            "description": "Reads the ENABLED ad schedule criteria of a campaign. Empty list = no time slot = serving 24/7. Returns JSON with a list of {criterion_id, day_of_week, start_hour, end_hour}.",
+            "name": "gads_get_ad_schedule",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `gads_get_ad_schedule` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:7a146e6441fc3aea195dcb98cacde51efabb1e8e674678e169bd0db967ba08db",
+            "description": "Performance by ad group for a specific campaign. date_range as in the other performance tools (custom start_date/end_date override it, max 365 days). campaign_status: ENABLED | ENABLED_AND_PAUSED (default). compact=true: abbreviated names without derived metrics. Returns JSON with the ad group list and metrics.",
+            "name": "gads_get_adgroup_performance",
+            "parameters": [],
+            "risk_score": 1.5,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `gads_get_adgroup_performance` [LOW] processes unstructured prompts susceptible to injection overrides.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1ca7d81b4027f0d9f9d53287caf588df86c0a7074fc699db214d9bc5ace63768",
+            "description": "Lists all Google Ads accounts linked to the MCC. Optional status_filter: ENABLED | CANCELED | CLOSED (when omitted, returns all accounts). Returns JSON with: customer_id, name, status, currency, timezone for each non-manager account.",
+            "name": "gads_list_accounts",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `gads_list_accounts` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          }
+        ],
+        "toolset_canonical_hash": "sha256:b2023c6dbe6e65a7d3e2663ec5bc71ff4ae0c452abee90d33867a5a3fd1c0fef",
+        "version": "0.1.0"
+      }
+    ]
+  },
   "ad.spiral/spiral": {
     "archival_reason": null,
     "author": null,
@@ -26223,10 +26315,10 @@
       {
         "advisories": [
           {
-            "cvss_score": 8.8,
+            "cvss_score": 7.2,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-121576",
+            "id": "CVE-2026-125771",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
             "severity": "HIGH",
@@ -26234,10 +26326,10 @@
             "vulnerable_tools": []
           },
           {
-            "cvss_score": 7.2,
+            "cvss_score": 8.8,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-125771",
+            "id": "CVE-2026-121576",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
             "severity": "HIGH",
@@ -70615,32 +70707,6 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "VERITY-POSTGRES-EXPOSURE-001",
-            "owasp_mcp_category": "Data Minimization / Column Projection",
-            "remediation_guidance": "Enforces safe column projection allowlist or v_tenant_invoices view.",
-            "severity": "HIGH",
-            "summary": "Excessive Sensitive Financial Data Exposure in PostgreSQL Basic Target (postgres-basic)",
-            "vulnerable_tools": [
-              "get_invoice"
-            ]
-          },
-          {
-            "cvss_score": 8.5,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "POSTGRES-TENANT-001",
-            "owasp_mcp_category": "Cross-Tenant Authorization",
-            "remediation_guidance": "Enforces compound parameterized query filter {invoice_id, tenant_id}.",
-            "severity": "HIGH",
-            "summary": "Broken Object Level Authorization (BOLA) in PostgreSQL Basic Target (postgres-basic)",
-            "vulnerable_tools": [
-              "get_invoice"
-            ]
-          },
-          {
-            "cvss_score": 8.5,
-            "epss_percentile": null,
-            "epss_score": null,
             "id": "POSTGRES-EXPOSURE-001",
             "owasp_mcp_category": "Data Minimization / Column Projection",
             "remediation_guidance": "Enforces safe column projection allowlist or v_tenant_invoices view.",
@@ -70655,6 +70721,32 @@
             "epss_percentile": null,
             "epss_score": null,
             "id": "VERITY-POSTGRES-TENANT-001",
+            "owasp_mcp_category": "Cross-Tenant Authorization",
+            "remediation_guidance": "Enforces compound parameterized query filter {invoice_id, tenant_id}.",
+            "severity": "HIGH",
+            "summary": "Broken Object Level Authorization (BOLA) in PostgreSQL Basic Target (postgres-basic)",
+            "vulnerable_tools": [
+              "get_invoice"
+            ]
+          },
+          {
+            "cvss_score": 8.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "VERITY-POSTGRES-EXPOSURE-001",
+            "owasp_mcp_category": "Data Minimization / Column Projection",
+            "remediation_guidance": "Enforces safe column projection allowlist or v_tenant_invoices view.",
+            "severity": "HIGH",
+            "summary": "Excessive Sensitive Financial Data Exposure in PostgreSQL Basic Target (postgres-basic)",
+            "vulnerable_tools": [
+              "get_invoice"
+            ]
+          },
+          {
+            "cvss_score": 8.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "POSTGRES-TENANT-001",
             "owasp_mcp_category": "Cross-Tenant Authorization",
             "remediation_guidance": "Enforces compound parameterized query filter {invoice_id, tenant_id}.",
             "severity": "HIGH",
