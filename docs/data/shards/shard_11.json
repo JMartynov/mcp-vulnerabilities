@@ -106782,22 +106782,22 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "7.0.0",
+    "latest_version": "7.0.1",
     "license": "MIT",
     "malicious_advisory_id": null,
     "package_name": "memories-mcp",
     "prompts_count": 0,
     "purl": "pkg:npm/memories-mcp",
     "quarantine_tier": null,
-    "recommended_safe_version": "7.0.0",
+    "recommended_safe_version": "7.0.1",
     "repo_http_status": 200,
     "repository_url": "https://github.com/divyekant/memories",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `memories-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 17 safe version(s).",
+    "security_summary": "Server `memories-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 18 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
-    "toolset_canonical_hash": "sha256:ce733ac00c7a57bceda7dd8f0543ee9845add0a9ca2d2cc60bff0677a889ad13",
+    "toolset_canonical_hash": "sha256:7220ce6c90193ac1f08e30a311f05f9e7197fad647ac40b475fbc38212e46106",
     "transport": "stdio",
     "versions": [
       {
@@ -110600,6 +110600,914 @@
         ],
         "toolset_canonical_hash": "sha256:ce733ac00c7a57bceda7dd8f0543ee9845add0a9ca2d2cc60bff0677a889ad13",
         "version": "7.0.0"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": "2026-12-22T00:26:49.651Z",
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:18d845a3406aa49083950a6889988b45a93489137db35a9af6c36299e7e0a9f8",
+            "description": "Store a new memory. Memories persist across sessions and are searchable by meaning. Use for decisions, patterns, learnings, bug fixes, preferences. For a deliberate collaborative project write, use this existing memory_add tool exactly once with source project/<project>/<kind>, where kind must be exactly decisions, knowledge, state, or operations; first apply the durable-sharing test (another contributor will need this fact without the current session). ACLs remain server-authoritative.",
+            "name": "memory_add",
+            "parameters": [
+              {
+                "default": true,
+                "description": "Legacy flag; ignored when on_duplicate is set",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "deduplicate",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": "ISO 8601 date for when the content was created (e.g. session date). Enables temporal search.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "document_at",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": "supersede",
+                "description": null,
+                "enum": [
+                  "supersede",
+                  "skip",
+                  "add"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "on_duplicate",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "source",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "The memory content to store",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "text",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `memory_add` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:6ff90bde22ac99c7eb9cd6928a1887e2726d6e17ce4240216a5d793055636fb0",
+            "description": "List memories that conflict with each other (paginated). Conflicts are flagged during extraction when contradictory facts are detected. Use to review contradictions; memory_supersede or the conflict drain resolves them.",
+            "name": "memory_conflicts",
+            "parameters": [
+              {
+                "default": 20,
+                "description": "Max conflicts to return (default 20)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": 0,
+                "description": "Offset for pagination",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "offset",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `memory_conflicts` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:c8a9afb9631607929a51cc2c3cf122eb8deda8154a9c5dcb0b00b17c52d17329",
+            "description": "Count memories, optionally filtered by source prefix. Lightweight check without listing all memories.",
+            "name": "memory_count",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "source",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `memory_count` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:d974aaee3d76e5f2b6c33b4f4613503473409f120dd573eed7602552090c561a",
+            "description": "List deferred/WIP memories for a project. Surfaces incomplete threads from wip/{project} source prefix.",
+            "name": "memory_deferred",
+            "parameters": [
+              {
+                "default": 5,
+                "description": "Number of results",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "k",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Project name to search wip/ prefix for",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "project",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `memory_deferred` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:4732697c3f0a3c00c17c4a55d0d416534072c74c7de0af447e46d0bc9932ff10",
+            "description": "Delete a specific memory by its ID. Use memory_list or memory_search first to find the ID.",
+            "name": "memory_delete",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Memory ID to delete",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `memory_delete` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:750caa504ed2d1227da9d55e8fa5dd8713accce16a384817952e7b9d130e9fe1",
+            "description": "Delete multiple memories by ID in one operation.",
+            "name": "memory_delete_batch",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Memory IDs to delete",
+                "enum": null,
+                "format": null,
+                "items_type": "number",
+                "name": "ids",
+                "nested_properties": null,
+                "required": true,
+                "type": "array"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `memory_delete_batch` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:08d47b1fc35a1a10f968449e2395d23835241b1d87b54411e216c24eb39773c0",
+            "description": "Delete all memories whose source starts with a given prefix. Returns count of deleted. Use for bulk cleanup of an entire source/project.",
+            "name": "memory_delete_by_source",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "source",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `memory_delete_by_source` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:ff54771ba28f9fe1394b1a48149a254d47960a3eec22ba3dd3a0d376fe22ff99",
+            "description": "Search memories and return an agent-facing evidence packet with the current candidate, older evidence, source/date trail, confidence, and follow-up queries. Use for latest/current/temporal questions where a flat hit list is easy to misread. When memories contain conversation transcript text, treat user: lines as user-stated facts; assistant: lines may be suggestions, plans, or examples unless a user message confirms they happened. For temporal ordering, prefer direct dated user evidence over vague incidental recency mentions, deduplicate repeated mentions of the same event, and include user-confirmed outings such as day hikes when the query asks about trips.",
+            "name": "memory_evidence",
+            "parameters": [
+              {
+                "default": 0,
+                "description": "Weight for confidence-based ranking",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "confidence_weight",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": 0.1,
+                "description": "Weight for feedback-based ranking signal",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "feedback_weight",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": 0.1,
+                "description": "Weight for graph-based link expansion",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "graph_weight",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": true,
+                "description": "Use hybrid BM25+vector search",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "hybrid",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": false,
+                "description": "Include archived/superseded memories",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "include_archived",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": 8,
+                "description": "Number of results to consider",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "k",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Natural language search query",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "query",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Reference date for relative temporal queries such as today, yesterday, or past three months",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "reference_date",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Filter memories at or after this ISO date",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "since",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Filter by source prefix",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "source_prefix",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Minimum similarity score (0-1)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "threshold",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Filter memories at or before this ISO date",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "until",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `memory_evidence` [MEDIUM] issues raw database queries that could lead to SQL injection.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:6ecd71b06689c90840610a48acdac7481634732156f8f788718d80bcf5dc5ce4",
+            "description": "Extract and store memories from conversation text using LLM-based AUDN (Add/Update/Delete/Noop/Conflict). Costs ~$0.001 per call. Use when decisions change, deferred work completes, or rich conversation contains multiple facts worth remembering. Automatic extraction remains private: in collaborative mode it writes only person/<principal>/<project>/knowledge and never infers project/.... For an intentional shared fact, use memory_add exactly once with one of the four project kinds after applying the durable-sharing test. Returns what was added, updated, deleted, conflicted, or skipped.",
+            "name": "memory_extract",
+            "parameters": [
+              {
+                "default": "stop",
+                "description": null,
+                "enum": [
+                  "stop",
+                  "pre_compact",
+                  "session_end"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "context",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "ISO 8601 date for when the conversation happened. All extracted memories inherit this timestamp.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "document_at",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Conversation text to extract memories from",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "messages",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Private extraction source; project/... writes must use memory_add exactly once",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "source",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `memory_extract` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:723f563831fe0c39f1fe6c2d84ef08837776db64d7a851cdf7b62cc14b40e057",
+            "description": "Fetch one memory by ID. Use after compact memory_search results when you need the full text and metadata for a selected memory.",
+            "name": "memory_get",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Memory ID to fetch",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "id",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `memory_get` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:c31475eb3447611c6dec2a8e669385ff84f2b6eb5e3ad453347f9444ab9b83d3",
+            "description": "Check if information is already known before adding it. Returns whether the text is novel or if a similar memory exists.",
+            "name": "memory_is_novel",
+            "parameters": [
+              {
+                "default": null,
+                "description": "Text to check for novelty",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "text",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": 0.88,
+                "description": "Similarity threshold (higher = stricter)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "threshold",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `memory_is_novel` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:b3fd48eb71bec4ff7eded76965f9a3c38597c4db16f1de7ed4682d3d454359af",
+            "description": "Submit relevance feedback for a memory retrieved via search. Call after using a memory to signal whether it was helpful. Helps improve future search quality.",
+            "name": "memory_is_useful",
+            "parameters": [
+              {
+                "default": null,
+                "description": "ID of the memory to rate",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "memory_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "The search query that surfaced this memory",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "query",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Whether the memory was helpful",
+                "enum": [
+                  "useful",
+                  "not_useful"
+                ],
+                "format": null,
+                "items_type": null,
+                "name": "signal",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `memory_is_useful` [MEDIUM] issues raw database queries that could lead to SQL injection.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:ed50c7a34d7372bb03b29574c8fe0394974ba24b65d0fc0c295ed1723eae5275",
+            "description": "memory_list",
+            "name": "memory_list",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `memory_list` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:e9fc81e4d12a7e2d2d5e4fa3c2e022d554e6ffb04527860a08236e18db5ba4fd",
+            "description": "memory_missed",
+            "name": "memory_missed",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `memory_missed` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:3e322706bcb9ddd0bc9192367b730d1fa84d4cd8591a176fc7fdbbfb2b2f30c7",
+            "description": "Search memories using semantic similarity. Use hybrid mode for best results (combines meaning + keyword matching). Returns the most relevant memories. When memories contain conversation transcript text, treat user: lines as user-stated facts; assistant: lines may be suggestions, plans, or examples unless a user message confirms they happened. For temporal ordering, prefer direct dated user evidence over vague incidental recency mentions, deduplicate repeated mentions of the same event, and include user-confirmed outings such as day hikes when the query asks about trips.",
+            "name": "memory_search",
+            "parameters": [
+              {
+                "default": false,
+                "description": "Return compact snippets with IDs. Use memory_get on a selected ID for full text.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "compact",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": 0,
+                "description": "Weight for confidence-based ranking (0=disabled)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "confidence_weight",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": 0.1,
+                "description": "Weight for feedback-based ranking (0=disabled, default 0.1)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "feedback_weight",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": 0.1,
+                "description": "Weight for graph-based link expansion (0=disabled, default 0.1). Linked memories get bonus score.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "graph_weight",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": true,
+                "description": "Use hybrid BM25+vector search (recommended)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "hybrid",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": false,
+                "description": "Include archived/superseded memories (needed for version history queries)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "include_archived",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": 5,
+                "description": "Number of results to return",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "k",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Natural language search query",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "query",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Reference date for relative temporal queries such as today, yesterday, or past three months",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "reference_date",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Filter memories at or after this ISO date (e.g. 2023-01-01T00:00:00Z)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "since",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "source_prefix",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Minimum similarity score (0-1)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "threshold",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Filter memories at or before this ISO date",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "until",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `memory_search` [MEDIUM] issues raw database queries that could lead to SQL injection.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:af8b5be2da94bf0b0ba9204f35776647e5b80152c48e73e017b3ff89160dc64a",
+            "description": "Get statistics about the memory index — total count, model, last updated.",
+            "name": "memory_stats",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `memory_stats` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:c51bff04d02269214be843b7a992247208b10aa9b935ae943f02b5ea1dfd77df",
+            "description": "Search memories and return compact results sorted chronologically. Use for temporal ordering, date math, and multi-event questions. Treat user: lines as user-stated facts; assistant: lines may be suggestions or plans unless a user message confirms they happened. Prefer direct dated user evidence over vague incidental recency mentions.",
+            "name": "memory_timeline",
+            "parameters": [
+              {
+                "default": 0,
+                "description": "Weight for confidence-based ranking",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "confidence_weight",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": 0.1,
+                "description": "Weight for feedback-based ranking signal",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "feedback_weight",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": 0.1,
+                "description": "Weight for graph-based link expansion",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "graph_weight",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": true,
+                "description": "Use hybrid BM25+vector search",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "hybrid",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": false,
+                "description": "Include archived/superseded memories",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "include_archived",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": 20,
+                "description": "Number of results to consider",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "k",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Natural language search query",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "query",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Reference date for relative temporal queries such as today, yesterday, or past three months",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "reference_date",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Filter memories at or after this ISO date",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "since",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Filter by source prefix",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "source_prefix",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": "Minimum similarity score (0-1)",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "threshold",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              },
+              {
+                "default": null,
+                "description": "Filter memories at or before this ISO date",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "until",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": false,
+                "description": "Keep only results containing user: transcript facts. Use for questions about what the user did, took, bought, visited, or decided.",
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "user_facts_only",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `memory_timeline` [MEDIUM] issues raw database queries that could lead to SQL injection.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:7026d91bb910170d373ab33b487482f02c8b26c1168bb4aea75ab4c7486b185e",
+            "description": "memory_update",
+            "name": "memory_update",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `memory_update` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          }
+        ],
+        "toolset_canonical_hash": "sha256:7220ce6c90193ac1f08e30a311f05f9e7197fad647ac40b475fbc38212e46106",
+        "version": "7.0.1"
       }
     ]
   },

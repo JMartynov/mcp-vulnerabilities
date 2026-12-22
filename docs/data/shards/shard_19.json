@@ -28903,22 +28903,22 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
-    "latest_version": "0.1.6",
+    "latest_version": "1.0.0",
     "license": "MIT",
     "malicious_advisory_id": null,
     "package_name": "dbaon-mcp",
     "prompts_count": 0,
     "purl": "pkg:npm/dbaon-mcp",
     "quarantine_tier": null,
-    "recommended_safe_version": "0.1.6",
+    "recommended_safe_version": "1.0.0",
     "repo_http_status": 200,
     "repository_url": "https://4eok.185.8.106.224.sslip.io/tools/git/dbaon",
     "required_env_vars": [],
     "resources_count": 0,
-    "security_summary": "Server `dbaon-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 8 safe version(s).",
+    "security_summary": "Server `dbaon-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 9 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
-    "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "toolset_canonical_hash": "sha256:b0705c3f20abd8b41677dd4f970708ccb17e1fd9466c208dd5628fbee2ac53ab",
     "transport": "stdio",
     "versions": [
       {
@@ -29024,6 +29024,66 @@
         "tools": [],
         "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "version": "0.1.6"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:a1e28d65a6926b6a5a3e82f6afc2bb2e4a222ade92e7665f86375366c4ad4883",
+            "description": "Same checks on migration files on disk. Accepts paths or glob patterns such as supabase/migrations/*.sql or db/migrate/**/*.sql.",
+            "name": "lint_migration_files",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "items",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `lint_migration_files` [MEDIUM] issues raw database queries that could lead to SQL injection.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:049e6d28ac3587a42d37ea1d85153f1a38277bea75f928cd0743ef1beaa73d46",
+            "description": "Check Postgres migration SQL for statements that take ACCESS EXCLUSIVE locks or rewrite tables (CREATE INDEX without CONCURRENTLY, SET NOT NULL, FOREIGN KEY without NOT VALID, ALTER COLUMN TYPE, volatile DEFAULT, DROP, RENAME, missing lock_timeout). Call it on a migration before you apply or commit it.",
+            "name": "lint_migration_sql",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "sql",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `lint_migration_sql` [MEDIUM] issues raw database queries that could lead to SQL injection.",
+            "threat_findings": []
+          }
+        ],
+        "toolset_canonical_hash": "sha256:b0705c3f20abd8b41677dd4f970708ccb17e1fd9466c208dd5628fbee2ac53ab",
+        "version": "1.0.0"
       }
     ]
   },
