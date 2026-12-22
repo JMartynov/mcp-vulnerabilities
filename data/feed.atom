@@ -5,16 +5,37 @@
   <id>https://github.com/JMartynov/mcp-vulnerabilities/feed.atom</id>
   <link rel="self" href="https://github.com/JMartynov/mcp-vulnerabilities/raw/main/data/feed.atom" />
   <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities" />
-  <updated>2026-12-21T09:32:09.529Z</updated>
+  <updated>2026-12-21T22:26:45.143Z</updated>
   <author>
     <name>MCP Security Community</name>
   </author>
   <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-155803</id>
+    <title>[HIGH] CVE-2026-155803: Improper neutralization of special elements used in a template engine in the web application deployment tool in AWS Serv</title>
+    <link rel="alternate" href="https://github.com/awslabs/mcp/security/advisories/GHSA-55vw-9v3p-3p7g" />
+    <updated>2026-12-21T22:26:45.143Z</updated>
+    <published>2026-12-21T20:18:33.680Z</published>
+    <summary>Improper neutralization of special elements used in a template engine in the web application deployment tool in AWS Serv</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-155803&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH (CVSS 7.8)&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Improper neutralization of special elements used in a template engine in the web application deployment tool in AWS Serverless MCP Server (aws-serverless-mcp-server) before version 0.2.5 might allow an actor who controls content that the agent processes to create resources, including IAM roles, in the user's AWS account through crafted deployment request values. The actor might also be able to modify the CloudFront Function that serves the deployed website. This issue affects servers that are started with write access enabled, which is the configuration that the README recommends.
+
+
+
+To remediate this issue, users should upgrade to version 0.2.5 or later.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://aws.amazon.com/security/security-bulletins/2026-237-aws"&gt;https://aws.amazon.com/security/security-bulletins/2026-237-aws&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/awslabs/mcp/security/advisories/GHSA-55vw-9v3p-3p7g"&gt;https://github.com/awslabs/mcp/security/advisories/GHSA-55vw-9v3p-3p7g&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://pypi.org/project/awslabs.aws-serverless-mcp-server/0.2.5"&gt;https://pypi.org/project/awslabs.aws-serverless-mcp-server/0.2.5&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <id>urn:mcp:vulnerability:CVE-2026-156489</id>
     <title>[CRITICAL] CVE-2026-156489: When an application instrumented with logfire.instrument_mcp() from the Logfire Python SDK calls a tool of an MCP server</title>
     <link rel="alternate" href="https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L30" />
-    <updated>2026-12-21T09:32:09.529Z</updated>
-    <published>2026-12-21T09:32:09.529Z</published>
+    <updated>2026-12-21T22:09:51.460Z</updated>
+    <published>2026-12-21T19:18:58.950Z</published>
     <summary>When an application instrumented with logfire.instrument_mcp() from the Logfire Python SDK calls a tool of an MCP server</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-156489&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; CRITICAL&lt;/p&gt;
@@ -29,46 +50,47 @@ Affected are applications using logfire.instrument_mcp() with version 1 of the m
 
 The issue was fixed in commit 473677179b1e47308fcd87210ef2177e1caa8ac5. Message template formatting was further restricted in commits 137643a582fe978e122ece1a5c5bdd6e09ab91dc (6.0.1) and 0cac3ba7a049686b329ab334343e820dac593788 (6.1.0).
 
-As a workaround, only connect to trusted MCP servers, or validate the names of the tools (e.g. against the [a-zA-Z0-9_-]+ pattern) before calling them.
-
-&lt;h3&gt;Summary&lt;/h3&gt;
-&lt;p&gt;When an application instrumented with &lt;a href="https://pydantic.dev/docs/logfire/api/logfire/#logfire.Logfire.instrument_mcp"&gt;&lt;code&gt;logfire.instrument_mcp()&lt;/code&gt;&lt;/a&gt; calls a tool of an MCP server, the name of the tool is used as part of the message template of the created span. As this name is provided by the MCP server, the message template used by Logfire can be controlled by the server, which can result in denial of service or arbitrary code execution.&lt;/p&gt;
-&lt;h3&gt;Details&lt;/h3&gt;
-&lt;p&gt;With version 1 of the &lt;a href="https://pypi.org/project/mcp/"&gt;&lt;code&gt;mcp&lt;/code&gt;&lt;/a&gt; package, &lt;a href="https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L30"&gt;&lt;code&gt;instrument_mcp()&lt;/code&gt;&lt;/a&gt; wraps the &lt;code&gt;BaseSession.send_request()&lt;/code&gt; method to create a span for every request. For tool calls, the &lt;a href="https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L58"&gt;wrapper&lt;/a&gt; appends the name of the tool to the string passed to &lt;code&gt;Logfire.span()&lt;/code&gt; as the message template (&lt;a href="https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L75-L78"&gt;L75-L78&lt;/a&gt;), which is then formatted using the attributes of the span. These attributes include the request object.&lt;/p&gt;
-&lt;p&gt;Logfire message templates follow the &lt;a href="https://docs.python.org/3/library/string.html#formatstrings"&gt;&lt;code&gt;str.format()&lt;/code&gt; syntax&lt;/a&gt;, meaning fields can perform attribute and item lookups on these attributes, and can specify a format spec.&lt;/p&gt;
-&lt;p&gt;The following tool call is affected if the MCP server isn't trusted:&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;import logfire
-from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
-
-logfire.configure()
-logfire.instrument_mcp()
-
-
-async def main():
-    async with streamablehttp_client('https://mcp.example.com/mcp') as (read, write, _):
-        async with ClientSession(read, write) as session:
-            await session.initialize()
-            tools = await session.list_tools()
-            # The name of the tool is provided by the server:
-            await session.call_tool(tools.tools[0].name, {'query': '...'})
-&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;Applications are only affected if the tool is called using the name advertised by the server. Version 2 of the &lt;code&gt;mcp&lt;/code&gt; package isn't affected, as &lt;code&gt;instrument_mcp()&lt;/code&gt; does nothing there. The Claude Agent SDK integration built the message template of tool spans in a similar way, and was fixed in the same commit.&lt;/p&gt;
-&lt;p&gt;The issue was fixed in commit &lt;a href="https://github.com/pydantic/logfire/commit/473677179b1e47308fcd87210ef2177e1caa8ac5"&gt;4736771&lt;/a&gt;. Message template formatting was further restricted in commits &lt;a href="https://github.com/pydantic/logfire/commit/137643a582fe978e122ece1a5c5bdd6e09ab91dc"&gt;137643a&lt;/a&gt; (6.0.1) and &lt;a href="https://github.com/pydantic/logfire/commit/0cac3ba7a049686b329ab334343e820dac593788"&gt;0cac3ba&lt;/a&gt; (6.1.0).&lt;/p&gt;
-&lt;h3&gt;Impact&lt;/h3&gt;
-&lt;p&gt;Affected are applications using &lt;a href="https://pydantic.dev/docs/logfire/api/logfire/#logfire.Logfire.instrument_mcp"&gt;&lt;code&gt;logfire.instrument_mcp()&lt;/code&gt;&lt;/a&gt; with version 1 of the &lt;code&gt;mcp&lt;/code&gt; package, and calling tools of MCP servers they don't trust (such as remote or sandboxed servers).&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;Data disclosure if the attacker gains access to the formatted logs.&lt;/li&gt;
-&lt;li&gt;Arbitrary code execution under some conditions.&lt;/li&gt;
-&lt;li&gt;Denial of service with certain complex string formatting patterns.&lt;/li&gt;
-&lt;/ul&gt;
-&lt;h3&gt;Workarounds&lt;/h3&gt;
-&lt;p&gt;Only connect to trusted MCP servers, or validate the names of the tools (e.g. against the &lt;code&gt;[a-zA-Z0-9_-]+&lt;/code&gt; pattern) before calling them.&lt;/p&gt;&lt;/p&gt;
+As a workaround, only connect to trusted MCP servers, or validate the names of the tools (e.g. against the [a-zA-Z0-9_-]+ pattern) before calling them.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
 &lt;li&gt;&lt;a href="https://docs.python.org/3/library/string.html#formatstrings"&gt;https://docs.python.org/3/library/string.html#formatstrings&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L30"&gt;https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L30&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L58"&gt;https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L58&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L75-L78"&gt;https://github.com/pydantic/logfire/blob/v6.0.0/logfire-sdk/logfire/_internal/integrations/mcp.py#L75-L78&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-155815</id>
+    <title>[CRITICAL] CVE-2026-155815: mcp-python-interpreter versions 1.2.4 through 1.2.5 contain a missing authentication vulnerability in the streamable-htt</title>
+    <link rel="alternate" href="https://github.com/Teycir/mcp-python-interpreter-cve" />
+    <updated>2026-12-21T22:09:51.460Z</updated>
+    <published>2026-12-21T19:18:57.693Z</published>
+    <summary>mcp-python-interpreter versions 1.2.4 through 1.2.5 contain a missing authentication vulnerability in the streamable-htt</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-155815&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; CRITICAL (CVSS 9.8)&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; mcp-python-interpreter&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;mcp-python-interpreter versions 1.2.4 through 1.2.5 contain a missing authentication vulnerability in the streamable-http and sse transports, which bind to 0.0.0.0:8000 by default and expose the run_python_code tool without any authentication. The run_python_code tool passes caller-supplied Python to eval() and exec() in the server process with full builtins. When the HTTP transport is enabled, as it is by default in the project's Dockerfile with DNS rebinding protection disabled, any unauthenticated network client can complete the MCP handshake and call run_python_code to execute arbitrary code with the privileges of the server process.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/Teycir/mcp-python-interpreter-cve"&gt;https://github.com/Teycir/mcp-python-interpreter-cve&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/yzfly/mcp-python-interpreter/blob/0e7b72b901bab9a245865e0e334d4e8c6bee1699/Dockerfile#L27-L38"&gt;https://github.com/yzfly/mcp-python-interpreter/blob/0e7b72b901bab9a245865e0e334d4e8c6bee1699/Dockerfile#L27-L38&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/yzfly/mcp-python-interpreter/blob/0e7b72b901bab9a245865e0e334d4e8c6bee1699/mcp_python_interpreter/main.py#L35-L51"&gt;https://github.com/yzfly/mcp-python-interpreter/blob/0e7b72b901bab9a245865e0e334d4e8c6bee1699/mcp_python_interpreter/main.py#L35-L51&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/yzfly/mcp-python-interpreter/blob/0e7b72b901bab9a245865e0e334d4e8c6bee1699/mcp_python_interpreter/server.py#L519-L520"&gt;https://github.com/yzfly/mcp-python-interpreter/blob/0e7b72b901bab9a245865e0e334d4e8c6bee1699/mcp_python_interpreter/server.py#L519-L520&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-156561</id>
+    <title>[HIGH] CVE-2026-156561: EnvKit before 1.0.13 contains an untrusted control sphere vulnerability that allows attackers to execute commands by sup</title>
+    <link rel="alternate" href="https://github.com/Env-Kit/envkit-releases/issues/265" />
+    <updated>2026-12-21T18:20:17.993Z</updated>
+    <published>2026-12-21T15:38:36.770Z</published>
+    <summary>EnvKit before 1.0.13 contains an untrusted control sphere vulnerability that allows attackers to execute commands by sup</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-156561&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH (CVSS 8.8)&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;EnvKit before 1.0.13 contains an untrusted control sphere vulnerability that allows attackers to execute commands by supplying malicious envkit.json processes or Composer and npm clone scripts. Attackers can lure victims into cloning or linking a malicious repository, starter, or blueprint, including via the MCP server's clone and apply_project_config actions, to run commands as the victim's user without confirmation.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/Env-Kit/envkit-releases/issues/265"&gt;https://github.com/Env-Kit/envkit-releases/issues/265&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/Env-Kit/envkit-releases/releases/tag/v1.0.13"&gt;https://github.com/Env-Kit/envkit-releases/releases/tag/v1.0.13&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://www.vulncheck.com/advisories/envkit-before-1.0.13-command-execution-via-repository-controlled-envkit-json"&gt;https://www.vulncheck.com/advisories/envkit-before-1.0.13-command-execution-via-repository-controlled-envkit-json&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
@@ -158,13 +180,13 @@ async def main():
   </entry>
   <entry>
     <id>urn:mcp:vulnerability:CVE-2026-154815</id>
-    <title>[UNKNOWN] CVE-2026-154815: Incorrect Authorization vulnerability in Apache IoTDB MCP Server.
+    <title>[CRITICAL] CVE-2026-154815: Incorrect Authorization vulnerability in Apache IoTDB MCP Server.
 
 
 
 This issue affects Apache IoTDB MCP Server: from 0.</title>
     <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities/blob/main/data/vulnerabilities/CVE-2026-154815.json" />
-    <updated>2026-12-17T23:21:10.560Z</updated>
+    <updated>2026-12-21T22:19:26.357Z</updated>
     <published>2026-12-17T15:25:59.550Z</published>
     <summary>Incorrect Authorization vulnerability in Apache IoTDB MCP Server.
 
@@ -172,7 +194,7 @@ This issue affects Apache IoTDB MCP Server: from 0.</title>
 
 This issue affects Apache IoTDB MCP Server: from 0.</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-154815&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; UNKNOWN&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; CRITICAL (CVSS 9.8)&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; iotdb-mcp-server&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Incorrect Authorization vulnerability in Apache IoTDB MCP Server.
 
@@ -326,7 +348,7 @@ This vulnerability was patched on 09 October 2026, and no customer action is nee
     <id>urn:mcp:vulnerability:CVE-2026-135219</id>
     <title>[HIGH] CVE-2026-135219: In Eclipse Theia versions 1.65.0 up to but not including 1.78.0, the preference service does not enforce the declared sc</title>
     <link rel="alternate" href="https://github.com/eclipse-theia/theia/commit/ab7998fd42854ad928c74dfff2ee24a27f579ea9" />
-    <updated>2026-12-15T15:18:02.660Z</updated>
+    <updated>2026-12-21T22:26:45.143Z</updated>
     <published>2026-12-15T14:18:02.583Z</published>
     <summary>In Eclipse Theia versions 1.65.0 up to but not including 1.78.0, the preference service does not enforce the declared sc</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-135219&lt;/p&gt;
@@ -1759,57 +1781,6 @@ Any member who can create posts for the channel, as well as a holder of the orga
 &lt;li&gt;&lt;a href="https://github.com/sebastienrousseau/pain001-mcp/commit/1c6291907c96329eef29fb6517535a304a302096"&gt;https://github.com/sebastienrousseau/pain001-mcp/commit/1c6291907c96329eef29fb6517535a304a302096&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://github.com/sebastienrousseau/pain001-mcp/releases/tag/v0.0.80"&gt;https://github.com/sebastienrousseau/pain001-mcp/releases/tag/v0.0.80&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://github.com/sebastienrousseau/pain001-mcp/security/advisories/GHSA-hqw7-q8v2-pq3m"&gt;https://github.com/sebastienrousseau/pain001-mcp/security/advisories/GHSA-hqw7-q8v2-pq3m&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-133462</id>
-    <title>[HIGH] CVE-2026-133462: AutoGPT is a workflow automation platform for creating, deploying, and managing continuous artificial intelligence agent</title>
-    <link rel="alternate" href="https://github.com/Significant-Gravitas/AutoGPT/commit/a10e5b2333aa2fbd2b385686e85605c24a7841d2" />
-    <updated>2026-12-02T21:11:35.623Z</updated>
-    <published>2026-11-25T00:17:10.413Z</published>
-    <summary>AutoGPT is a workflow automation platform for creating, deploying, and managing continuous artificial intelligence agent</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-133462&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH (CVSS 8.7)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;AutoGPT is a workflow automation platform for creating, deploying, and managing continuous artificial intelligence agents. From 0.6.49 before 0.11.0, the MCPToolBlock auto-lookup allows a shared agent's author to use the MCP credentials of the user who runs it. Anyone who ran a shared agent containing an MCPToolBlock node, and had already connected the MCP server URL that the node names, had that connection used for any read, write, or delete the server exposes, with the result sent to a host chosen by the author. This issue is fixed in version 0.11.0.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/Significant-Gravitas/AutoGPT/commit/a10e5b2333aa2fbd2b385686e85605c24a7841d2"&gt;https://github.com/Significant-Gravitas/AutoGPT/commit/a10e5b2333aa2fbd2b385686e85605c24a7841d2&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/Significant-Gravitas/AutoGPT/releases/tag/autogpt-platform-beta-v0.11.0"&gt;https://github.com/Significant-Gravitas/AutoGPT/releases/tag/autogpt-platform-beta-v0.11.0&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/Significant-Gravitas/AutoGPT/security/advisories/GHSA-rjgp-whm3-w5mj"&gt;https://github.com/Significant-Gravitas/AutoGPT/security/advisories/GHSA-rjgp-whm3-w5mj&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-133449</id>
-    <title>[MEDIUM] CVE-2026-133449: AutoGPT is a workflow automation platform for creating, deploying, and managing continuous artificial intelligence agent</title>
-    <link rel="alternate" href="https://github.com/Significant-Gravitas/AutoGPT/commit/ef7f41cea9dba465d6cdcc2c81ae8b6e3d5b77d8" />
-    <updated>2026-12-02T21:11:35.623Z</updated>
-    <published>2026-11-24T21:18:17.920Z</published>
-    <summary>AutoGPT is a workflow automation platform for creating, deploying, and managing continuous artificial intelligence agent</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-133449&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 5.3)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;AutoGPT is a workflow automation platform for creating, deploying, and managing continuous artificial intelligence agents. In versions 0.6.1 through 0.10.0, credentials are sent to a third party when a redirect's Location header hides the new host behind a backslash. A signed-in user who connects an MCP server URL, or runs a shared or marketplace workflow with a host-scoped credential, can have that credential delivered to a third party if the host responds with a redirect whose Location the other party influenced. This issue is fixed in version 0.11.0.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/Significant-Gravitas/AutoGPT/commit/ef7f41cea9dba465d6cdcc2c81ae8b6e3d5b77d8"&gt;https://github.com/Significant-Gravitas/AutoGPT/commit/ef7f41cea9dba465d6cdcc2c81ae8b6e3d5b77d8&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/Significant-Gravitas/AutoGPT/releases/tag/autogpt-platform-beta-v0.11.0"&gt;https://github.com/Significant-Gravitas/AutoGPT/releases/tag/autogpt-platform-beta-v0.11.0&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/Significant-Gravitas/AutoGPT/security/advisories/GHSA-hp9v-vh5x-5jv3"&gt;https://github.com/Significant-Gravitas/AutoGPT/security/advisories/GHSA-hp9v-vh5x-5jv3&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-136441</id>
-    <title>[CRITICAL] CVE-2026-136441: Bytebase DBHub MCP Incorrect Authorization Authentication Bypass Vulnerability. This vulnerability allows remote attacke</title>
-    <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities/blob/main/data/vulnerabilities/CVE-2026-136441.json" />
-    <updated>2026-11-30T21:17:22.793Z</updated>
-    <published>2026-11-24T19:18:20.130Z</published>
-    <summary>Bytebase DBHub MCP Incorrect Authorization Authentication Bypass Vulnerability. This vulnerability allows remote attacke</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-136441&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; CRITICAL (CVSS 9.8)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Bytebase DBHub MCP Incorrect Authorization Authentication Bypass Vulnerability. This vulnerability allows remote attackers to bypass authentication on affected installations of Bytebase DBHub. Authentication is not required to exploit this vulnerability.
-
-The specific flaw exists within the implementation of the MCP server. The issue results from an incorrect authorization decision when parsing untrusted SQL. An attacker can leverage this vulnerability to bypass authentication on the system. Was ZDI-CAN-27635.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://www.zerodayinitiative.com/advisories/ZDI-26-1067"&gt;https://www.zerodayinitiative.com/advisories/ZDI-26-1067&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;&lt;/p&gt;</content>
   </entry>
 </feed>
