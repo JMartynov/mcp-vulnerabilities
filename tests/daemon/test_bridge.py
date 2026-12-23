@@ -197,3 +197,35 @@ async def test_bridge_drift_endpoint(bridge_daemon):
             assert resp.status == 200
             data = await resp.json()
             assert "new_vulnerabilities" in data
+
+
+def test_bridge_default_origins_when_none():
+    daemon = BridgeDaemon()
+    assert daemon._is_valid_origin("https://jmartynov.github.io") is True
+    assert daemon._is_valid_origin("http://localhost:3000") is True
+    assert daemon._is_valid_origin("http://127.0.0.1:8080") is True
+    assert daemon._is_valid_origin("https://evil.com") is False
+
+
+def test_bridge_explicit_allowed_origins_strict():
+    daemon = BridgeDaemon(allowed_origins=["https://only.example.com"])
+    assert daemon._is_valid_origin("https://only.example.com") is True
+    assert daemon._is_valid_origin("https://jmartynov.github.io") is False
+    assert daemon._is_valid_origin("http://localhost:3000") is False
+    assert daemon._is_valid_origin("http://127.0.0.1:8080") is False
+
+
+def test_bridge_explicit_allowed_origins_wildcard():
+    daemon = BridgeDaemon(allowed_origins=["http://localhost:*"])
+    assert daemon._is_valid_origin("http://localhost:3000") is True
+    assert daemon._is_valid_origin("http://localhost:8080") is True
+    assert daemon._is_valid_origin("https://evil.com") is False
+    assert daemon._is_valid_origin("http://127.0.0.1:8080") is False
+
+
+def test_bridge_explicit_empty_allowed_origins_rejects_all():
+    daemon = BridgeDaemon(allowed_origins=[])
+    assert daemon._is_valid_origin("https://jmartynov.github.io") is False
+    assert daemon._is_valid_origin("http://localhost:3000") is False
+    assert daemon._is_valid_origin("http://127.0.0.1:8080") is False
+    assert daemon._is_valid_origin("https://only.example.com") is False
