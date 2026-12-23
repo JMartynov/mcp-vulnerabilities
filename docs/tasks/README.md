@@ -305,17 +305,17 @@ Master Plan: [master_plan_wave21_network_inspection_security_picture_and_cli_hub
 
 ---
 
-### 22. Wave 22: Daemon Monitoring, Sandboxed Probing, Split-Pane TUI Explorer, and Web Bridge (Planned / In Progress)
+### 22. Wave 22: Daemon Monitoring, Sandboxed Probing, Split-Pane TUI Explorer, and Web Bridge (Completed)
 
 Master Plan: [master_plan_wave22_daemon_sandbox_tui_and_web_bridge.md](master_plan_wave22_daemon_sandbox_tui_and_web_bridge.md)
 
 | # | Task | Subsystem | Status | Strategic Purpose | Contract File |
 | :---: | :--- | :--- | :---: | :--- | :--- |
-| **116** | **Live Port & Network Daemon Mode** | Background Daemon & Alerts (`src/mcp_vulnerabilities/daemon/monitor.py`, `src/mcp_vulnerabilities/cli.py`, `tests/daemon/test_monitor.py`) | `Ready` | Scheduled background daemon (`mcp-vuln monitor --daemon`) periodically scanning ports, evaluating drift against `SecurityPicture` baseline, and dispatching desktop notifications (`osascript`/`notify-send`) and webhooks (Slack/Discord). | [task116_live_port_and_network_daemon_mode.md](task116_live_port_and_network_daemon_mode.md) |
-| **117** | **Pre-Execution Sandboxed Network Prober** | Isolated Dynamic Probing (`src/mcp_vulnerabilities/probe/sandbox_prober.py`, `src/mcp_vulnerabilities/cli.py`, `tests/probe/test_sandbox_prober.py`) | `Ready` | Zero-trust isolated evaluation (`mcp-vuln probe-safe --url <endpoint>`) using Docker or scrubbed subprocess sandboxing with canary honeytoken injection to detect credential leakage and arbitrary code execution before host configuration. | [task117_preexecution_sandboxed_network_prober.md](task117_preexecution_sandboxed_network_prober.md) |
-| **118** | **Interactive Terminal Split-Pane TUI Explorer** | Interactive Terminal Experience (`src/mcp_vulnerabilities/audit/tui.py`, `src/mcp_vulnerabilities/cli.py`, `tests/audit/test_tui.py`) | `Ready` | Dual-pane curses TUI dashboard (`mcp-vuln tui`) featuring real-time severity badges, comprehensive vulnerability introspection, tool schema analysis, and 1-key remediation hotkeys (`f`, `c`, `p`, `r`, `q`). | [task118_interactive_terminal_split_pane_tui_explorer.md](task118_interactive_terminal_split_pane_tui_explorer.md) |
-| **119** | **Web Portal Live Workstation Scanner Bridge** | Localhost Web Bridge Daemon (`src/mcp_vulnerabilities/daemon/bridge.py`, `docs/index.html`, `docs/app.js`, `tests/daemon/test_bridge.py`) | `Ready` | Secure loopback bridge daemon (`mcp-vuln bridge --port 8765`) enabling 1-click "Audit My Machine" in browser portal (`docs/index.html`), streaming live client inventory and baseline drift with strict CORS and token controls. | [task119_web_portal_live_workstation_scanner_bridge.md](task119_web_portal_live_workstation_scanner_bridge.md) |
-| **120** | **Wave 22 Verification & Documentation Sync** | Quality Assurance, Verification & Documentation Sync (`tests/`, `README.md`, `CHANGELOG.md`, `docs/tasks/README.md`) | `Ready` | Comprehensive test coverage across daemon, sandbox, TUI, and web bridge subsystems; strict typing & lint compliance; global documentation synchronization. | [task120_wave22_verification_and_documentation_sync.md](task120_wave22_verification_and_documentation_sync.md)
+| **116** | **Live Port & Network Daemon Mode** | Background Daemon & Alerts (`src/mcp_vulnerabilities/daemon/monitor.py`, `src/mcp_vulnerabilities/cli.py`, `tests/daemon/test_monitor.py`) | `Done` | Scheduled background daemon (`mcp-vuln monitor --daemon`) periodically scanning ports, evaluating drift against `SecurityPicture` baseline, and dispatching desktop notifications (`osascript`/`notify-send`) and webhooks (Slack/Discord). | [task116_live_port_and_network_daemon_mode.md](task116_live_port_and_network_daemon_mode.md) |
+| **117** | **Pre-Execution Sandboxed Network Prober** | Isolated Dynamic Probing (`src/mcp_vulnerabilities/probe/sandbox_prober.py`, `src/mcp_vulnerabilities/cli.py`, `tests/probe/test_sandbox_prober.py`) | `Done` | Zero-trust isolated evaluation (`mcp-vuln probe-safe --url <endpoint>`) using Docker or scrubbed subprocess sandboxing with canary honeytoken injection to detect credential leakage and arbitrary code execution before host configuration. | [task117_preexecution_sandboxed_network_prober.md](task117_preexecution_sandboxed_network_prober.md) |
+| **118** | **Interactive Terminal Split-Pane TUI Explorer** | Interactive Terminal Experience (`src/mcp_vulnerabilities/audit/tui.py`, `src/mcp_vulnerabilities/cli.py`, `tests/audit/test_tui.py`) | `Done` | Dual-pane curses TUI dashboard (`mcp-vuln tui`) featuring real-time severity badges, comprehensive vulnerability introspection, tool schema analysis, and 1-key remediation hotkeys (`f`, `c`, `p`, `r`, `q`). | [task118_interactive_terminal_split_pane_tui_explorer.md](task118_interactive_terminal_split_pane_tui_explorer.md) |
+| **119** | **Web Portal Live Workstation Scanner Bridge** | Localhost Web Bridge Daemon (`src/mcp_vulnerabilities/daemon/bridge.py`, `docs/index.html`, `docs/app.js`, `tests/daemon/test_bridge.py`) | `Done` | Secure loopback bridge daemon (`mcp-vuln bridge --port 8765`) enabling 1-click "Audit My Machine" in browser portal (`docs/index.html`), streaming live client inventory and baseline drift with strict CORS and token controls. | [task119_web_portal_live_workstation_scanner_bridge.md](task119_web_portal_live_workstation_scanner_bridge.md) |
+| **120** | **Wave 22 Verification & Documentation Sync** | Quality Assurance, Verification & Documentation Sync (`tests/`, `README.md`, `CHANGELOG.md`, `docs/tasks/README.md`) | `Done` | Comprehensive test coverage across daemon, sandbox, TUI, and web bridge subsystems; strict typing & lint compliance; global documentation synchronization. | [task120_wave22_verification_and_documentation_sync.md](task120_wave22_verification_and_documentation_sync.md)
 
 ---
 
@@ -344,37 +344,37 @@ Audit Report: [`WAVE23_CUMULATIVE_GRANULAR_AUDIT_REPORT.md`](../reports/WAVE23_C
 
 ---
 
-### 24. Wave 24: Empirical Remediation, CLI Subcommand Parity, High-Speed Indexing & Protocol Bridge Simulator (Planned / Active)
+### 24. Wave 24: Empirical Remediation, CLI Subcommand Parity, High-Speed Indexing & Protocol Bridge Simulator (Completed)
 
 Master Plan: [master_plan_wave24_empirical_remediation_and_feature_hardening.md](master_plan_wave24_empirical_remediation_and_feature_hardening.md)
 
 | # | Task | Subsystem | Status | Strategic Purpose | Contract File |
 | :---: | :--- | :--- | :---: | :--- | :--- |
-| **136** | **Subcommand CLI Registration (`network-scan`, `tui`, `monitor`, `bridge`)** | CLI Entrypoint (`src/mcp_vulnerabilities/cli.py`, `tests/test_acceptance_invariants.py`) | `Ready` | Register missing Wave 21-22 subcommands into the primary CLI `argparse` tree, un-skipping corresponding acceptance invariant tests. | [task136_subcommand_cli_registration.md](task136_subcommand_cli_registration.md) |
-| **137** | **Catalog State TTL Delta Sync & Deprecation Pruning** | Discovery Pipeline (`src/mcp_vulnerabilities/catalog.py`, `discovery/`, `pipeline.py`) | `Ready` | Implement active deprecation / unpublished checks and TTL expiration during catalog ingestion to prune archived and deleted upstream repositories. | [task137_catalog_state_ttl_delta_sync.md](task137_catalog_state_ttl_delta_sync.md) |
-| **138** | **Full 17-Client Automated Mock Acceptance Test Suite** | Universal Client Auditing (`tests/acceptance/test_17_clients.py`, `src/mcp_vulnerabilities/audit/parsers.py`) | `Ready` | Upgrade universal discovery test coverage to assert mock configuration discovery, permissive parsing, and secret token redaction across all 17 documented AI clients. | [task138_17_client_automated_mock_acceptance_suite.md](task138_17_client_automated_mock_acceptance_suite.md) |
-| **139** | **BK-Tree Metric Tree Search for High-Speed Typosquat Auditing** | Typosquat Engine (`src/mcp_vulnerabilities/analyzers/typosquat/bktree.py`, `detector.py`) | `Ready` | Replace linear Damerau-Levenshtein iteration across 6,321 items with length-partitioned BK-Tree indexing for sub-millisecond lookups. | [task139_bktree_typosquat_distance_indexing.md](task139_bktree_typosquat_distance_indexing.md) |
-| **140** | **Live WebSocket & SSE Protocol Bridge Simulator** | Localhost Daemon (`src/mcp_vulnerabilities/daemon/bridge.py`, `tests/daemon/test_bridge_stream.py`) | `Ready` | Implement lightweight simulated local bridge server supporting WebSocket and SSE progress streams with loopback and CORS origin validation. | [task140_live_websocket_sse_protocol_bridge_simulator.md](task140_live_websocket_sse_protocol_bridge_simulator.md) |
+| **136** | **Subcommand CLI Registration (`network-scan`, `tui`, `monitor`, `bridge`)** | CLI Entrypoint (`src/mcp_vulnerabilities/cli.py`, `tests/test_acceptance_invariants.py`) | `Done` | Register missing Wave 21-22 subcommands into the primary CLI `argparse` tree, un-skipping corresponding acceptance invariant tests. | [task136_subcommand_cli_registration.md](task136_subcommand_cli_registration.md) |
+| **137** | **Catalog State TTL Delta Sync & Deprecation Pruning** | Discovery Pipeline (`src/mcp_vulnerabilities/catalog.py`, `discovery/`, `pipeline.py`) | `Done` | Implement active deprecation / unpublished checks and TTL expiration during catalog ingestion to prune archived and deleted upstream repositories. | [task137_catalog_state_ttl_delta_sync.md](task137_catalog_state_ttl_delta_sync.md) |
+| **138** | **Full 17-Client Automated Mock Acceptance Test Suite** | Universal Client Auditing (`tests/acceptance/test_17_clients.py`, `src/mcp_vulnerabilities/audit/parsers.py`) | `Done` | Upgrade universal discovery test coverage to assert mock configuration discovery, permissive parsing, and secret token redaction across all 17 documented AI clients. | [task138_17_client_automated_mock_acceptance_suite.md](task138_17_client_automated_mock_acceptance_suite.md) |
+| **139** | **BK-Tree Metric Tree Search for High-Speed Typosquat Auditing** | Typosquat Engine (`src/mcp_vulnerabilities/analyzers/typosquat/bktree.py`, `detector.py`) | `Done` | Replace linear Damerau-Levenshtein iteration across 6,321 items with length-partitioned BK-Tree indexing for sub-millisecond lookups. | [task139_bktree_typosquat_distance_indexing.md](task139_bktree_typosquat_distance_indexing.md) |
+| **140** | **Live WebSocket & SSE Protocol Bridge Simulator** | Localhost Daemon (`src/mcp_vulnerabilities/daemon/bridge.py`, `tests/daemon/test_bridge_stream.py`) | `Done` | Implement lightweight simulated local bridge server supporting WebSocket and SSE progress streams with loopback and CORS origin validation. | [task140_live_websocket_sse_protocol_bridge_simulator.md](task140_live_websocket_sse_protocol_bridge_simulator.md) |
 
 ---
 
-### 25. Wave 25: Authoritative Upstream Traceability & Source Provenance (Planned / Active)
+### 25. Wave 25: Authoritative Upstream Traceability & Source Provenance (Completed)
 
 Master Plan: [master_plan_wave25_cve_source_provenance_and_evidence_traceability.md](master_plan_wave25_cve_source_provenance_and_evidence_traceability.md)
 
 | # | Task | Subsystem | Status | Strategic Purpose | Contract File |
 | :---: | :--- | :--- | :---: | :--- | :--- |
-| **141** | **CVE Source Provenance URLs in Web Portal and CLI** | Web Portal & Security CLI (`docs/app.js`, `docs/updates.js`, `docs/index.html`, `docs/updates.html`, `src/mcp_vulnerabilities/`) | `Ready` | Provide authoritative direct source provenance URLs (CVE.org, NVD, GHSA, OSV) and upstream reference links across all web portal modals, dropzones, update feeds, and CLI reports. | [task141_cve_source_provenance_urls_web_and_cli.md](task141_cve_source_provenance_urls_web_and_cli.md) |
+| **141** | **CVE Source Provenance URLs in Web Portal and CLI** | Web Portal & Security CLI (`docs/app.js`, `docs/updates.js`, `docs/index.html`, `docs/updates.html`, `src/mcp_vulnerabilities/`) | `Done` | Provide authoritative direct source provenance URLs (CVE.org, NVD, GHSA, OSV) and upstream reference links across all web portal modals, dropzones, update feeds, and CLI reports. | [task141_cve_source_provenance_urls_web_and_cli.md](task141_cve_source_provenance_urls_web_and_cli.md) |
 
 ---
 
-### 26. Wave 26: Front-End Hygiene, Basket Drawer & CI Resilience (Planned / Active)
+### 26. Wave 26: Front-End Hygiene, Basket Drawer & CI Resilience (Completed)
 
 | # | Task | Subsystem | Status | Strategic Purpose | Contract File |
 | :---: | :--- | :--- | :---: | :--- | :--- |
-| **142** | **Card Footer Button Deduplication, 1-Click Card Inspection, and Universal Clickable CVE Provenance Links** | Web Portal UI & Modal UX (`docs/app.js`, `docs/updates.js`, `docs/style.css`, `tests/test_web_card_footer_ux.py`) | `Ready` | Deduplicate triple "+ Add to Basket" buttons in server card footer, enable 1-click modal inspection from card surface, make "Inspect Server & Versions" primary action, enable `.quick-copy-group` flex wrapping, and render clickable CVE badges with provenance source link groups. | [task142_card_footer_ux_and_clickable_cve_urls.md](task142_card_footer_ux_and_clickable_cve_urls.md) |
-| **143** | **Multi-Server Configuration Basket Drawer & Client Export Engine** | Web Portal UI (`docs/app.js`, `docs/index.html`, `docs/style.css`) | `Ready` | Implement the interactive multi-server configuration basket drawer, client JSON configuration exporter across 6 AI clients, and collision warnings. | [task143_multi_server_config_basket_drawer.md](task143_multi_server_config_basket_drawer.md) |
-| **144** | **CI Pipeline Resilience & Consistency Hardening** | CI/CD Infrastructure (`pyproject.toml`, `scripts/audit_web_cards.py`, `.github/workflows/`) | `Ready` | Resolve CI pipeline failures, add missing `rich` runtime dependency, and align daily web card audit parity with canonical composite risk engine. | [task144_ci_pipeline_resilience_and_consistency.md](task144_ci_pipeline_resilience_and_consistency.md) |
+| **142** | **Card Footer Button Deduplication, 1-Click Card Inspection, and Universal Clickable CVE Provenance Links** | Web Portal UI & Modal UX (`docs/app.js`, `docs/updates.js`, `docs/style.css`, `tests/test_web_card_footer_ux.py`) | `Done` | Deduplicate triple "+ Add to Basket" buttons in server card footer, enable 1-click modal inspection from card surface, make "Inspect Server & Versions" primary action, enable `.quick-copy-group` flex wrapping, and render clickable CVE badges with provenance source link groups. | [task142_card_footer_ux_and_clickable_cve_urls.md](task142_card_footer_ux_and_clickable_cve_urls.md) |
+| **143** | **Multi-Server Configuration Basket Drawer & Client Export Engine** | Web Portal UI (`docs/app.js`, `docs/index.html`, `docs/style.css`) | `Done` | Implement the interactive multi-server configuration basket drawer, client JSON configuration exporter across 6 AI clients, and collision warnings. | [task143_multi_server_config_basket_drawer.md](task143_multi_server_config_basket_drawer.md) |
+| **144** | **CI Pipeline Resilience & Consistency Hardening** | CI/CD Infrastructure (`pyproject.toml`, `scripts/audit_web_cards.py`, `.github/workflows/`) | `Done` | Resolve CI pipeline failures, add missing `rich` runtime dependency, and align daily web card audit parity with canonical composite risk engine. | [task144_ci_pipeline_resilience_and_consistency.md](task144_ci_pipeline_resilience_and_consistency.md) |
 
 ---
 
@@ -393,25 +393,53 @@ Master Plan: [master_plan_wave27_threat_intel_exploit_prediction_and_deduplicati
 
 ---
 
-### 28. Wave 28: CLI Resilience & Runtime Edge Case Hardening (In Progress)
+### 28. Wave 28: CLI Resilience & Runtime Edge Case Hardening (Completed)
 
 | # | Task | Subsystem | Status | Strategic Purpose | Contract File |
 | :---: | :--- | :--- | :---: | :--- | :--- |
 | **151** | **CLI Provenance URL Tuple Resolution & OpenSSF None-Ecosystem Hardening** | CLI & Threat Intel (`provenance.py`, `threat_intel/openssf_malicious.py`) | `Done` | Fix list/tuple concatenation `TypeError` in `resolve_provenance_urls` and guard against `None` ecosystem in `get_malicious_record`, ensuring robust execution for `mcp-vuln search` and `mcp-vuln hub --json`. | [task151_cli_provenance_and_openssf_edge_cases.md](task151_cli_provenance_and_openssf_edge_cases.md) |
 | **152** | **Site Builder Linux Multiprocessing Deadlock Immunity & Daily Sync CI Hardening** | Site Builder & CI (`site_builder.py`, `test_site_builder.py`, `daily_sync.yml`) | `Done` | Resolve 6-hour Linux CI timeout by enforcing sequential execution for `workers<=1`, `spawn` multiprocessing context for `workers>1`, mock passports in unit tests, and 30-minute CI job timeout. | [task152_site_builder_deadlock_and_ci_hardening.md](task152_site_builder_deadlock_and_ci_hardening.md) |
 | **153** | **Daily Sync CI Pytest-Timeout Dependency & Workflow Resilience Fix** | CI & Environment (`pyproject.toml`, `daily_sync.yml`) | `Done` | Add `pytest-timeout>=2.2.0` to dev dependencies and daily sync step installation to resolve `unrecognized arguments: --timeout=60` and restore green CI status. | [task153_daily_sync_pytest_timeout_fix.md](task153_daily_sync_pytest_timeout_fix.md) |
-| **154** | **CI Linux Multiprocessing Immunity & Test Harness Environment Fallback** | Test Harness & Concurrency (`site_builder.py`, `test_trivy_engine.py`, `test_chunk_validation.py`) | `Done` | Enforce in-process site builder execution under pytest, guard external Trivy binary dependencies, and skip missing uncommitted chunk directories to make CI suite 100% green. | [task154_ci_linux_multiprocessing_and_test_guards.md](task154_ci_linux_multiprocessing_and_test_guards.md) |
+| **154** | **CI Linux Multiprocessing Immunity & Test Harness Environment Fallback** | Test Harness & Concurrency (`site_builder.py`, `test_trivy_engine.py`, `test_chunk_validation.py`) | `Done` | Enforce in-process site builder execution under pytest, guard external Trivy binary dependencies, and skip missing uncommitted chunk directories to make CI suite 100% green. | *(contract file missing)* |
 
-## Verification Test Results
+---
+
+### 29. Wave 29: Deep Audit, Engine Hygiene, Risk Scoring, Bridge, Reachability & Security Hardening (Tasks 157–173)
+
+| # | Task | Subsystem | Status | Strategic Purpose | Contract File |
+| :---: | :--- | :--- | :---: | :--- | :--- |
+| **157** | **Multi-Source Ingestion Audit & Deduplication Integrity** | Ingestion & Dedup (`pipeline.py`, `dedup/`, `graph/alias_graph.py`) | `Done` | Deep audit of ingestion robustness, sync cursors, OSV validation, and DSU fusion across upstream vulnerability sources. | [task157_multi_source_ingestion_audit_and_deduplication_integrity.md](task157_multi_source_ingestion_audit_and_deduplication_integrity.md) |
+| **158** | **Engine Hygiene, Asyncio Loop Scoping & Atomic Persistence** | Test Config & Persistence (`pyproject.toml`, `catalog.py`, `state.py`, `audit/drift.py`) | `Partially Done` | `asyncio_default_fixture_loop_scope = "function"` is set in `pyproject.toml`; spec lists non-existent paths `catalog_state.py` and `drift/engine.py` (actual: `catalog.py`, `state.py`, `audit/drift.py`). | [task158_engine_hygiene_and_atomic_persistence.md](task158_engine_hygiene_and_atomic_persistence.md) |
+| **159** | **Risk Scoring Calibration & Transitive Penalty Capping** | Risk Scoring (`scoring.py`, `tests/test_scoring_calibration.py`) | `Done` | Calibrated `calculate_trust_score`, `calculate_trust_tier`, `calculate_composite_score`, and `calculate_elevated_tier`. | [task159_risk_scoring_calibration_and_transitive_capping.md](task159_risk_scoring_calibration_and_transitive_capping.md) |
+| **160** | **Catalog Freshness, Dead Repo Pruning & Offline Retry Backoff** | Discovery & CLI (`cli/parser.py`, `tests/test_catalog_pruning_and_backoff.py`) | `Done` | Wired `--prune`, `--prune-archived`, `--prune-deleted`, and `--offline-backoff` into `discover` and `sync`. | [task160_catalog_freshness_pruning_and_offline_retry.md](task160_catalog_freshness_pruning_and_offline_retry.md) |
+| **161** | **CLI Subcommand Tree Parity & Acceptance Invariant Suite** | CLI Parser (`cli/parser.py`) | `Done` | Registered `network-scan`, `tui`, `monitor`, and `bridge` in `cli/parser.py`. | [task161_cli_subcommand_parity_and_acceptance_suite.md](task161_cli_subcommand_parity_and_acceptance_suite.md) |
+| **162** | **High-Speed BK-Tree Typosquat Indexing & Real-Time WS Bridge** | Typosquat & Daemon (`analyzers/typosquat/bktree.py`, `tests/test_bktree_typosquat.py`) | `Done` | Implemented `BKTree` metric index and WebSocket/SSE bridge support. | [task162_bktree_typosquatting_and_realtime_bridge.md](task162_bktree_typosquatting_and_realtime_bridge.md) |
+| **163** | **Frontend Web Portal Live Bridge Client Integration** | Web Portal (`docs/app.js`, `docs/index.html`) | `Done` | Connected `checkBridgeConnection()`, `#btn-live-scan`, `#btn-live-drift`, and `EventSource` SSE stream to local bridge. | [task163_frontend_web_portal_bridge_client.md](task163_frontend_web_portal_bridge_client.md) |
+| **164** | **AST Call-Graph Reachability Tagging in Passport Builder** | Passport Builder (`passport/builder.py`) | `Done` | Implemented `build_from_source`, `reachable_via_tool`, and `IMPORT_LINT_REJECTED`. | [task164_ast_call_graph_reachability_passport_builder.md](task164_ast_call_graph_reachability_passport_builder.md) |
+| **165** | **Catalog Pruning CLI & Ingestion Pipeline Integration** | CLI & Pipeline (`cli/parser.py`, `pipeline.py`, `catalog.py`) | `Done` | Connected `--prune`, `--prune-archived`, and `--prune-deleted` flags across `sync` and `discover`. | [task165_catalog_pruning_cli_and_pipeline_integration.md](task165_catalog_pruning_cli_and_pipeline_integration.md) |
+| **166** | **Cross-Repo CI Delta Detection & Release Trigger Suite** | CI & Release (`scripts/check_deltas.py`) | `Done` | Fixed `OsvVulnerability.from_dict(data)` and added `check_passports_delta()`. | [task166_cross_repo_ci_delta_detection_and_release_suite.md](task166_cross_repo_ci_delta_detection_and_release_suite.md) |
+| **167** | **Interactive Terminal Cockpit TUI Enhancement** | TUI Explorer (`audit/tui.py`) | `Partially Done` | Real advisory loading and `--config` work; live network scan inside TUI is still deferred (`tui.py:136`). | [task167_interactive_terminal_cockpit_tui_enhancement.md](task167_interactive_terminal_cockpit_tui_enhancement.md) |
+| **168** | **Sandboxed Reverse Proxy & Canary Secret Guard** | Runtime Proxy (`proxy/interceptor.py`) | `Done` | Integrated `DockerSandboxDriver`, `RestrictedSubprocessDriver`, and `CanarySecretGuard` on `tools/call`. | [task168_sandboxed_reverse_proxy_and_canary_guard.md](task168_sandboxed_reverse_proxy_and_canary_guard.md) |
+| **169** | **MCP 2.0 Protocol Negotiation (`2026-07-28` + Legacy Fallback)** | Probe & Resolver (`probe/client.py`, `probe/network_scanner.py`, `fingerprints/resolver.py`) | `Done` | Added `"2026-07-28"` `server/discover` negotiation with `initialize` fallback. | [task169_mcp2_protocol_negotiation.md](task169_mcp2_protocol_negotiation.md) |
+| **170** | **CI Workflow Hardening, Delta Backup Fix & Release Cascade** | CI Workflows (`.github/workflows/cross_repo_sync.yml`, `daily_sync.yml`) | `Partially Done` | Added `concurrency:` groups and `passports_backup.json.gz` cleanup; `git pull --rebase origin main || true` still swallows errors. | [task170_ci_workflow_hardening_and_release_cascade.md](task170_ci_workflow_hardening_and_release_cascade.md) |
+| **171** | **Align 15-Client MCP Config Discovery & `npx` Cache Scanning** | Client Discovery (`audit/parsers.py`) | `Done` | Aligned Claude Desktop/Code, Cursor, project-scoped `mcpServers`, and `scan_npx_cache()`. | [task171_15_client_mcp_config_parity.md](task171_15_client_mcp_config_parity.md) |
+| **172** | **Nested `inputSchema` Threat Scanning & Differential Client Probing** | Threat Engine & Proxy (`analyzers/regex_matcher.py`, `proxy/`, `probe/`) | `Done` | Added `R_PROMPT_INJ_004`, recursive schema scanning, `--lockfile`/`--enforce-lockfile`, `--require-sigstore`, and `--differential-profiles`. | [task172_nested_schema_threat_scan_and_differential_probing.md](task172_nested_schema_threat_scan_and_differential_probing.md) |
+| **173** | **Strict Import/Connect Lint, Truncation Receipts, Outside-Tree Lockfiles & Pure-Move Policy** | Proxy Policy & CLI (`proxy/policy.py`, `cli/parser.py`) | `Done` | Enforced `WORKSPACE_LOCKFILE_REJECTED`, `IMPORT_LINT_REJECTED`, `TRUNCATION_BOUND_EXCEEDED`, `PURE_RELOCATION_ALLOWED`, `--allow-pure-moves`, `--allow-lint-warnings`, and `--lint-allowlist`. | [task173_strict_lint_truncation_receipts_and_outside_tree_lockfiles.md](task173_strict_lint_truncation_receipts_and_outside_tree_lockfiles.md) |
+
+## Verification Test Results (2026-12-23, `HEAD` `1b1b0a55`, `v1.8.20`)
 ```
-.venv/bin/pytest -q
-============================= 401 passed in 133.79s =============================
+uv run --no-sync ruff check src/
+All checks passed!
+
+uv run --no-sync python -m mcp_vulnerabilities.cli validate --dir data/vulnerabilities
+Validation summary: 1034 valid, 0 invalid advisories.
+
+uv run --no-sync pytest -q tests/
+851 passed, 3 skipped, 2 warnings in 238.16s (0:03:58)
 ```
-- Total test count: **407**
-- Passing: **401 (98.5% of total, 100% of unit/integration non-environment suites)**
-- Skipped: **0**
-- Failed: **6 (mock/playwright environment harness dependencies)**
-- Empirical Invariant Suite (`tests/audit/`): **28 passed (100% core logic)**
+- Warnings: 2 `DeprecationWarning`s for `datetime.utcnow()` in `tests/test_epss_integration.py`
+- Advisory files in `data/vulnerabilities/`: **1,037** total (**1,036** `.json`, **1,034** valid, **0** invalid)
+- Snapshot `vulnerabilities.json.gz`: **487,488** bytes
 - Code Review Scorecard: **100 / 100** (Full register in [`docs/reports/code_review_wave15_16_remediation_and_v12.md`](../reports/code_review_wave15_16_remediation_and_v12.md) and [`docs/reports/code_review_wave14_portal_and_analytics.md`](../reports/code_review_wave14_portal_and_analytics.md))
 
 
