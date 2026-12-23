@@ -432,8 +432,16 @@ if __name__ == "__main__":
     main()
 
 
-def resolve_bridge_origins(args) -> list[str]:
-    """Resolve bridge CORS origins from CLI args, preserving insertion order."""
+def resolve_bridge_origins(args) -> list[str] | None:
+    """Resolve bridge CORS origins from CLI args, preserving insertion order.
+
+    Return ``None`` when neither CLI attribute is present so ``BridgeDaemon``
+    applies its built-in defaults. Explicit attributes (including an empty
+    ``cors_origins``) still return a list, preserving strict empty allowlists.
+    """
+    if not hasattr(args, "cors_origins") and not hasattr(args, "allowed_origin"):
+        return None
+
     raw_cors = getattr(args, "cors_origins", "") or ""
     raw_allowed = getattr(args, "allowed_origin", None) or []
 
