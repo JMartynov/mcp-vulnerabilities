@@ -37,7 +37,7 @@
 ## Missed Items & Follow-Ups
 
 1. ~~**`bridge_p` `--allowed-origin` flag (`src/mcp_vulnerabilities/cli/parser.py`):**~~ Fixed — changed to `dest="allowed_origin", action="append", default=[]` and added `resolve_bridge_origins(args)` in `src/mcp_vulnerabilities/daemon/bridge.py`. ~~`BridgeDaemon._is_valid_origin` hardcoded loopback/gh-pages allowlist follow-up:~~ Fixed — explicit `allowed_origins` (including `[]`) are now strictly enforced without falling back to the hardcoded defaults (`_explicit_origins` tracked in `__init__`), while `allowed_origins=None` preserves default behavior.
-2. **Conflicting AI client counts:** `cli/parser.py` says `9` (`audit --all-clients`) and `24` (`fix --all-clients`), while `task110` says `17` and `task171` says `15`.
+2. ~~**Conflicting AI client counts:** `cli/parser.py` says `9` (`audit --all-clients`) and `24` (`fix --all-clients`), while `task110` says `17` and `task171` says `15`.~~ **Done** (`cf535bf0`, `66df14ac`, released in `v1.8.22`) — replaced hardcoded counts/lists in `cli/parser.py`, `audit/hub.py`, and `daemon/bridge.py` with dynamic `len(UniversalClientConfigScanner.SUPPORTED_CLIENTS) == 24`, updated `docs/SPECIFICATION.md`, and added parity test in `tests/test_documentation_parity.py`.
 3. **Task 167 TUI live network scan (`src/mcp_vulnerabilities/audit/tui.py:136`):** Network scan is skipped inside the TUI.
 4. **Task 170 CI error swallowing (`.github/workflows/cross_repo_sync.yml`, `daily_sync.yml`):** `git pull --rebase origin main || true` ignores rebase conflicts.
 5. **Task 154 missing contract file:** `docs/tasks/task154_ci_linux_multiprocessing_and_test_guards.md` does not exist on disk (broken link removed in `docs/tasks/README.md`).
