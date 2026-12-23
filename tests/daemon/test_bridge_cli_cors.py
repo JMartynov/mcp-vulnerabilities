@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from types import SimpleNamespace
 
 from mcp_vulnerabilities.cli.parser import create_parser
 from mcp_vulnerabilities.daemon.bridge import resolve_bridge_origins
@@ -82,4 +83,8 @@ def test_resolve_bridge_origins_trims_drops_empties_and_deduplicates() -> None:
 
 
 def test_resolve_bridge_origins_handles_missing_attributes() -> None:
-    assert resolve_bridge_origins(argparse.Namespace()) == []
+    assert resolve_bridge_origins(SimpleNamespace()) is None
+
+
+def test_resolve_bridge_origins_explicit_empty_cors_returns_empty_list() -> None:
+    assert resolve_bridge_origins(SimpleNamespace(cors_origins="", allowed_origin=[])) == []
