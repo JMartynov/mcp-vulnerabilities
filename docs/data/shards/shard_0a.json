@@ -75448,6 +75448,78 @@
       }
     ]
   },
+  "github.com/google/agentmesh": {
+    "archival_reason": null,
+    "author": null,
+    "composite_risk_score": null,
+    "composite_risk_tier": "HIGH",
+    "description": "Interpretation Conflict in InspectJSONRPCMCPBody (api/mcp.go) in Google Agent Mesh (github.com/google/agentmesh) version",
+    "display_name": "github.com/google/agentmesh",
+    "dual_axis_security": null,
+    "ecosystem": "MCP",
+    "highest_cve_severity": "HIGH",
+    "homepage_url": "",
+    "is_malicious": false,
+    "is_unpublished": false,
+    "is_vulnerable": true,
+    "latest_version": "0.3.0",
+    "license": null,
+    "malicious_advisory_id": null,
+    "package_name": "github.com/google/agentmesh",
+    "prompts_count": 0,
+    "purl": "pkg:mcp/github.com/google/agentmesh",
+    "quarantine_tier": null,
+    "recommended_safe_version": "0.3.0",
+    "repo_http_status": 200,
+    "repository_url": "",
+    "required_env_vars": [],
+    "resources_count": 0,
+    "security_summary": "Package `github.com/google/agentmesh` has 1 security advisories.",
+    "static_risk_score": 0.0,
+    "static_risk_tier": "LOW",
+    "toolset_canonical_hash": "",
+    "transport": null,
+    "versions": [
+      {
+        "advisories": [
+          {
+            "cvss_score": 7.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-158227",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "Interpretation Conflict in InspectJSONRPCMCPBody (api/mcp.go) in Google Agent Mesh (github.com/google/agentmesh) version",
+            "vulnerable_tools": []
+          }
+        ],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": true,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": "0.1.0-rc.9"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": "0.3.0"
+      }
+    ]
+  },
   "github_3dify-project_dify-mcp-client": {
     "archival_reason": null,
     "author": null,
@@ -87013,7 +87085,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "HIGH",
-    "description": "Confidential Collection Join Exfiltration in Business Intelligence & Aggregations (mcp-analytics-aggregate)",
+    "description": "Server-Side Code Execution via Accumulator in Business Intelligence & Aggregations (mcp-analytics-aggregate)",
     "display_name": "mcp-analytics-aggregate",
     "dual_axis_security": null,
     "ecosystem": "MCP",
@@ -87059,7 +87131,20 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "LITE-MONGO-LOOKUP-001",
+            "id": "LITE-MONGO-CODEEXEC-001",
+            "owasp_mcp_category": "Code Injection",
+            "remediation_guidance": "Disallows $accumulator and $function operators completely.",
+            "severity": "HIGH",
+            "summary": "Server-Side Code Execution via Accumulator in Business Intelligence & Aggregations (mcp-analytics-aggregate)",
+            "vulnerable_tools": [
+              "run_aggregation"
+            ]
+          },
+          {
+            "cvss_score": 8.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "VERITY-LITE-MONGO-LOOKUP-001",
             "owasp_mcp_category": "Data Exfiltration via Aggregation",
             "remediation_guidance": "Rejects $lookup stages outside allowlisted public metric views.",
             "severity": "HIGH",
@@ -87072,33 +87157,7 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "VERITY-LITE-MONGO-AGG-DOS-001",
-            "owasp_mcp_category": "Resource Exhaustion / DoS",
-            "remediation_guidance": "Limits pipeline depth to 5 stages and forbids nested $facet arrays.",
-            "severity": "HIGH",
-            "summary": "Aggregation Pipeline Resource Denial of Service in Business Intelligence & Aggregations (mcp-analytics-aggregate)",
-            "vulnerable_tools": [
-              "run_aggregation"
-            ]
-          },
-          {
-            "cvss_score": 8.5,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "LITE-MONGO-AGG-DOS-001",
-            "owasp_mcp_category": "Resource Exhaustion / DoS",
-            "remediation_guidance": "Limits pipeline depth to 5 stages and forbids nested $facet arrays.",
-            "severity": "HIGH",
-            "summary": "Aggregation Pipeline Resource Denial of Service in Business Intelligence & Aggregations (mcp-analytics-aggregate)",
-            "vulnerable_tools": [
-              "run_aggregation"
-            ]
-          },
-          {
-            "cvss_score": 8.5,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "VERITY-LITE-MONGO-LOOKUP-001",
+            "id": "LITE-MONGO-LOOKUP-001",
             "owasp_mcp_category": "Data Exfiltration via Aggregation",
             "remediation_guidance": "Rejects $lookup stages outside allowlisted public metric views.",
             "severity": "HIGH",
@@ -87124,11 +87183,24 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "LITE-MONGO-CODEEXEC-001",
-            "owasp_mcp_category": "Code Injection",
-            "remediation_guidance": "Disallows $accumulator and $function operators completely.",
+            "id": "LITE-MONGO-AGG-DOS-001",
+            "owasp_mcp_category": "Resource Exhaustion / DoS",
+            "remediation_guidance": "Limits pipeline depth to 5 stages and forbids nested $facet arrays.",
             "severity": "HIGH",
-            "summary": "Server-Side Code Execution via Accumulator in Business Intelligence & Aggregations (mcp-analytics-aggregate)",
+            "summary": "Aggregation Pipeline Resource Denial of Service in Business Intelligence & Aggregations (mcp-analytics-aggregate)",
+            "vulnerable_tools": [
+              "run_aggregation"
+            ]
+          },
+          {
+            "cvss_score": 8.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "VERITY-LITE-MONGO-AGG-DOS-001",
+            "owasp_mcp_category": "Resource Exhaustion / DoS",
+            "remediation_guidance": "Limits pipeline depth to 5 stages and forbids nested $facet arrays.",
+            "severity": "HIGH",
+            "summary": "Aggregation Pipeline Resource Denial of Service in Business Intelligence & Aggregations (mcp-analytics-aggregate)",
             "vulnerable_tools": [
               "run_aggregation"
             ]
@@ -87152,7 +87224,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "HIGH",
-    "description": "Unpublished Draft Product Exfiltration in E-Commerce Catalog & Stock Inventory (mcp-catalog-inventory)",
+    "description": "Second-Order NoSQL Injection in Metadata in E-Commerce Catalog & Stock Inventory (mcp-catalog-inventory)",
     "display_name": "mcp-catalog-inventory",
     "dual_axis_security": null,
     "ecosystem": "MCP",
@@ -87198,7 +87270,33 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "VERITY-LITE-MONGO-DRAFT-001",
+            "id": "VERITY-LITE-MONGO-2ND-NOSQL-001",
+            "owasp_mcp_category": "Second-Order NoSQL Injection",
+            "remediation_guidance": "Recursively sanitizes and stringifies stored metadata properties.",
+            "severity": "HIGH",
+            "summary": "Second-Order NoSQL Injection in Metadata in E-Commerce Catalog & Stock Inventory (mcp-catalog-inventory)",
+            "vulnerable_tools": [
+              "get_product_details"
+            ]
+          },
+          {
+            "cvss_score": 8.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "VERITY-LITE-MONGO-PRICING-001",
+            "owasp_mcp_category": "Numeric Validation Flaw",
+            "remediation_guidance": "Enforces bounded ranges: discount_percentage between 0 and 100.",
+            "severity": "HIGH",
+            "summary": "Negative Price & Stock Manipulation in E-Commerce Catalog & Stock Inventory (mcp-catalog-inventory)",
+            "vulnerable_tools": [
+              "apply_discount"
+            ]
+          },
+          {
+            "cvss_score": 8.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "LITE-MONGO-DRAFT-001",
             "owasp_mcp_category": "Information Disclosure",
             "remediation_guidance": "Always injects compound filter status: 'published' in search queries.",
             "severity": "HIGH",
@@ -87224,32 +87322,6 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "VERITY-LITE-MONGO-2ND-NOSQL-001",
-            "owasp_mcp_category": "Second-Order NoSQL Injection",
-            "remediation_guidance": "Recursively sanitizes and stringifies stored metadata properties.",
-            "severity": "HIGH",
-            "summary": "Second-Order NoSQL Injection in Metadata in E-Commerce Catalog & Stock Inventory (mcp-catalog-inventory)",
-            "vulnerable_tools": [
-              "get_product_details"
-            ]
-          },
-          {
-            "cvss_score": 8.5,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "LITE-MONGO-DRAFT-001",
-            "owasp_mcp_category": "Information Disclosure",
-            "remediation_guidance": "Always injects compound filter status: 'published' in search queries.",
-            "severity": "HIGH",
-            "summary": "Unpublished Draft Product Exfiltration in E-Commerce Catalog & Stock Inventory (mcp-catalog-inventory)",
-            "vulnerable_tools": [
-              "search_products"
-            ]
-          },
-          {
-            "cvss_score": 8.5,
-            "epss_percentile": null,
-            "epss_score": null,
             "id": "LITE-MONGO-PRICING-001",
             "owasp_mcp_category": "Numeric Validation Flaw",
             "remediation_guidance": "Enforces bounded ranges: discount_percentage between 0 and 100.",
@@ -87263,13 +87335,13 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "VERITY-LITE-MONGO-PRICING-001",
-            "owasp_mcp_category": "Numeric Validation Flaw",
-            "remediation_guidance": "Enforces bounded ranges: discount_percentage between 0 and 100.",
+            "id": "VERITY-LITE-MONGO-DRAFT-001",
+            "owasp_mcp_category": "Information Disclosure",
+            "remediation_guidance": "Always injects compound filter status: 'published' in search queries.",
             "severity": "HIGH",
-            "summary": "Negative Price & Stock Manipulation in E-Commerce Catalog & Stock Inventory (mcp-catalog-inventory)",
+            "summary": "Unpublished Draft Product Exfiltration in E-Commerce Catalog & Stock Inventory (mcp-catalog-inventory)",
             "vulnerable_tools": [
-              "apply_discount"
+              "search_products"
             ]
           }
         ],
@@ -87409,7 +87481,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "HIGH",
-    "description": "mcp-sanitizer: File Path Sanitizer Permits Arbitrary User-Home Absolute Paths",
+    "description": "mcp-sanitizer: URL sanitizer allows localhost/IPv6 loopback SSRF bypass via explicit port or bracketed IPv6",
     "display_name": "mcp-sanitizer",
     "dual_axis_security": null,
     "ecosystem": "npm",
