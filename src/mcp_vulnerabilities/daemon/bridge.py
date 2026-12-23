@@ -32,7 +32,8 @@ class BridgeDaemon:
         self.host = host
         self.port = port
         self.simulate = simulate
-        self.allowed_origins = allowed_origins or []
+        self._explicit_origins = allowed_origins is not None
+        self.allowed_origins = list(allowed_origins) if allowed_origins is not None else []
         self.no_auth = no_auth
         self.session_token = secrets.token_hex(16)
         self.server: Optional[asyncio.AbstractServer] = None
@@ -58,6 +59,8 @@ class BridgeDaemon:
         for ao in self.allowed_origins:
             if origin == ao or (ao.endswith("*") and origin.startswith(ao[:-1])):
                 return True
+        if self._explicit_origins:
+            return False
         if origin == "https://jmartynov.github.io":
             return True
         if re.match(r"^http://localhost(:\d+)?$", origin):
