@@ -36,7 +36,7 @@
 
 ## Missed Items & Follow-Ups
 
-1. **`bridge_p` `--allowed-origin` flag (`src/mcp_vulnerabilities/cli/parser.py`):** Shares `dest="cors_origins"` with `--cors-origins`, so passing `--allowed-origin` overwrites the default list instead of appending.
+1. ~~**`bridge_p` `--allowed-origin` flag (`src/mcp_vulnerabilities/cli/parser.py`):**~~ Fixed — changed to `dest="allowed_origin", action="append", default=[]` and added `resolve_bridge_origins(args)` in `src/mcp_vulnerabilities/daemon/bridge.py` (`BridgeDaemon._is_valid_origin` hardcoded loopback/gh-pages allowlist remains an optional follow-up).
 2. **Conflicting AI client counts:** `cli/parser.py` says `9` (`audit --all-clients`) and `24` (`fix --all-clients`), while `task110` says `17` and `task171` says `15`.
 3. **Task 167 TUI live network scan (`src/mcp_vulnerabilities/audit/tui.py:136`):** Network scan is skipped inside the TUI.
 4. **Task 170 CI error swallowing (`.github/workflows/cross_repo_sync.yml`, `daily_sync.yml`):** `git pull --rebase origin main || true` ignores rebase conflicts.
