@@ -522,7 +522,7 @@ When probing an MCP server via JSON-RPC `tools/list`, the prober matches runtime
 
 The system guarantees 26 core invariants across 8 operational domains:
 1. **Ingestion & Normalization**: OSV 1.6 range integrity, non-overlapping interval deduplication, and crash recovery.
-2. **Client Config Discovery**: Universal 9-client path resolution, BOM and comment stripping, secret redaction.
+2. **Client Config Discovery**: Universal 24-client path resolution, BOM and comment stripping, secret redaction.
 3. **Supply Chain Tamper Detection**: Runtime signature drift calculation, shadow tool alerting, docstring inspection.
 4. **Behavioral Topology Prober**: Pre-init noise rejection, socket disconnect resilience, process tree cleanup.
 5. **Polyglot Fixer**: Schema structure preservation, atomic backup generation, rollback on failure, monotonic SemVer resolution.

@@ -7,6 +7,12 @@ from mcp_vulnerabilities import __version__
 
 
 def create_parser() -> argparse.ArgumentParser:
+    from mcp_vulnerabilities.audit.parsers import UniversalClientConfigScanner
+
+    supported_clients = UniversalClientConfigScanner.SUPPORTED_CLIENTS
+    client_count = len(supported_clients)
+    clients_csv = ", ".join(supported_clients)
+
     parser = argparse.ArgumentParser(
         description="MCP Vulnerability Advisory Database CLI"
     )
@@ -328,8 +334,16 @@ def create_parser() -> argparse.ArgumentParser:
     )
     aud_p.add_argument("--config", default=None, help="Path to AI client config file (e.g. claude_desktop_config.json)")
     aud_p.add_argument("--package", default=None, help="Specific package to audit, e.g. @modelcontextprotocol/server-neo4j@0.6.1")
-    aud_p.add_argument("--all-clients", action="store_true", help="Audit all 9 supported AI clients (Claude, Cursor, VS Code, Zed, Cline, Windsurf, Continue, LibreChat, OpenWebUI)")
-    aud_p.add_argument("--client", default=None, help="Audit a specific AI client (claude, cursor, vscode, zed, cline, windsurf, continue, librechat, openwebui)")
+    aud_p.add_argument(
+        "--all-clients",
+        action="store_true",
+        help=f"Audit all {client_count} supported AI clients ({clients_csv})",
+    )
+    aud_p.add_argument(
+        "--client",
+        default=None,
+        help=f"Audit a specific AI client ({clients_csv})",
+    )
     aud_p.add_argument("--global", dest="audit_global", action="store_true", help="Audit globally installed npm/npx MCP packages")
     aud_p.add_argument("--custom-config", default=None, help="Audit custom config file path (JSON/YAML)")
     aud_p.add_argument("--data-dir", default="data/vulnerabilities", help="Directory of OSV advisories")
@@ -400,7 +414,7 @@ def create_parser() -> argparse.ArgumentParser:
     fix_p.add_argument(
         "--all-clients",
         action="store_true",
-        help="Fix configurations across all 24 supported AI clients",
+        help=f"Fix configurations across all {client_count} supported AI clients",
     )
     fix_p.add_argument(
         "--dry-run",

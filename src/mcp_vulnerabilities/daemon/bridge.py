@@ -9,6 +9,13 @@ from pathlib import Path
 import re
 from typing import Optional, Dict
 
+def _supported_client_count() -> int:
+    """Return the number of AI clients supported by the universal config scanner."""
+    from mcp_vulnerabilities.audit.parsers import UniversalClientConfigScanner
+
+    return len(UniversalClientConfigScanner.SUPPORTED_CLIENTS)
+
+
 class BridgeDaemon:
 
     def _redact_secrets(self, servers):
@@ -235,8 +242,9 @@ class BridgeDaemon:
         await writer.drain()
 
         if simulate:
+            n_clients = _supported_client_count()
             events = [
-                {"step": "discovering_clients", "percent": 25, "message": "Discovered 14 AI clients"},
+                {"step": "discovering_clients", "percent": 25, "message": f"Discovered {n_clients} AI clients"},
                 {"step": "probing_ports", "percent": 60, "message": "Probing ports 3000-8800"},
                 {"step": "analyzing_drift", "percent": 85, "message": "Comparing with SecurityPicture"},
                 {"step": "done", "percent": 100, "servers_found": 8, "vulnerabilities": 1}
@@ -329,8 +337,9 @@ class BridgeDaemon:
 
         try:
             if is_simulation:
+                n_clients = _supported_client_count()
                 events = [
-                    {"step": "discovering_clients", "percent": 25, "message": "Discovered 14 AI clients"},
+                    {"step": "discovering_clients", "percent": 25, "message": f"Discovered {n_clients} AI clients"},
                     {"step": "probing_ports", "percent": 60, "message": "Probing ports 3000-8800"},
                     {"step": "analyzing_drift", "percent": 85, "message": "Comparing with SecurityPicture"},
                     {"step": "done", "percent": 100, "servers_found": 8, "vulnerabilities": 1}

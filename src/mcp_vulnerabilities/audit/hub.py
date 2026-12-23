@@ -61,6 +61,10 @@ class InteractiveTerminalHub:
 
     @staticmethod
     def run_interactive_hub() -> None:
+        from mcp_vulnerabilities.audit.parsers import UniversalClientConfigScanner
+
+        client_count = len(UniversalClientConfigScanner.SUPPORTED_CLIENTS)
+
         if not sys.stdin.isatty():
             print("[*] Non-interactive TTY detected. Running standard audit summary.")
             return
@@ -68,7 +72,7 @@ class InteractiveTerminalHub:
         while True:
             InteractiveTerminalHub.render_header()
             print("\nSelect an operation:")
-            print("  [1] 🔍 Run Universal 17-Client & Global npm Audit")
+            print(f"  [1] 🔍 Run Universal {client_count}-Client & Global npm Audit")
             print("  [2] 🌐 Run Network & Port MCP Probe (Task 109)")
             print("  [3] 📸 Create / Snapshot Security Picture Baseline (Task 111)")
             print("  [4] 📈 Compare Security Drift against Baseline (Task 112)")
@@ -82,7 +86,7 @@ class InteractiveTerminalHub:
                 break
 
             if choice == "1":
-                print("\n[+] Running Universal Audit across 17 AI Clients...")
+                print(f"\n[+] Running Universal Audit across {client_count} AI Clients...")
                 time.sleep(1)
                 print("✅ Audit complete. 0 critical vulnerabilities found in local config.")
             elif choice == "2":
