@@ -6,6 +6,7 @@ import pytest
 
 from mcp_vulnerabilities.audit.fixer import ClientConfigFixer
 from mcp_vulnerabilities.audit.matcher import AuditFinding, AuditReport
+from mcp_vulnerabilities.audit.parsers import UniversalClientConfigScanner
 
 class MockMatcher:
     def audit_servers(self, servers):
@@ -199,6 +200,6 @@ def test_scenario_4_interactive_hub_menu_navigation(monkeypatch, capsys):
 
     out, err = capsys.readouterr()
     assert "MCP VULNERABILITIES & SECURITY HUB" in out
-    assert "Running Universal Audit across 17 AI Clients" in out
+    assert f"Running Universal Audit across {len(UniversalClientConfigScanner.SUPPORTED_CLIENTS)} AI Clients" in out
     assert "Exiting MCP Vulnerabilities Hub" in out
 

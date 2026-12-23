@@ -2,6 +2,7 @@
 """Automated Parity Tests between Codebase Reality and Documentation."""
 
 from pathlib import Path
+import argparse
 import ast
 
 README_PATH = Path("README.md")
@@ -71,3 +72,65 @@ def test_flags_documented_in_readme():
 
     for flag in flags:
         assert f"`{flag}`" in readme, f"Flag {flag} missing from README.md"
+
+
+def _get_cli_parser():
+    from mcp_vulnerabilities.cli.parser import create_parser
+    return create_parser()
+
+
+def _get_subparsers(parser):
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            return action.choices
+    return {}
+
+
+def _find_option_action(subparser, *flags):
+    for action in subparser._actions:
+        if set(flags) & set(action.option_strings):
+            return action
+    return None
+
+
+def test_supported_client_count_parity_in_cli_help():
+    from mcp_vulnerabilities.audit.parsers import UniversalClientConfigScanner
+
+    n = len(UniversalClientConfigScanner.SUPPORTED_CLIENTS)
+    parser = _get_cli_parser()
+    subparsers = _get_subparsers(parser)
+    assert "audit" in subparsers and "fix" in subparsers
+
+    audit_subparser = subparsers["audit"]
+    fix_subparser = subparsers["fix"]
+
+    audit_all = _find_option_action(audit_subparser, "--all-clients")
+    assert audit_all is not None and audit_all.help is not None
+    assert f"{n} supported AI clients" in audit_all.help
+    assert "9 supported AI clients" not in audit_all.help
+
+    audit_client = _find_option_action(audit_subparser, "--client")
+    assert audit_client is not None and audit_client.help is not None
+    for client in UniversalClientConfigScanner.SUPPORTED_CLIENTS:
+        assert client in audit_client.help
+
+    fix_all = _find_option_action(fix_subparser, "--all-clients")
+    assert fix_all is not None and fix_all.help is not None
+    assert f"{n} supported AI clients" in fix_all.help
+
+
+def test_supported_client_count_parity_in_docs_and_hub_source():
+    from mcp_vulnerabilities.audit.parsers import UniversalClientConfigScanner
+
+    n = len(UniversalClientConfigScanner.SUPPORTED_CLIENTS)
+
+    hub_path = Path("src/mcp_vulnerabilities/audit/hub.py")
+    if not hub_path.exists():
+        hub_path = Path("src/mcp_vulnerabilities/hub.py")
+    hub_src = hub_path.read_text(encoding="utf-8")
+    assert "17-Client" not in hub_src
+    assert "17 AI Clients" not in hub_src
+
+    spec = SPEC_PATH.read_text(encoding="utf-8")
+    assert f"{n}-client" in spec
+    assert "9-client" not in spec
