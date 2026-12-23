@@ -147,7 +147,7 @@ def create_parser() -> argparse.ArgumentParser:
     bridge_p.add_argument("--host", default="127.0.0.1", help="Host address to bind.")
     bridge_p.add_argument("--cors-origins", default="https://jmartynov.github.io,http://localhost:*,http://127.0.0.1:*", help="Comma-separated list of allowed CORS origins.")
     bridge_p.add_argument("--simulate", "--mock", action="store_true", help="Run in simulated demonstration mode emitting synthetic progress events.")
-    bridge_p.add_argument("--allowed-origin", dest="cors_origins", help="Additional CORS allowed origin URL.")
+    bridge_p.add_argument("--allowed-origin", dest="allowed_origin", action="append", default=[], help="Additional CORS allowed origin URL.")
     bridge_p.add_argument("--no-auth", action="store_true", help="Disable session token requirement (for local testing).")
     bridge_p.add_argument("--open-browser", action="store_true", help="Automatically open docs/index.html in default browser on launch.")
 

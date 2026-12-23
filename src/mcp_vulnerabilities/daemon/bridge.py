@@ -429,12 +429,36 @@ if __name__ == "__main__":
     main()
 
 
+def resolve_bridge_origins(args) -> list[str]:
+    """Resolve bridge CORS origins from CLI args, preserving insertion order."""
+    raw_cors = getattr(args, "cors_origins", "") or ""
+    raw_allowed = getattr(args, "allowed_origin", None) or []
+
+    candidates: list[str] = []
+    if isinstance(raw_cors, str):
+        candidates.extend(raw_cors.split(","))
+    elif raw_cors:
+        candidates.extend(raw_cors)
+
+    candidates.extend(raw_allowed)
+
+    resolved: list[str] = []
+    seen: set[str] = set()
+    for origin in candidates:
+        cleaned = origin.strip()
+        if not cleaned or cleaned in seen:
+            continue
+        seen.add(cleaned)
+        resolved.append(cleaned)
+    return resolved
+
+
 def run_bridge_server(args):
     """Run secure local loopback bridge server."""
     host = getattr(args, 'host', '127.0.0.1')
     port = getattr(args, 'port', 8765)
     simulate = getattr(args, 'simulate', False) or getattr(args, 'mock', False)
-    cors_origins = getattr(args, 'cors_origins', '').split(',') if getattr(args, 'cors_origins', '') else []
+    cors_origins = resolve_bridge_origins(args)
     no_auth = getattr(args, 'no_auth', False)
     open_browser = getattr(args, 'open_browser', False)
 
