@@ -1,8 +1,8 @@
 # Task Board — `mcp-vulnerabilities`
 
 **Last Verified:** 2026-12-24  
-**Git `HEAD`:** pending `v1.8.24` release commit (merged `origin/main` `dce61263` / `v1.8.23` advisory sync #89)  
-**Latest Tag / Version:** `v1.8.24` (`pyproject.toml` & `src/mcp_vulnerabilities/__init__.py` match)  
+**Git `HEAD`:** pending `v1.8.26` release commit (merged `origin/main` `f55a4ffb` / `v1.8.25` advisory sync `#90` & `#92`)  
+**Latest Tag / Version:** `v1.8.26` (`pyproject.toml` & `src/mcp_vulnerabilities/__init__.py` match)  
 **Detailed Task Catalog:** [docs/tasks/README.md](docs/tasks/README.md)  
 **GitHub Project Board:** [Project #4](https://github.com/users/JMartynov/projects/4)
 
@@ -12,13 +12,13 @@
 
 | Metric / Gate | Status | Observed Result |
 | :--- | :---: | :--- |
-| **Package version** (`release_bump.py --check`) | ✅ | `1.8.24` (`pyproject.toml` & `__init__.py` match) |
-| **Advisories** (`data/vulnerabilities/`) | ✅ | Synced via `#89` (`v1.8.23`); `cli validate` run at `v1.8.24` release |
-| **Snapshot** (`vulnerabilities.json.gz`) | ✅ | `490,055` bytes (synced in `dce61263`) |
+| **Package version** (`release_bump.py --check`) | ✅ | `1.8.26` (`pyproject.toml` & `__init__.py` match) |
+| **Advisories** (`data/vulnerabilities/`) | ✅ | Synced via `#90` (`v1.8.25`) & `#92`; `cli validate` run at `v1.8.26` release |
+| **Snapshot** (`vulnerabilities.json.gz`) | ✅ | `490,534` bytes (synced in `f55a4ffb`) |
 | **`ruff check src/`** | ✅ | `All checks passed!` |
-| **`cli validate --dir data/vulnerabilities`** | ✅ | `Validation summary: 1041 valid, 0 invalid advisories.` |
-| **`pytest tests/ --timeout=20`** | ✅ | `867 passed, 3 skipped` (`+2 passed` on `--timeout=60` rerun: `test_build_static_site_data_minimal`, `test_scan_fs_integration_multiple` → `869/869` green; combined `test_bridge.py` + `test_bridge_cli_cors.py` collection) |
-| **`CHANGELOG.md` latest entry** | ✅ | `[1.8.24] - 2026-12-24` (backfilled `1.8.7`–`1.8.23`) |
+| **`cli validate --dir data/vulnerabilities`** | ✅ | `Validation summary: 1042 valid, 0 invalid advisories.` |
+| **`pytest tests/ --timeout=60`** | ✅ | `878 passed, 3 skipped` (`0` warnings; single-call collection) |
+| **`CHANGELOG.md` latest entry** | ✅ | `[1.8.26] - 2026-12-24` (`1.8.25` sync noted above `1.8.24`) |
 
 ---
 
@@ -44,5 +44,8 @@
 8. **Task 154 missing contract file:** `docs/tasks/task154_ci_linux_multiprocessing_and_test_guards.md` does not exist on disk (broken link removed in `docs/tasks/README.md`).
 9. **Stale documentation counts:** `README.md` badge says `500+` and `AGENTS.md` says `856+` vs `1,034+` valid advisories.
 10. **CLI parser ordering (`src/mcp_vulnerabilities/cli/parser.py`):** `disc_p.add_argument(...)` lines appear after `enrich_p` is defined.
-11. **Test deprecation warnings:** 2 `datetime.utcnow()` warnings in `tests/test_epss_integration.py`.
-12. **Local workspace artifacts (left untouched):** Modified `uv.lock`; untracked `.aider.input.history`, `.aider.tags.cache.v4/`, and 0-byte `mcp.json`.
+11. ~~**Test deprecation warnings:** 2 `datetime.utcnow()` warnings in `tests/test_epss_integration.py`.~~ **Done** (`db1cbe40`, released in `v1.8.26`) — replaced with `datetime.now(timezone.utc)` (`0` warnings).
+12. ~~**Remaining `sys.modules['mcp_fingerprints']` test stubs (6 files):**~~ **Done** (`db1cbe40`, released in `v1.8.26`) — removed all 6 remaining stubs for clean single-call collection.
+13. ~~**TOML parsing/quarantine & dependencies (`audit/parsers.py`, `audit/fixer.py`, `pyproject.toml`):**~~ **Done** (`19710b24`, `40529938`, `154bb511`, released in `v1.8.26`) — added `tomli-w>=1.0.0` + `tomli>=2.0.0; python_version < "3.11"`, `.toml` parsing, and TOML quarantine.
+14. ~~**Unpinned YAML/JSON version-bump regex (`audit/fixer.py`):**~~ **Done** (`19710b24`, `40529938`, `154bb511`, released in `v1.8.26`) — broadened regex matching for unpinned YAML/JSON dependencies.
+15. **Local workspace artifacts (left untouched):** Modified `uv.lock`; untracked `.aider.input.history`, `.aider.tags.cache.v4/`, and 0-byte `mcp.json`.

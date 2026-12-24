@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.8.26] - 2026-12-24
+
+### Fixed
+- **Test Stub Cleanup & Deprecation Warnings (`tests/`)**: Removed the 6 remaining `sys.modules['mcp_fingerprints']` stubs and replaced both `datetime.utcnow()` calls in `tests/test_epss_integration.py` with `datetime.now(timezone.utc)` (`0` warnings) (`db1cbe40`).
+- **TOML Config Parsing & Quarantine (`audit/parsers.py`, `audit/fixer.py`, `pyproject.toml`)**: Added `tomli-w>=1.0.0` and `tomli>=2.0.0; python_version < "3.11"`, implemented `.toml` parsing in `parsers.py`, and enabled TOML config quarantine in `fixer.py` (`19710b24`, `40529938`, `154bb511`).
+- **Unpinned YAML/JSON Version-Bump Regex (`audit/fixer.py`)**: Broadened version-bump regex matching for unpinned YAML/JSON dependencies (`19710b24`, `40529938`, `154bb511`).
+
+## [1.8.25] - 2026-12-24
+
+### Changed
+- Automated MCP security advisory sync and release bump (`#90`, `61997289`), followed by advisory sync (`#92`, `f55a4ffb`).
+
 ## [1.8.24] - 2026-12-24
 
 ### Fixed
