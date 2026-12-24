@@ -885,3 +885,23 @@ def test_get_standard_config_paths_secondary_and_vscode_settings(
     assert bolt not in found, (
         f"[{platform}] non-core .bolt/mcp.json must not be a standard config path"
     )
+
+
+def test_universal_scanner_vscode_win32_settings_path(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """UniversalClientConfigScanner vscode paths include APPDATA settings.json on win32."""
+    home_dir = tmp_path / "home"
+    cwd_dir = tmp_path / "workspace"
+    appdata_dir = tmp_path / "appdata"
+    localappdata_dir = tmp_path / "localappdata"
+    for directory in (home_dir, cwd_dir, appdata_dir, localappdata_dir):
+        directory.mkdir(parents=True, exist_ok=True)
+
+    _setup_platform_env(monkeypatch, "win32", home_dir, cwd_dir, appdata_dir, localappdata_dir)
+
+    scanner = UniversalClientConfigScanner(root=home_dir)
+    paths = scanner.get_client_paths("vscode")
+
+    assert appdata_dir / "Code" / "User" / "settings.json" in paths
