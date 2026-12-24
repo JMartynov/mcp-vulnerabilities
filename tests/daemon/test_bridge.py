@@ -1,23 +1,3 @@
-
-import sys
-import types
-from unittest.mock import MagicMock
-
-if 'mcp_fingerprints' not in sys.modules:
-    mcp_fingerprints = types.ModuleType('mcp_fingerprints')
-    sys.modules['mcp_fingerprints'] = mcp_fingerprints
-
-    # Mock models using MagicMock to handle ANY import
-    sys.modules['mcp_fingerprints.models'] = MagicMock()
-
-    # Mock config_scanner
-    sys.modules['mcp_fingerprints.config_scanner'] = MagicMock()
-
-
-
-
-
-
 import asyncio
 import json
 import base64

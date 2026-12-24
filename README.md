@@ -123,7 +123,7 @@ mcp-vuln
                      🛡️  MCP SECURITY COMMAND HUB  🛡️
 ================================================================================
  OS: macOS 15.3 (arm64)
- Local Clients Scanned: 14 / 17 detected
+ Local Clients Scanned: 14 / 24 detected
  Network Hosts Probed: localhost (12 ports active)
  Total Discovered Servers: 28 (22 Local Stdio, 6 Network SSE/HTTP)
  Baseline Picture Status: Saved (2026-10-31 10:00:15)
@@ -675,6 +675,9 @@ The `mcp-vuln` CLI provides 34 specialized subcommands structured into functiona
 | `remediate-pr` | Automated GitOps PR bot emitting canonical SHA-256 config digests (`<old_sha256> ➔ <new_sha256>`) | `--repo-dir`, `--dry-run`, `--auto-merge`, `--assignee`, `--json` |
 | `resolve-config` | Resolve tool naming collisions via `MCP_PREFIX_<TOOL>` env vars without injecting `--prefix=` CLI flags into `args` | `config_file`, `--strategy [prefix\|priority\|report]`, `--output` |
 | `export-config` | Generate pinned, hardened configs for Claude, Cursor, Zed, Cline | `package`, `--client [claude\|cursor\|cline\|zed\|windsurf\|docker]` |
+
+> [!NOTE]
+> Client coverage differs by subcommand: bare `mcp-vuln audit` scans **15** default standard client config paths (`ClientConfigParser.get_standard_config_paths()`), `mcp-vuln audit --all-clients` and `mcp-vuln fix` cover all **24** supported clients (`UniversalClientConfigScanner.SUPPORTED_CLIENTS`), and `mcp-vuln export-config` targets **6** clients (`claude`, `cursor`, `cline`, `zed`, `windsurf`, `docker`).
 
 ### 🔍 Threat Analysis, Transitive & AST Scanning
 | Subcommand | Description | Key Flags |
