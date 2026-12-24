@@ -5,10 +5,28 @@
   <id>https://github.com/JMartynov/mcp-vulnerabilities/feed.atom</id>
   <link rel="self" href="https://github.com/JMartynov/mcp-vulnerabilities/raw/main/data/feed.atom" />
   <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities" />
-  <updated>2026-12-23T20:19:40.773Z</updated>
+  <updated>2026-12-23T21:18:42.190Z</updated>
   <author>
     <name>MCP Security Community</name>
   </author>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-158227</id>
+    <title>[HIGH] CVE-2026-158227: Interpretation Conflict in InspectJSONRPCMCPBody (api/mcp.go) in Google Agent Mesh (github.com/google/agentmesh) version</title>
+    <link rel="alternate" href="https://github.com/google/agentmesh/commit/845ac59668de224b81055b52b1ae3dd24987e01e" />
+    <updated>2026-12-23T21:18:42.190Z</updated>
+    <published>2026-12-23T21:18:42.190Z</published>
+    <summary>Interpretation Conflict in InspectJSONRPCMCPBody (api/mcp.go) in Google Agent Mesh (github.com/google/agentmesh) version</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-158227&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; github.com/google/agentmesh&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Interpretation Conflict in InspectJSONRPCMCPBody (api/mcp.go) in Google Agent Mesh (github.com/google/agentmesh) versions v0.1.0-rc.9 through v0.2.0 (fixed in v0.3.0). Agent Mesh parsed MCP JSON-RPC request bodies with Go's encoding/json (which matches object keys case-insensitively and lets the last duplicate key win) and forwarded the raw unmodified bytes to the backend MCP server. Case-sensitive backends (such as Python or TypeScript MCP servers) can parse the forwarded payload differently from the policy enforcement point. A caller holding a task-attenuated Biscuit restricted by allowed_tools can send duplicate or differently cased method, params, or name keys so the policy enforcement point authorizes a session handshake or allowed tool while the backend executes a disallowed tool. Fixed in v0.3.0 by enforcing strict, case-sensitive JSON-RPC parsing that rejects duplicate or ambiguously cased keys and drops non-notification requests without an id.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/google/agentmesh/commit/845ac59668de224b81055b52b1ae3dd24987e01e"&gt;https://github.com/google/agentmesh/commit/845ac59668de224b81055b52b1ae3dd24987e01e&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/google/agentmesh/commit/c84d3f2face10e3a80e52472b4ab0faa3f518b8a"&gt;https://github.com/google/agentmesh/commit/c84d3f2face10e3a80e52472b4ab0faa3f518b8a&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/google/agentmesh/commit/e1ae661cea5d8a1726f269531f3ebbcdfe7f32d5"&gt;https://github.com/google/agentmesh/commit/e1ae661cea5d8a1726f269531f3ebbcdfe7f32d5&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/google/agentmesh/releases/tag/v0.3.0"&gt;https://github.com/google/agentmesh/releases/tag/v0.3.0&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>urn:mcp:vulnerability:CVE-2026-159017</id>
     <title>[MEDIUM] CVE-2026-159017: A missing authorization check in the MongoDB MCP Server HTTP transport lets one user read data that another user exporte</title>
@@ -1760,23 +1778,6 @@ Any member who can create posts for the channel, as well as a holder of the orga
 &lt;li&gt;&lt;a href="https://github.com/ultraworkers/claw-code"&gt;https://github.com/ultraworkers/claw-code&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://github.com/ultraworkers/claw-code/blob/0492eb3aa54312eab5ca338b5e7a5d554f86a648/rust/crates/runtime/src/mcp_stdio.rs"&gt;https://github.com/ultraworkers/claw-code/blob/0492eb3aa54312eab5ca338b5e7a5d554f86a648/rust/crates/runtime/src/mcp_stdio.rs&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://github.com/ultraworkers/claw-code/commit/3486955b8d140c500dc14016fc17b1845754828e"&gt;https://github.com/ultraworkers/claw-code/commit/3486955b8d140c500dc14016fc17b1845754828e&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-137189</id>
-    <title>[CRITICAL] CVE-2026-137189: Jupyter MCP Server is a Model Context Protocol server for Jupyter. Prior to 2.1.3, ManagementRouteSecurityMiddleware in </title>
-    <link rel="alternate" href="https://github.com/datalayer/jupyter-mcp-server/commit/5db55d551f929a19b2acb6248385fc87383b419b" />
-    <updated>2026-12-18T21:55:18.980Z</updated>
-    <published>2026-11-30T19:17:56.423Z</published>
-    <summary>Jupyter MCP Server is a Model Context Protocol server for Jupyter. Prior to 2.1.3, ManagementRouteSecurityMiddleware in </summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-137189&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; CRITICAL&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; unknown&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Jupyter MCP Server is a Model Context Protocol server for Jupyter. Prior to 2.1.3, ManagementRouteSecurityMiddleware in jupyter_mcp_server/server.py checks request.url.hostname rather than the actual TCP peer before permitting access to /api/connect, /api/stop, and /api/healthz. Starlette derives that hostname from the client-supplied Host header, so a remote caller can supply a localhost Host value to pass the check. The server binds to all network interfaces by default. In --insecure-mcp-noauth mode, the caller can replace the active Jupyter backend configuration; in --mcp-token mode the state-changing routes still require a valid bearer token, while the health route remains reachable. This issue is fixed in 2.1.3.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/datalayer/jupyter-mcp-server/commit/5db55d551f929a19b2acb6248385fc87383b419b"&gt;https://github.com/datalayer/jupyter-mcp-server/commit/5db55d551f929a19b2acb6248385fc87383b419b&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/datalayer/jupyter-mcp-server/releases/tag/v2.1.3"&gt;https://github.com/datalayer/jupyter-mcp-server/releases/tag/v2.1.3&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/datalayer/jupyter-mcp-server/security/advisories/GHSA-f8rf-rcrx-h6r9"&gt;https://github.com/datalayer/jupyter-mcp-server/security/advisories/GHSA-f8rf-rcrx-h6r9&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;&lt;/p&gt;</content>
   </entry>
 </feed>
