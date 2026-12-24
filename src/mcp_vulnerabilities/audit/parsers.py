@@ -554,6 +554,7 @@ class UniversalClientConfigScanner:
             paths.append(self.root / ".config/Code/User/globalStorage/github.copilot/mcp.json")
             if is_win and appdata:
                 paths.append(Path(appdata) / "Code" / "User" / "globalStorage" / "github.copilot" / "mcp.json")
+                paths.append(Path(appdata) / "Code" / "User" / "settings.json")
             paths.extend([
                 cwd / ".vscode/mcp.json",
                 self.root / ".vscode/mcp.json",
