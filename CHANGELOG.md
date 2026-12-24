@@ -6,6 +6,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.8.24] - 2026-12-24
+
+### Fixed
+- **Q1 — Safe YAML Quarantine & `.toml` Warning (`fixer.py`)**: Switched YAML config quarantine to `yaml.safe_load`/`yaml.safe_dump` and emitted an explicit warning for `.toml` configs (`05e2ccfe`, ATDD `aba99460`).
+- **Q4 — TUI Fixer Crash & Attribute Drift (`audit/tui.py`, Task 167)**: Fixed `ClientConfigFixer(self.matcher).fix_config(...)` crash, `DiscoveredClientServer` attribute drift, and stale comment at line 136 (`6b671e65`, ATDD `7801e4d1`).
+- **Q2 — Bridge Test Isolation (`tests/test_bridge.py`)**: Removed module-level `sys.modules['mcp_fingerprints']` stub so `test_bridge.py` and `test_bridge_cli_cors.py` collect cleanly together (`f861e653`).
+- **Q5 — Sync Workflow Rebase Abort (Task 170)**: Replaced `git pull --rebase origin main || true` with rebase-abort error handling in `cross_repo_sync.yml` and `daily_sync.yml` (`f861e653`).
+
+### Changed
+- **Q3/Q6 — Documentation & Changelog Parity**: Updated `README.md` client-count note and banner (`14/17` -> `14/24`) and backfilled `CHANGELOG.md` entries for `v1.8.7`–`v1.8.22` (`f861e653`).
+
+## [1.8.23] - 2026-12-24
+
+### Changed
+- Automated MCP security advisory sync and release bump (`#89`, `dce61263`).
+
 ## [1.8.22] - 2026-12-23
 
 ### Changed
