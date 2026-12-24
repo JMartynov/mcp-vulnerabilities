@@ -6,6 +6,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.8.28] - 2026-12-24
+
+### Changed
+- **Comment-Preserving YAML/TOML Fixer (`audit/fixer.py`, `uv.lock`)**: Upgraded `fixer.py` to use `ruamel.yaml` and `tomlkit` for comment-preserving config remediation and synced `uv.lock` (`8ac414dd`).
+
+### Fixed
+- **Client-Count Parity & Bridge Metadata (`daemon/bridge.py`, `cli/parser.py`, `docs/IMPLEMENTATION.md`, `tests/test_documentation_parity.py`)**: Replaced hardcoded bridge fields with `_supported_client_count()`, `__version__`, and `sys.platform`; clarified bare `audit` (15 core clients) vs `--all-clients` (24 clients) and `fix --client`; updated `IMPLEMENTATION.md` §9.1 (removed phantom Amazon Q, fixed `client_parser.py` -> `parsers.py`, clarified L234 Task 60); added 4 documentation parity guards (`b1fe7c54`, `cbe509ff`).
+- **`--client` Validation & Core Client Paths (`cli/handlers/audit.py`, `audit/parsers.py`)**: Added `--client` validation/normalization in `handle_audit` and `handle_fix`, and added 4 missing secondary paths to `ClientConfigParser.get_standard_config_paths()` while keeping strictly 15 core clients (`f108d71a`, `dd5d6087`).
+
+## [1.8.27] - 2026-12-24
+
+### Changed
+- Automated MCP security advisory sync and release bump (`#91`, `52fc4da5`).
+
 ## [1.8.26] - 2026-12-24
 
 ### Fixed

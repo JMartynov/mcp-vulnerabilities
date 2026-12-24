@@ -1,8 +1,8 @@
 # Task Board — `mcp-vulnerabilities`
 
 **Last Verified:** 2026-12-24  
-**Git `HEAD`:** pending `v1.8.26` release commit (merged `origin/main` `f55a4ffb` / `v1.8.25` advisory sync `#90` & `#92`)  
-**Latest Tag / Version:** `v1.8.26` (`pyproject.toml` & `src/mcp_vulnerabilities/__init__.py` match)  
+**Git `HEAD`:** pending `v1.8.28` release commit (merged `origin/main` `52fc4da5` / `v1.8.27` advisory sync `#91`)  
+**Latest Tag / Version:** `v1.8.28` (`pyproject.toml` & `src/mcp_vulnerabilities/__init__.py` match)  
 **Detailed Task Catalog:** [docs/tasks/README.md](docs/tasks/README.md)  
 **GitHub Project Board:** [Project #4](https://github.com/users/JMartynov/projects/4)
 
@@ -12,13 +12,13 @@
 
 | Metric / Gate | Status | Observed Result |
 | :--- | :---: | :--- |
-| **Package version** (`release_bump.py --check`) | ✅ | `1.8.26` (`pyproject.toml` & `__init__.py` match) |
-| **Advisories** (`data/vulnerabilities/`) | ✅ | Synced via `#90` (`v1.8.25`) & `#92`; `cli validate` run at `v1.8.26` release |
-| **Snapshot** (`vulnerabilities.json.gz`) | ✅ | `490,534` bytes (synced in `f55a4ffb`) |
+| **Package version** (`release_bump.py --check`) | ✅ | `1.8.28` (`pyproject.toml` & `__init__.py` match) |
+| **Advisories** (`data/vulnerabilities/`) | ✅ | Synced via `#91` (`v1.8.27`); `cli validate` run at `v1.8.28` release |
+| **Snapshot** (`vulnerabilities.json.gz`) | ✅ | `491,080` bytes (synced in `52fc4da5`) |
 | **`ruff check src/`** | ✅ | `All checks passed!` |
-| **`cli validate --dir data/vulnerabilities`** | ✅ | `Validation summary: 1042 valid, 0 invalid advisories.` |
-| **`pytest tests/ --timeout=60`** | ✅ | `878 passed, 3 skipped` (`0` warnings; single-call collection) |
-| **`CHANGELOG.md` latest entry** | ✅ | `[1.8.26] - 2026-12-24` (`1.8.25` sync noted above `1.8.24`) |
+| **`cli validate --dir data/vulnerabilities`** | ✅ | `Validation summary: 1043 valid, 0 invalid advisories.` |
+| **`pytest tests/ --timeout=60`** | ✅ | `891 passed, 3 skipped` (`0` warnings; single-call collection) |
+| **`CHANGELOG.md` latest entry** | ✅ | `[1.8.28] - 2026-12-24` (`1.8.27` sync noted above `1.8.26`) |
 
 ---
 
@@ -48,4 +48,7 @@
 12. ~~**Remaining `sys.modules['mcp_fingerprints']` test stubs (6 files):**~~ **Done** (`db1cbe40`, released in `v1.8.26`) — removed all 6 remaining stubs for clean single-call collection.
 13. ~~**TOML parsing/quarantine & dependencies (`audit/parsers.py`, `audit/fixer.py`, `pyproject.toml`):**~~ **Done** (`19710b24`, `40529938`, `154bb511`, released in `v1.8.26`) — added `tomli-w>=1.0.0` + `tomli>=2.0.0; python_version < "3.11"`, `.toml` parsing, and TOML quarantine.
 14. ~~**Unpinned YAML/JSON version-bump regex (`audit/fixer.py`):**~~ **Done** (`19710b24`, `40529938`, `154bb511`, released in `v1.8.26`) — broadened regex matching for unpinned YAML/JSON dependencies.
-15. **Local workspace artifacts (left untouched):** Modified `uv.lock`; untracked `.aider.input.history`, `.aider.tags.cache.v4/`, and 0-byte `mcp.json`.
+15. ~~**Comment-preserving YAML/TOML fixer (`audit/fixer.py`, `uv.lock`):**~~ **Done** (`8ac414dd`, released in `v1.8.28`) — upgraded `fixer.py` to `ruamel.yaml` + `tomlkit` and synced `uv.lock`.
+16. ~~**Client-count parity across daemon, CLI & docs (`daemon/bridge.py`, `cli/parser.py`, `docs/IMPLEMENTATION.md`, `tests/test_documentation_parity.py`):**~~ **Done** (`b1fe7c54`, `cbe509ff`, released in `v1.8.28`) — switched `clients_detected` to `_supported_client_count()`, `version` to `__version__`, `os` to `sys.platform`; clarified bare `audit` (15) vs `--all-clients` (24) and `fix --client`; updated `IMPLEMENTATION.md` §9.1 (24 clients, removed phantom Amazon Q, `client_parser.py` -> `parsers.py`, clarified L234 Task 60); added 4 parity guards.
+17. ~~**`--client` validation/normalization & 4 secondary core client paths (`cli/handlers/audit.py`, `audit/parsers.py`):**~~ **Done** (`f108d71a`, `dd5d6087`, released in `v1.8.28`) — validated/normalized `--client` in `handle_audit` + `handle_fix` and added 4 missing secondary paths to `ClientConfigParser.get_standard_config_paths()` (strictly 15 core clients).
+18. **Local workspace artifacts (left untouched):** Untracked `.aider.input.history`, `.aider.tags.cache.v4/`, and 0-byte `mcp.json`.
