@@ -2,16 +2,6 @@ import json
 from datetime import datetime, timezone, timedelta
 from unittest.mock import patch, MagicMock
 
-import sys
-import unittest.mock
-if 'mcp_fingerprints' not in sys.modules:
-    try:
-        import mcp_fingerprints  # noqa: F401
-    except ImportError:
-        sys.modules['mcp_fingerprints'] = unittest.mock.MagicMock()
-        sys.modules['mcp_fingerprints.config_scanner'] = unittest.mock.MagicMock()
-        sys.modules['mcp_fingerprints.models'] = unittest.mock.MagicMock()
-
 from mcp_vulnerabilities.catalog import McpCatalogState, ServerRecord
 from mcp_vulnerabilities.discovery.npm import NpmDiscoveryProvider
 from mcp_vulnerabilities.discovery.pypi import PypiDiscoveryProvider

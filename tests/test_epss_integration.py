@@ -1,13 +1,3 @@
-import sys
-from unittest.mock import MagicMock
-if "mcp_fingerprints" not in sys.modules:
-    try:
-        import mcp_fingerprints  # noqa: F401
-    except ImportError:
-        sys.modules["mcp_fingerprints"] = MagicMock()
-        sys.modules["mcp_fingerprints.models"] = MagicMock()
-        sys.modules["mcp_fingerprints.config_scanner"] = MagicMock()
-        sys.modules["mcp_fingerprints.matchers"] = MagicMock()
 import json
 import pytest
 from unittest.mock import patch, MagicMock
@@ -36,10 +26,10 @@ def test_epss_client_bulk_batching(epss_cache):
 def test_epss_cache_ttl_and_reuse(epss_cache):
     client = EpssClient(cache_file=epss_cache)
 
-    from datetime import datetime
+    from datetime import datetime, timezone
     with open(epss_cache, "w") as f:
         json.dump({
-            "last_sync_utc": datetime.utcnow().isoformat() + "Z",
+            "last_sync_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "scores": {
                 "CVE-2023-9999": {"score": 0.9, "percentile": 0.95, "date": "2024-01-01"}
             }
@@ -55,11 +45,11 @@ def test_epss_cache_ttl_and_reuse(epss_cache):
 def test_epss_offline_fallback(epss_cache):
     client = EpssClient(cache_file=epss_cache)
 
-    from datetime import datetime, timedelta
-    stale_time = datetime.utcnow() - timedelta(hours=48)
+    from datetime import datetime, timedelta, timezone
+    stale_time = datetime.now(timezone.utc) - timedelta(hours=48)
     with open(epss_cache, "w") as f:
         json.dump({
-            "last_sync_utc": stale_time.isoformat() + "Z",
+            "last_sync_utc": stale_time.isoformat().replace("+00:00", "Z"),
             "scores": {
                 "CVE-2023-8888": {"score": 0.8, "percentile": 0.85, "date": "2024-01-01"}
             }
