@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -14,6 +15,7 @@ from mcp_vulnerabilities.audit.parsers import (
     DiscoveredClientServer,
     UniversalClientConfigScanner,
 )
+from mcp_vulnerabilities.cli.handlers import audit as audit_handler
 
 
 def _write_json(path: Path, payload: dict) -> Path:
@@ -698,3 +700,188 @@ def test_extra_9_clients_preserved(tmp_path: Path) -> None:
         assert len(discovered) == 1, f"Expected 1 server for extra client {client_name}, got {discovered}"
         assert discovered[0].client_name == client_name
         assert discovered[0].package_name == f"@mcp/{client_name}"
+
+
+# ---------------------------------------------------------------------------
+# 8. Q2: `--client` Validation & Normalization in `handle_audit`
+# ---------------------------------------------------------------------------
+
+
+def _make_handle_audit_namespace(tmp_path: Path, client: str) -> argparse.Namespace:
+    """Builds a minimal Namespace for handle_audit focused on the --client path."""
+    snapshot_file = tmp_path / "vuln_snapshot.json"
+    snapshot_file.write_text("{}", encoding="utf-8")
+    return argparse.Namespace(
+        snapshot=str(snapshot_file),
+        data_dir=str(tmp_path / "vuln_data"),
+        package=None,
+        client=client,
+        format="json",
+        severity_threshold="LOW",
+    )
+
+
+def _mock_handle_audit_dependencies(
+    monkeypatch: pytest.MonkeyPatch,
+    scan_return: list[DiscoveredClientServer] | None = None,
+) -> MagicMock:
+    """Stubs the heavy/IO boundaries of handle_audit, returning the scan_client mock."""
+    report = MagicMock()
+    report.findings = []
+    report.scanned_servers = []
+    report.has_critical_or_high = False
+    report.to_dict.return_value = {"findings": [], "scanned_servers": []}
+
+    fake_matcher = MagicMock()
+    fake_matcher.audit_servers.return_value = report
+
+    # Ensure `getattr(cli, "VulnerabilityMatcher", ...)` resolves to the class we patch.
+    monkeypatch.setattr(
+        audit_handler.cli,
+        "VulnerabilityMatcher",
+        audit_handler.VulnerabilityMatcher,
+        raising=False,
+    )
+    monkeypatch.setattr(
+        audit_handler.VulnerabilityMatcher,
+        "from_snapshot",
+        lambda _path: fake_matcher,
+    )
+    monkeypatch.setattr(
+        audit_handler.VulnerabilityMatcher,
+        "from_directory",
+        lambda _path: fake_matcher,
+    )
+
+    scan_mock = MagicMock(return_value=list(scan_return or []))
+    monkeypatch.setattr(
+        audit_handler.UniversalClientConfigScanner,
+        "scan_client",
+        lambda self, name: scan_mock(name),
+    )
+
+    epss_instance = MagicMock()
+    epss_instance.get_scores.return_value = {}
+    monkeypatch.setattr(audit_handler, "EpssClient", lambda: epss_instance)
+
+    resolver_instance = MagicMock()
+    monkeypatch.setattr(
+        "mcp_vulnerabilities.fingerprints.resolver.FingerprintVersionResolver",
+        lambda: resolver_instance,
+    )
+
+    malicious_instance = MagicMock()
+    malicious_instance.get_malicious_record.return_value = None
+    monkeypatch.setattr(
+        "mcp_vulnerabilities.threat_intel.openssf_malicious.OpenSsfMaliciousSync",
+        lambda: malicious_instance,
+    )
+
+    return scan_mock
+
+
+def test_handle_audit_rejects_unknown_client(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Unknown --client values must fail non-zero and list the supported clients."""
+    scan_mock = _mock_handle_audit_dependencies(monkeypatch)
+    args = _make_handle_audit_namespace(tmp_path, "nonexistent_xyz")
+
+    with pytest.raises(SystemExit) as exc_info:
+        audit_handler.handle_audit(args)
+
+    assert exc_info.value.code not in (0, None)
+    scan_mock.assert_not_called()
+
+    captured = capsys.readouterr()
+    output = captured.out + captured.err
+    for expected in ("claude_desktop", "cursor", "vscode", "claude"):
+        assert expected in output, (
+            f"Error output should mention {expected!r}: {output!r}"
+        )
+
+
+@pytest.mark.parametrize(
+    ("raw_client", "expected_scan"),
+    [
+        ("claude", "claude_desktop"),
+        ("Claude", "claude_desktop"),
+        ("CURSOR", "cursor"),
+    ],
+)
+def test_handle_audit_normalizes_valid_client_aliases(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    raw_client: str,
+    expected_scan: str,
+) -> None:
+    """Valid client names/aliases are case-normalized to canonical scan targets."""
+    scan_mock = _mock_handle_audit_dependencies(monkeypatch)
+    args = _make_handle_audit_namespace(tmp_path, raw_client)
+
+    with pytest.raises(SystemExit) as exc_info:
+        audit_handler.handle_audit(args)
+
+    assert exc_info.value.code == 0
+    scan_mock.assert_called_once_with(expected_scan)
+
+
+# ---------------------------------------------------------------------------
+# 9. Q3: Secondary Standard Config Paths & VS Code User Settings Parity
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("platform", ["darwin", "linux", "win32"])
+def test_get_standard_config_paths_secondary_and_vscode_settings(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    platform: str,
+) -> None:
+    """Secondary configs + OS-appropriate VS Code user dir are standard; extra clients are not."""
+    home_dir = tmp_path / "home"
+    cwd_dir = tmp_path / "workspace"
+    appdata_dir = tmp_path / "appdata"
+    localappdata_dir = tmp_path / "localappdata"
+    for directory in (home_dir, cwd_dir, appdata_dir, localappdata_dir):
+        directory.mkdir(parents=True, exist_ok=True)
+
+    _setup_platform_env(monkeypatch, platform, home_dir, cwd_dir, appdata_dir, localappdata_dir)
+
+    continue_yaml = home_dir / ".continue/config.yaml"
+    openhands_toml = home_dir / ".openhands/config.toml"
+    claude_config = home_dir / ".claude/config.json"
+
+    if platform == "darwin":
+        vscode_settings = home_dir / "Library/Application Support/Code/User/settings.json"
+    elif platform == "linux":
+        vscode_settings = home_dir / ".config/Code/User/settings.json"
+    else:  # win32
+        vscode_settings = appdata_dir / "Code/User/settings.json"
+
+    expected_present = (continue_yaml, openhands_toml, claude_config, vscode_settings)
+    for path in expected_present:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("{}", encoding="utf-8")
+
+    # Non-core clients must NOT be pulled into the standard discovery set.
+    librechat = home_dir / "librechat.yaml"
+    bolt = home_dir / ".bolt/mcp.json"
+    for path in (librechat, bolt):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("{}", encoding="utf-8")
+
+    found = ClientConfigParser.get_standard_config_paths()
+
+    for path in expected_present:
+        assert path in found, (
+            f"[{platform}] expected standard config path {path} to be discovered, got {found}"
+        )
+
+    assert librechat not in found, (
+        f"[{platform}] non-core librechat.yaml must not be a standard config path"
+    )
+    assert bolt not in found, (
+        f"[{platform}] non-core .bolt/mcp.json must not be a standard config path"
+    )
