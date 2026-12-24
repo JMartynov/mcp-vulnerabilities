@@ -1,26 +1,18 @@
 """Automated remediation for vulnerable MCP servers in client configurations."""
 
+import io
 import json
 import logging
 import os
 import re
 import shutil
-import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterator
 
-import tomli_w
-import yaml
+import tomlkit
 from packaging.version import InvalidVersion, Version
-
-if sys.version_info >= (3, 11):
-    import tomllib
-else:
-    try:
-        import tomllib
-    except ImportError:
-        import tomli as tomllib
+from ruamel.yaml import YAML
 
 from .matcher import VulnerabilityMatcher, AuditFinding
 import difflib
@@ -46,26 +38,35 @@ class ClientConfigFixer:
             return "toml"
         return "json"
 
+    @staticmethod
+    def _yaml() -> YAML:
+        """Returns a ruamel.yaml round-trip instance preserving comments and quotes."""
+        y = YAML()
+        y.preserve_quotes = True
+        return y
+
     @classmethod
     def _loads_for_format(cls, text: str, fmt: str) -> Any:
         """Parses config text according to the detected format."""
         if fmt == "yaml":
-            return yaml.safe_load(text)
+            return cls._yaml().load(text)
         if fmt == "json":
             return cls._loads_lenient(text)
         if fmt == "toml":
-            return tomllib.loads(text)
+            return tomlkit.parse(text)
         raise ValueError(f"Unsupported config format for quarantine: {fmt!r}")
 
-    @staticmethod
-    def _dumps_for_format(data: Any, fmt: str) -> str:
+    @classmethod
+    def _dumps_for_format(cls, data: Any, fmt: str) -> str:
         """Serializes config data according to the detected format."""
         if fmt == "yaml":
-            return yaml.safe_dump(data, sort_keys=False)
+            buf = io.StringIO()
+            cls._yaml().dump(data, buf)
+            return buf.getvalue()
         if fmt == "json":
             return json.dumps(data, indent=2) + "\n"
         if fmt == "toml":
-            return tomli_w.dumps(data)
+            return tomlkit.dumps(data)
         raise ValueError(f"Unsupported config format for quarantine: {fmt!r}")
 
     @staticmethod
