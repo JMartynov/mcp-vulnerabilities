@@ -25,6 +25,28 @@ from mcp_vulnerabilities.threat_intel.epss import EpssClient
 from mcp_vulnerabilities.transitive import TransitiveDependencyAuditor
 
 
+def _normalize_client_name(client: str) -> str:
+    """Normalizes a ``--client`` value (case-insensitive, alias-aware)."""
+    normalized = client.strip().lower()
+    if normalized == "claude":
+        return "claude_desktop"
+    return normalized
+
+
+def _validate_client_name(client: str) -> str:
+    """Validates and normalizes a ``--client`` value, exiting on unknown clients."""
+    normalized = _normalize_client_name(client)
+    supported = UniversalClientConfigScanner.SUPPORTED_CLIENTS
+    if normalized in supported:
+        return normalized
+    print(
+        f"Error: Unknown client '{client}'. Valid clients: {', '.join(supported)} "
+        f"(alias: claude -> claude_desktop)",
+        file=sys.stderr,
+    )
+    sys.exit(2)
+
+
 def handle_audit(args: argparse.Namespace) -> None:
     matcher_cls = getattr(cli, "VulnerabilityMatcher", VulnerabilityMatcher)
     config_parser_cls = getattr(cli, "ClientConfigParser", ClientConfigParser)
@@ -70,7 +92,7 @@ def handle_audit(args: argparse.Namespace) -> None:
         servers = config_parser_cls.parse_file(cfg_p)
     elif getattr(args, "client", None):
         scanner = UniversalClientConfigScanner()
-        servers = scanner.scan_client(args.client)
+        servers = scanner.scan_client(_validate_client_name(args.client))
     elif getattr(args, "all_clients", False):
         scanner = UniversalClientConfigScanner()
         servers = scanner.scan_all_clients()
@@ -802,10 +824,13 @@ def handle_fix(args: argparse.Namespace) -> None:
                 if backup_path:
                     print(f"Backup saved to: {backup_path}")
     else:
+        specific_client = getattr(args, "client", None)
+        if specific_client:
+            specific_client = _validate_client_name(specific_client)
         try:
             results = fixer.fix_all_clients(
                 dry_run=effective_dry_run,
-                specific_client=getattr(args, "client", None),
+                specific_client=specific_client,
             )
         except Exception as e:
             logger.error("Failed to fix configs: %s", e)

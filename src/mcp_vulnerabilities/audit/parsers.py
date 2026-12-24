@@ -64,6 +64,7 @@ class ClientConfigParser:
                 Path(appdata) / "Code" / "User" / "globalStorage" / "saoudrizwan.claude-dev" / "settings" / "cline_mcp_settings.json",
                 Path(appdata) / "Code" / "User" / "globalStorage" / "rooveterinaryinc.roo-cline" / "settings" / "cline_mcp_settings.json",
                 Path(appdata) / "Code" / "User" / "globalStorage" / "github.copilot" / "mcp.json",
+                Path(appdata) / "Code" / "User" / "settings.json",
             ])
         if is_win and localappdata:
             paths.extend([
@@ -79,6 +80,7 @@ class ClientConfigParser:
             # Claude Code
             home / ".claude.json",
             cwd / ".mcp.json",
+            home / ".claude" / "config.json",
             # Cursor
             home / ".cursor" / "mcp.json",
             cwd / ".cursor" / "mcp.json",
@@ -97,6 +99,7 @@ class ClientConfigParser:
             home / ".config" / "goose" / "config.yaml",
             # Continue
             home / ".continue" / "config.json",
+            home / ".continue" / "config.yaml",
             # JetBrains Junie
             cwd / ".idea" / "mcp.json",
             home / ".idea" / "mcp.json",
@@ -104,6 +107,8 @@ class ClientConfigParser:
             # VS Code
             home / "Library" / "Application Support" / "Code" / "User" / "globalStorage" / "github.copilot" / "mcp.json",
             home / ".config" / "Code" / "User" / "globalStorage" / "github.copilot" / "mcp.json",
+            home / "Library" / "Application Support" / "Code" / "User" / "settings.json",
+            home / ".config" / "Code" / "User" / "settings.json",
             cwd / ".vscode" / "mcp.json",
             home / ".vscode" / "mcp.json",
             # Antigravity
@@ -111,6 +116,7 @@ class ClientConfigParser:
             home / ".gemini" / "antigravity" / "mcp_config.json",
             # OpenHands
             home / ".openhands" / "mcp.json",
+            home / ".openhands" / "config.toml",
             # Trae
             home / ".trae" / "mcp.json",
             # LM Studio
