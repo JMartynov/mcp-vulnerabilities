@@ -162,7 +162,7 @@ class ClientConfigParser:
         if path.suffix.lower() == ".toml":
             try:
                 data = tomllib.loads(text)
-            except Exception as e:
+            except tomllib.TOMLDecodeError as e:
                 logger.warning(f"Could not parse TOML config file {path}: {e}")
                 return []
             if not isinstance(data, dict):

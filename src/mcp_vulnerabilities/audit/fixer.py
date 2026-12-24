@@ -242,11 +242,19 @@ class ClientConfigFixer:
                 sep = {"npm": "@", "PyPI": "==", "Docker": ":"}.get(server.ecosystem or "")
                 if sep:
                     replacement = f"{server.package_name}{sep}{safe_version}"
-                    patched_text = re.sub(rf'"{pkg_esc}"', f'"{replacement}"', patched_text)
-                    patched_text = re.sub(rf"'{pkg_esc}'", f"'{replacement}'", patched_text)
+                    patched_text = re.sub(
+                        rf'"{pkg_esc}"(?![ \t]*:)',
+                        lambda _m: f'"{replacement}"',
+                        patched_text,
+                    )
+                    patched_text = re.sub(
+                        rf"'{pkg_esc}'(?![ \t]*:)",
+                        lambda _m: f"'{replacement}'",
+                        patched_text,
+                    )
                     patched_text = re.sub(
                         rf"(?m)^([ \t]*-[ \t]+){pkg_esc}(?=[ \t]*(?:#.*)?$)",
-                        rf"\g<1>{replacement}",
+                        lambda m: f"{m.group(1)}{replacement}",
                         patched_text,
                     )
 
