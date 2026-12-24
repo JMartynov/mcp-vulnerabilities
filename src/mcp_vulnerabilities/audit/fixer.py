@@ -7,7 +7,7 @@ import re
 import shutil
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 import yaml
 from packaging.version import InvalidVersion, Version
@@ -41,17 +41,21 @@ class ClientConfigFixer:
         """Parses config text according to the detected format."""
         if fmt == "yaml":
             return yaml.safe_load(text)
-        return cls._loads_lenient(text)
+        if fmt == "json":
+            return cls._loads_lenient(text)
+        raise ValueError(f"Unsupported config format for quarantine: {fmt!r}")
 
     @staticmethod
     def _dumps_for_format(data: Any, fmt: str) -> str:
         """Serializes config data according to the detected format."""
         if fmt == "yaml":
             return yaml.safe_dump(data, sort_keys=False)
-        return json.dumps(data, indent=2) + "\n"
+        if fmt == "json":
+            return json.dumps(data, indent=2) + "\n"
+        raise ValueError(f"Unsupported config format for quarantine: {fmt!r}")
 
     @staticmethod
-    def _loads_lenient(text: str):
+    def _loads_lenient(text: str) -> Any:
         try:
             return json.loads(text)
         except json.JSONDecodeError:
@@ -62,7 +66,7 @@ class ClientConfigFixer:
         return json.loads(stripped)
 
     @staticmethod
-    def _server_containers(data):
+    def _server_containers(data: Any) -> Iterator[dict[str, Any]]:
         if not isinstance(data, dict):
             return
         for key in (
@@ -94,7 +98,7 @@ class ClientConfigFixer:
                             yield {name: item}
 
     @classmethod
-    def _find_server_entry(cls, data, server_name: str):
+    def _find_server_entry(cls, data: Any, server_name: str) -> dict[str, Any] | None:
         for container in cls._server_containers(data):
             entry = container.get(server_name)
             if isinstance(entry, dict):
@@ -178,7 +182,11 @@ class ClientConfigFixer:
                 entry["_quarantined_reason"] = (
                     f"MALICIOUS PACKAGE {server.package_name} ({mal_id})"
                 )
-                new_text = self._dumps_for_format(data, config_format)
+                try:
+                    new_text = self._dumps_for_format(data, config_format)
+                except Exception as exc:
+                    logger.error(f"Failed to serialize config after quarantine: {exc}")
+                    continue
                 if new_text != patched_text:
                     changes_made.append({
                         "server_name": server.server_name,
