@@ -337,12 +337,16 @@ def create_parser() -> argparse.ArgumentParser:
     aud_p.add_argument(
         "--all-clients",
         action="store_true",
-        help=f"Audit all {client_count} supported AI clients ({clients_csv})",
+        help=(
+            f"Audit all {client_count} supported AI clients ({clients_csv}). "
+            "Bare `mcp-vuln audit` only scans the 15 standard client config paths "
+            "(ClientConfigParser.get_standard_config_paths())."
+        ),
     )
     aud_p.add_argument(
         "--client",
         default=None,
-        help=f"Audit a specific AI client ({clients_csv})",
+        help=f"Audit a specific AI client ({clients_csv}; 'claude' aliases 'claude_desktop')",
     )
     aud_p.add_argument("--global", dest="audit_global", action="store_true", help="Audit globally installed npm/npx MCP packages")
     aud_p.add_argument("--custom-config", default=None, help="Audit custom config file path (JSON/YAML)")
@@ -409,7 +413,10 @@ def create_parser() -> argparse.ArgumentParser:
     fix_p.add_argument(
         "--client",
         type=str,
-        help="Name of the specific AI client to fix (e.g. claude, zed, cursor)",
+        help=(
+            "Name of the specific AI client to fix "
+            f"({clients_csv}; 'claude' aliases 'claude_desktop')"
+        ),
     )
     fix_p.add_argument(
         "--all-clients",

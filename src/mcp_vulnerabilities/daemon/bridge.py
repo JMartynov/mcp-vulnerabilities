@@ -7,7 +7,10 @@ import urllib.parse
 import dataclasses
 from pathlib import Path
 import re
+import sys
 from typing import Optional, Dict
+
+from mcp_vulnerabilities import __version__
 
 def _supported_client_count() -> int:
     """Return the number of AI clients supported by the universal config scanner."""
@@ -182,8 +185,13 @@ class BridgeDaemon:
                 return
 
             if parsed_url.path == "/health":
-                # Use a dummy clients count for now
-                self._send_response(writer, 200, "OK", cors_headers, json.dumps({"status": "ok", "version": "1.22.0", "clients_detected": 14, "os": "darwin"}).encode())
+                health_payload = {
+                    "status": "ok",
+                    "version": __version__,
+                    "clients_detected": _supported_client_count(),
+                    "os": sys.platform,
+                }
+                self._send_response(writer, 200, "OK", cors_headers, json.dumps(health_payload).encode())
             elif parsed_url.path == "/api/v1/scan":
                 try:
                     from mcp_vulnerabilities.audit.parsers import UniversalClientConfigScanner

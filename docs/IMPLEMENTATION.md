@@ -169,19 +169,40 @@ Dedicated delta feed portal rendering release-by-release changes:
 
 The `mcp_vulnerabilities.audit` subsystem provides complete coverage across modern AI coding assistants and desktop environments to detect and remediate vulnerabilities in client configurations:
 
-### 9.1 Multi-Client Support (9 Environments)
-The discovery and parser engine automatically detects configuration files across macOS, Linux, and Windows for:
-1. **Claude Desktop**: `~/Library/Application Support/Claude/claude_desktop_config.json` (`mcpServers`)
-2. **Cursor**: `~/.cursor/mcp.json` or `.cursor/mcp.json` (`mcpServers`)
-3. **Zed Editor**: `~/.config/zed/settings.json` (`context_servers` with `{command: {path, args}}` schema)
-4. **Cline (VS Code Extension)**: `globalStorage/saoudrizwan.claude-dev/.../cline_mcp_settings.json` (`mcpServers`)
-5. **Windsurf**: `~/.codeium/windsurf/mcp_config.json` (`mcpServers`)
-6. **Roo Code (VS Code Extension)**: `globalStorage/rooveterinaryinc.roo-cline/.../mcp_settings.json` (`mcpServers`)
-7. **LibreChat**: `librechat.yaml` (`mcpServers`)
-8. **Continue.dev**: `~/.continue/config.json` (`experimental.modelContextProtocolServers`)
-9. **Amazon Q Developer**: `~/.aws/amazon-q/mcp.json` (`mcpServers`)
+### 9.1 Multi-Client Support (24 Supported Clients)
+The discovery and parser engine (`UniversalClientConfigScanner.SUPPORTED_CLIENTS`) automatically detects configuration files across macOS, Linux, and Windows for **24** AI clients. Bare `mcp-vuln audit` scans the **15** standard OS-parity client config paths (`ClientConfigParser.get_standard_config_paths()`); `--all-clients` (and `mcp-vuln fix --all-clients`) covers all **24**.
 
-### 9.2 Resilient JSONC & Encoding Engine (`client_parser.py`)
+**15 Core OS-Parity Clients** (scanned by default):
+
+1. **Claude Desktop** (`claude_desktop`): `~/Library/Application Support/Claude/claude_desktop_config.json`, `~/.config/claude-desktop/config.json`, `~/.config/Claude/claude_desktop_config.json` (`%APPDATA%\Claude\claude_desktop_config.json` on Windows) (`mcpServers`)
+2. **Claude Code** (`claude_code`): `~/.claude.json`, `.mcp.json` (`mcpServers`, `projects.<project>.mcpServers`)
+3. **Cursor** (`cursor`): `~/.cursor/mcp.json`, `.cursor/mcp.json` (`mcpServers`)
+4. **Windsurf** (`windsurf`): `~/.codeium/windsurf/mcp_config.json` (`mcpServers`)
+5. **Zed** (`zed`): `~/.config/zed/settings.json`, `~/Library/Application Support/Zed/settings.json` (`%LOCALAPPDATA%\Zed\settings.json` on Windows; `context_servers` with `{command: {path, args}}` schema)
+6. **Cline** (`cline`): `globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json` (`mcpServers`)
+7. **Roo Code** (`roo_code`): `globalStorage/rooveterinaryinc.roo-cline/settings/cline_mcp_settings.json` (`mcpServers`)
+8. **Goose** (`goose`): `~/.config/goose/config.yaml` (`%LOCALAPPDATA%\goose\config.yaml` on Windows; `extensions`)
+9. **Continue** (`continue`): `~/.continue/config.json` (`experimental.modelContextProtocolServers`)
+10. **JetBrains Junie** (`jetbrains_junie`): `.idea/mcp.json`, `~/.idea/mcp.json`, `~/Library/Application Support/JetBrains/Junie/mcp.json`
+11. **VS Code** (`vscode`): `globalStorage/github.copilot/mcp.json`, `.vscode/mcp.json`, `~/.vscode/mcp.json`
+12. **Antigravity** (`antigravity`): `~/.gemini/config/mcp_config.json`, `~/.gemini/antigravity/mcp_config.json`
+13. **OpenHands** (`openhands`): `~/.openhands/mcp.json` (`mcp.servers`), `~/.openhands/config.toml`
+14. **Trae** (`trae`): `~/.trae/mcp.json`
+15. **LM Studio** (`lm_studio`): `~/.lmstudio/mcp.json`, `~/.cache/lm-studio/mcp/config.json`
+
+**9 Additional Clients** (included via `--all-clients` / `UniversalClientConfigScanner.SUPPORTED_CLIENTS`):
+
+16. **LibreChat** (`librechat`): `librechat.yaml`, `~/.librechat/librechat.yaml`
+17. **Open WebUI** (`openwebui`): `openwebui_mcp.json`, `~/.openwebui/config.json`
+18. **Copilot CLI** (`copilot_cli`): `~/.github/copilot-cli/mcp.json`, `~/.config/github-copilot/mcp.json`
+19. **TypingMind** (`typingmind`): `~/Library/Application Support/TypingMind/mcp.json`, `~/.config/typingmind/mcp.json`
+20. **Chatbox** (`chatbox`): `~/Library/Application Support/chatbox/mcp.json`, `~/.config/chatbox/mcp.json`
+21. **Bolt** (`bolt`): `~/.bolt/mcp.json`
+22. **Jan** (`jan`): `~/Library/Application Support/jan/mcp.json`, `~/.config/jan/mcp.json`, `~/jan/mcp.json`
+23. **Enso** (`enso`): `~/.enso/mcp.json`
+24. **Sourcegraph Cody** (`sourcegraph_cody`): `globalStorage/sourcegraph.cody-ai/mcp.json`
+
+### 9.2 Resilient JSONC & Encoding Engine (`parsers.py`)
 - **Byte Order Mark (BOM) Stripping**: Automatically strips UTF-8, UTF-16 LE, and UTF-16 BE BOMs prior to tokenization.
 - **URL-Safe Comment Stripping**: Removes `//` single-line and `/* ... */` multi-line comments without mangling URLs (e.g. `http://` or `https://`).
 - **Trailing Comma & Whitespace Tolerance**: Cleans trailing commas in objects and arrays to ensure valid JSON deserialization.
@@ -231,7 +252,7 @@ To ensure verified reliability across all core components, the codebase includes
 ### 12.1 26 Empirical Invariant Test Matrix (`tests/audit/`)
 The suite validates system behavior across 8 critical subsystems:
 - `test_audit_task59.py`: OSV 1.6 range integrity, deduplicator range collapsing, and mid-batch recovery.
-- `test_audit_task60.py`: Universal 9-client discovery, BOM stripping, URL-safe comment removal, trailing comma tolerance, secret masking.
+- `test_audit_task60.py`: Universal client discovery (originally authored for 9 environments; client coverage now expanded to 24 supported clients in `UniversalClientConfigScanner.SUPPORTED_CLIENTS`), BOM stripping, URL-safe comment removal, trailing comma tolerance, secret masking.
 - `test_audit_task61.py`: Runtime signature drift, shadow tool injection, docstring prompt injection, parameter schema tampering.
 - `test_audit_task62.py`: STDIO noise filtering, socket disconnect resilience, child process zombie cleanup.
 - `test_audit_task63.py`: Polyglot schema preservation, atomic backups, transactional rollback, monotonic SemVer resolution.
