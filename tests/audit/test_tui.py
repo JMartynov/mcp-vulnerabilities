@@ -1,7 +1,9 @@
 import curses
 import argparse
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+from mcp_vulnerabilities.audit.parsers import DiscoveredClientServer
 from mcp_vulnerabilities.audit.tui import McpTuiExplorer
 
 def test_tui_initialization_headless():
@@ -99,16 +101,106 @@ def test_tui_autofix_hotkey(mock_fixer):
     args = argparse.Namespace(config=None, theme="dark", no_color=False)
     app = McpTuiExplorer(stdscr_mock, args, is_test=True)
 
-    s1 = MagicMock()
-    s1.config_path = "/tmp/mock/config.json"
+    s1 = DiscoveredClientServer(
+        server_name="srv1",
+        package_name="pkg1",
+        version="1.0.0",
+        ecosystem="npm",
+        command="npx",
+        args=["pkg1"],
+        source_file=Path("/tmp/mock/config.json"),
+        client_name="claude",
+    )
     app.filtered_servers = [s1]
     app.selected_idx = 0
 
     # Trigger 'f'
     app.handle_keystroke(ord('f'))
 
-    mock_fixer.fix_config.assert_called_once_with("/tmp/mock/config.json", dry_run=False)
+    mock_fixer.assert_called_once_with(app.matcher)
+    mock_fixer.return_value.fix_config.assert_called_once_with(
+        Path("/tmp/mock/config.json"), dry_run=False
+    )
     assert "✅" in app.status_msg
+    assert "claude" in app.status_msg
+
+
+def test_tui_autofix_real_discovered_server_no_crash(tmp_path):
+    import json
+
+    cfg_file = tmp_path / "claude_desktop_config.json"
+    cfg_file.write_text(
+        json.dumps(
+            {
+                "mcpServers": {
+                    "srv1": {
+                        "command": "npx",
+                        "args": ["pkg1"],
+                    }
+                }
+            }
+        )
+    )
+
+    stdscr_mock = MagicMock()
+    args = argparse.Namespace(config=None, theme="dark", no_color=False)
+    app = McpTuiExplorer(stdscr_mock, args, is_test=True)
+
+    server = DiscoveredClientServer(
+        server_name="srv1",
+        package_name="pkg1",
+        version="1.0.0",
+        ecosystem="npm",
+        command="npx",
+        args=["pkg1"],
+        source_file=cfg_file,
+        client_name="claude",
+    )
+    app.filtered_servers = [server]
+    app.servers = [server]
+    app.selected_idx = 0
+
+    with patch.object(app, "_load_data"):
+        app.handle_keystroke(ord('f'))
+
+    assert "❌ Fix error" not in app.status_msg
+    assert "✅" in app.status_msg
+    assert "claude" in app.status_msg
+
+
+def test_tui_detail_scroll_and_search_real_discovered_server():
+    stdscr_mock = MagicMock()
+    args = argparse.Namespace(config=None, theme="dark", no_color=False)
+    app = McpTuiExplorer(stdscr_mock, args, is_test=True)
+
+    server = DiscoveredClientServer(
+        server_name="srv1",
+        package_name="pkg1",
+        version="1.0.0",
+        ecosystem="npm",
+        command="npx",
+        args=["pkg1"],
+        source_file=None,
+        client_name="cursor",
+        declared_tools=[{"name": "list_files", "description": "List files"}],
+    )
+
+    app.focus_left = False
+    app.height = 10
+    app.filtered_servers = [server]
+    app.servers = [server]
+    app.findings = {}
+
+    app.handle_keystroke(ord('j'))
+    assert app.detail_scroll == 1
+
+    app.search_query = "list_files"
+    app._apply_filter()
+    assert app.filtered_servers == [server]
+
+    app.search_query = "nonexistent_tool"
+    app._apply_filter()
+    assert app.filtered_servers == []
 
 @patch("mcp_vulnerabilities.audit.tui.SecurityPicture")
 def test_tui_save_picture_hotkey(mock_sec_pic):
