@@ -6,6 +6,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.8.22] - 2026-12-23
+
+### Changed
+- **Dynamic AI Client Counts & Documentation Parity**: Replaced hardcoded client counts with dynamic counts derived from `ClientConfigParser.get_standard_config_paths()` and `UniversalClientConfigScanner.SUPPORTED_CLIENTS`, backed by documentation parity tests (`cf535bf0`, `66df14ac`, `b397eade`).
+
+## [1.8.21] - 2026-12-23
+
+### Fixed
+- **Bridge Origin Allowlist Hardening**: Added `--allowed-origin` / `--cors-origins` CLI flags, enforced strict `BridgeDaemon._is_valid_origin` allowlist checks, and updated `resolve_bridge_origins` to return `None` when origin arguments are absent (`052cfc30`..`80fc822e`).
+
+### Changed
+- Automated MCP security advisory sync and release bump (`#88`, `b4911953`).
+
+## [1.8.7] - [1.8.20] - 2026-12-16 to 2026-12-23
+
+### Summary
+- **CI & Workflow Improvements**: Correlator CI performance fix (`5203968f`, `08b0bdcd`), workflow optimizations (`d89527f8`), and added `TASK_BOARD.md` with `docs/tasks/README.md` synced through `v1.8.20` (`d66b6978`).
+- **Automated Advisory Syncs**: Periodic advisory database updates, snapshot refreshes, and automated patch releases (`#65`–`#87`, `v1.8.7`–`v1.8.20`).
+
+---
+
 ## [1.8.6] - 2026-12-15
 
 ### 🛡️ Strict Import/Connect Lint, Truncation Receipts, Outside-Tree Lockfiles & Pure-Move Policy (Task 173)
