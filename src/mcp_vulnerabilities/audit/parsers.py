@@ -13,6 +13,14 @@ from typing import Any
 
 import yaml
 
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    try:
+        import tomllib
+    except ImportError:
+        import tomli as tomllib
+
 from mcp_fingerprints.config_scanner import ConfigScanner, NpmGlobalScanner
 
 logger = logging.getLogger(__name__)
@@ -138,7 +146,7 @@ class ClientConfigParser:
 
     @classmethod
     def parse_file(cls, path: Path, client_name: str | None = None) -> list[DiscoveredClientServer]:
-        """Parses a specific client config file (JSON, JSONC, or YAML)."""
+        """Parses a specific client config file (JSON, JSONC, YAML, or TOML)."""
         if not path.exists():
             raise FileNotFoundError(f"Configuration file not found: {path}")
 
@@ -149,6 +157,17 @@ class ClientConfigParser:
         text = path.read_text(encoding="utf-8")
         if text.startswith('\ufeff'):
             text = text[1:]
+
+        # TOML configs must be parsed as TOML before JSONC comment/trailing-comma stripping
+        if path.suffix.lower() == ".toml":
+            try:
+                data = tomllib.loads(text)
+            except Exception as e:
+                logger.warning(f"Could not parse TOML config file {path}: {e}")
+                return []
+            if not isinstance(data, dict):
+                return []
+            return cls.parse_dict(data, source_file=path, client_name=client_name)
 
         # Handle comments
         # Strip /* */ comments

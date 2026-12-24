@@ -5,12 +5,22 @@ import logging
 import os
 import re
 import shutil
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterator
 
+import tomli_w
 import yaml
 from packaging.version import InvalidVersion, Version
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    try:
+        import tomllib
+    except ImportError:
+        import tomli as tomllib
 
 from .matcher import VulnerabilityMatcher, AuditFinding
 import difflib
@@ -43,6 +53,8 @@ class ClientConfigFixer:
             return yaml.safe_load(text)
         if fmt == "json":
             return cls._loads_lenient(text)
+        if fmt == "toml":
+            return tomllib.loads(text)
         raise ValueError(f"Unsupported config format for quarantine: {fmt!r}")
 
     @staticmethod
@@ -52,6 +64,8 @@ class ClientConfigFixer:
             return yaml.safe_dump(data, sort_keys=False)
         if fmt == "json":
             return json.dumps(data, indent=2) + "\n"
+        if fmt == "toml":
+            return tomli_w.dumps(data)
         raise ValueError(f"Unsupported config format for quarantine: {fmt!r}")
 
     @staticmethod
@@ -156,12 +170,6 @@ class ClientConfigFixer:
         for server in servers:
             mal_record = malicious_sync.get_malicious_record(server.ecosystem, server.package_name, server.version)
             if mal_record:
-                if config_format == "toml":
-                    logger.warning(
-                        f"Quarantine of malicious server '{server.server_name}' in TOML config "
-                        f"{config_path} is not yet supported; skipping."
-                    )
-                    continue
                 logger.warning(f"Quarantining malicious server {server.server_name} from config.")
                 try:
                     data = self._loads_for_format(patched_text, config_format)
@@ -231,15 +239,16 @@ class ClientConfigFixer:
                     pattern = rf'({pkg_esc}:){old_esc}'
                     patched_text = re.sub(pattern, rf'\g<1>{safe_version}', patched_text)
             else:
-                if server.ecosystem == "npm":
-                    pattern = rf'("{pkg_esc}")'
-                    patched_text = re.sub(pattern, f'"{server.package_name}@{safe_version}"', patched_text)
-                elif server.ecosystem == "PyPI":
-                    pattern = rf'("{pkg_esc}")'
-                    patched_text = re.sub(pattern, f'"{server.package_name}=={safe_version}"', patched_text)
-                elif server.ecosystem == "Docker":
-                    pattern = rf'("{pkg_esc}")'
-                    patched_text = re.sub(pattern, f'"{server.package_name}:{safe_version}"', patched_text)
+                sep = {"npm": "@", "PyPI": "==", "Docker": ":"}.get(server.ecosystem or "")
+                if sep:
+                    replacement = f"{server.package_name}{sep}{safe_version}"
+                    patched_text = re.sub(rf'"{pkg_esc}"', f'"{replacement}"', patched_text)
+                    patched_text = re.sub(rf"'{pkg_esc}'", f"'{replacement}'", patched_text)
+                    patched_text = re.sub(
+                        rf"(?m)^([ \t]*-[ \t]+){pkg_esc}(?=[ \t]*(?:#.*)?$)",
+                        rf"\g<1>{replacement}",
+                        patched_text,
+                    )
 
             if patched_text != original_text:
                 changes_made.append({
