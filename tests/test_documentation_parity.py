@@ -134,3 +134,54 @@ def test_supported_client_count_parity_in_docs_and_hub_source():
     spec = SPEC_PATH.read_text(encoding="utf-8")
     assert f"{n}-client" in spec
     assert "9-client" not in spec
+
+
+def test_implementation_md_client_parity():
+    text = IMPL_PATH.read_text(encoding="utf-8")
+    assert "(9 Environments)" not in text
+    assert "Amazon Q Developer" not in text
+    assert "client_parser.py" not in text
+    assert "24" in text
+    assert "parsers.py" in text
+
+
+def test_bridge_daemon_no_hardcoded_health_fields():
+    bridge_path = Path("src/mcp_vulnerabilities/daemon/bridge.py")
+    source = bridge_path.read_text(encoding="utf-8")
+    assert '"clients_detected": 14' not in source
+    assert '"version": "1.22.0"' not in source
+    assert '"os": "darwin"' not in source
+    assert "dummy clients count" not in source.lower()
+
+
+def test_readme_client_coverage_parity():
+    text = README_PATH.read_text(encoding="utf-8")
+    assert "9-client" not in text
+    assert "17-client" not in text
+    assert "14 / 17" not in text
+    assert "**15**" in text
+    assert "**24**" in text
+    assert "**6**" in text
+
+
+def test_cli_audit_and_fix_client_help_parity():
+    from mcp_vulnerabilities.audit.parsers import UniversalClientConfigScanner
+
+    parser = _get_cli_parser()
+    subparsers = _get_subparsers(parser)
+    assert "audit" in subparsers and "fix" in subparsers
+
+    audit_subparser = subparsers["audit"]
+    audit_all = _find_option_action(audit_subparser, "--all-clients")
+    assert audit_all is not None and audit_all.help is not None
+    audit_help = "\n".join(filter(None, (audit_subparser.format_help(), audit_all.help)))
+    assert "15" in audit_help
+    assert "24" in audit_help
+
+    fix_subparser = subparsers["fix"]
+    fix_client = _find_option_action(fix_subparser, "--client")
+    assert fix_client is not None and fix_client.help is not None
+    supported = UniversalClientConfigScanner.SUPPORTED_CLIENTS
+    assert "SUPPORTED_CLIENTS" in fix_client.help or any(
+        client in fix_client.help for client in supported
+    )
