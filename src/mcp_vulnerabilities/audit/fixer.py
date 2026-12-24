@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import yaml
 from packaging.version import InvalidVersion, Version
 
 from .matcher import VulnerabilityMatcher, AuditFinding
@@ -24,6 +25,30 @@ class ClientConfigFixer:
 
     def __init__(self, matcher: VulnerabilityMatcher):
         self.matcher = matcher
+
+    @staticmethod
+    def _detect_format(config_path: Path) -> str:
+        """Detects the config file format from its suffix."""
+        suffix = config_path.suffix.lower()
+        if suffix in (".yaml", ".yml"):
+            return "yaml"
+        if suffix == ".toml":
+            return "toml"
+        return "json"
+
+    @classmethod
+    def _loads_for_format(cls, text: str, fmt: str) -> Any:
+        """Parses config text according to the detected format."""
+        if fmt == "yaml":
+            return yaml.safe_load(text)
+        return cls._loads_lenient(text)
+
+    @staticmethod
+    def _dumps_for_format(data: Any, fmt: str) -> str:
+        """Serializes config data according to the detected format."""
+        if fmt == "yaml":
+            return yaml.safe_dump(data, sort_keys=False)
+        return json.dumps(data, indent=2) + "\n"
 
     @staticmethod
     def _loads_lenient(text: str):
@@ -122,12 +147,20 @@ class ClientConfigFixer:
         from mcp_vulnerabilities.threat_intel.openssf_malicious import OpenSsfMaliciousSync
         malicious_sync = OpenSsfMaliciousSync()
 
+        config_format = self._detect_format(config_path)
+
         for server in servers:
             mal_record = malicious_sync.get_malicious_record(server.ecosystem, server.package_name, server.version)
             if mal_record:
+                if config_format == "toml":
+                    logger.warning(
+                        f"Quarantine of malicious server '{server.server_name}' in TOML config "
+                        f"{config_path} is not yet supported; skipping."
+                    )
+                    continue
                 logger.warning(f"Quarantining malicious server {server.server_name} from config.")
                 try:
-                    data = self._loads_lenient(patched_text)
+                    data = self._loads_for_format(patched_text, config_format)
                 except Exception as exc:
                     logger.error(f"Failed to parse config for quarantine: {exc}")
                     continue
@@ -145,7 +178,7 @@ class ClientConfigFixer:
                 entry["_quarantined_reason"] = (
                     f"MALICIOUS PACKAGE {server.package_name} ({mal_id})"
                 )
-                new_text = json.dumps(data, indent=2) + "\n"
+                new_text = self._dumps_for_format(data, config_format)
                 if new_text != patched_text:
                     changes_made.append({
                         "server_name": server.server_name,
