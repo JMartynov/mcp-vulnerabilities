@@ -7,8 +7,9 @@ import re
 import shutil
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
+import yaml
 from packaging.version import InvalidVersion, Version
 
 from .matcher import VulnerabilityMatcher, AuditFinding
@@ -26,7 +27,35 @@ class ClientConfigFixer:
         self.matcher = matcher
 
     @staticmethod
-    def _loads_lenient(text: str):
+    def _detect_format(config_path: Path) -> str:
+        """Detects the config file format from its suffix."""
+        suffix = config_path.suffix.lower()
+        if suffix in (".yaml", ".yml"):
+            return "yaml"
+        if suffix == ".toml":
+            return "toml"
+        return "json"
+
+    @classmethod
+    def _loads_for_format(cls, text: str, fmt: str) -> Any:
+        """Parses config text according to the detected format."""
+        if fmt == "yaml":
+            return yaml.safe_load(text)
+        if fmt == "json":
+            return cls._loads_lenient(text)
+        raise ValueError(f"Unsupported config format for quarantine: {fmt!r}")
+
+    @staticmethod
+    def _dumps_for_format(data: Any, fmt: str) -> str:
+        """Serializes config data according to the detected format."""
+        if fmt == "yaml":
+            return yaml.safe_dump(data, sort_keys=False)
+        if fmt == "json":
+            return json.dumps(data, indent=2) + "\n"
+        raise ValueError(f"Unsupported config format for quarantine: {fmt!r}")
+
+    @staticmethod
+    def _loads_lenient(text: str) -> Any:
         try:
             return json.loads(text)
         except json.JSONDecodeError:
@@ -37,7 +66,7 @@ class ClientConfigFixer:
         return json.loads(stripped)
 
     @staticmethod
-    def _server_containers(data):
+    def _server_containers(data: Any) -> Iterator[dict[str, Any]]:
         if not isinstance(data, dict):
             return
         for key in (
@@ -69,7 +98,7 @@ class ClientConfigFixer:
                             yield {name: item}
 
     @classmethod
-    def _find_server_entry(cls, data, server_name: str):
+    def _find_server_entry(cls, data: Any, server_name: str) -> dict[str, Any] | None:
         for container in cls._server_containers(data):
             entry = container.get(server_name)
             if isinstance(entry, dict):
@@ -122,12 +151,20 @@ class ClientConfigFixer:
         from mcp_vulnerabilities.threat_intel.openssf_malicious import OpenSsfMaliciousSync
         malicious_sync = OpenSsfMaliciousSync()
 
+        config_format = self._detect_format(config_path)
+
         for server in servers:
             mal_record = malicious_sync.get_malicious_record(server.ecosystem, server.package_name, server.version)
             if mal_record:
+                if config_format == "toml":
+                    logger.warning(
+                        f"Quarantine of malicious server '{server.server_name}' in TOML config "
+                        f"{config_path} is not yet supported; skipping."
+                    )
+                    continue
                 logger.warning(f"Quarantining malicious server {server.server_name} from config.")
                 try:
-                    data = self._loads_lenient(patched_text)
+                    data = self._loads_for_format(patched_text, config_format)
                 except Exception as exc:
                     logger.error(f"Failed to parse config for quarantine: {exc}")
                     continue
@@ -145,7 +182,11 @@ class ClientConfigFixer:
                 entry["_quarantined_reason"] = (
                     f"MALICIOUS PACKAGE {server.package_name} ({mal_id})"
                 )
-                new_text = json.dumps(data, indent=2) + "\n"
+                try:
+                    new_text = self._dumps_for_format(data, config_format)
+                except Exception as exc:
+                    logger.error(f"Failed to serialize config after quarantine: {exc}")
+                    continue
                 if new_text != patched_text:
                     changes_made.append({
                         "server_name": server.server_name,
