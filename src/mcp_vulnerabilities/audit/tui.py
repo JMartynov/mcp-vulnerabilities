@@ -133,7 +133,7 @@ class McpTuiExplorer:
             except Exception as e:
                 logger.debug(f"Network scan skipped: {e}")
 
-        # For simplicity, not blocking UI on network scan, just doing clients
+        # Network scan above runs synchronously on startup before filtering and auditing
         self.filtered_servers = self.servers[:]
         self._audit_servers()
         self.selected_idx = 0
@@ -266,8 +266,11 @@ class McpTuiExplorer:
             else:
                 if self.filtered_servers:
                     server = self.filtered_servers[self.selected_idx]
-                    tools_len = len(server.spec.tools) if server.spec and server.spec.tools else 0
-                    key = f"{server.client}:{server.server_name}"
+                    spec = getattr(server, "spec", None)
+                    tools = (spec.tools if spec and getattr(spec, "tools", None) else None) or getattr(server, "declared_tools", [])
+                    tools_len = len(tools)
+                    client = getattr(server, "client", getattr(server, "client_name", ""))
+                    key = f"{client}:{server.server_name}"
                     findings_len = len(self.findings.get(key, []))
                     max_scroll = max(0, 15 + min(5, tools_len) * 2 + findings_len * 2 - (self.height - 7))
                     if self.detail_scroll < max_scroll:
@@ -318,12 +321,12 @@ class McpTuiExplorer:
                 return
             server = self.filtered_servers[self.selected_idx]
             try:
-                if server.config_path:
-                    # In a real app we'd apply fixes here based on the server package/version
-                    # We can use the ClientConfigFixer directly on the config_path
-                    ClientConfigFixer.fix_config(server.config_path, dry_run=False)
+                config_path = getattr(server, "source_file", getattr(server, "config_path", None))
+                if config_path:
+                    ClientConfigFixer(self.matcher).fix_config(config_path, dry_run=False)
                     self._load_data()
-                    self.status_msg = f"✅ Applied fixes to {server.client} config!"
+                    client = getattr(server, "client", getattr(server, "client_name", ""))
+                    self.status_msg = f"✅ Applied fixes to {client} config!"
                 else:
                     self.status_msg = "❌ Cannot fix: No config path."
             except Exception as e:
@@ -375,8 +378,13 @@ class McpTuiExplorer:
                     continue
 
                 # check tools
-                if s.spec and s.spec.tools:
-                    if any(query in t.name.lower() for t in s.spec.tools):
+                spec = getattr(s, "spec", None)
+                tools = (spec.tools if spec and getattr(spec, "tools", None) else None) or getattr(s, "declared_tools", [])
+                if tools:
+                    if any(
+                        query in (getattr(t, "name", t.get("name", "") if isinstance(t, dict) else str(t)) or "").lower()
+                        for t in tools
+                    ):
                         self.filtered_servers.append(s)
 
         self.selected_idx = 0
