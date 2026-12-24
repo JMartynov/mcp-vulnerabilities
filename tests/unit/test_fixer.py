@@ -451,3 +451,120 @@ def test_unpinned_bump_does_not_touch_substrings(tmp_path):
     assert "      - pkg@2.3.4\n" in patched
     assert "      - other-pkg\n" in patched
     assert "      - pkg-extra\n" in patched
+
+
+def _malicious_record():
+    return MaliciousPackageRecord(
+        id="MAL-2026-9999",
+        ecosystem="npm",
+        package_name="evil-mcp-pkg",
+        summary="Malicious stealer",
+        details="Exfiltrates keys",
+        published="2026-01-01T00:00:00Z",
+        modified="2026-01-01T00:00:00Z",
+        source_origin="openssf",
+        affected_versions=["1.0.0"],
+        ranges=[],
+        aliases=[],
+    )
+
+
+def _mock_malicious_sync():
+    mal_record = _malicious_record()
+    mock_sync = MagicMock()
+    mock_sync.get_malicious_record.side_effect = (
+        lambda eco, pkg, ver=None: mal_record if pkg == "evil-mcp-pkg" else None
+    )
+    return mock_sync
+
+
+def test_quarantine_yaml_config_preserves_comments(tmp_path):
+    """Quarantining a malicious server preserves YAML header and inline comments."""
+    mock_sync = _mock_malicious_sync()
+    mock_matcher = MagicMock()
+    mock_matcher.audit_servers.return_value = AuditReport(findings=[], scanned_servers=[])
+
+    cfg_path = tmp_path / "config.yaml"
+    original_text = (
+        "# Production MCP server configuration\n"
+        "mcpServers:\n"
+        "  evil_srv:\n"
+        "    command: npx  # Node runner\n"
+        "    args:\n"
+        "      - -y\n"
+        "      - evil-mcp-pkg@1.0.0\n"
+        "  clean_srv:\n"
+        "    command: npx  # Clean runner\n"
+        "    args:\n"
+        "      - -y\n"
+        '      - "@modelcontextprotocol/server-filesystem@1.0.0"\n'
+    )
+    cfg_path.write_text(original_text, encoding="utf-8")
+
+    fixer = ClientConfigFixer(matcher=mock_matcher)
+    with patch(
+        "mcp_vulnerabilities.threat_intel.openssf_malicious.OpenSsfMaliciousSync",
+        return_value=mock_sync,
+    ):
+        res = fixer.fix_config(cfg_path, dry_run=False)
+
+    assert res["status"] == "success"
+    patched_text = cfg_path.read_text(encoding="utf-8")
+    parsed = yaml.safe_load(patched_text)
+    evil = parsed["mcpServers"]["evil_srv"]
+    assert evil.get("disabled") is True
+    reason = evil.get("_quarantined_reason", "")
+    assert "evil-mcp-pkg" in reason
+    assert "MAL-2026-9999" in reason
+    clean = parsed["mcpServers"]["clean_srv"]
+    assert "disabled" not in clean
+
+    assert "# Production MCP server configuration" in patched_text
+    assert "# Node runner" in patched_text
+    assert "# Clean runner" in patched_text
+
+
+def test_quarantine_toml_config_preserves_comments(tmp_path):
+    """Quarantining a malicious server preserves TOML header and inline comments."""
+    mock_sync = _mock_malicious_sync()
+    mock_matcher = MagicMock()
+    mock_matcher.audit_servers.return_value = AuditReport(findings=[], scanned_servers=[])
+
+    cfg_path = tmp_path / "config.toml"
+    original_text = (
+        "# OpenHands MCP configuration\n"
+        "[mcp]\n"
+        "[[mcp.servers]]\n"
+        'name = "evil_srv"\n'
+        'command = "npx"  # Node runner\n'
+        'args = ["-y", "evil-mcp-pkg@1.0.0"]\n'
+        "\n"
+        "[[mcp.servers]]\n"
+        'name = "clean_srv"\n'
+        'command = "npx"  # Clean runner\n'
+        'args = ["-y", "@modelcontextprotocol/server-filesystem@1.0.0"]\n'
+    )
+    cfg_path.write_text(original_text, encoding="utf-8")
+
+    fixer = ClientConfigFixer(matcher=mock_matcher)
+    with patch(
+        "mcp_vulnerabilities.threat_intel.openssf_malicious.OpenSsfMaliciousSync",
+        return_value=mock_sync,
+    ):
+        res = fixer.fix_config(cfg_path, dry_run=False)
+
+    assert res["status"] == "success"
+    patched_text = cfg_path.read_text(encoding="utf-8")
+    parsed = tomllib.loads(patched_text)
+    servers = {s["name"]: s for s in parsed["mcp"]["servers"]}
+    evil = servers["evil_srv"]
+    assert evil.get("disabled") is True
+    reason = evil.get("_quarantined_reason", "")
+    assert "evil-mcp-pkg" in reason
+    assert "MAL-2026-9999" in reason
+    clean = servers["clean_srv"]
+    assert "disabled" not in clean
+
+    assert "# OpenHands MCP configuration" in patched_text
+    assert "# Node runner" in patched_text
+    assert "# Clean runner" in patched_text
