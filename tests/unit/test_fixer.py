@@ -8,8 +8,13 @@ import yaml
 
 from mcp_vulnerabilities.audit.fixer import ClientConfigFixer
 from mcp_vulnerabilities.audit.matcher import AuditReport
-from mcp_vulnerabilities.audit.parsers import DiscoveredClientServer
+from mcp_vulnerabilities.audit.parsers import ClientConfigParser, DiscoveredClientServer
 from mcp_vulnerabilities.converters.openssf_malware import MaliciousPackageRecord
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # pragma: no cover - Python < 3.11
+    import tomli as tomllib
 
 
 def _collect_strings(obj):
@@ -177,8 +182,8 @@ def test_quarantine_yaml_config_preserves_yaml_format(tmp_path):
     assert "_quarantined_reason" not in clean
 
 
-def test_quarantine_toml_config_warns_and_skips_cleanly(tmp_path, caplog):
-    """Unsupported TOML configs must be left untouched with a clear warning."""
+def test_quarantine_toml_config_succeeds(tmp_path, caplog):
+    """OpenHands TOML configs are parsed and malicious servers quarantined cleanly."""
     mal_record = MaliciousPackageRecord(
         id="MAL-2026-9999",
         ecosystem="npm",
@@ -207,20 +212,101 @@ def test_quarantine_toml_config_warns_and_skips_cleanly(tmp_path, caplog):
         'name = "evil_srv"\n'
         'command = "npx"\n'
         'args = ["-y", "evil-mcp-pkg@1.0.0"]\n'
+        "\n"
+        "[[mcp.servers]]\n"
+        'name = "clean_srv"\n'
+        'command = "npx"\n'
+        'args = ["-y", "@modelcontextprotocol/server-filesystem@1.0.0"]\n'
     )
     cfg_path.write_text(original_text, encoding="utf-8")
 
-    server = DiscoveredClientServer(
-        server_name="evil_srv",
-        package_name="evil-mcp-pkg",
-        version="1.0.0",
-        ecosystem="npm",
-        command="npx",
-        args=["-y", "evil-mcp-pkg@1.0.0"],
-        source_file=cfg_path,
-        client_name="openhands",
+    fixer = ClientConfigFixer(matcher=mock_matcher)
+    with patch(
+        "mcp_vulnerabilities.threat_intel.openssf_malicious.OpenSsfMaliciousSync",
+        return_value=mock_sync,
+    ), caplog.at_level("WARNING"):
+        res = fixer.fix_config(cfg_path, dry_run=False)
+
+    assert res["status"] == "success"
+    assert len(res["changes"]) == 1
+    assert res["changes"][0]["server_name"] == "evil_srv"
+    assert res["changes"][0]["new_version"] == "QUARANTINED"
+
+    patched_text = cfg_path.read_text(encoding="utf-8")
+    parsed = tomllib.loads(patched_text)
+    servers = {s["name"]: s for s in parsed["mcp"]["servers"]}
+    evil = servers["evil_srv"]
+    assert evil.get("disabled") is True
+    reason = evil.get("_quarantined_reason", "")
+    assert isinstance(reason, str) and reason
+    assert "evil-mcp-pkg" in reason
+    assert "MAL-2026-9999" in reason
+    clean = servers["clean_srv"]
+    assert "disabled" not in clean
+    assert "_quarantined_reason" not in clean
+    assert "not yet supported" not in caplog.text.lower()
+
+
+def test_parse_openhands_toml_config(tmp_path):
+    """ClientConfigParser parses OpenHands-style TOML MCP server definitions."""
+    cfg_path = tmp_path / "config.toml"
+    cfg_path.write_text(
+        "[mcp]\n"
+        "[[mcp.servers]]\n"
+        'name = "evil_srv"\n'
+        'command = "npx"\n'
+        'args = ["-y", "evil-mcp-pkg@1.0.0"]\n'
+        "\n"
+        "[[mcp.servers]]\n"
+        'name = "clean_srv"\n'
+        'command = "npx"\n'
+        'args = ["-y", "@modelcontextprotocol/server-filesystem@1.0.0"]\n',
+        encoding="utf-8",
     )
 
+    servers = ClientConfigParser.parse_file(cfg_path)
+
+    assert len(servers) == 2
+    by_name = {s.server_name: s for s in servers}
+    evil = by_name["evil_srv"]
+    assert evil.package_name == "evil-mcp-pkg"
+    assert evil.version == "1.0.0"
+    assert evil.ecosystem == "npm"
+    assert evil.command == "npx"
+    assert evil.args == ["-y", "evil-mcp-pkg@1.0.0"]
+    clean = by_name["clean_srv"]
+    assert clean.package_name == "@modelcontextprotocol/server-filesystem"
+    assert clean.version == "1.0.0"
+    assert clean.ecosystem == "npm"
+
+
+def test_parse_invalid_toml_config_returns_empty(tmp_path):
+    """Malformed TOML configs return an empty server list without raising."""
+    cfg_path = tmp_path / "broken.toml"
+    cfg_path.write_text("[mcp\nservers = [\n", encoding="utf-8")
+
+    assert ClientConfigParser.parse_file(cfg_path) == []
+
+
+def _run_unpinned_bump(tmp_path, filename, text, safe_version="2.3.4"):
+    cfg_path = tmp_path / filename
+    cfg_path.write_text(text, encoding="utf-8")
+    server = DiscoveredClientServer(
+        server_name="srv",
+        package_name="pkg",
+        version=None,
+        ecosystem="npm",
+        command="npx",
+        args=["-y", "pkg"],
+        source_file=cfg_path,
+    )
+    finding = MagicMock()
+    finding.server_name = "srv"
+    finding.fixed_version = safe_version
+    mock_matcher = MagicMock()
+    mock_matcher.audit_servers.return_value = AuditReport(findings=[finding], scanned_servers=[])
+    mock_sync = MagicMock()
+    mock_sync.get_malicious_record.return_value = None
     fixer = ClientConfigFixer(matcher=mock_matcher)
     with patch(
         "mcp_vulnerabilities.audit.fixer.ClientConfigParser.parse_file",
@@ -228,10 +314,140 @@ def test_quarantine_toml_config_warns_and_skips_cleanly(tmp_path, caplog):
     ), patch(
         "mcp_vulnerabilities.threat_intel.openssf_malicious.OpenSsfMaliciousSync",
         return_value=mock_sync,
-    ), caplog.at_level("WARNING"):
+    ):
         res = fixer.fix_config(cfg_path, dry_run=False)
+    return cfg_path.read_text(encoding="utf-8"), res
 
-    assert res["status"] == "no_changes_needed"
-    assert res["changes"] == []
-    assert cfg_path.read_text(encoding="utf-8") == original_text
-    assert "toml" in caplog.text.lower()
+
+def test_unpinned_bump_double_quoted_json(tmp_path):
+    text = json.dumps(
+        {
+            "mcpServers": {
+                "srv": {
+                    "command": "npx",
+                    "args": ["-y", "pkg"],
+                }
+            }
+        },
+        indent=2,
+    ) + "\n"
+
+    patched, res = _run_unpinned_bump(tmp_path, "mcp.json", text)
+
+    assert res["status"] == "success"
+    assert '"pkg@2.3.4"' in patched
+    parsed = json.loads(patched)
+    assert parsed["mcpServers"]["srv"]["args"] == ["-y", "pkg@2.3.4"]
+
+
+def test_unpinned_bump_double_quoted_yaml(tmp_path):
+    text = (
+        "mcpServers:\n"
+        "  srv:\n"
+        "    command: npx\n"
+        "    args:\n"
+        "      - -y\n"
+        '      - "pkg"\n'
+    )
+
+    patched, res = _run_unpinned_bump(tmp_path, "mcp.yaml", text)
+
+    assert res["status"] == "success"
+    assert '"pkg@2.3.4"' in patched
+    parsed = yaml.safe_load(patched)
+    assert parsed["mcpServers"]["srv"]["args"] == ["-y", "pkg@2.3.4"]
+
+
+def test_unpinned_bump_single_quoted_yaml(tmp_path):
+    text = (
+        "mcpServers:\n"
+        "  srv:\n"
+        "    command: npx\n"
+        "    args:\n"
+        "      - -y\n"
+        "      - 'pkg'\n"
+    )
+
+    patched, res = _run_unpinned_bump(tmp_path, "mcp.yaml", text)
+
+    assert res["status"] == "success"
+    assert "'pkg@2.3.4'" in patched
+    parsed = yaml.safe_load(patched)
+    assert parsed["mcpServers"]["srv"]["args"] == ["-y", "pkg@2.3.4"]
+
+
+def test_unpinned_bump_unquoted_yaml_list_item(tmp_path):
+    text = (
+        "mcpServers:\n"
+        "  srv:\n"
+        "    command: npx\n"
+        "    args:\n"
+        "      - -y\n"
+        "      - pkg\n"
+    )
+
+    patched, res = _run_unpinned_bump(tmp_path, "mcp.yaml", text)
+
+    assert res["status"] == "success"
+    assert "      - pkg@2.3.4\n" in patched
+    parsed = yaml.safe_load(patched)
+    assert parsed["mcpServers"]["srv"]["args"] == ["-y", "pkg@2.3.4"]
+
+
+def test_unpinned_bump_does_not_touch_yaml_mapping_keys(tmp_path):
+    text = (
+        "mcpServers:\n"
+        "  srv:\n"
+        "    command: npx\n"
+        "    args:\n"
+        "      - -y\n"
+        "      - pkg\n"
+        "  pkg:\n"
+        "    command: echo\n"
+    )
+
+    patched, res = _run_unpinned_bump(tmp_path, "mcp.yaml", text)
+
+    assert res["status"] == "success"
+    assert "      - pkg@2.3.4\n" in patched
+    assert "\n  pkg:\n" in patched
+
+
+def test_unpinned_bump_does_not_touch_comments(tmp_path):
+    text = (
+        "mcpServers:\n"
+        "  srv:\n"
+        "    command: npx\n"
+        "    args:\n"
+        "      - -y\n"
+        "      - pkg\n"
+        "# - pkg\n"
+        "# pkg\n"
+    )
+
+    patched, res = _run_unpinned_bump(tmp_path, "mcp.yaml", text)
+
+    assert res["status"] == "success"
+    assert "      - pkg@2.3.4\n" in patched
+    assert "# - pkg\n" in patched
+    assert "# pkg\n" in patched
+
+
+def test_unpinned_bump_does_not_touch_substrings(tmp_path):
+    text = (
+        "mcpServers:\n"
+        "  srv:\n"
+        "    command: npx\n"
+        "    args:\n"
+        "      - -y\n"
+        "      - pkg\n"
+        "      - other-pkg\n"
+        "      - pkg-extra\n"
+    )
+
+    patched, res = _run_unpinned_bump(tmp_path, "mcp.yaml", text)
+
+    assert res["status"] == "success"
+    assert "      - pkg@2.3.4\n" in patched
+    assert "      - other-pkg\n" in patched
+    assert "      - pkg-extra\n" in patched
