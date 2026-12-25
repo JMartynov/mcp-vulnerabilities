@@ -13,7 +13,7 @@ WORKFLOW_DIR = REPO_ROOT / ".github" / "workflows"
 
 UPDATED_WORKFLOW_TIMEOUTS = {
     "cross_repo_sync.yml": 45,
-    "daily_sync.yml": 60,
+    "daily_sync.yml": 90,
     "snapshot_release.yml": 30,
     "daily_web_audit.yml": 20,
     "docker.yml": 30,
