@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import concurrent.futures
 import json
 import logging
 import ssl
@@ -87,11 +88,36 @@ class NpmDiscoveryProvider:
             # Ensure RFC 3339 format with Z for UTC
             state[endpoint]["next_retry_after"] = next_retry.isoformat().replace("+00:00", "Z")
 
+    @staticmethod
+    def _fetch_deprecation_info(name: str) -> tuple[bool, str]:
+        """Fetch npm package metadata and return deprecation status and reason."""
+        meta_url = f"https://registry.npmjs.org/{urllib.parse.quote(name)}"
+        meta_req = urllib.request.Request(
+            meta_url,
+            headers={"User-Agent": "McpVulnerabilities/1.0", "Accept": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(meta_req, timeout=5.0, context=_get_ssl_context()) as meta_resp:
+                meta_data = json.loads(meta_resp.read().decode("utf-8"))
+        except Exception as meta_exc:
+            logger.debug("Failed to fetch metadata for %s: %s", name, meta_exc)
+            return False, ""
+
+        versions = meta_data.get("versions", {})
+        latest_ver = meta_data.get("dist-tags", {}).get("latest")
+        if latest_ver and latest_ver in versions:
+            depr = versions[latest_ver].get("deprecated")
+            if depr:
+                return True, str(depr)
+        return False, ""
+
     @classmethod
     def discover(cls, queries: tuple[str, ...] | None = None, limit_per_query: int = 250, backoff_state: dict | None = None) -> list[dict[str, Any]]:
         """Query npm registry search API and return verified MCP server metadata."""
         search_terms = queries or cls.DEFAULT_QUERIES
         discovered: dict[str, dict[str, Any]] = {}
+        candidates: list[tuple[str, str, str, str | None, list[str]]] = []
+        seen_packages: set[str] = set()
 
         if backoff_state is None:
             backoff_state = {}
@@ -114,13 +140,12 @@ class NpmDiscoveryProvider:
                     for obj in data.get("objects", []):
                         pkg = obj.get("package", {})
                         name = pkg.get("name")
-                        if not name or name in discovered:
+                        if not name or name in seen_packages:
                             continue
 
                         desc = pkg.get("description", "")
                         repo = pkg.get("links", {}).get("repository")
                         version = pkg.get("version", "1.0.0")
-
 
                         # Normalize repository URL
                         if repo:
@@ -136,47 +161,43 @@ class NpmDiscoveryProvider:
                                 repo = repo[:-4]
 
                         is_rel, reasons = McpRelevanceFilter.is_relevant(
-
                             package_name=name,
                             summary=desc,
                             details=desc,
                             repo_url=repo,
                         )
                         if is_rel:
-                            # Fetch package metadata to check for deprecation
-                            is_deprecated = False
-                            deprecation_reason = ""
-                            meta_url = f"https://registry.npmjs.org/{urllib.parse.quote(name)}"
-                            meta_req = urllib.request.Request(
-                                meta_url,
-                                headers={"User-Agent": "McpVulnerabilities/1.0", "Accept": "application/json"},
-                            )
-                            try:
-                                with urllib.request.urlopen(meta_req, timeout=5.0, context=_get_ssl_context()) as meta_resp:
-                                    meta_data = json.loads(meta_resp.read().decode("utf-8"))
-                                    # check latest version or overall package
-                                    versions = meta_data.get("versions", {})
-                                    latest_ver = meta_data.get("dist-tags", {}).get("latest")
-                                    if latest_ver and latest_ver in versions:
-                                        depr = versions[latest_ver].get("deprecated")
-                                        if depr:
-                                            is_deprecated = True
-                                            deprecation_reason = str(depr)
-                            except Exception as meta_exc:
-                                logger.debug("Failed to fetch metadata for %s: %s", name, meta_exc)
-
-                            discovered[name] = {
-                                "name": name,
-                                "ecosystem": "npm",
-                                "version": version,
-                                "description": desc,
-                                "repository": repo,
-                                "reasons": list(reasons),
-                                "is_deprecated": is_deprecated,
-                                "deprecation_reason": deprecation_reason,
-                            }
+                            seen_packages.add(name)
+                            candidates.append((name, version, desc, repo, list(reasons)))
             except Exception as exc:
                 cls.update_backoff_state(endpoint, backoff_state, success=False)
                 logger.warning("npm discovery query '%s' failed: %s", q, exc)
+
+        deprecation_info: dict[str, tuple[bool, str]] = {}
+        if candidates:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
+                futures = {
+                    executor.submit(cls._fetch_deprecation_info, name): name
+                    for name, _version, _desc, _repo, _reasons in candidates
+                }
+                for future in concurrent.futures.as_completed(futures):
+                    name = futures[future]
+                    try:
+                        deprecation_info[name] = future.result()
+                    except Exception:
+                        deprecation_info[name] = (False, "")
+
+        for name, version, desc, repo, reasons in candidates:
+            is_deprecated, deprecation_reason = deprecation_info.get(name, (False, ""))
+            discovered[name] = {
+                "name": name,
+                "ecosystem": "npm",
+                "version": version,
+                "description": desc,
+                "repository": repo,
+                "reasons": reasons,
+                "is_deprecated": is_deprecated,
+                "deprecation_reason": deprecation_reason,
+            }
 
         return list(discovered.values())
