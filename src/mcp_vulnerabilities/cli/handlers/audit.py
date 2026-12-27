@@ -47,7 +47,15 @@ def _validate_client_name(client: str) -> str:
     sys.exit(2)
 
 
+_MACHINE_OUTPUT_FORMATS = ("json", "sarif", "cyclonedx", "sbom", "spdx", "spdx-3.0")
+
+
 def handle_audit(args: argparse.Namespace) -> None:
+    msg_stream = (
+        sys.stderr
+        if getattr(args, "format", None) in _MACHINE_OUTPUT_FORMATS
+        else sys.stdout
+    )
     matcher_cls = getattr(cli, "VulnerabilityMatcher", VulnerabilityMatcher)
     config_parser_cls = getattr(cli, "ClientConfigParser", ClientConfigParser)
 
@@ -108,7 +116,8 @@ def handle_audit(args: argparse.Namespace) -> None:
         standard_paths = config_parser_cls.get_standard_config_paths()
         if not standard_paths:
             print(
-                "No standard AI client configuration files found. Provide one via --config <path> or audit a package with --package <spec>."
+                "No standard AI client configuration files found. Provide one via --config <path> or audit a package with --package <spec>.",
+                file=msg_stream,
             )
             sys.exit(0)
         for path in standard_paths:
@@ -141,7 +150,7 @@ def handle_audit(args: argparse.Namespace) -> None:
         if getattr(args, "save_baseline", None):
             save_baseline_snapshot(current_snapshot, args.save_baseline)
             if not getattr(args, "diff_baseline", None):
-                print(f"Baseline saved to {args.save_baseline}")
+                print(f"Baseline saved to {args.save_baseline}", file=msg_stream)
                 sys.exit(0)
 
         if getattr(args, "diff_baseline", None):
@@ -166,12 +175,12 @@ def handle_audit(args: argparse.Namespace) -> None:
                 cfg_data = json.load(f)
         conflicts = detector.detect_conflicts(cfg_data)
         if conflicts:
-            print("\n" + "!" * 70)
-            print(" TOOL COLLISIONS DETECTED")
-            print("!" * 70)
+            print("\n" + "!" * 70, file=msg_stream)
+            print(" TOOL COLLISIONS DETECTED", file=msg_stream)
+            print("!" * 70, file=msg_stream)
             for c in conflicts:
-                print(f"✗ {c['warning']}")
-            print("!" * 70 + "\n")
+                print(f"✗ {c['warning']}", file=msg_stream)
+            print("!" * 70 + "\n", file=msg_stream)
 
     # Check for malicious packages
     from mcp_vulnerabilities.threat_intel.openssf_malicious import (
@@ -186,22 +195,28 @@ def handle_audit(args: argparse.Namespace) -> None:
             srv.ecosystem, srv.package_name, srv.version
         )
         if mal_record:
-            print("=" * 80)
-            print("☠️ CRITICAL ALERT: MALICIOUS SUPPLY CHAIN PACKAGE DETECTED")
-            print("=" * 80)
+            print("=" * 80, file=msg_stream)
             print(
-                "The following installed package is flagged as deliberate MALWARE by OpenSSF:"
+                "☠️ CRITICAL ALERT: MALICIOUS SUPPLY CHAIN PACKAGE DETECTED",
+                file=msg_stream,
+            )
+            print("=" * 80, file=msg_stream)
+            print(
+                "The following installed package is flagged as deliberate MALWARE by OpenSSF:",
+                file=msg_stream,
             )
             print(
-                f"  Package:   {mal_record.package_name} ({mal_record.ecosystem})"
+                f"  Package:   {mal_record.package_name} ({mal_record.ecosystem})",
+                file=msg_stream,
             )
-            print(f"  Advisory:  {mal_record.id}")
-            print(f"  Origin:    {mal_record.source_origin}")
-            print(f"  Details:   {mal_record.details}")
+            print(f"  Advisory:  {mal_record.id}", file=msg_stream)
+            print(f"  Origin:    {mal_record.source_origin}", file=msg_stream)
+            print(f"  Details:   {mal_record.details}", file=msg_stream)
             print(
-                "ACTION REQUIRED: Immediately terminate all processes and revoke credentials!"
+                "ACTION REQUIRED: Immediately terminate all processes and revoke credentials!",
+                file=msg_stream,
             )
-            print("=" * 80)
+            print("=" * 80, file=msg_stream)
             malicious_found = True
 
     if malicious_found:
@@ -309,6 +324,12 @@ def handle_audit(args: argparse.Namespace) -> None:
         builder = CycloneDxBomBuilder()
         builder.add_audit_report(report)
         print(json.dumps(builder.build(), indent=2))
+    elif args.format in ("spdx", "spdx-3.0"):
+        from mcp_vulnerabilities.sbom.spdx import SpdxExporter
+
+        exporter = SpdxExporter()
+        exporter.add_audit_report(report)
+        print(exporter.to_json(indent=2))
     else:
         if tamper_reports:
             print("\n" + "=" * 70)

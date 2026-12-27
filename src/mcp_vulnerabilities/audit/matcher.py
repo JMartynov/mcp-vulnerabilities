@@ -48,6 +48,7 @@ class AuditFinding:
     epss_percentile: float | None = None
     epss_high_risk: bool = False
     aliases: list[str] = field(default_factory=list)
+    cvss_vector: str | None = None
 
 
 @dataclass
@@ -411,6 +412,15 @@ class VulnerabilityMatcher:
 
         # Determine severity & CVSS
         severity_level, cvss_score = self._extract_severity_info(adv, affected=affected)
+        cvss_vector: str | None = None
+        for sev_entry in adv.get("severity", []):
+            if not isinstance(sev_entry, dict):
+                continue
+            if str(sev_entry.get("type", "")).upper() == "CVSS_V3":
+                raw_vector = sev_entry.get("score")
+                if isinstance(raw_vector, str) and raw_vector.strip():
+                    cvss_vector = raw_vector.strip()
+                    break
 
         # References
         refs = [r.get("url", "") for r in adv.get("references", []) if r.get("url")][:3]
@@ -427,6 +437,7 @@ class VulnerabilityMatcher:
             affected_range=range_str,
             references=refs,
             is_confirmed=is_confirmed if installed_ver else False,
+            cvss_vector=cvss_vector,
         )
 
     def _is_version_in_ranges(

@@ -42,6 +42,7 @@ from mcp_vulnerabilities.cli.handlers.daemon import (
     handle_serve,
     handle_tui,
 )
+from mcp_vulnerabilities.cli.handlers.lsp import handle_lsp
 from mcp_vulnerabilities.cli.handlers.misc import (
     handle_lint,
     handle_sandbox,
@@ -96,6 +97,7 @@ HANDLERS: dict[str, Callable[[argparse.Namespace], None]] = {
     "tui": handle_tui,
     "monitor": handle_monitor,
     "bridge": handle_bridge,
+    "lsp": handle_lsp,
     "sandbox": handle_sandbox,
     "timeline": handle_timeline,
     "verify-feed": handle_verify_feed,

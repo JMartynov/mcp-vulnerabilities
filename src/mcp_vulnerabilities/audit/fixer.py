@@ -111,6 +111,18 @@ class ClientConfigFixer:
                         name = item.get("name") or item.get("server_name")
                         if name:
                             yield {name: item}
+        # Claude Code per-project servers: projects.<project>.mcpServers
+        projects = data.get("projects")
+        if isinstance(projects, dict):
+            for proj, proj_data in projects.items():
+                if not isinstance(proj_data, dict):
+                    continue
+                proj_servers = proj_data.get("mcpServers")
+                if isinstance(proj_servers, dict):
+                    yield {
+                        f"{proj}:{srv_name}": srv_conf
+                        for srv_name, srv_conf in proj_servers.items()
+                    }
 
     @classmethod
     def _find_server_entry(cls, data: Any, server_name: str) -> dict[str, Any] | None:

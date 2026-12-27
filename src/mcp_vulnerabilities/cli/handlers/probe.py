@@ -167,6 +167,22 @@ def handle_identify(args: argparse.Namespace) -> None:
                     )
                 )
             print(json.dumps(builder.build(), indent=2))
+        elif args.format in ("spdx", "spdx-3.0"):
+            from mcp_vulnerabilities.sbom.spdx import SpdxExporter
+
+            exporter = SpdxExporter()
+            for m in matches:
+                exporter.add_server_package(
+                    DiscoveredClientServer(
+                        server_name=m.package_name,
+                        package_name=m.package_name,
+                        version=m.version,
+                        ecosystem=m.ecosystem,
+                        command="",
+                        args=[],
+                    )
+                )
+            print(exporter.to_json(indent=2))
         else:
             print("\n" + "=" * 70)
             print(f" IDENTIFICATION RESULTS for: {target}")
@@ -273,6 +289,24 @@ def handle_identify(args: argparse.Namespace) -> None:
                     )
                 )
             print(json.dumps(builder.build(), indent=2))
+        elif args.format in ("spdx", "spdx-3.0"):
+            from mcp_vulnerabilities.sbom.spdx import SpdxExporter
+
+            exporter = SpdxExporter()
+            if res.is_identified and res.package_name:
+                exporter.add_server_package(
+                    DiscoveredClientServer(
+                        server_name=res.package_name,
+                        package_name=res.package_name,
+                        version=res.version,
+                        ecosystem=res.match_result.ecosystem
+                        if hasattr(res.match_result, "ecosystem")
+                        else "unknown",
+                        command="",
+                        args=[],
+                    )
+                )
+            print(exporter.to_json(indent=2))
 
         else:
             print("\n" + "=" * 70)
@@ -566,7 +600,7 @@ def handle_probe(args: argparse.Namespace) -> None:
         except Exception as exc:
             logger.debug("Differential profile check skipped: %s", exc)
 
-    if args.format not in ("json", "cyclonedx", "sbom", "sarif"):
+    if args.format not in ("json", "cyclonedx", "sbom", "sarif", "spdx", "spdx-3.0"):
         print("Running fingerprint identification...")
         fm = FingerprintMatcher(Path(args.data_dir) / "passports.json.gz")
         matches = fm.match_tools(client.tools)
@@ -579,7 +613,7 @@ def handle_probe(args: argparse.Namespace) -> None:
     fingerprinter = McpFingerprinter(matcher)
     report = fingerprinter.scan(_adapt_probe_client(client), target)
 
-    if args.format not in ("json", "cyclonedx", "sbom", "sarif"):
+    if args.format not in ("json", "cyclonedx", "sbom", "sarif", "spdx", "spdx-3.0"):
         print("\n" + "=" * 70)
         print(
             f" LIVE MCP PROBE AUDIT REPORT: {report.server_name} (v{report.server_version})"
@@ -630,7 +664,7 @@ def handle_probe(args: argparse.Namespace) -> None:
         )
         findings = engine.analyze(target_obj)
 
-        if args.format not in ("json", "cyclonedx", "sbom"):
+        if args.format not in ("json", "cyclonedx", "sbom", "spdx", "spdx-3.0"):
             print("\n" + "=" * 70)
             print(" HEURISTIC THREAT ANALYSIS")
             print("=" * 70)
@@ -678,7 +712,7 @@ def handle_probe(args: argparse.Namespace) -> None:
                 "IMPORT_LINT_REJECTED: un-allowlisted HIGH/CRITICAL description lint findings (%s)",
                 ", ".join(import_lint_rule_ids),
             )
-            if args.format not in ("json", "cyclonedx", "sbom", "sarif"):
+            if args.format not in ("json", "cyclonedx", "sbom", "sarif", "spdx", "spdx-3.0"):
                 print(
                     "\nIMPORT_LINT_REJECTED: un-allowlisted HIGH/CRITICAL threat findings: "
                     + ", ".join(import_lint_rule_ids)
@@ -706,7 +740,7 @@ def handle_probe(args: argparse.Namespace) -> None:
         readiness_report = linter.lint_schema(
             client.tools, target_name=report.server_name
         )
-        if args.format not in ("json", "cyclonedx", "sbom"):
+        if args.format not in ("json", "cyclonedx", "sbom", "spdx", "spdx-3.0"):
             colors = {
                 "A": "\033[92m",
                 "B": "\033[94m",
@@ -751,7 +785,7 @@ def handle_probe(args: argparse.Namespace) -> None:
             readiness_issues=readiness_issues, threat_findings=findings
         )
 
-        if args.format not in ("json", "sarif", "cyclonedx", "sbom"):
+        if args.format not in ("json", "sarif", "cyclonedx", "sbom", "spdx", "spdx-3.0"):
             colors_comp = {
                 "COMPLIANT": "\033[92m",
                 "PARTIALLY_COMPLIANT": "\033[93m",
@@ -811,6 +845,12 @@ def handle_probe(args: argparse.Namespace) -> None:
         builder = CycloneDxBomBuilder()
         builder.add_probe_report(report)
         print(json.dumps(builder.build(), indent=2))
+    elif args.format in ("spdx", "spdx-3.0"):
+        from mcp_vulnerabilities.sbom.spdx import SpdxExporter
+
+        exporter = SpdxExporter()
+        exporter.add_probe_report(report)
+        print(exporter.to_json(indent=2))
     elif args.format == "sarif":
         import json
 

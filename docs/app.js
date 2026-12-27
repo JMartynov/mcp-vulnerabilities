@@ -1946,23 +1946,29 @@
       const recVer = currentInspectedServer.recommended_safe_version;
       const eco = currentInspectedServer.ecosystem || "";
       const pkgName = currentInspectedServer.package_name || "";
+      const envVars = v.required_env_vars || currentInspectedServer.required_env_vars || [];
       
       if (recVer) {
-        let upgradeCmd = "";
-        if (eco.toLowerCase() === "npm") {
-          upgradeCmd = `npm install ${pkgName}@^${recVer}`;
-        } else if (eco.toLowerCase() === "pypi") {
-          upgradeCmd = `pip install ${pkgName}>=${recVer}`;
-        } else {
-          upgradeCmd = `Update ${pkgName} to v${recVer}`;
-        }
+        const recVersionEntry = Array.isArray(currentInspectedServer.versions)
+          ? currentInspectedServer.versions.find((ver) => ver && ver.version === recVer)
+          : null;
+        const recRecipe = buildInstallRecipeData(
+          eco,
+          pkgName,
+          recVer,
+          envVars,
+          Boolean(recVersionEntry && recVersionEntry.is_vulnerable)
+        );
+        const upgradeCmd = recRecipe
+          ? recRecipe.cliCommand
+          : `Update ${pkgName} to v${recVer}`;
         
         remediationHtml = `
           <div class="remediation-box">
             <strong>⚠️ Remediation: Update to version ${escapeHtml(recVer)} or higher to resolve this issue.</strong>
             <div class="remediation-command-wrap">
               <code id="remediation-cmd-text">${escapeHtml(upgradeCmd)}</code>
-              <button class="btn-copy-cmd" id="btn-copy-remediation">Copy Command</button>
+              <button type="button" class="btn-copy-cmd" id="btn-copy-remediation" aria-label="Copy remediation upgrade command">Copy Command</button>
             </div>
           </div>
         `;
@@ -2023,9 +2029,11 @@
       const copyBtn = document.getElementById("btn-copy-remediation");
       if (copyBtn) {
         copyBtn.addEventListener("click", () => {
-          const cmdText = document.getElementById("remediation-cmd-text").textContent;
-          navigator.clipboard.writeText(cmdText).then(() => {
-            const originalText = copyBtn.textContent;
+          const cmdEl = document.getElementById("remediation-cmd-text");
+          if (!cmdEl) return;
+          const cmdText = cmdEl.textContent || "";
+          const originalText = copyBtn.textContent;
+          const onSuccess = () => {
             copyBtn.textContent = "Copied!";
             copyBtn.style.backgroundColor = "#10b981";
             copyBtn.style.color = "#fff";
@@ -2034,11 +2042,35 @@
               copyBtn.style.backgroundColor = "";
               copyBtn.style.color = "";
             }, 2000);
-          });
+          };
+          const onFailure = () => {
+            copyBtn.textContent = "Copy failed";
+            setTimeout(() => {
+              copyBtn.textContent = originalText;
+            }, 2000);
+          };
+          copyTextToClipboard(cmdText, onSuccess, onFailure);
         });
       }
       
+    } else if (v.is_vulnerable) {
+      el.selectedVersionVulnContainer.innerHTML = remediationHtml || `
+        <div class="remediation-box">
+          <strong>⚠️ Vulnerable release detected</strong>
+          <p>Do not install version <code>${escapeHtml(v.version)}</code> without reviewing upstream advisories.</p>
+        </div>
+      `;
     } else {
+      const safeEnvVars = v.required_env_vars || (currentInspectedServer && currentInspectedServer.required_env_vars) || [];
+      const recipe = currentInspectedServer
+        ? buildInstallRecipeData(
+            currentInspectedServer.ecosystem || "",
+            currentInspectedServer.package_name || "",
+            v.version || "",
+            safeEnvVars,
+            Boolean(v.is_vulnerable)
+          )
+        : null;
       el.selectedVersionVulnContainer.innerHTML = `
         <div class="safe-release-banner">
           <span class="safe-icon">✅</span>
@@ -2047,7 +2079,11 @@
             <p>Version <code>${escapeHtml(v.version)}</code> is not affected by any known OSV or CVE security advisories.</p>
           </div>
         </div>
+        ${recipe ? renderInstallRecipesHtml(recipe) : ""}
       `;
+      if (recipe) {
+        bindInstallRecipeEvents(el.selectedVersionVulnContainer);
+      }
     }
 
     // Tools & Parameters Table
@@ -2553,6 +2589,306 @@ let epssHtml = "";
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#039;");
+  }
+
+  // Deterministic, injection-safe install recipe helpers (mirrors src/mcp_vulnerabilities/audit/recipes.py)
+  const RECIPE_ECOSYSTEM_ALIASES = {
+    npm: "npm",
+    node: "npm",
+    javascript: "npm",
+    typescript: "npm",
+    pypi: "pypi",
+    python: "pypi",
+    pip: "pypi",
+    cargo: "cargo",
+    crates: "cargo",
+    "crates.io": "cargo",
+    rust: "cargo",
+    go: "go",
+    golang: "go",
+    maven: "maven",
+    java: "maven",
+    docker: "docker",
+    oci: "docker",
+    container: "docker",
+  };
+
+  const RECIPE_FLOATING_VERSIONS = new Set([
+    "latest", "next", "canary", "nightly", "edge", "dev", "main", "master",
+    "head", "trunk", "snapshot", "beta", "alpha", "stable", "lts", "current",
+    "default", "unpinned", "unknown", "none", "null",
+  ]);
+
+  const RECIPE_FORBIDDEN_RE = /[\x00-\x20\x7f;|&$`()<>\\'\"*?\[\]{}!~#%^=,]/;
+  const RECIPE_WILDCARD_RE = /(?:^|\.)[xX](?:$|[._+-])/;
+  const RECIPE_DOCKER_FLOATING_TAG_RE = /(?:^|[-._])(?:latest|nightly|edge|canary|snapshot)(?:$|[-._])/i;
+  const RECIPE_GO_MAJOR_SUFFIX_RE = /^v(?:[2-9]|[1-9][0-9]+)$/;
+
+  function copyTextToClipboard(text, onSuccess, onFailure) {
+    if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(text).then(onSuccess, onFailure);
+    } else if (typeof onFailure === "function") {
+      onFailure();
+    }
+  }
+
+  function recipeShellQuote(token) {
+    const str = String(token);
+    if (/^[A-Za-z0-9._:/@+=-]+$/.test(str)) {
+      return str;
+    }
+    return `'${str.replace(/'/g, `'\\''`)}'`;
+  }
+
+  function recipeFormatShell(tokens) {
+    return tokens.map(recipeShellQuote).join(" ");
+  }
+
+  function buildInstallRecipeData(ecosystem, packageName, version, envVars = [], isVulnerable = false) {
+    if (isVulnerable) {
+      return null;
+    }
+    if (typeof ecosystem !== "string" || typeof packageName !== "string" || typeof version !== "string") {
+      return null;
+    }
+    const eco = RECIPE_ECOSYSTEM_ALIASES[ecosystem.trim().toLowerCase()];
+    if (!eco) return null;
+
+    if (!packageName || packageName !== packageName.trim() || RECIPE_FORBIDDEN_RE.test(packageName) || packageName.includes("..") || packageName.includes("//") || packageName.startsWith("-")) {
+      return null;
+    }
+    if (!version || version !== version.trim() || RECIPE_FORBIDDEN_RE.test(version) || version.includes("..") || RECIPE_FLOATING_VERSIONS.has(version.toLowerCase()) || RECIPE_WILDCARD_RE.test(version)) {
+      return null;
+    }
+
+    const ecoPkgValid = (
+      (eco === "npm" && packageName.length <= 214 && /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test(packageName)) ||
+      (eco === "pypi" && packageName.length <= 128 && /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/.test(packageName)) ||
+      (eco === "cargo" && packageName.length <= 64 && /^[A-Za-z][A-Za-z0-9_-]*$/.test(packageName)) ||
+      (eco === "go" && packageName.length <= 256 && /^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9][A-Za-z0-9._-]*)*$/.test(packageName)) ||
+      (eco === "maven" && packageName.length <= 256 && /^[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+$/.test(packageName)) ||
+      (eco === "docker" && packageName.length <= 255 && !packageName.includes(":") && !packageName.includes("@") && !packageName.endsWith("/") && /^[a-z0-9][a-z0-9._/-]*$/.test(packageName))
+    );
+    if (!ecoPkgValid) return null;
+
+    const ecoVerValid = (
+      (eco === "docker" && (/^sha256:[0-9a-f]{64}$/.test(version) || (/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(version) && !RECIPE_DOCKER_FLOATING_TAG_RE.test(version)))) ||
+      (eco === "go" && /^v?[0-9][A-Za-z0-9._+-]{0,63}$/.test(version)) ||
+      (eco !== "docker" && eco !== "go" && /^[0-9][A-Za-z0-9._+-]{0,63}$/.test(version))
+    );
+    if (!ecoVerValid) return null;
+
+    const envMap = {};
+    const validEnvKeys = Array.from(new Set(
+      (Array.isArray(envVars) ? envVars : [])
+        .filter((k) => typeof k === "string" && /^[A-Z][A-Z0-9_]{0,63}$/.test(k))
+    )).sort();
+    for (const k of validEnvKeys) {
+      envMap[k] = `<YOUR_${k}>`;
+    }
+
+    const serverName = packageName
+      .replace(/^@/, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]+/g, "-")
+      .replace(/-{2,}/g, "-")
+      .replace(/^[.\-_]+|[.\-_]+$/g, "")
+      .slice(0, 64) || "mcp-server";
+
+    let cliCommand = "";
+    const alternateCommands = {};
+    let cmd = "";
+    let args = [];
+
+    if (eco === "npm") {
+      const spec = `${packageName}@${version}`;
+      cliCommand = recipeFormatShell(["npx", "-y", spec]);
+      alternateCommands.npm = recipeFormatShell(["npm", "install", "-g", spec]);
+      cmd = "npx";
+      args = ["-y", spec];
+    } else if (eco === "pypi") {
+      const spec = `${packageName}==${version}`;
+      cliCommand = recipeFormatShell(["uvx", spec]);
+      alternateCommands.pipx = recipeFormatShell(["pipx", "run", spec]);
+      alternateCommands.pip = recipeFormatShell(["pip", "install", spec]);
+      cmd = "uvx";
+      args = [spec];
+    } else if (eco === "cargo") {
+      cliCommand = recipeFormatShell(["cargo", "install", packageName, "--version", version, "--locked"]);
+      cmd = packageName;
+      args = [];
+    } else if (eco === "go") {
+      const goVer = version.startsWith("v") ? version : `v${version}`;
+      const spec = `${packageName}@${goVer}`;
+      cliCommand = recipeFormatShell(["go", "install", spec]);
+      const goParts = packageName.split("/");
+      cmd = goParts.length >= 2 && RECIPE_GO_MAJOR_SUFFIX_RE.test(goParts[goParts.length - 1])
+        ? goParts[goParts.length - 2]
+        : goParts[goParts.length - 1];
+      args = [];
+    } else if (eco === "maven") {
+      const coord = `${packageName}:${version}`;
+      cliCommand = recipeFormatShell(["mvn", "dependency:get", `-Dartifact=${coord}`]);
+      alternateCommands.jbang = recipeFormatShell(["jbang", coord]);
+      cmd = "jbang";
+      args = [coord];
+    } else if (eco === "docker") {
+      const imageRef = version.startsWith("sha256:") ? `${packageName}@${version}` : `${packageName}:${version}`;
+      const envFlags = [];
+      for (const k of validEnvKeys) {
+        envFlags.push("-e", k);
+      }
+      args = ["run", "-i", "--rm", ...envFlags, imageRef];
+      cliCommand = recipeFormatShell(["docker", ...args]);
+      alternateCommands.docker_pull = recipeFormatShell(["docker", "pull", imageRef]);
+      cmd = "docker";
+    }
+
+    const baseEntry = { command: cmd, args };
+    const vscodeEntry = { type: "stdio", command: cmd, args };
+    if (validEnvKeys.length > 0) {
+      baseEntry.env = envMap;
+      vscodeEntry.env = envMap;
+    }
+
+    return {
+      ecosystem: eco,
+      packageName,
+      version,
+      serverName,
+      cliCommand,
+      alternateCommands,
+      clientSnippets: {
+        claude_desktop: JSON.stringify({ mcpServers: { [serverName]: baseEntry } }, null, 2),
+        cursor: JSON.stringify({ mcpServers: { [serverName]: baseEntry } }, null, 2),
+        vscode: JSON.stringify({ servers: { [serverName]: vscodeEntry } }, null, 2),
+        "mcp.json": JSON.stringify({ mcpServers: { [serverName]: baseEntry } }, null, 2),
+      },
+    };
+  }
+
+  function renderInstallRecipesHtml(recipe) {
+    const tabs = [
+      { id: "cli", label: "CLI", content: recipe.cliCommand },
+      { id: "claude_desktop", label: "Claude Desktop", content: recipe.clientSnippets.claude_desktop },
+      { id: "cursor", label: "Cursor", content: recipe.clientSnippets.cursor },
+      { id: "vscode", label: "VS Code", content: recipe.clientSnippets.vscode },
+      { id: "mcp.json", label: "mcp.json", content: recipe.clientSnippets["mcp.json"] },
+    ];
+    const altEntries = Object.entries(recipe.alternateCommands || {});
+    const altHtml = altEntries.length > 0
+      ? `<div class="install-recipe-alts">${altEntries.map(([label, altCmd]) =>
+          `<div class="install-recipe-alt-row"><span class="install-recipe-alt-label">${escapeHtml(label)}:</span><code>${escapeHtml(altCmd)}</code></div>`
+        ).join("")}</div>`
+      : "";
+
+    return `
+      <section class="install-recipes-box" aria-label="Pinned safe install recipes for ${escapeHtml(recipe.packageName)} version ${escapeHtml(recipe.version)}">
+        <div class="install-recipes-header">
+          <strong>📦 Pinned Safe Install Recipes</strong>
+          <span class="install-recipes-pin-badge">${escapeHtml(recipe.ecosystem)} • pinned</span>
+        </div>
+        <div class="install-recipe-tabs" role="tablist" aria-label="Install recipe formats">
+          ${tabs.map((tab, idx) => `
+            <button
+              type="button"
+              role="tab"
+              class="install-recipe-tab${idx === 0 ? " active" : ""}"
+              id="recipe-tab-${escapeHtml(tab.id)}"
+              aria-selected="${idx === 0 ? "true" : "false"}"
+              aria-controls="recipe-panel-${escapeHtml(tab.id)}"
+              tabindex="${idx === 0 ? "0" : "-1"}"
+              data-recipe-tab="${escapeHtml(tab.id)}"
+            >${escapeHtml(tab.label)}</button>
+          `).join("")}
+        </div>
+        ${tabs.map((tab, idx) => `
+          <div
+            role="tabpanel"
+            id="recipe-panel-${escapeHtml(tab.id)}"
+            aria-labelledby="recipe-tab-${escapeHtml(tab.id)}"
+            class="install-recipe-panel${idx === 0 ? " active" : ""}"
+            ${idx === 0 ? "" : "hidden"}
+          >
+            <div class="install-recipe-code-wrap">
+              <pre class="install-recipe-code"><code>${escapeHtml(tab.content)}</code></pre>
+              <button
+                type="button"
+                class="btn-copy-cmd btn-copy-recipe"
+                aria-label="Copy ${escapeHtml(tab.label)} install recipe"
+              >Copy</button>
+            </div>
+            ${tab.id === "cli" ? altHtml : ""}
+          </div>
+        `).join("")}
+        <span class="sr-only install-recipe-live" aria-live="polite"></span>
+      </section>
+    `;
+  }
+
+  function bindInstallRecipeEvents(container) {
+    const box = container.querySelector(".install-recipes-box");
+    if (!box) return;
+    const tabs = Array.from(box.querySelectorAll(".install-recipe-tab"));
+    const panels = Array.from(box.querySelectorAll(".install-recipe-panel"));
+    const liveRegion = box.querySelector(".install-recipe-live");
+
+    function activateTab(targetTab) {
+      const targetId = targetTab.dataset.recipeTab;
+      tabs.forEach((t) => {
+        const isActive = t === targetTab;
+        t.classList.toggle("active", isActive);
+        t.setAttribute("aria-selected", isActive ? "true" : "false");
+        t.setAttribute("tabindex", isActive ? "0" : "-1");
+      });
+      panels.forEach((p) => {
+        const matches = p.id === `recipe-panel-${targetId}`;
+        p.classList.toggle("active", matches);
+        p.hidden = !matches;
+      });
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => activateTab(tab));
+      tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const dir = e.key === "ArrowRight" ? 1 : -1;
+          const next = tabs[(idx + dir + tabs.length) % tabs.length];
+          activateTab(next);
+          next.focus();
+        }
+      });
+    });
+
+    box.querySelectorAll(".btn-copy-recipe").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const panel = btn.closest(".install-recipe-panel");
+        const codeEl = panel && panel.querySelector(".install-recipe-code code");
+        if (!codeEl) return;
+        const text = codeEl.textContent || "";
+        const origText = btn.textContent;
+        const onSuccess = () => {
+          btn.textContent = "Copied!";
+          btn.classList.add("copied");
+          if (liveRegion) liveRegion.textContent = "Install recipe copied to clipboard.";
+          setTimeout(() => {
+            btn.textContent = origText;
+            btn.classList.remove("copied");
+            if (liveRegion) liveRegion.textContent = "";
+          }, 2000);
+        };
+        const onFailure = () => {
+          btn.textContent = "Copy failed";
+          if (liveRegion) liveRegion.textContent = "Failed to copy install recipe to clipboard.";
+          setTimeout(() => {
+            btn.textContent = origText;
+            if (liveRegion) liveRegion.textContent = "";
+          }, 2000);
+        };
+        copyTextToClipboard(text, onSuccess, onFailure);
+      });
+    });
   }
 
   function resolveAdvisorySourceUrls(advisoryId, aliases = []) {

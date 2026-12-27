@@ -354,7 +354,7 @@ def create_parser() -> argparse.ArgumentParser:
     aud_p.add_argument("--snapshot", default="vulnerabilities.json.gz", help="Path to consolidated snapshot file")
     aud_p.add_argument("--severity-threshold", choices=["LOW", "MEDIUM", "HIGH", "CRITICAL"], default=None, help="Minimum severity threshold")
     aud_p.add_argument("--min-epss", type=float, default=0.0, help="Minimum EPSS score (0.0 to 1.0) to display findings")
-    aud_p.add_argument("--format", choices=["table", "json", "sarif", "cyclonedx", "sbom"], default="table", help="Output format")
+    aud_p.add_argument("--format", choices=["table", "json", "sarif", "cyclonedx", "sbom", "spdx", "spdx-3.0"], default="table", help="Output format")
     aud_p.add_argument("--save-baseline", default=None, help="Save scanned client server inventory as an approved baseline snapshot file")
     aud_p.add_argument("--diff", "--diff-baseline", dest="diff_baseline", default=None, help="Path to approved baseline snapshot JSON file to compare against current state")
     aud_p.add_argument("--fail-on-drift", action="store_true", help="Exit with exit code 2 if baseline drift is detected")
@@ -477,7 +477,7 @@ def create_parser() -> argparse.ArgumentParser:
     )
     identify_p.add_argument(
         "--format",
-        choices=["text", "json", "cyclonedx", "sbom"],
+        choices=["text", "json", "cyclonedx", "sbom", "spdx", "spdx-3.0"],
         default="text",
         help="Output format",
     )
@@ -541,7 +541,7 @@ def create_parser() -> argparse.ArgumentParser:
         help="Controls which surfaces to query (default: all)",
     )
     probe_p.add_argument(
-        "--format", choices=["table", "json", "sarif", "cyclonedx", "sbom"], default="table", help="Output format"
+        "--format", choices=["table", "json", "sarif", "cyclonedx", "sbom", "spdx", "spdx-3.0"], default="table", help="Output format"
     )
     probe_p.add_argument(
         "--data-dir", default="data/vulnerabilities", help="Directory of OSV advisories"
@@ -799,5 +799,25 @@ def create_parser() -> argparse.ArgumentParser:
     verify_feed_p.add_argument("--offline", action="store_true", help="Perform verification offline")
     verify_feed_p.add_argument("--json", action="store_true", help="Output JSON structured results")
 
+    # LSP
+    lsp_p = subparsers.add_parser(
+        "lsp", help="Run pure-stdlib LSP server for MCP config diagnostics"
+    )
+    lsp_p.add_argument(
+        "--stdio",
+        action="store_true",
+        default=True,
+        help="Use stdio transport (default: enabled)",
+    )
+    lsp_p.add_argument(
+        "--snapshot",
+        default="vulnerabilities.json.gz",
+        help="Path to consolidated snapshot file",
+    )
+    lsp_p.add_argument(
+        "--data-dir",
+        default="data/vulnerabilities",
+        help="Directory of OSV advisories",
+    )
 
     return parser

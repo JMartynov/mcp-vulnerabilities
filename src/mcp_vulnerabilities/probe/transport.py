@@ -16,6 +16,7 @@ from mcp_vulnerabilities.ssl_utils import get_ssl_context
 logger = logging.getLogger(__name__)
 
 _SENTINEL = object()
+MAX_HTTP_RESPONSE_BYTES = 2 * 1024 * 1024  # 2 MiB bounded read
 
 
 class TransportError(Exception):
@@ -103,10 +104,16 @@ class StdioTransport(BaseTransport):
 
     def start(self) -> None:
         try:
+            if not isinstance(self.command, str) or not self.command.strip():
+                raise ValueError("Command must be a non-empty string.")
             if self.args is not None:
+                if not isinstance(self.args, list) or not all(isinstance(a, str) for a in self.args):
+                    raise ValueError("'args' must be a list of strings.")
                 cmd_list = [self.command] + list(self.args)
             else:
                 cmd_list = shlex.split(self.command)
+                if not cmd_list:
+                    raise ValueError("Command must be a non-empty string.")
 
             self.process = subprocess.Popen(
                 cmd_list,
@@ -134,6 +141,10 @@ class StdioTransport(BaseTransport):
                 self.process.wait(timeout=2.0)
             except subprocess.TimeoutExpired:
                 self.process.kill()
+                try:
+                    self.process.wait(timeout=1.0)
+                except subprocess.TimeoutExpired:
+                    pass
 
             if self.process.stderr:
                 try:
@@ -254,11 +265,15 @@ class HttpSseTransport(BaseTransport):
                 event_name: Optional[str] = None
                 while not self._stop_event.is_set():
                     try:
-                        line = self.sse_response.readline()
+                        line = self.sse_response.readline(MAX_HTTP_RESPONSE_BYTES)
                     except TimeoutError:
                         continue
                     if not line:
                         break
+                    if len(line) >= MAX_HTTP_RESPONSE_BYTES and not line.endswith(b"\n"):
+                        raise TransportProtocolError(
+                            f"SSE line exceeded {MAX_HTTP_RESPONSE_BYTES} bytes."
+                        )
                     try:
                         decoded = line.decode("utf-8").rstrip("\r\n")
                     except UnicodeDecodeError:
@@ -269,9 +284,20 @@ class HttpSseTransport(BaseTransport):
                         effective_event = event_name or "message"
                         data = "\n".join(data_lines)
                         if effective_event == "endpoint" and data:
-                            self.endpoint = urllib.parse.urljoin(
+                            candidate = urllib.parse.urljoin(
                                 self.url, data.strip()
                             )
+                            parsed_base = urllib.parse.urlparse(self.url)
+                            parsed_ep = urllib.parse.urlparse(candidate)
+                            if (
+                                parsed_ep.scheme not in ("http", "https")
+                                or parsed_ep.scheme.lower() != parsed_base.scheme.lower()
+                                or parsed_ep.netloc.lower() != parsed_base.netloc.lower()
+                            ):
+                                raise ValueError(
+                                    f"Rejected cross-origin or non-HTTP SSE endpoint: {candidate!r}"
+                                )
+                            self.endpoint = candidate
                             self._endpoint_event.set()
                         elif effective_event == "message" and data:
                             try:
@@ -307,6 +333,7 @@ class HttpSseTransport(BaseTransport):
                 if not self._stop_event.is_set():
                     self._error = e
             finally:
+                self._endpoint_event.set()
                 self.stop()
 
         self.sse_thread = threading.Thread(target=read_sse, daemon=True)
@@ -316,6 +343,15 @@ class HttpSseTransport(BaseTransport):
         if not self._endpoint_event.wait(timeout=self.timeout):
             self.stop()
             raise TransportProtocolError("Timeout waiting for 'endpoint' SSE event.")
+        if self._error is not None:
+            err = self._error
+            self.stop()
+            if isinstance(err, ValueError):
+                raise err
+            raise TransportProtocolError(f"Failed during SSE endpoint negotiation: {err}")
+        if not self.endpoint:
+            self.stop()
+            raise TransportProtocolError("SSE stream closed before receiving 'endpoint' event.")
 
     def stop(self) -> None:
         self._stop_event.set()
@@ -349,11 +385,22 @@ class HttpSseTransport(BaseTransport):
             with urllib.request.urlopen(
                 req, timeout=self.timeout, context=self._get_ssl_context()
             ) as response:
-                response.read()
+                total = 0
+                while True:
+                    chunk = response.read(65536)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if total > MAX_HTTP_RESPONSE_BYTES:
+                        raise TransportProtocolError(
+                            f"SSE POST response exceeded {MAX_HTTP_RESPONSE_BYTES} bytes."
+                        )
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):
                 raise TransportAuthError(f"Authentication failed: HTTP {e.code}")
             raise TransportError(f"HTTP error during POST: {e}")
+        except TransportError:
+            raise
         except Exception as e:
             raise TransportError(f"Failed to send message: {e}")
 
@@ -381,4 +428,164 @@ class HttpSseTransport(BaseTransport):
                 raise TransportError(f"Error in SSE stream: {self._error}")
             raise TransportError("SSE stream closed unexpectedly.")
 
+        return item
+
+
+class StreamableHttpTransport(BaseTransport):
+    """MCP Streamable HTTP transport (single-endpoint POST JSON / SSE responses)."""
+
+    def __init__(
+        self,
+        url: str,
+        headers: Optional[Dict[str, str]] = None,
+        timeout: float = 5.0,
+        insecure: bool = False,
+        max_response_bytes: int = MAX_HTTP_RESPONSE_BYTES,
+    ):
+        parsed = urllib.parse.urlparse(url)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise TransportError(f"Unsupported Streamable HTTP URL: {url!r}")
+        self.url = url
+        self.headers = dict(headers or {})
+        self.timeout = timeout
+        self.insecure = insecure
+        self.max_response_bytes = max_response_bytes
+        self.session_id: Optional[str] = None
+        self._active = False
+        self._queue: queue.Queue = queue.Queue()
+        self._lock = threading.Lock()
+
+    def _get_ssl_context(self):
+        return get_ssl_context(insecure=self.insecure)
+
+    def start(self) -> None:
+        self._active = True
+        self.session_id = None
+        self._queue = queue.Queue()
+
+    def stop(self) -> None:
+        self._active = False
+        self._queue.put(_SENTINEL)
+
+    def _read_bounded(self, response: Any) -> bytes:
+        chunks: list[bytes] = []
+        total = 0
+        while True:
+            chunk = response.read(65536)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > self.max_response_bytes:
+                raise TransportProtocolError(
+                    f"Streamable HTTP response exceeded {self.max_response_bytes} bytes."
+                )
+            chunks.append(chunk)
+        return b"".join(chunks)
+
+    def _parse_sse_messages(self, raw_text: str) -> list[Dict[str, Any]]:
+        messages: list[Dict[str, Any]] = []
+        data_lines: list[str] = []
+        for line in raw_text.splitlines():
+            if not line.strip():
+                if data_lines:
+                    payload = "\n".join(data_lines)
+                    try:
+                        parsed = json.loads(payload)
+                        if isinstance(parsed, dict):
+                            messages.append(parsed)
+                        elif isinstance(parsed, list):
+                            messages.extend(item for item in parsed if isinstance(item, dict))
+                    except json.JSONDecodeError:
+                        pass
+                    data_lines = []
+                continue
+            if line.startswith("data:"):
+                val = line[5:]
+                if val.startswith(" "):
+                    val = val[1:]
+                data_lines.append(val)
+        if data_lines:
+            payload = "\n".join(data_lines)
+            try:
+                parsed = json.loads(payload)
+                if isinstance(parsed, dict):
+                    messages.append(parsed)
+                elif isinstance(parsed, list):
+                    messages.extend(item for item in parsed if isinstance(item, dict))
+            except json.JSONDecodeError:
+                pass
+        return messages
+
+    def send(self, message: Dict[str, Any]) -> None:
+        if not self._active:
+            raise TransportError("Transport is not active.")
+
+        req_headers = dict(self.headers)
+        req_headers["Content-Type"] = "application/json"
+        req_headers["Accept"] = "application/json, text/event-stream"
+        if self.session_id:
+            req_headers["Mcp-Session-Id"] = self.session_id
+
+        data = json.dumps(message, allow_nan=False).encode("utf-8")
+        req = urllib.request.Request(
+            self.url, data=data, headers=req_headers, method="POST"
+        )
+        try:
+            with urllib.request.urlopen(
+                req, timeout=self.timeout, context=self._get_ssl_context()
+            ) as response:
+                sid = response.headers.get("Mcp-Session-Id") or response.headers.get("mcp-session-id")
+                if sid:
+                    self.session_id = sid
+                content_type = (response.headers.get("Content-Type") or "").lower()
+                raw = self._read_bounded(response)
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):
+                raise TransportAuthError(f"Authentication failed: HTTP {e.code}")
+            raise TransportError(f"HTTP error during Streamable HTTP POST: {e}")
+        except TimeoutError:
+            raise TransportTimeoutError(
+                f"Timeout of {self.timeout}s exceeded during Streamable HTTP POST."
+            )
+        except TransportError:
+            raise
+        except Exception as e:
+            raise TransportError(f"Failed to send Streamable HTTP message: {e}")
+
+        if not raw.strip():
+            return
+
+        raw_text = raw.decode("utf-8", errors="replace")
+        if "text/event-stream" in content_type:
+            for msg in self._parse_sse_messages(raw_text):
+                self._queue.put(msg)
+            return
+
+        try:
+            parsed = json.loads(raw_text)
+        except json.JSONDecodeError as e:
+            raise TransportProtocolError(f"Invalid JSON in Streamable HTTP response: {e}")
+
+        if isinstance(parsed, dict):
+            self._queue.put(parsed)
+        elif isinstance(parsed, list):
+            for item in parsed:
+                if isinstance(item, dict):
+                    self._queue.put(item)
+        else:
+            raise TransportProtocolError("Streamable HTTP response must be a JSON object or array.")
+
+    def receive(self, timeout: Optional[float] = None) -> Dict[str, Any]:
+        if not self._active and self._queue.empty():
+            raise TransportError("Transport is not active.")
+        effective_timeout = self.timeout if timeout is None else timeout
+        try:
+            item = self._queue.get(timeout=effective_timeout)
+        except queue.Empty:
+            raise TransportTimeoutError(
+                f"Timeout of {effective_timeout}s exceeded while waiting for response."
+            )
+        if item is _SENTINEL:
+            self._queue.put(_SENTINEL)
+            raise TransportError("Streamable HTTP transport closed.")
         return item

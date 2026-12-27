@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCP Security Advisory Database | Interactive Protocol Debugger</title>
+  <meta name="description" content="Loopback-only interactive MCP protocol debugger and deterministic mutation fuzzing harness.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src http://127.0.0.1:* http://localhost:* http://[::1]:*; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="debugger.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="shield-icon">🧪</span>
+        <div>
+          <h1>MCP Vulnerability Database</h1>
+          <p class="subtitle">Interactive Protocol Debugger &amp; Deterministic Fuzzing Harness</p>
+        </div>
+      </div>
+      <div class="header-links">
+        <a href="index.html" class="badge-link">Explorer</a>
+        <a href="analytics.html" class="badge-link">Analytics</a>
+        <a href="https://github.com/JMartynov/mcp-vulnerabilities" class="badge-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="debugger-grid">
+      <div class="debugger-panel">
+        <h2>1. Loopback Bridge Connection</h2>
+        <div class="field-row">
+          <label for="bridge-url">Bridge URL (loopback only: 127.0.0.1 / localhost / [::1])</label>
+          <input id="bridge-url" class="dbg-input" type="url" value="http://127.0.0.1:8765" autocomplete="off">
+        </div>
+        <div class="btn-row">
+          <button id="btn-connect-bridge" class="dbg-btn dbg-btn-primary" type="button">Connect &amp; Authenticate</button>
+          <button id="btn-disconnect-bridge" class="dbg-btn" type="button" disabled>Disconnect</button>
+        </div>
+        <div id="bridge-status" class="status-bar">Disconnected. Start the local bridge daemon to begin.</div>
+        <p class="hint-text">CSRF token is requested via <code>GET /api/v1/auth/challenge</code> and attached as <code>X-MCP-Bridge-Token</code>. All remote non-loopback bridge URLs are rejected.</p>
+      </div>
+
+      <div class="debugger-panel">
+        <h2>2. Target MCP Session</h2>
+        <div class="field-row">
+          <label for="transport-type">Transport</label>
+          <select id="transport-type" class="dbg-select">
+            <option value="streamable_http">Streamable HTTP</option>
+            <option value="sse">HTTP / SSE</option>
+            <option value="stdio">STDIO (requires --allow-stdio-spawn)</option>
+          </select>
+        </div>
+        <div id="http-target-fields" class="field-row">
+          <label for="target-url">MCP Server URL (http:// or https://)</label>
+          <input id="target-url" class="dbg-input" type="url" placeholder="http://127.0.0.1:3000/mcp" autocomplete="off">
+        </div>
+        <div id="stdio-target-fields" class="hidden">
+          <div class="field-row">
+            <label for="stdio-command">Executable Command</label>
+            <input id="stdio-command" class="dbg-input" type="text" placeholder="python3" autocomplete="off">
+          </div>
+          <div class="field-row">
+            <label for="stdio-args">Arguments (JSON array of strings)</label>
+            <input id="stdio-args" class="dbg-input" type="text" value='[]' autocomplete="off">
+          </div>
+          <p class="hint-text">Spawning local commands requires explicit bridge opt-in (<code>--allow-stdio-spawn</code>).</p>
+        </div>
+        <div class="field-row">
+          <label><input id="auto-discover" type="checkbox" checked> Auto-run <code>initialize</code> + <code>tools/list</code></label>
+        </div>
+        <div class="btn-row">
+          <button id="btn-start-session" class="dbg-btn dbg-btn-primary" type="button" disabled>Start Session</button>
+          <button id="btn-stop-session" class="dbg-btn dbg-btn-danger" type="button" disabled>Stop Session</button>
+        </div>
+        <div id="session-status" class="status-bar">No active debug session.</div>
+      </div>
+    </section>
+
+    <section class="debugger-panel debugger-panel-wide">
+      <h2>3. Interactive JSON-RPC Inspector &amp; Live Trace</h2>
+      <div class="btn-row">
+        <button class="dbg-btn" type="button" data-preset="initialize">Preset: initialize</button>
+        <button class="dbg-btn" type="button" data-preset="tools/list">Preset: tools/list</button>
+        <button class="dbg-btn" type="button" data-preset="tools/call">Preset: tools/call</button>
+        <button class="dbg-btn" type="button" data-preset="prompts/list">Preset: prompts/list</button>
+        <button class="dbg-btn" type="button" data-preset="resources/list">Preset: resources/list</button>
+      </div>
+      <div class="field-row field-row-spaced">
+        <label for="rpc-payload">JSON-RPC Request Payload</label>
+        <textarea id="rpc-payload" class="dbg-textarea">{
+  "jsonrpc": "2.0",
+  "id": 100,
+  "method": "tools/list",
+  "params": {}
+}</textarea>
+      </div>
+      <div class="btn-row">
+        <button id="btn-send-rpc" class="dbg-btn dbg-btn-primary" type="button" disabled>Send Request</button>
+        <button id="btn-refresh-trace" class="dbg-btn" type="button" disabled>Refresh Trace</button>
+        <button id="btn-export-trace" class="dbg-btn" type="button" disabled>Export Sanitized Trace JSON</button>
+        <button id="btn-clear-trace" class="dbg-btn" type="button">Clear View</button>
+      </div>
+      <div class="split-view">
+        <div>
+          <h3>Ordered Frame Timeline</h3>
+          <div id="timeline-list" class="timeline-list">
+            <div class="status-bar status-bar-inset">Waiting for JSON-RPC frames...</div>
+          </div>
+        </div>
+        <div>
+          <h3>Selected Frame (Raw JSON, Secrets Redacted)</h3>
+          <pre id="inspector-pre" class="inspector-pre">Select a frame from the timeline to inspect its JSON-RPC payload.</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="debugger-panel debugger-panel-wide">
+      <h2>4. Deterministic Seeded Mutation Fuzzing Campaign</h2>
+      <div class="field-grid">
+        <div class="field-row">
+          <label for="fuzz-seed">Seed</label>
+          <input id="fuzz-seed" class="dbg-input" type="number" value="42" step="1">
+        </div>
+        <div class="field-row">
+          <label for="fuzz-max-cases">Max Cases (1–500)</label>
+          <input id="fuzz-max-cases" class="dbg-input" type="number" value="25" min="1" max="500">
+        </div>
+        <div class="field-row">
+          <label for="fuzz-timeout">Timeout / Case (s)</label>
+          <input id="fuzz-timeout" class="dbg-input" type="number" value="2.0" min="0.05" max="30" step="0.1">
+        </div>
+        <div class="field-row">
+          <label for="fuzz-max-str">Max String Length</label>
+          <input id="fuzz-max-str" class="dbg-input" type="number" value="4096" min="16" max="65536" step="64">
+        </div>
+      </div>
+
+      <div class="cat-list" id="fuzz-categories">
+        <label><input type="checkbox" value="boundary_number" checked> boundary_number</label>
+        <label><input type="checkbox" value="missing_field" checked> missing_field</label>
+        <label><input type="checkbox" value="extra_field" checked> extra_field</label>
+        <label><input type="checkbox" value="type_confusion" checked> type_confusion</label>
+        <label><input type="checkbox" value="oversized_string" checked> oversized_string</label>
+        <label><input type="checkbox" value="stealth_unicode_and_injection" checked> stealth_unicode_and_injection</label>
+        <label><input type="checkbox" value="malformed_envelope" checked> malformed_envelope</label>
+      </div>
+
+      <div class="field-row">
+        <label><input id="fuzz-dry-run" type="checkbox"> Dry-run only (preview generated mutation cases without sending)</label>
+      </div>
+
+      <div class="field-row">
+        <label for="fuzz-tools-override">Optional Tool Schemas JSON Override (defaults to discovered session tools)</label>
+        <textarea id="fuzz-tools-override" class="dbg-textarea dbg-textarea-compact" placeholder='Leave empty to use tools discovered from the active session'></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-run-fuzz" class="dbg-btn dbg-btn-primary" type="button" disabled>Run Fuzz Campaign</button>
+        <button id="btn-export-fuzz" class="dbg-btn" type="button" disabled>Export Reproducer JSON</button>
+      </div>
+
+      <div id="fuzz-status" class="status-bar">No fuzzing campaign executed yet.</div>
+
+      <div class="kpi-strip" id="fuzz-kpi-strip">
+        <div class="kpi-card"><span class="kpi-num" id="kpi-total">0</span><span class="kpi-lbl">Total</span></div>
+        <div class="kpi-card"><span class="kpi-num" id="kpi-ok">0</span><span class="kpi-lbl">OK</span></div>
+        <div class="kpi-card"><span class="kpi-num" id="kpi-error">0</span><span class="kpi-lbl">Error</span></div>
+        <div class="kpi-card"><span class="kpi-num" id="kpi-timeout">0</span><span class="kpi-lbl">Timeout</span></div>
+        <div class="kpi-card"><span class="kpi-num" id="kpi-crash">0</span><span class="kpi-lbl">Crash</span></div>
+        <div class="kpi-card"><span class="kpi-num" id="kpi-protocol">0</span><span class="kpi-lbl">Protocol Err</span></div>
+      </div>
+
+      <div class="findings-table-wrap">
+        <table class="findings-table">
+          <thead>
+            <tr>
+              <th>Case ID</th>
+              <th>Tool</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Code</th>
+              <th>Latency (ms)</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody id="fuzz-findings-body">
+            <tr><td colspan="7" class="findings-empty">No findings yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer debugger-footer">
+    <div class="container footer-inner">
+      <p>Loopback-only MCP Protocol Debugger · Secrets Redacted on Export · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="debugger.js"></script>
+</body>
+</html>

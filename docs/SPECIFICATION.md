@@ -770,6 +770,9 @@ The `proxy` command intercepts and logs JSON-RPC traffic. The audit log is struc
 | `bridge` |
 | `network-scan` |
 | `probe-safe` |
+| `lsp` |
+
+The `lsp` subcommand runs the pure-stdlib Language Server Protocol server for inline editor diagnostics and quick-fix code actions (`--stdio`, `--snapshot`, `--data-dir`).
 
 ## 19. Smart Cross-Source Advisory Deduplicator & Alias Graph
 - **Canonical Alias Graph**: Utilizes Disjoint-Set Union (DSU) to connect fragmented identifiers (`CVE-`, `GHSA-`, `PYSEC-`) into interconnected component clusters. Selects canonical IDs deterministically following `CVE-* > GHSA-* > MAL-* > PYSEC-* > GLAD-*`.
