@@ -483,7 +483,7 @@ The `updates_builder` module compiles delta bundles tracking substantive differe
 ## 13. Universal Multi-Client Configuration Parsing & Secret Masking Specification
 
 ### 13.1 Supported Client Platforms & File Locations
-The configuration ingestion engine supports nine modern AI agent and IDE client formats:
+The configuration ingestion engine supports 24 modern AI agent and IDE client formats (including core clients):
 1. **Claude Desktop**: `~/Library/Application Support/Claude/claude_desktop_config.json` (`mcpServers`)
 2. **Cursor**: `~/.cursor/mcp.json` or `.cursor/mcp.json` (`mcpServers`)
 3. **Zed Editor**: `~/.config/zed/settings.json` (`context_servers` mapping to `{command: {path, args}}`)
@@ -492,7 +492,6 @@ The configuration ingestion engine supports nine modern AI agent and IDE client 
 6. **Roo Code**: `globalStorage/.../mcp_settings.json` (`mcpServers`)
 7. **LibreChat**: `librechat.yaml` (`mcpServers`)
 8. **Continue.dev**: `~/.continue/config.json` (`experimental.modelContextProtocolServers`)
-9. **Amazon Q Developer**: `~/.aws/amazon-q/mcp.json` (`mcpServers`)
 
 ### 13.2 JSONC Cleaning & Encoding Tolerances
 - **BOM Handling**: Strip UTF-8, UTF-16 LE, and UTF-16 BE Byte Order Marks before token parsing.

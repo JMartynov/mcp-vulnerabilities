@@ -1,6 +1,6 @@
 # Task 160: Catalog Freshness, Dead Repository Pruning, and Offline Retry Backoff
 
-## Status: IN PROGRESS
+## Status: Done
 **Priority:** P1  
 **Components:** Ingestion Pipeline, GitHub Discovery, Offline Health Check  
 **Target Files:**

@@ -1,6 +1,6 @@
 # Task 159: Risk Scoring Calibration and Transitive Dependency Penalty Capping
 
-## Status: IN PROGRESS
+## Status: Done
 **Priority:** P0 (Highest)  
 **Components:** Composite Risk Scorer, Security Passport Telemetry, Reachability Matrix  
 **Target Files:**

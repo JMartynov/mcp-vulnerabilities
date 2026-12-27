@@ -1,6 +1,6 @@
 # Task 161: CLI Subcommand Tree Parity and Acceptance Invariant Suite
 
-## Status: IN PROGRESS
+## Status: Done
 **Priority:** P1  
 **Components:** CLI Parser, Subcommand Handlers, Acceptance Tests  
 **Target Files:**

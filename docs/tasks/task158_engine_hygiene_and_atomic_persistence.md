@@ -1,13 +1,15 @@
 # Task 158: Engine Hygiene, Asyncio Loop Scoping, and Universal Atomic Persistence
 
-## Status: IN PROGRESS
+## Status: Done
+> **Note (2026-12-25):** The originally referenced paths `catalog_state.py` and `drift/engine.py` were renamed; `atomic_save_json()` is implemented in `src/mcp_vulnerabilities/catalog.py`, `src/mcp_vulnerabilities/state.py`, and `src/mcp_vulnerabilities/audit/drift.py`.
 **Priority:** P0 (Highest)  
 **Components:** Test Infrastructure, Pytest Configuration, Atomic State Persistence  
 **Target Files:**
 - `pyproject.toml`
 - `tests/test_trivy_engine.py`
-- `src/mcp_vulnerabilities/catalog_state.py`
-- `src/mcp_vulnerabilities/drift/engine.py`
+- `src/mcp_vulnerabilities/catalog.py` *(originally `catalog_state.py`)*
+- `src/mcp_vulnerabilities/state.py`
+- `src/mcp_vulnerabilities/audit/drift.py` *(originally `drift/engine.py`)*
 
 ---
 

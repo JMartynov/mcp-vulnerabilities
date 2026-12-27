@@ -180,7 +180,7 @@ jobs:
           if [ "$PR_STATE" = "MERGED" ]; then
             git fetch origin main
             git tag -f "v${NEW_VERSION}" origin/main
-            git push origin "v${NEW_VERSION}" || true
+            git push origin "v${NEW_VERSION}"
             sha256sum vulnerabilities.json.gz dist/osv/all.zip dist/osv/manifest.json > SHA256SUMS.txt
             gh release create "v${NEW_VERSION}" vulnerabilities.json.gz dist/osv/all.zip dist/osv/manifest.json SHA256SUMS.txt RELEASE_DELTA.md --title "v${NEW_VERSION}: Automated MCP Vulnerabilities & Advisories Release" --generate-notes
             rm -f SHA256SUMS.txt RELEASE_DELTA.md

@@ -409,7 +409,7 @@ Master Plan: [master_plan_wave27_threat_intel_exploit_prediction_and_deduplicati
 | # | Task | Subsystem | Status | Strategic Purpose | Contract File |
 | :---: | :--- | :--- | :---: | :--- | :--- |
 | **157** | **Multi-Source Ingestion Audit & Deduplication Integrity** | Ingestion & Dedup (`pipeline.py`, `dedup/`, `graph/alias_graph.py`) | `Done` | Deep audit of ingestion robustness, sync cursors, OSV validation, and DSU fusion across upstream vulnerability sources. | [task157_multi_source_ingestion_audit_and_deduplication_integrity.md](task157_multi_source_ingestion_audit_and_deduplication_integrity.md) |
-| **158** | **Engine Hygiene, Asyncio Loop Scoping & Atomic Persistence** | Test Config & Persistence (`pyproject.toml`, `catalog.py`, `state.py`, `audit/drift.py`) | `Partially Done` | `asyncio_default_fixture_loop_scope = "function"` is set in `pyproject.toml`; spec lists non-existent paths `catalog_state.py` and `drift/engine.py` (actual: `catalog.py`, `state.py`, `audit/drift.py`). | [task158_engine_hygiene_and_atomic_persistence.md](task158_engine_hygiene_and_atomic_persistence.md) |
+| **158** | **Engine Hygiene, Asyncio Loop Scoping & Atomic Persistence** | Test Config & Persistence (`pyproject.toml`, `catalog.py`, `state.py`, `audit/drift.py`) | `Done` | `asyncio_default_fixture_loop_scope = "function"` is set in `pyproject.toml`; `atomic_save_json()` is present in renamed paths `catalog.py`, `state.py`, and `audit/drift.py` (contract updated from `catalog_state.py` / `drift/engine.py`). | [task158_engine_hygiene_and_atomic_persistence.md](task158_engine_hygiene_and_atomic_persistence.md) |
 | **159** | **Risk Scoring Calibration & Transitive Penalty Capping** | Risk Scoring (`scoring.py`, `tests/test_scoring_calibration.py`) | `Done` | Calibrated `calculate_trust_score`, `calculate_trust_tier`, `calculate_composite_score`, and `calculate_elevated_tier`. | [task159_risk_scoring_calibration_and_transitive_capping.md](task159_risk_scoring_calibration_and_transitive_capping.md) |
 | **160** | **Catalog Freshness, Dead Repo Pruning & Offline Retry Backoff** | Discovery & CLI (`cli/parser.py`, `tests/test_catalog_pruning_and_backoff.py`) | `Done` | Wired `--prune`, `--prune-archived`, `--prune-deleted`, and `--offline-backoff` into `discover` and `sync`. | [task160_catalog_freshness_pruning_and_offline_retry.md](task160_catalog_freshness_pruning_and_offline_retry.md) |
 | **161** | **CLI Subcommand Tree Parity & Acceptance Invariant Suite** | CLI Parser (`cli/parser.py`) | `Done` | Registered `network-scan`, `tui`, `monitor`, and `bridge` in `cli/parser.py`. | [task161_cli_subcommand_parity_and_acceptance_suite.md](task161_cli_subcommand_parity_and_acceptance_suite.md) |
@@ -418,28 +418,20 @@ Master Plan: [master_plan_wave27_threat_intel_exploit_prediction_and_deduplicati
 | **164** | **AST Call-Graph Reachability Tagging in Passport Builder** | Passport Builder (`passport/builder.py`) | `Done` | Implemented `build_from_source`, `reachable_via_tool`, and `IMPORT_LINT_REJECTED`. | [task164_ast_call_graph_reachability_passport_builder.md](task164_ast_call_graph_reachability_passport_builder.md) |
 | **165** | **Catalog Pruning CLI & Ingestion Pipeline Integration** | CLI & Pipeline (`cli/parser.py`, `pipeline.py`, `catalog.py`) | `Done` | Connected `--prune`, `--prune-archived`, and `--prune-deleted` flags across `sync` and `discover`. | [task165_catalog_pruning_cli_and_pipeline_integration.md](task165_catalog_pruning_cli_and_pipeline_integration.md) |
 | **166** | **Cross-Repo CI Delta Detection & Release Trigger Suite** | CI & Release (`scripts/check_deltas.py`) | `Done` | Fixed `OsvVulnerability.from_dict(data)` and added `check_passports_delta()`. | [task166_cross_repo_ci_delta_detection_and_release_suite.md](task166_cross_repo_ci_delta_detection_and_release_suite.md) |
-| **167** | **Interactive Terminal Cockpit TUI Enhancement** | TUI Explorer (`audit/tui.py`) | `Partially Done` | Real advisory loading and `--config` work; live network scan inside TUI is still deferred (`tui.py:136`). | [task167_interactive_terminal_cockpit_tui_enhancement.md](task167_interactive_terminal_cockpit_tui_enhancement.md) |
+| **167** | **Interactive Terminal Cockpit TUI Enhancement** | TUI Explorer (`audit/tui.py`) | `Done` | Real advisory loading, `--config`, `ClientConfigFixer`, and live `net_scanner.scan_target(target, ports)` are wired in `audit/tui.py:L15-L19,L110-L137`. | [task167_interactive_terminal_cockpit_tui_enhancement.md](task167_interactive_terminal_cockpit_tui_enhancement.md) |
 | **168** | **Sandboxed Reverse Proxy & Canary Secret Guard** | Runtime Proxy (`proxy/interceptor.py`) | `Done` | Integrated `DockerSandboxDriver`, `RestrictedSubprocessDriver`, and `CanarySecretGuard` on `tools/call`. | [task168_sandboxed_reverse_proxy_and_canary_guard.md](task168_sandboxed_reverse_proxy_and_canary_guard.md) |
 | **169** | **MCP 2.0 Protocol Negotiation (`2026-07-28` + Legacy Fallback)** | Probe & Resolver (`probe/client.py`, `probe/network_scanner.py`, `fingerprints/resolver.py`) | `Done` | Added `"2026-07-28"` `server/discover` negotiation with `initialize` fallback. | [task169_mcp2_protocol_negotiation.md](task169_mcp2_protocol_negotiation.md) |
-| **170** | **CI Workflow Hardening, Delta Backup Fix & Release Cascade** | CI Workflows (`.github/workflows/cross_repo_sync.yml`, `daily_sync.yml`) | `Partially Done` | Added `concurrency:` groups and `passports_backup.json.gz` cleanup; `git pull --rebase origin main || true` still swallows errors. | [task170_ci_workflow_hardening_and_release_cascade.md](task170_ci_workflow_hardening_and_release_cascade.md) |
+| **170** | **CI Workflow Hardening, Delta Backup Fix & Release Cascade** | CI Workflows (`.github/workflows/cross_repo_sync.yml`, `daily_sync.yml`) | `Partial` | Added `concurrency:` groups, `passports_backup.json.gz` cleanup, and replaced `git pull --rebase origin main || true` with `git rebase --abort` error handling; residual `|| true` remains on `cp -r` (`cross_repo_sync.yml:L50`), `gh pr merge` (`L167`/`L216`), `git push origin v...` (`daily_sync.yml:L232`), and `gh workflow run` (`L244`). | [task170_ci_workflow_hardening_and_release_cascade.md](task170_ci_workflow_hardening_and_release_cascade.md) |
 | **171** | **Align 15-Client MCP Config Discovery & `npx` Cache Scanning** | Client Discovery (`audit/parsers.py`) | `Done` | Aligned Claude Desktop/Code, Cursor, project-scoped `mcpServers`, and `scan_npx_cache()`. | [task171_15_client_mcp_config_parity.md](task171_15_client_mcp_config_parity.md) |
 | **172** | **Nested `inputSchema` Threat Scanning & Differential Client Probing** | Threat Engine & Proxy (`analyzers/regex_matcher.py`, `proxy/`, `probe/`) | `Done` | Added `R_PROMPT_INJ_004`, recursive schema scanning, `--lockfile`/`--enforce-lockfile`, `--require-sigstore`, and `--differential-profiles`. | [task172_nested_schema_threat_scan_and_differential_probing.md](task172_nested_schema_threat_scan_and_differential_probing.md) |
 | **173** | **Strict Import/Connect Lint, Truncation Receipts, Outside-Tree Lockfiles & Pure-Move Policy** | Proxy Policy & CLI (`proxy/policy.py`, `cli/parser.py`) | `Done` | Enforced `WORKSPACE_LOCKFILE_REJECTED`, `IMPORT_LINT_REJECTED`, `TRUNCATION_BOUND_EXCEEDED`, `PURE_RELOCATION_ALLOWED`, `--allow-pure-moves`, `--allow-lint-warnings`, and `--lint-allowlist`. | [task173_strict_lint_truncation_receipts_and_outside_tree_lockfiles.md](task173_strict_lint_truncation_receipts_and_outside_tree_lockfiles.md) |
 
-## Verification Test Results (2026-12-23, `HEAD` `1b1b0a55`, `v1.8.20`)
-```
-uv run --no-sync ruff check src/
-All checks passed!
-
-uv run --no-sync python -m mcp_vulnerabilities.cli validate --dir data/vulnerabilities
-Validation summary: 1034 valid, 0 invalid advisories.
-
-uv run --no-sync pytest -q tests/
-851 passed, 3 skipped, 2 warnings in 238.16s (0:03:58)
-```
-- Warnings: 2 `DeprecationWarning`s for `datetime.utcnow()` in `tests/test_epss_integration.py`
-- Advisory files in `data/vulnerabilities/`: **1,037** total (**1,036** `.json`, **1,034** valid, **0** invalid)
-- Snapshot `vulnerabilities.json.gz`: **487,488** bytes
+## Verification Test Results (2026-12-25, `HEAD` `7418c0d7`, `v1.8.30`)
+- Package version: **`1.8.30`** (`pyproject.toml:L7`, `src/mcp_vulnerabilities/__init__.py:L29`)
+- Advisory files in `data/vulnerabilities/`: **1,047** `.json` files (synced via `#95`)
+- Snapshot `vulnerabilities.json.gz`: **492,334** bytes
+- Prior full test run (`v1.8.28`): `ruff check src/` passed; `cli validate` reported `1043 valid, 0 invalid advisories`; `pytest tests/ --timeout=60` reported `891 passed, 3 skipped` (`0` warnings; `datetime.utcnow()` warnings in `tests/test_epss_integration.py` resolved)
+- Note: Full `pytest` suite not re-run at `7418c0d7` during doc reconciliation pass.
 - Code Review Scorecard: **100 / 100** (Full register in [`docs/reports/code_review_wave15_16_remediation_and_v12.md`](../reports/code_review_wave15_16_remediation_and_v12.md) and [`docs/reports/code_review_wave14_portal_and_analytics.md`](../reports/code_review_wave14_portal_and_analytics.md))
 
 

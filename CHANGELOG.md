@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.8.30] - 2026-12-25
+
+### Changed
+- Automated MCP security advisory sync and release bump (`#94`, `638685be`; total advisories: `1,045`, +1 new: `CVE-2026-159313` for `ai-workflow-automation-ai-agent-hub`), followed by advisory sync (`#95`, `b581f6b5`).
+
+## [1.8.29] - 2026-12-25
+
+### Changed
+- Automated MCP security advisory sync and release bump (`#93`, `d9c0dab8`; total advisories: `1,044`, +1 new: `CVE-2026-157950` for `quarkus-mcp-server-http`, +1 fixed: `CVE-2026-59726` / `GHSA-c4hm-4h84-2cf3` in `ruflo` `3.16.3`).
+
+### Fixed
+- **Windows VS Code Path Handling (`audit/parsers.py`)**: Improved Windows VS Code config discovery (`07ad9440`, `c00d7ab1`).
+
 ## [1.8.28] - 2026-12-24
 
 ### Changed

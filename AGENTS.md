@@ -1,6 +1,6 @@
 # AGENTS.md — MCP Vulnerabilities (`mcp-vulnerabilities`)
 
-> **Scope**: Operational guide for [`mcp-vulnerabilities`](file:///Users/ivan/Project/3t.tools.intellij/mcp-vulnerabilities) (MIT, Python `>=3.10`, depends on `mcp-fingerprints>=1.3.3`). OSV 1.6.0-compliant MCP vulnerability advisory database, multi-client auditor, AST reachability analyzer, and runtime defense toolkit.
+> **Scope**: Operational guide for [`mcp-vulnerabilities`](file:///Users/ivan/Project/3t.tools.intellij/mcp-vulnerabilities) (MIT, Python `>=3.10`, depends on `mcp-fingerprints>=1.6.0`). OSV 1.6.0-compliant MCP vulnerability advisory database, multi-client auditor, AST reachability analyzer, and runtime defense toolkit.
 
 ---
 

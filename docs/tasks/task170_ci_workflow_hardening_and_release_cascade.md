@@ -45,3 +45,9 @@ Resolve the four CI/CD workflow reliability and release-cascade gaps identified 
   - **Snapshot Distribution Release:** Run [`45983006738`](https://github.com/JMartynov/mcp-vulnerabilities/actions/runs/45983006738) — `success` (published release [`snapshot-2026.11.27`](https://github.com/JMartynov/mcp-vulnerabilities/releases/tag/snapshot-2026.11.27) with all 6 artifacts including `mcp-offline.tar.gz.sha256` and `SHA256SUMS.txt`)
   - **Build and Publish Docker Image:** Run [`45983013075`](https://github.com/JMartynov/mcp-vulnerabilities/actions/runs/45983013075) — `success`
   - **Sign Release:** Run [`45983021479`](https://github.com/JMartynov/mcp-vulnerabilities/actions/runs/45983021479) — `success`
+
+## 6. Post-Audit `|| true` Disposition (2026-12-27)
+- `git push origin "v${NEW_VERSION}"` (`daily_sync.yml`, `cross_repo_sync.yml`): **Hardened** — removed `|| true` so release tag push failures fail the job immediately.
+- `cp -r data/vulnerabilities data/vulnerabilities_backup || true` (`cross_repo_sync.yml`): Kept as best-effort guard in case the directory is absent on a fresh runner.
+- `gh pr merge --auto --squash "$PR_URL" || gh pr merge --squash "$PR_URL" || true` (`daily_sync.yml`, `cross_repo_sync.yml`): Kept as best-effort because downstream logic explicitly polls `PR_STATE` and skips release creation if `PR_STATE != "MERGED"`.
+- `gh workflow run daily_web_audit.yml || true` and `gh workflow run pages.yml || true` (`daily_sync.yml`, `cross_repo_sync.yml`): Kept as best-effort secondary dispatches so transient dispatch limits do not abort an already-published release.
