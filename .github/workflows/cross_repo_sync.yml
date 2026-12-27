@@ -47,7 +47,9 @@ jobs:
             cp data/passports.json.gz data/passports_backup.json.gz
           fi
           rm -rf data/vulnerabilities_backup
-          cp -r data/vulnerabilities data/vulnerabilities_backup || true
+          if [ -d "data/vulnerabilities" ]; then
+            cp -r data/vulnerabilities data/vulnerabilities_backup
+          fi
 
       - name: Fetch Latest Passports from mcp-fingerprints (Cross-Repo Sync)
         env:
