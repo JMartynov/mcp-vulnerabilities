@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import shutil
+import subprocess
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -1048,3 +1050,74 @@ def test_debugger_frontend_assets_are_xss_safe():
     assert "textContent" in js_source
     assert "X-MCP-Bridge-Token" in js_source
     assert "validateLoopbackUrl" in js_source
+
+
+@pytest.mark.asyncio
+async def test_sse_heartbeat_emits_keepalive_and_reclaims_disconnected_subscriber(unused_tcp_port):
+    for bad_interval in (0, -0.5, float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="sse_heartbeat_interval"):
+            BridgeDaemon(port=unused_tcp_port, sse_heartbeat_interval=bad_interval)
+
+    daemon = BridgeDaemon(port=unused_tcp_port, sse_heartbeat_interval=0.05)
+    await daemon.start()
+    try:
+        reader, writer = await asyncio.open_connection("127.0.0.1", unused_tcp_port)
+        writer.write(
+            (
+                f"GET /api/v1/events HTTP/1.1\r\n"
+                f"Host: 127.0.0.1:{unused_tcp_port}\r\n"
+                f"Connection: close\r\n\r\n"
+            ).encode("utf-8")
+        )
+        await writer.drain()
+        assert b"200 OK" in await reader.readline()
+        while (await reader.readline()) != b"\r\n":
+            pass
+
+        assert len(daemon.subscribers) == 1
+
+        chunk = await asyncio.wait_for(reader.read(1024), timeout=2.0)
+        assert b": keepalive\n\n" in chunk
+
+        # Closing client socket should cause heartbeat drain() to fail and reclaim subscriber before stop().
+        writer.close()
+        await writer.wait_closed()
+
+        for _ in range(40):
+            if not daemon.subscribers:
+                break
+            await asyncio.sleep(0.05)
+        assert len(daemon.subscribers) == 0
+    finally:
+        await daemon.stop()
+
+
+def test_debugger_fuzz_timeout_helper():
+    js_path = REPO_ROOT / "docs" / "debugger.js"
+    js_source = js_path.read_text(encoding="utf-8")
+    assert "computeFuzzTimeoutMs(body.max_cases, body.timeout_per_case)" in js_source
+    assert "timeoutMs: timeoutMs" in js_source
+
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not installed")
+
+    start_marker = "  function computeFuzzTimeoutMs("
+    end_marker = "\n\n  async function apiFetch("
+    start = js_source.index(start_marker)
+    end = js_source.index(end_marker, start)
+    helper_src = js_source[start:end]
+
+    script = f"""
+const assert = require("assert");
+{helper_src}
+assert.strictEqual(computeFuzzTimeoutMs(1, 0.05), 30000);
+assert.strictEqual(computeFuzzTimeoutMs(25, 2.0), 65000);
+assert.strictEqual(computeFuzzTimeoutMs(10, 1.55), 30500);
+assert.strictEqual(computeFuzzTimeoutMs(10, 1.5551), 30551);
+assert.strictEqual(computeFuzzTimeoutMs(500, 30), 300000);
+console.log("FUZZ_TIMEOUT_OK");
+"""
+    proc = subprocess.run([node, "-e", script], capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, f"node failed: {proc.stderr}\n{proc.stdout}"
+    assert "FUZZ_TIMEOUT_OK" in proc.stdout

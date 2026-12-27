@@ -103,6 +103,7 @@ _DOCKER_FLOATING_TAG_RE = re.compile(
     re.IGNORECASE,
 )
 _GO_MAJOR_VERSION_SUFFIX_RE = re.compile(r"v(?:[2-9]|[1-9][0-9]+)")
+_STRICT_SEMVER_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 
 _ENV_KEY_RE = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
 _ENV_PLACEHOLDER_RE = re.compile(r"^[A-Za-z0-9_<>.-]{1,128}$")
@@ -328,6 +329,14 @@ def derive_server_name(package_name: str, explicit_name: str | None = None) -> s
     return slug[:64].rstrip(".-_")
 
 
+def _parse_simple_semver(version: str) -> tuple[int, int, int] | None:
+    """Parse standard ``v?X.Y.Z`` semver into ``(major, minor, patch)`` or ``None``."""
+    match = _STRICT_SEMVER_RE.fullmatch(version)
+    if match is None:
+        return None
+    return (int(match.group(1)), int(match.group(2)), int(match.group(3)))
+
+
 def _validate_advisory_ids(advisory_ids: Sequence[str] | None) -> tuple[str, ...]:
     if not advisory_ids:
         return ()
@@ -478,6 +487,17 @@ def generate_install_recipe(
             if safe_ver == ver:
                 raise RecipeValidationError(
                     "recommended_safe_version must differ from the vulnerable version."
+                )
+            ver_semver = _parse_simple_semver(ver)
+            safe_semver = _parse_simple_semver(safe_ver)
+            if (
+                ver_semver is not None
+                and safe_semver is not None
+                and safe_semver < ver_semver
+            ):
+                raise RecipeValidationError(
+                    f"recommended_safe_version {safe_ver!r} must not be lower than "
+                    f"vulnerable version {ver!r}."
                 )
             rec_recipe = generate_install_recipe(
                 eco,

@@ -647,13 +647,41 @@
       if (e.target === el.advisoryModal) el.advisoryModal.close();
     });
 
+    // Modal Canonical Hash Copy Delegation
+    if (el.modalCanonicalHash) {
+      el.modalCanonicalHash.addEventListener("click", (e) => {
+        const copyTarget = e.target.closest("[data-copy-hash]");
+        if (!copyTarget) return;
+        const hash = copyTarget.dataset.copyHash || "";
+        if (!hash) return;
+        copyTextToClipboard(hash, () => {}, () => {});
+      });
+    }
+
     // Exporter Buttons
     document.querySelectorAll(".btn-export").forEach((btn) => {
       btn.addEventListener("click", () => exportConfig(btn.dataset.client));
     });
 
-    // Directory Card Tool Drawer Delegation
+    // Directory Card Tool Drawer & Fingerprint Copy Delegation
     el.serversContainer.addEventListener("click", (e) => {
+      const fpBadge = e.target.closest(".fp-badge[data-copy-hash]");
+      if (fpBadge) {
+        const hash = fpBadge.dataset.copyHash || "";
+        const tooltip = fpBadge.querySelector(".tooltip");
+        const showTooltip = (msg) => {
+          if (!tooltip) return;
+          tooltip.textContent = msg;
+          tooltip.style.display = "inline";
+          setTimeout(() => {
+            tooltip.textContent = "Copy";
+            tooltip.style.display = "none";
+          }, 2000);
+        };
+        copyTextToClipboard(hash, () => showTooltip("Copied!"), () => showTooltip("Copy failed"));
+        return;
+      }
+
       if (e.target.classList.contains("btn-tool-drawer-toggle")) {
         const pkg = e.target.dataset.pkg;
         const total = e.target.dataset.total;
@@ -1461,7 +1489,7 @@
       let fpBadge = "";
       if (s.toolset_canonical_hash) {
           const cleanHash = s.toolset_canonical_hash.replace(/^sha256:/, '');
-          fpBadge = `<div class="fp-badge" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" style="cursor: pointer;" onclick="navigator.clipboard.writeText('${s.toolset_canonical_hash}'); const t = this.querySelector('.tooltip'); t.textContent = 'Copied!'; t.style.display = 'inline'; setTimeout(() => { t.textContent = 'Copy'; t.style.display = 'none'; }, 2000);">🔑 sha256:${cleanHash.substring(0, 8)}...<span class="tooltip" style="display:none;">Copy</span></div>`;
+          fpBadge = `<div class="fp-badge" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" style="cursor: pointer;" data-copy-hash="${escapeHtml(s.toolset_canonical_hash)}">🔑 sha256:${escapeHtml(cleanHash.substring(0, 8))}...<span class="tooltip" style="display:none;">Copy</span></div>`;
       }
 
       return `
@@ -2087,7 +2115,8 @@
     }
 
     // Tools & Parameters Table
-    el.modalCanonicalHash.innerHTML = `<span class="verified-contract">🛡️ Verified Toolset Contract</span> <span style="cursor: pointer;" onclick="navigator.clipboard.writeText('${v.toolset_canonical_hash || ''}');">hash: ${v.toolset_canonical_hash || "none"}</span>`;
+    const modalHashValue = v.toolset_canonical_hash || "";
+    el.modalCanonicalHash.innerHTML = `<span class="verified-contract">🛡️ Verified Toolset Contract</span> <span class="modal-canonical-hash-copy" style="cursor: pointer;" data-copy-hash="${escapeHtml(modalHashValue)}">hash: ${escapeHtml(modalHashValue || "none")}</span>`;
 
     // Render diff summary if baseline is selected
     if (el.versionComparatorToolbar.style.display !== "none" && el.compareBaseSelect.value) {
@@ -3332,6 +3361,16 @@ async function runLiveScan() {
     }
     let html = `<h3>Found ${data.servers.length} Servers</h3><ul class="audit-list">`;
     
+    const escapeHtml = (str) => {
+        if (str === null || str === undefined) return "";
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    };
+
     for (const server of data.servers) {
         // Find matching advisory if any
         let matchedAdvisory = null;
@@ -3345,19 +3384,32 @@ async function runLiveScan() {
         
         if (matchedAdvisory) {
             html += `<li class="vuln-server">
-                <strong>${server.server_name}</strong> (${server.package_name})
+                <strong>${escapeHtml(server.server_name)}</strong> (${escapeHtml(server.package_name)})
                 <span class="badge risk-high">VULNERABLE</span>
-                <button class="btn-sm btn-primary" onclick="autoFixServer('${server.client_name}', '${server.server_name}', 'latest')">🛠️ Auto-Fix in Client</button>
+                <button type="button" class="btn-sm btn-primary btn-autofix-server" data-client="${escapeHtml(server.client_name)}" data-server-name="${escapeHtml(server.server_name)}" data-target-version="latest">🛠️ Auto-Fix in Client</button>
             </li>`;
         } else {
             html += `<li class="safe-server">
-                <strong>${server.server_name}</strong> (${server.package_name})
+                <strong>${escapeHtml(server.server_name)}</strong> (${escapeHtml(server.package_name)})
                 <span class="badge risk-low">SAFE</span>
             </li>`;
         }
     }
     html += "</ul>";
     resultsContainer.innerHTML = html;
+
+    if (!resultsContainer.dataset.autofixBound) {
+        resultsContainer.dataset.autofixBound = "1";
+        resultsContainer.addEventListener("click", (e) => {
+            const btnEl = e.target.closest(".btn-autofix-server");
+            if (!btnEl) return;
+            window.autoFixServer(
+                btnEl.dataset.client || "",
+                btnEl.dataset.serverName || "",
+                btnEl.dataset.targetVersion || "latest"
+            );
+        });
+    }
     
     btn.innerHTML = origText;
     btn.disabled = false;

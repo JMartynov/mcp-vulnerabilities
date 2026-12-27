@@ -86,9 +86,12 @@ class BridgeDaemon:
         no_auth: bool = False,
         allow_stdio_spawn: bool = False,
         transport_factory: Optional[Callable[[str, dict[str, Any]], BaseTransport]] = None,
+        sse_heartbeat_interval: float = 15.0,
     ):
         if host not in ("127.0.0.1", "::1"):
             raise ValueError(f"Binding to {host} is not allowed. Only loopback addresses are permitted.")
+        if not math.isfinite(sse_heartbeat_interval) or sse_heartbeat_interval <= 0:
+            raise ValueError("sse_heartbeat_interval must be a positive finite number.")
         self.host = host
         self.port = port
         self.simulate = simulate
@@ -97,6 +100,7 @@ class BridgeDaemon:
         self.no_auth = no_auth
         self.allow_stdio_spawn = bool(allow_stdio_spawn)
         self._transport_factory = transport_factory
+        self.sse_heartbeat_interval = float(sse_heartbeat_interval)
         self.session_token = secrets.token_hex(16)
         self.server: Optional[asyncio.AbstractServer] = None
         self.subscribers: list[asyncio.Queue] = []
@@ -625,7 +629,14 @@ class BridgeDaemon:
             targets.append(q)
             try:
                 while True:
-                    ev = await q.get()
+                    try:
+                        ev = await asyncio.wait_for(q.get(), timeout=self.sse_heartbeat_interval)
+                    except asyncio.TimeoutError:
+                        if writer.is_closing():
+                            break
+                        writer.write(b": keepalive\n\n")
+                        await writer.drain()
+                        continue
                     if ev is None or writer.is_closing():
                         break
                     event_name = ev["type"]

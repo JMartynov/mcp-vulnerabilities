@@ -218,6 +218,76 @@ class TestVulnerableVersionGuard:
                 recommended_safe_version="1.0.0",
             )
 
+    @pytest.mark.parametrize(
+        ("eco", "vuln_ver", "safe_ver"),
+        [
+            ("npm", "1.2.3", "1.2.2"),
+            ("npm", "1.10.0", "1.2.0"),
+            ("pypi", "2.0.0", "1.9.9"),
+            ("go", "v1.5.0", "v1.4.9"),
+            ("go", "v2.0.0", "1.9.9"),
+        ],
+    )
+    def test_vulnerable_semver_downgrade_rejected(
+        self, eco: str, vuln_ver: str, safe_ver: str
+    ) -> None:
+        pkg = "github.com/org/repo" if eco == "go" else "vuln-mcp"
+        with pytest.raises(RecipeValidationError, match="must not be lower"):
+            generate_install_recipe(
+                eco,
+                pkg,
+                vuln_ver,
+                is_vulnerable=True,
+                recommended_safe_version=safe_ver,
+            )
+
+    def test_vulnerable_semver_upgrade_and_non_semver_passthrough(self) -> None:
+        upgraded = generate_install_recipe(
+            "npm",
+            "acme-mcp",
+            "1.2.0",
+            is_vulnerable=True,
+            recommended_safe_version="1.10.0",
+        )
+        assert upgraded.status == "vulnerable_with_fix"
+        assert upgraded.recommended_safe_version == "1.10.0"
+
+        digest_to_tag = generate_install_recipe(
+            "docker",
+            "mcp/server-fetch",
+            "sha256:" + "a" * 64,
+            is_vulnerable=True,
+            recommended_safe_version="1.0.0",
+        )
+        assert digest_to_tag.recommended_safe_version == "1.0.0"
+
+        prerelease = generate_install_recipe(
+            "npm",
+            "acme-mcp",
+            "1.2.3-rc.1",
+            is_vulnerable=True,
+            recommended_safe_version="1.2.2",
+        )
+        assert prerelease.recommended_safe_version == "1.2.2"
+
+        two_part = generate_install_recipe(
+            "pypi",
+            "acme-mcp",
+            "2025.1",
+            is_vulnerable=True,
+            recommended_safe_version="2024.12",
+        )
+        assert two_part.recommended_safe_version == "2024.12"
+
+        same_numeric_go = generate_install_recipe(
+            "go",
+            "github.com/org/repo",
+            "v1.2.3",
+            is_vulnerable=True,
+            recommended_safe_version="1.2.3",
+        )
+        assert same_numeric_go.recommended_safe_version == "1.2.3"
+
 
 class TestSecurityAndValidation:
     """AC 3: Strict input validation prevents command injection, unpinned installs, and XSS."""

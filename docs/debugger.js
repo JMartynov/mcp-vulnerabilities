@@ -70,6 +70,10 @@
     return result;
   }
 
+  function computeFuzzTimeoutMs(maxCases, timeoutPerCase) {
+    return Math.max(30000, Math.min(300000, Math.ceil(maxCases * timeoutPerCase * 1000) + 15000));
+  }
+
   async function apiFetch(path, options) {
     if (!state.bridgeUrl) {
       throw new Error("Bridge is not connected.");
@@ -538,9 +542,11 @@
 
     try {
       setStatus("fuzz-status", "Running deterministic fuzz campaign (seed " + body.seed + ")...", "warn");
+      const timeoutMs = computeFuzzTimeoutMs(body.max_cases, body.timeout_per_case);
       const data = await apiFetch("/api/v1/debugger/fuzz", {
         method: "POST",
         body: JSON.stringify(body),
+        timeoutMs: timeoutMs,
       });
       state.lastFuzzReport = data;
       renderFuzzReport(data);

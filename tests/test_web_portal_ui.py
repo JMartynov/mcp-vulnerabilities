@@ -81,3 +81,32 @@ def test_style_css_rules():
     assert ".version-pill" in content
     assert ".params-table" in content
     assert ".btn-export" in content
+
+
+def test_app_js_no_inline_onclick_xss_sinks():
+    app_file = Path("docs/app.js")
+    assert app_file.exists(), "docs/app.js must exist"
+    content = app_file.read_text(encoding="utf-8")
+
+    # Zero inline onclick attributes interpolating toolset_canonical_hash or autoFixServer
+    assert not re.search(r"onclick\s*=\s*\"[^\"]*toolset_canonical_hash", content), (
+        "Found inline onclick interpolation of toolset_canonical_hash"
+    )
+    assert not re.search(r"onclick\s*=\s*\"[^\"]*autoFixServer", content), (
+        "Found inline onclick interpolation of autoFixServer"
+    )
+    assert not re.search(r"onclick\s*=\s*'[^']*toolset_canonical_hash", content), (
+        "Found single-quoted inline onclick interpolation of toolset_canonical_hash"
+    )
+    assert not re.search(r"onclick\s*=\s*'[^']*autoFixServer", content), (
+        "Found single-quoted inline onclick interpolation of autoFixServer"
+    )
+
+    # Safe escaped data-* attributes and delegated click handlers are present
+    assert 'data-copy-hash="${escapeHtml(s.toolset_canonical_hash)}"' in content
+    assert 'data-copy-hash="${escapeHtml(modalHashValue)}"' in content
+    assert 'data-client="${escapeHtml(server.client_name)}"' in content
+    assert 'data-server-name="${escapeHtml(server.server_name)}"' in content
+    assert 'e.target.closest(".fp-badge[data-copy-hash]")' in content
+    assert 'el.modalCanonicalHash.addEventListener("click"' in content
+    assert 'resultsContainer.addEventListener("click"' in content
