@@ -145,6 +145,15 @@
       if (e.target === el.advisoryModal) el.advisoryModal.close();
     });
 
+    // Delegated click handler for tool pills in updated server cards
+    if (el.serversContainer) {
+      el.serversContainer.addEventListener("click", (e) => {
+        const toolPill = e.target.closest(".tool-pill[data-pkg][data-tool]");
+        if (!toolPill) return;
+        window.openInspectorModal(toolPill.dataset.pkg, toolPill.dataset.tool);
+      });
+    }
+
     // Exporter buttons
     document.querySelectorAll(".btn-export").forEach((btn) => {
       btn.addEventListener("click", () => exportConfig(btn.dataset.client));
@@ -421,7 +430,7 @@
         const displayCount = isExpanded ? tools.length : Math.min(5, tools.length);
         
         let toolPillsHtml = tools.slice(0, displayCount)
-          .map((t) => `<span class="tool-pill" title="Tool: ${escapeHtml(t.name)}" onclick="openInspectorModal('${escapeHtml(s.package_name)}', '${escapeHtml(t.name)}')">🔧 ${escapeHtml(t.name)}</span>`)
+          .map((t) => `<span class="tool-pill" title="Tool: ${escapeHtml(t.name)}" data-pkg="${escapeHtml(s.package_name)}" data-tool="${escapeHtml(t.name)}">🔧 ${escapeHtml(t.name)}</span>`)
           .join("");
           
         let expandBtn = "";

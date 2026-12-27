@@ -805,7 +805,7 @@ def create_parser() -> argparse.ArgumentParser:
     )
     lsp_p.add_argument(
         "--stdio",
-        action="store_true",
+        action=argparse.BooleanOptionalAction,
         default=True,
         help="Use stdio transport (default: enabled)",
     )

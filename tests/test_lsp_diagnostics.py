@@ -875,6 +875,28 @@ class TestCliHandler:
         assert [r["id"] for r in responses] == [1, 2]
         assert responses[0]["result"]["serverInfo"]["name"] == "mcp-vulnerabilities-lsp"
 
+    def test_handle_lsp_no_stdio_exits_two(
+        self, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        args = argparse.Namespace(
+            stdio=False,
+            snapshot="vulnerabilities.json.gz",
+            data_dir="data/vulnerabilities",
+        )
+        with pytest.raises(SystemExit) as exc_info:
+            handle_lsp(args)
+
+        assert exc_info.value.code == 2
+        captured = capsys.readouterr()
+        assert captured.out == ""
+        assert "Only --stdio transport is currently supported." in captured.err
+
+    def test_cli_parser_stdio_boolean_optional(self) -> None:
+        parser = create_parser()
+        assert parser.parse_args(["lsp"]).stdio is True
+        assert parser.parse_args(["lsp", "--stdio"]).stdio is True
+        assert parser.parse_args(["lsp", "--no-stdio"]).stdio is False
+
     def test_cli_parser_and_dispatch_wiring(self) -> None:
         assert HANDLERS["lsp"] is handle_lsp
 

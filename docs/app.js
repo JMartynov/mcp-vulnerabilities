@@ -658,13 +658,34 @@
       });
     }
 
+    // Modal Vulnerable Tool Tag Delegation
+    if (el.selectedVersionVulnContainer) {
+      el.selectedVersionVulnContainer.addEventListener("click", (e) => {
+        const toolTag = e.target.closest(".tool-tag-danger[data-pkg][data-tool]");
+        if (!toolTag) return;
+        window.openInspectorModal(toolTag.dataset.pkg, toolTag.dataset.tool);
+      });
+    }
+
     // Exporter Buttons
     document.querySelectorAll(".btn-export").forEach((btn) => {
       btn.addEventListener("click", () => exportConfig(btn.dataset.client));
     });
 
-    // Directory Card Tool Drawer & Fingerprint Copy Delegation
+    // Directory Card Tool Drawer, Basket, Tool Pill & Fingerprint Copy Delegation
     el.serversContainer.addEventListener("click", (e) => {
+      const basketBtn = e.target.closest(".btn-add-basket[data-pkg]");
+      if (basketBtn && !basketBtn.disabled) {
+        window.toggleBasket(basketBtn.dataset.pkg);
+        return;
+      }
+
+      const toolPill = e.target.closest(".tool-pill[data-pkg][data-tool]");
+      if (toolPill) {
+        window.openInspectorModal(toolPill.dataset.pkg, toolPill.dataset.tool);
+        return;
+      }
+
       const fpBadge = e.target.closest(".fp-badge[data-copy-hash]");
       if (fpBadge) {
         const hash = fpBadge.dataset.copyHash || "";
@@ -1424,7 +1445,7 @@
       const isMalicious = s.is_malicious === true || s.composite_risk_tier === 'MALICIOUS';
       const basketBtnClass = isMalicious ? 'btn btn-quarantined' : (inBasket ? 'btn-add-basket active' : 'btn-add-basket');
       const basketBtnText = isMalicious ? '☠️ Malicious (Quarantined)' : (inBasket ? '✓ In Basket' : '+ Add to Basket');
-      const basketBtnAttr = isMalicious ? 'disabled' : `onclick="window.toggleBasket('${escapeHtml(s.package_name)}')"`;
+      const basketBtnAttr = isMalicious ? 'disabled' : `data-pkg="${escapeHtml(s.package_name)}"`;
 
 
       if (!s.tools_count || s.tools_count === 0) {
@@ -1439,7 +1460,7 @@
         const displayCount = Math.min(5, allTools.length);
         
         let initialPillsHtml = allTools.slice(0, displayCount)
-          .map((t) => `<span class="tool-pill" title="Tool: ${escapeHtml(t)}" onclick="openInspectorModal('${escapeHtml(s.package_name)}', '${escapeHtml(t)}')">🔧 ${escapeHtml(t)}</span>`)
+          .map((t) => `<span class="tool-pill" title="Tool: ${escapeHtml(t)}" data-pkg="${escapeHtml(s.package_name)}" data-tool="${escapeHtml(t)}">🔧 ${escapeHtml(t)}</span>`)
           .join("");
           
         let toggleBtnHtml = "";
@@ -1450,7 +1471,7 @@
             toggleBtnHtml = `<span class="btn-tool-drawer-toggle" role="button" tabindex="0" onkeypress="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }" data-pkg="${escapeHtml(s.package_name)}" data-total="${allTools.length}">${btnText}</span>`;
             
             const displayStyle = isExpanded ? "block" : "none";
-            const allPillsHtml = allTools.map((t) => `<span class="tool-pill" title="Tool: ${escapeHtml(t)}" onclick="openInspectorModal('${escapeHtml(s.package_name)}', '${escapeHtml(t)}')">🔧 ${escapeHtml(t)}</span>`).join("");
+            const allPillsHtml = allTools.map((t) => `<span class="tool-pill" title="Tool: ${escapeHtml(t)}" data-pkg="${escapeHtml(s.package_name)}" data-tool="${escapeHtml(t)}">🔧 ${escapeHtml(t)}</span>`).join("");
 
             const safeTitle = escapeHtml(s.display_name || s.package_name);
 
@@ -2044,7 +2065,7 @@
               ${adv.vulnerable_tools && adv.vulnerable_tools.length > 0 ? `
                 <div class="vuln-tools-tag-row">
                   <strong>Affected Tools:</strong>
-                  ${adv.vulnerable_tools.map((t) => `<span class="tool-tag tool-tag-danger" onclick="openInspectorModal('${escapeHtml(currentInspectedServer.package_name)}', '${escapeHtml(t)}')">⚠️ ${escapeHtml(t)}</span>`).join("")}
+                  ${adv.vulnerable_tools.map((t) => `<span class="tool-tag tool-tag-danger" data-pkg="${escapeHtml(currentInspectedServer.package_name)}" data-tool="${escapeHtml(t)}">⚠️ ${escapeHtml(t)}</span>`).join("")}
                 </div>
               ` : ""}
             </div>
@@ -2948,8 +2969,8 @@ window.toggleBasket = function(packageName) {
   
   // Update button visual states
   document.querySelectorAll(`.btn-add-basket`).forEach(btn => {
-    // Check if the onclick attribute matches the package name to identify the correct buttons
-    if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(`window.toggleBasket('${escapeHtml(packageName)}')`)) {
+    // Check if the data-pkg attribute matches the package name to identify the correct buttons
+    if (btn.dataset.pkg === packageName) {
       if (selectedServers.has(packageName)) {
         btn.classList.add('active');
         btn.textContent = '✓ In Basket';

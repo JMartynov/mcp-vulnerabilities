@@ -87,6 +87,21 @@ def test_inspector_modal_linkage():
     assert '.scrollIntoView' in app_js_content, "Inspector modal linkage missing smooth scroll to tool in app.js"
     assert '.scrollIntoView' in updates_js_content, "Inspector modal linkage missing smooth scroll to tool in updates.js"
 
-    # Ensure tool tags have click handler calling openInspectorModal
-    assert "onclick=\"openInspectorModal" in app_js_content or "onclick='openInspectorModal" in app_js_content, "Missing onclick handler for tool pills in app.js"
-    assert "onclick=\"openInspectorModal" in updates_js_content or "onclick='openInspectorModal" in updates_js_content, "Missing onclick handler for tool pills in updates.js"
+    # Ensure tool tags use safe HTML-escaped data-* attributes + delegated click listeners (no inline onclick)
+    assert 'onclick="openInspectorModal' not in app_js_content and "onclick='openInspectorModal" not in app_js_content, "Legacy inline onclick openInspectorModal found in app.js"
+    assert 'onclick="openInspectorModal' not in updates_js_content and "onclick='openInspectorModal" not in updates_js_content, "Legacy inline onclick openInspectorModal found in updates.js"
+    assert 'onclick="window.toggleBasket' not in app_js_content and "onclick='window.toggleBasket" not in app_js_content, "Legacy inline onclick toggleBasket found in app.js"
+
+    assert 'data-pkg="${escapeHtml(s.package_name)}" data-tool="${escapeHtml(t)}"' in app_js_content, "Missing escaped data-pkg/data-tool on tool pills in app.js"
+    assert 'data-pkg="${escapeHtml(currentInspectedServer.package_name)}" data-tool="${escapeHtml(t)}"' in app_js_content, "Missing escaped data-pkg/data-tool on vulnerable tool tags in app.js"
+    assert 'data-pkg="${escapeHtml(s.package_name)}" data-tool="${escapeHtml(t.name)}"' in updates_js_content, "Missing escaped data-pkg/data-tool on tool pills in updates.js"
+
+    assert '.tool-pill[data-pkg][data-tool]' in app_js_content, "Missing delegated tool-pill click selector in app.js"
+    assert '.tool-tag-danger[data-pkg][data-tool]' in app_js_content, "Missing delegated tool-tag-danger click selector in app.js"
+    assert 'el.serversContainer.addEventListener("click"' in app_js_content, "Missing delegated click listener on serversContainer in app.js"
+    assert 'el.selectedVersionVulnContainer.addEventListener("click"' in app_js_content, "Missing delegated click listener on selectedVersionVulnContainer in app.js"
+    assert '.btn-add-basket[data-pkg]' in app_js_content, "Missing delegated basket button click selector in app.js"
+    assert 'btn.dataset.pkg === packageName' in app_js_content, "toggleBasket should match btn.dataset.pkg instead of onclick attribute"
+
+    assert '.tool-pill[data-pkg][data-tool]' in updates_js_content, "Missing delegated tool-pill click selector in updates.js"
+    assert 'el.serversContainer.addEventListener("click"' in updates_js_content, "Missing delegated click listener on serversContainer in updates.js"

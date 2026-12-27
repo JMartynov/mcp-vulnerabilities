@@ -158,20 +158,28 @@
   function summarizeFrame(frame) {
     const payload = frame && frame.payload;
     if (!payload || typeof payload !== "object") return "(empty)";
+    const corr = frame && typeof frame.correlation === "string"
+      ? frame.correlation.toLowerCase()
+      : "";
+    const tag = corr === "stale"
+      ? "[stale" + (frame.expected_id !== undefined ? " != #" + String(frame.expected_id) : "") + "] "
+      : corr === "unsolicited"
+        ? "[unsolicited] "
+        : "";
     if (typeof payload.method === "string") {
-      return payload.method + (payload.id !== undefined ? " #" + payload.id : " (notif)");
+      return tag + payload.method + (payload.id !== undefined ? " #" + payload.id : " (notif)");
     }
-    if (payload.event) return "event: " + String(payload.event);
+    if (payload.event) return tag + "event: " + String(payload.event);
     if (payload.error) {
       if (typeof payload.error === "object" && payload.error.message) {
-        return "error: " + String(payload.error.message);
+        return tag + "error: " + String(payload.error.message);
       }
-      return "error: " + String(payload.error);
+      return tag + "error: " + String(payload.error);
     }
     if ("result" in payload) {
-      return "result" + (payload.id !== undefined ? " #" + payload.id : "");
+      return tag + "result" + (payload.id !== undefined ? " #" + payload.id : "");
     }
-    return "frame";
+    return tag + "frame";
   }
 
   function appendFrame(frame) {
@@ -215,8 +223,19 @@
       const direction = String(frame.direction || "event").toLowerCase();
       const allowedDirs = new Set(["outbound", "inbound", "error", "event"]);
       const safeDir = allowedDirs.has(direction) ? direction : "event";
+      const corr = typeof frame.correlation === "string" ? frame.correlation.toLowerCase() : "";
       dirSpan.className = "dir-badge dir-" + safeDir;
-      dirSpan.textContent = safeDir === "outbound" ? "OUT" : safeDir === "inbound" ? "IN" : safeDir === "error" ? "ERR" : "EVT";
+      dirSpan.textContent = corr === "stale"
+        ? "STALE"
+        : corr === "unsolicited"
+          ? "UNSOL"
+          : safeDir === "outbound"
+            ? "OUT"
+            : safeDir === "inbound"
+              ? "IN"
+              : safeDir === "error"
+                ? "ERR"
+                : "EVT";
 
       const summarySpan = document.createElement("span");
       summarySpan.textContent = summarizeFrame(frame);

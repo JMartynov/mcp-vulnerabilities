@@ -1121,3 +1121,207 @@ console.log("FUZZ_TIMEOUT_OK");
     proc = subprocess.run([node, "-e", script], capture_output=True, text=True, check=False)
     assert proc.returncode == 0, f"node failed: {proc.stderr}\n{proc.stdout}"
     assert "FUZZ_TIMEOUT_OK" in proc.stdout
+
+
+def test_debug_session_correlates_id_skipping_notification_and_stale_response():
+    class ScriptedQueueTransport(BaseTransport):
+        def __init__(self, queued: List[Dict[str, Any]]):
+            self.queued = list(queued)
+            self.started = False
+            self.stopped = False
+            self.sent: List[Dict[str, Any]] = []
+
+        def start(self) -> None:
+            self.started = True
+
+        def stop(self) -> None:
+            self.stopped = True
+
+        def send(self, message: Dict[str, Any]) -> None:
+            self.sent.append(message)
+
+        def receive(self, timeout: float = 5.0) -> Dict[str, Any]:
+            if not self.queued:
+                raise TransportTimeoutError(f"Empty queue after {timeout}s")
+            return self.queued.pop(0)
+
+    queued = [
+        # Arrives before response to request id=2: unsolicited notification + stale id=1 response
+        {"jsonrpc": "2.0", "method": "notifications/message", "params": {"data": "noise"}},
+        {"jsonrpc": "2.0", "id": 1, "result": {"stale": True}},
+        {"jsonrpc": "2.0", "id": 2, "result": {"matched": "first"}},
+        # Arrives before response to request id=3: server-initiated request sharing id=3
+        {"jsonrpc": "2.0", "id": 3, "method": "sampling/createMessage", "params": {}},
+        {"jsonrpc": "2.0", "id": 3, "result": {"matched": "second"}},
+        # Arrives before response to request id=1: bool True must NOT match int 1
+        {"jsonrpc": "2.0", "id": True, "result": {"wrong_type": True}},
+        {"jsonrpc": "2.0", "id": 1, "result": {"matched": "third"}},
+    ]
+    transport = ScriptedQueueTransport(queued)
+    session = ProtocolDebugSession(transport, transport_type="mock", target="mock://corr")
+    session.start()
+    try:
+        frames_a = session.send_and_receive(
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
+            timeout=1.0,
+        )
+        assert [f.direction for f in frames_a] == ["outbound", "event", "event", "inbound"]
+        assert frames_a[1].correlation == "unsolicited"
+        assert frames_a[1].expected_id == 2
+        assert frames_a[1].payload["method"] == "notifications/message"
+        assert frames_a[2].correlation == "stale"
+        assert frames_a[2].expected_id == 2
+        assert frames_a[2].payload["id"] == 1
+        assert frames_a[3].payload == {"jsonrpc": "2.0", "id": 2, "result": {"matched": "first"}}
+
+        frames_b = session.send_and_receive(
+            {"jsonrpc": "2.0", "id": 3, "method": "ping", "params": {}},
+            timeout=1.0,
+        )
+        assert [f.direction for f in frames_b] == ["outbound", "event", "inbound"]
+        assert frames_b[1].correlation == "unsolicited"
+        assert frames_b[1].payload["method"] == "sampling/createMessage"
+        assert frames_b[2].payload == {"jsonrpc": "2.0", "id": 3, "result": {"matched": "second"}}
+
+        frames_c = session.send_and_receive(
+            {"jsonrpc": "2.0", "id": 1, "method": "ping", "params": {}},
+            timeout=1.0,
+        )
+        assert [f.direction for f in frames_c] == ["outbound", "event", "inbound"]
+        assert frames_c[1].correlation == "stale"
+        assert frames_c[1].payload["id"] is True
+        assert frames_c[2].payload == {"jsonrpc": "2.0", "id": 1, "result": {"matched": "third"}}
+
+        serialized = session.get_frames(sanitized=True)
+        unsol = [f for f in serialized if f.get("correlation") == "unsolicited"]
+        stale = [f for f in serialized if f.get("correlation") == "stale"]
+        assert len(unsol) == 2
+        assert len(stale) == 2
+        assert stale[0]["expected_id"] == 2
+        assert all("correlation" not in f for f in serialized if f["direction"] == "inbound")
+    finally:
+        session.stop()
+
+
+def test_debug_session_times_out_after_only_unsolicited_or_stale_frames():
+    import time as _time
+
+    class EndlessStaleTransport(BaseTransport):
+        def start(self) -> None:
+            pass
+
+        def stop(self) -> None:
+            pass
+
+        def send(self, message: Dict[str, Any]) -> None:
+            pass
+
+        def receive(self, timeout: float = 5.0) -> Dict[str, Any]:
+            _time.sleep(min(0.01, max(0.0, timeout)))
+            return {"jsonrpc": "2.0", "id": 999, "result": {"stale": True}}
+
+    session = ProtocolDebugSession(EndlessStaleTransport(), transport_type="mock", target="mock://stale")
+    session.start()
+    try:
+        frames = session.send_and_receive(
+            {"jsonrpc": "2.0", "id": 7, "method": "ping", "params": {}},
+            timeout=0.05,
+        )
+        assert frames[0].direction == "outbound"
+        assert frames[-1].direction == "error"
+        assert "id=7" in frames[-1].payload["error"]
+        assert not any(f.direction == "inbound" for f in frames)
+        stale_frames = [f for f in frames if f.direction == "event"]
+        assert len(stale_frames) >= 1
+        assert all(f.correlation == "stale" and f.expected_id == 7 for f in stale_frames)
+    finally:
+        session.stop()
+
+
+def test_debug_session_initialize_and_discover_ignores_stale_results():
+    class HandshakeWithNoiseTransport(BaseTransport):
+        def __init__(self) -> None:
+            self.queued = [
+                {"jsonrpc": "2.0", "method": "notifications/tools/list_changed", "params": {}},
+                {
+                    "jsonrpc": "2.0",
+                    "id": 99,
+                    "result": {
+                        "serverInfo": {"name": "wrong-stale-server", "version": "0.0.0"},
+                        "capabilities": {"stale": True},
+                    },
+                },
+                {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "result": {
+                        "protocolVersion": "2024-11-05",
+                        "serverInfo": {"name": "real-server", "version": "1.2.3"},
+                        "capabilities": {"tools": {}},
+                    },
+                },
+                {"jsonrpc": "2.0", "id": 1, "result": {"tools": [{"name": "stale_tool"}]}},
+                {"jsonrpc": "2.0", "id": 2, "result": {"tools": SAMPLE_TOOLS}},
+            ]
+
+        def start(self) -> None:
+            pass
+
+        def stop(self) -> None:
+            pass
+
+        def send(self, message: Dict[str, Any]) -> None:
+            pass
+
+        def receive(self, timeout: float = 5.0) -> Dict[str, Any]:
+            if not self.queued:
+                raise TransportTimeoutError("Empty")
+            return self.queued.pop(0)
+
+    session = ProtocolDebugSession(HandshakeWithNoiseTransport(), transport_type="mock", target="mock://init")
+    session.start()
+    try:
+        session.initialize_and_discover(timeout=1.0)
+        assert session.server_info == {"name": "real-server", "version": "1.2.3"}
+        assert session.capabilities == {"tools": {}}
+        assert session.tools == SAMPLE_TOOLS
+    finally:
+        session.stop()
+
+
+def test_debugger_summarize_frame_handles_unsolicited_and_stale_frames():
+    js_path = REPO_ROOT / "docs" / "debugger.js"
+    js_source = js_path.read_text(encoding="utf-8")
+    assert '"STALE"' in js_source
+    assert '"UNSOL"' in js_source
+
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not installed")
+
+    start_marker = "  function summarizeFrame("
+    end_marker = "\n\n  function appendFrame("
+    start = js_source.index(start_marker)
+    end = js_source.index(end_marker, start)
+    helper_src = js_source[start:end]
+
+    script = f"""
+const assert = require("assert");
+{helper_src}
+assert.strictEqual(
+  summarizeFrame({{ direction: "event", correlation: "unsolicited", expected_id: 2, payload: {{ jsonrpc: "2.0", method: "notifications/message" }} }}),
+  "[unsolicited] notifications/message (notif)"
+);
+assert.strictEqual(
+  summarizeFrame({{ direction: "event", correlation: "stale", expected_id: 2, payload: {{ jsonrpc: "2.0", id: 1, result: {{}} }} }}),
+  "[stale != #2] result #1"
+);
+assert.strictEqual(
+  summarizeFrame({{ direction: "inbound", payload: {{ jsonrpc: "2.0", id: 2, result: {{}} }} }}),
+  "result #2"
+);
+console.log("SUMMARIZE_CORR_OK");
+"""
+    proc = subprocess.run([node, "-e", script], capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, f"node failed: {proc.stderr}\n{proc.stdout}"
+    assert "SUMMARIZE_CORR_OK" in proc.stdout

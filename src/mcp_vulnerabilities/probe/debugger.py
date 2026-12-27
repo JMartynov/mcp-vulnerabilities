@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import collections
 import json
+import logging
 import threading
 import time
 import uuid
@@ -12,7 +13,20 @@ from typing import Any, Callable, Dict, List, Optional
 
 from mcp_vulnerabilities.probe.client import LEGACY_PROTOCOL_VERSION
 from mcp_vulnerabilities.probe.fuzzer import sanitize_payload, sanitize_string, utc_now_iso
-from mcp_vulnerabilities.probe.transport import BaseTransport, TransportError
+from mcp_vulnerabilities.probe.transport import (
+    BaseTransport,
+    TransportError,
+    TransportTimeoutError,
+)
+
+logger = logging.getLogger(__name__)
+
+
+def _rpc_ids_equal(expected: Any, actual: Any) -> bool:
+    """Compare JSON-RPC ids strictly so bools do not match ints."""
+    if type(expected) is not type(actual):
+        return False
+    return expected == actual
 
 
 @dataclass
@@ -25,9 +39,11 @@ class ProtocolTraceFrame:
     timestamp: str
     payload: Dict[str, Any]
     latency_ms: Optional[float] = None
+    correlation: Optional[str] = None  # "unsolicited" | "stale"
+    expected_id: Any = None
 
     def to_dict(self, sanitized: bool = True) -> Dict[str, Any]:
-        return {
+        data: Dict[str, Any] = {
             "seq": self.seq,
             "session_id": self.session_id,
             "direction": self.direction,
@@ -35,6 +51,13 @@ class ProtocolTraceFrame:
             "latency_ms": round(self.latency_ms, 3) if self.latency_ms is not None else None,
             "payload": sanitize_payload(self.payload) if sanitized else self.payload,
         }
+        if self.correlation is not None:
+            data["correlation"] = self.correlation
+        if self.correlation in ("unsolicited", "stale") or self.expected_id is not None:
+            data["expected_id"] = (
+                sanitize_payload(self.expected_id) if sanitized else self.expected_id
+            )
+        return data
 
 
 class ProtocolDebugSession:
@@ -72,6 +95,8 @@ class ProtocolDebugSession:
         direction: str,
         payload: Dict[str, Any],
         latency_ms: Optional[float] = None,
+        correlation: Optional[str] = None,
+        expected_id: Any = None,
     ) -> ProtocolTraceFrame:
         with self._lock:
             self._seq += 1
@@ -82,6 +107,8 @@ class ProtocolDebugSession:
                 timestamp=utc_now_iso(),
                 latency_ms=latency_ms,
                 payload=payload,
+                correlation=correlation,
+                expected_id=expected_id,
             )
             self._frames.append(frame)
         if self.on_frame is not None:
@@ -155,12 +182,82 @@ class ProtocolDebugSession:
         if "id" not in message:
             return recorded
 
+        expected_id = message["id"]
+        deadline = t0 + max(0.0, float(timeout))
+        attempts = 0
+
         try:
-            response = self.transport.receive(timeout=timeout)
-            latency_ms = (time.monotonic() - t0) * 1000.0
-            recorded.append(
-                self._record("inbound", response, latency_ms=latency_ms)
-            )
+            while True:
+                remaining = deadline - time.monotonic()
+                if attempts > 0 and remaining <= 0.0:
+                    raise TransportTimeoutError(
+                        f"Timeout of {timeout}s exceeded while waiting for response id={expected_id!r}."
+                    )
+                attempts += 1
+                response = self.transport.receive(timeout=max(0.0, remaining))
+                latency_ms = (time.monotonic() - t0) * 1000.0
+
+                if not isinstance(response, dict):
+                    logger.debug(
+                        "Session %s discarded non-object frame while waiting for id=%r",
+                        self.session_id,
+                        expected_id,
+                    )
+                    recorded.append(
+                        self._record(
+                            "event",
+                            {"raw": response},
+                            latency_ms=latency_ms,
+                            correlation="unsolicited",
+                            expected_id=expected_id,
+                        )
+                    )
+                    continue
+
+                if "id" not in response or (
+                    "method" in response
+                    and "result" not in response
+                    and "error" not in response
+                ):
+                    logger.debug(
+                        "Session %s recorded unsolicited frame while waiting for id=%r: %s",
+                        self.session_id,
+                        expected_id,
+                        response.get("method"),
+                    )
+                    recorded.append(
+                        self._record(
+                            "event",
+                            response,
+                            latency_ms=latency_ms,
+                            correlation="unsolicited",
+                            expected_id=expected_id,
+                        )
+                    )
+                    continue
+
+                if not _rpc_ids_equal(expected_id, response["id"]):
+                    logger.debug(
+                        "Session %s recorded stale/mismatched response id=%r while waiting for id=%r",
+                        self.session_id,
+                        response.get("id"),
+                        expected_id,
+                    )
+                    recorded.append(
+                        self._record(
+                            "event",
+                            response,
+                            latency_ms=latency_ms,
+                            correlation="stale",
+                            expected_id=expected_id,
+                        )
+                    )
+                    continue
+
+                recorded.append(
+                    self._record("inbound", response, latency_ms=latency_ms)
+                )
+                break
         except Exception as exc:
             latency_ms = (time.monotonic() - t0) * 1000.0
             recorded.append(
