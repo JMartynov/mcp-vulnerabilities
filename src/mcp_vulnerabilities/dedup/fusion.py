@@ -1,3 +1,4 @@
+from collections import defaultdict
 from collections.abc import Iterable
 from mcp_vulnerabilities.models import (
     OsvVulnerability,
@@ -12,6 +13,30 @@ from mcp_vulnerabilities.dedup.url_normalizer import deduplicate_references
 from packaging.version import InvalidVersion, parse as parse_version
 import re
 from typing import Any
+
+
+def _merge_prefer_truthy(target: dict[str, Any], source: dict[str, Any]) -> None:
+    """Recursively merge ``source`` into ``target``, preferring truthy values.
+
+    ``None`` values are treated as absent. Falsy-but-present values
+    (``False``, ``0``, ``0.0``, ``""``) are kept when no truthy value exists
+    for that key, and nested dicts are merged recursively so partially
+    overlapping sub-records (e.g. ``threat_intelligence["cisa_kev"]`` coming
+    from multiple sources) are combined instead of letting the first truthy
+    entry shadow the rest.
+    """
+    for key, value in source.items():
+        if value is None:
+            continue
+        if key not in target:
+            target[key] = value
+            continue
+        existing = target[key]
+        if not existing:
+            target[key] = value
+        elif isinstance(existing, dict) and isinstance(value, dict):
+            _merge_prefer_truthy(existing, value)
+
 
 class AdvisoryFusionEngine:
     """Fuses a cluster of interconnected vulnerabilities into a single canonical advisory."""
@@ -164,6 +189,25 @@ class AdvisoryFusionEngine:
         if epss_percentile is not None:
             db_specific["epss_percentile"] = epss_percentile
 
+        # Preserve arbitrary database_specific metadata from all clustered sources.
+        # Deep-merge nested dicts so a partially-populated entry (e.g. only
+        # ``known_exploited: False`` from one source) does not shadow a fuller
+        # record from another source.
+        for v in group:
+            _merge_prefer_truthy(db_specific, v.database_specific)
+
+        # Merge threat_intelligence payloads across the cluster, deep-merging
+        # nested dicts (e.g. ``{"cisa_kev": {...}}``) across sources.
+        merged_threat_intel: dict[str, Any] = {}
+        for v in group:
+            intel = getattr(v, "threat_intelligence", None)
+            if intel:
+                _merge_prefer_truthy(merged_threat_intel, intel)
+
+        # Preserve withdrawn status (latest non-empty value wins)
+        withdrawn_values = [v.withdrawn for v in group if v.withdrawn]
+        merged_withdrawn = max(withdrawn_values) if withdrawn_values else None
+
         # OpenSSF Malware severity promotion
         if is_malware:
              # Promote severity tier in affected packages
@@ -192,6 +236,8 @@ class AdvisoryFusionEngine:
             affected=tuple(merged_affected),
             references=merged_refs,
             database_specific=db_specific,
+            threat_intelligence=merged_threat_intel,
+            withdrawn=merged_withdrawn,
         )
 
     def fuse_all(self, vulnerabilities: Iterable[OsvVulnerability]) -> list[OsvVulnerability]:
@@ -205,11 +251,15 @@ class AdvisoryFusionEngine:
 
         clusters = alias_graph.get_all_clusters()
 
-        id_to_vuln = {v.id: v for v in vuln_list}
+        id_to_vulns: dict[str, list[OsvVulnerability]] = defaultdict(list)
+        for v in vuln_list:
+            id_to_vulns[v.id].append(v)
 
         merged_results = []
         for cluster_ids in clusters:
-            group = [id_to_vuln[vid] for vid in cluster_ids if vid in id_to_vuln]
+            group: list[OsvVulnerability] = []
+            for vid in cluster_ids:
+                group.extend(id_to_vulns.get(vid, []))
             if not group:
                 continue
             fused = self.fuse_cluster(group, alias_graph)
@@ -322,31 +372,30 @@ class AdvisoryFusionEngine:
         intervals: list[tuple[str, str | None, Any, str | None]] = []
         for a in aff_list:
             for r in a.ranges:
-                current_intro = "0"
+                # ``None`` sentinel: no introduced event seen yet. This matters
+                # for ``EventSpec(introduced="0")``-only ranges, which mean "all
+                # versions affected"; the previous ``"0"`` sentinel conflated
+                # that value with "no pending intro" and silently dropped the
+                # range during union.
+                current_intro: str | None = None
                 for e in r.events:
                     if e.introduced is not None:
                         current_intro = e.introduced
-                        if e.fixed is not None:
-                            intervals.append((current_intro, e.fixed, r.type, r.repo))
-                            current_intro = "0"
-                        elif e.last_affected is not None:
-                            intervals.append((current_intro, e.last_affected + "-last", r.type, r.repo))
-                            current_intro = "0"
-                        elif e.limit is not None:
-                            intervals.append((current_intro, e.limit + "-limit", r.type, r.repo))
-                            current_intro = "0"
                     elif e.fixed is not None:
-                        intervals.append((current_intro, e.fixed, r.type, r.repo))
-                        current_intro = "0"
+                        start = current_intro if current_intro is not None else "0"
+                        intervals.append((start, e.fixed, r.type, r.repo))
+                        current_intro = None
                     elif e.last_affected is not None:
-                        intervals.append((current_intro, e.last_affected + "-last", r.type, r.repo))
-                        current_intro = "0"
+                        start = current_intro if current_intro is not None else "0"
+                        intervals.append((start, e.last_affected + "-last", r.type, r.repo))
+                        current_intro = None
                     elif e.limit is not None:
-                         intervals.append((current_intro, e.limit + "-limit", r.type, r.repo))
-                         current_intro = "0"
-                if current_intro != "0":
-                     # Open interval
-                     intervals.append((current_intro, None, r.type, r.repo))
+                        start = current_intro if current_intro is not None else "0"
+                        intervals.append((start, e.limit + "-limit", r.type, r.repo))
+                        current_intro = None
+                if current_intro is not None:
+                    # Open interval [current_intro, infinity).
+                    intervals.append((current_intro, None, r.type, r.repo))
 
         if not intervals:
             return []
@@ -385,7 +434,22 @@ class AdvisoryFusionEngine:
                             new_end = current[1]
                         else:
                             new_end = last[1]
-                        merged[-1] = (last[0], new_end)
+                        # Keep the earliest concrete start. Only collapse the
+                        # OSV ``0`` sentinel into a concrete start when the two
+                        # intervals merely touch at a boundary (the concrete
+                        # interval starts exactly where the sentinel range ends).
+                        # If the concrete interval starts strictly inside the
+                        # sentinel range, the true lower bound is still ``0`` and
+                        # must be preserved.
+                        new_start = last[0]
+                        if (
+                            new_start == "0"
+                            and current[0] != "0"
+                            and last[1] is not None
+                            and v_parse(current[0]) == v_parse(last[1])
+                        ):
+                            new_start = current[0]
+                        merged[-1] = (new_start, new_end)
                     else:
                         merged.append(current)
 

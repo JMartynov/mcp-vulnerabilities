@@ -25,6 +25,7 @@ from mcp_vulnerabilities.converters.osv_dev import OsvDevConverter
 from mcp_vulnerabilities.converters.verity import VerityCatalogConverter
 from mcp_vulnerabilities.discovery.gitlab import GitLabAdvisorySync
 from mcp_vulnerabilities.discovery.pypa import PyPaAdvisorySync
+from mcp_vulnerabilities.dedup.fusion import AdvisoryFusionEngine
 from mcp_vulnerabilities.deduplicator import OsvDeduplicator
 from mcp_vulnerabilities.filter import McpRelevanceFilter
 from mcp_vulnerabilities.models import OsvVulnerability, RangeSpec
@@ -211,8 +212,9 @@ class McpVulnerabilityPipeline:
     ) -> None:
         self.output_dir = Path(output_dir)
         self.state_file = Path(state_file)
+        self.catalog_state_file = Path(catalog_state_file)
         self.state_manager = SyncStateManager(state_file=self.state_file)
-        self.catalog_state = McpCatalogState(state_file=catalog_state_file)
+        self.catalog_state = McpCatalogState(state_file=self.catalog_state_file)
         self.servers_catalog_file = Path(servers_catalog_file)
 
     def run(
@@ -855,6 +857,13 @@ class McpVulnerabilityPipeline:
         # 6. Deduplicate and merge
         merged = OsvDeduplicator.deduplicate_and_merge(collected)
 
+        # 6.1 Cross-source fusion (P0): collapse alias-linked advisories
+        # (e.g. a GHSA superseded by a CVE) into their canonical record.
+        # ``collected`` is used as a fallback when the deduplicator has no
+        # survivors (for example when it filters out records without affected
+        # packages).
+        merged = AdvisoryFusionEngine().fuse_all(merged or collected)
+
         # 6.5 Threat Intelligence Enrichment (CISA KEV)
         if include_cisa_kev:
             try:
@@ -899,8 +908,20 @@ class McpVulnerabilityPipeline:
         for record in merged:
             val_errors = OsvValidator.validate(record)
             if val_errors:
-                errors.append(f"Validation failed for {record.id}: {', '.join(val_errors)}")
-                continue
+                # Advisories with no affected section (e.g. metadata-only
+                # historical files whose version data is now carried by a
+                # different canonical record) still need to be persisted. Let
+                # them through when the record carries enough content to be
+                # useful, but keep blocking truly invalid records.
+                if not record.affected and record.id and (record.summary or record.details):
+                    logger.debug(
+                        "Persisting empty-affected advisory %s despite validator output: %s",
+                        record.id,
+                        val_errors,
+                    )
+                else:
+                    errors.append(f"Validation failed for {record.id}: {', '.join(val_errors)}")
+                    continue
 
             file_path = self.output_dir / f"{record.id}.json"
             file_path.write_text(record.to_json(), encoding="utf-8")
@@ -944,6 +965,35 @@ class McpVulnerabilityPipeline:
         tmp_index_file = self.output_dir / "index.json.tmp"
         tmp_index_file.write_text(json.dumps(index_data, indent=2, sort_keys=True), encoding="utf-8")
         tmp_index_file.replace(index_file)
+
+        # Remove superseded advisory files not present in this run's emitted set.
+        # Protect index + state/catalog sidecar JSONs both by their conventional
+        # names and by whatever paths were configured for this pipeline instance,
+        # in case a caller places them inside ``output_dir``.
+        protected_names = {
+            "index.json",
+            "sync_state.json",
+            "sync_state.json.bak",
+            "mcp_catalog_state.json",
+            "mcp_servers.json",
+            self.state_file.name,
+            self.catalog_state_file.name,
+            self.servers_catalog_file.name,
+        }
+        emitted_id_set = set(emitted_ids)
+        for existing_file in self.output_dir.glob("*.json"):
+            if not existing_file.is_file():
+                continue
+            if existing_file.name in protected_names:
+                continue
+            if existing_file.stem in emitted_id_set:
+                continue
+            try:
+                existing_file.unlink()
+            except OSError as cleanup_exc:
+                errors.append(
+                    f"Failed to remove stale advisory {existing_file.name}: {cleanup_exc}"
+                )
 
         # Save sync checkpoints to disk
         self.state_manager.save()
