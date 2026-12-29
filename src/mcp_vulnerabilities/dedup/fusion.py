@@ -14,6 +14,8 @@ from packaging.version import InvalidVersion, parse as parse_version
 import re
 from typing import Any
 
+_PLACEHOLDER_PACKAGE_RE = re.compile(r"^(?:GHSA-|CVE-)", re.IGNORECASE)
+
 
 def _merge_prefer_truthy(target: dict[str, Any], source: dict[str, Any]) -> None:
     """Recursively merge ``source`` into ``target``, preferring truthy values.
@@ -270,10 +272,20 @@ class AdvisoryFusionEngine:
     @classmethod
     def _merge_affected_packages(cls, group: list[OsvVulnerability]) -> list[AffectedPackage]:
         # Borrow implementation base from Deduplicator, but enhance union for version ranges
+        all_affected = [aff for v in group for aff in v.affected]
+        has_non_placeholder = any(
+            not _PLACEHOLDER_PACKAGE_RE.match(aff.package.name or "")
+            for aff in all_affected
+        )
+
         pkg_map: dict[str, list[AffectedPackage]] = {}
 
         for v in group:
             for aff in v.affected:
+                if has_non_placeholder and _PLACEHOLDER_PACKAGE_RE.match(
+                    aff.package.name or ""
+                ):
+                    continue
                 key = f"{aff.package.ecosystem.lower()}:{aff.package.name.lower()}"
                 pkg_map.setdefault(key, []).append(aff)
 

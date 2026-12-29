@@ -22,6 +22,8 @@ from mcp_vulnerabilities.models import (
     build_purl,
 )
 
+_PLACEHOLDER_PACKAGE_RE = re.compile(r"^(?:GHSA-|CVE-)", re.IGNORECASE)
+
 
 class OsvDevConverter:
     """Normalizes native Google OSV.dev records and enriches them with MCP-specific extensions."""
@@ -145,6 +147,16 @@ class OsvDevConverter:
                     database_specific=db_mcp,
                 )
             )
+
+        if any(
+            not _PLACEHOLDER_PACKAGE_RE.match(aff.package.name or "")
+            for aff in affected_list
+        ):
+            affected_list = [
+                aff
+                for aff in affected_list
+                if not _PLACEHOLDER_PACKAGE_RE.match(aff.package.name or "")
+            ]
 
         if not affected_list:
             affected_list.append(
