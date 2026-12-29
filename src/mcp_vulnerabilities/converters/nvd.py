@@ -173,6 +173,63 @@ class NvdConverter:
                 )
 
         if not affected_list:
+            grouped_cpe: dict[tuple[str, str], list[dict[str, Any]]] = {}
+            for match in cpe_configs:
+                if match.get("vulnerable") is not True:
+                    continue
+                cparts = str(match.get("criteria", "")).split(":")
+                c_vendor = cparts[3] if len(cparts) > 3 else ""
+                c_product = cparts[4] if len(cparts) > 4 else ""
+                if not c_product:
+                    continue
+                grouped_cpe.setdefault((c_vendor, c_product), []).append(match)
+
+            cpe_ecosystem = cls._detect_ecosystem(tuple(references))
+            for (_, c_product), matches in grouped_cpe.items():
+                cpe_events: list[EventSpec] = []
+                for m in matches:
+                    lower: str | None = None
+                    if m.get("versionStartIncluding"):
+                        lower = str(m["versionStartIncluding"])
+                    elif m.get("versionStartExcluding"):
+                        lower = cls._bump_patch(str(m["versionStartExcluding"]))
+                    fixed_val = m.get("versionEndExcluding")
+                    last_aff_val = m.get("versionEndIncluding")
+                    if not lower and (fixed_val or last_aff_val):
+                        lower = "0"
+                    if not lower and not fixed_val and not last_aff_val:
+                        mparts = str(m.get("criteria", "")).split(":")
+                        exact = mparts[5] if len(mparts) > 5 else ""
+                        if exact and exact not in ("*", "-"):
+                            lower = exact
+                    if lower:
+                        cpe_events.append(EventSpec(introduced=lower))
+                    if fixed_val:
+                        cpe_events.append(EventSpec(fixed=str(fixed_val)))
+                    if last_aff_val:
+                        cpe_events.append(EventSpec(last_affected=str(last_aff_val)))
+                if not cpe_events:
+                    cpe_events.append(EventSpec(introduced="0"))
+                affected_list.append(
+                    AffectedPackage(
+                        package=PackageSpec(
+                            name=c_product,
+                            ecosystem=cpe_ecosystem,
+                            purl=build_purl(cpe_ecosystem, c_product),
+                        ),
+                        ranges=(RangeSpec(type=RangeType.SEMVER, events=tuple(cpe_events)),),
+                        database_specific=DatabaseSpecificMcp(
+                            cwe_ids=tuple(cwe_ids),
+                            cvss_v3_vector=cvss_v3_vector,
+                            cvss_v4_vector=cvss_v4_vector,
+                            cvss_score=cvss_score,
+                            severity=severity_tier,
+                            vulnerable_tools=cls._extract_vulnerable_tools(details),
+                        ),
+                    )
+                )
+
+        if not affected_list:
             inferred_pkg = cls._infer_package_name(summary)
             db_mcp = DatabaseSpecificMcp(
                 cwe_ids=tuple(cwe_ids),
@@ -234,7 +291,44 @@ class NvdConverter:
                 cleaned.startswith(("mcp-", "@modelcontextprotocol/")) or cleaned == "fastmcp"
             ):
                 return cleaned
-        return words[0].strip("`.,:;'\"") if words else "unknown-mcp"
+        for w in words:
+            cleaned = w.strip("`.,:;'\"()[]{}")
+            if len(cleaned) >= 3 and "mcp" in cleaned.lower():
+                return cleaned
+        stopwords = {
+            "a", "an", "the", "in", "by", "on", "of", "to", "for", "with", "is",
+            "are", "and", "or", "this", "that", "it", "as", "at", "from", "into",
+        }
+        for w in words:
+            cleaned = w.strip("`.,:;'\"()[]{}")
+            if cleaned and cleaned.lower() not in stopwords and len(cleaned) > 1:
+                return cleaned
+        return "unknown-mcp"
+
+    @classmethod
+    def _bump_patch(cls, version: str) -> str:
+        parts = version.split(".")
+        if len(parts) >= 3:
+            try:
+                parts[2] = str(int(parts[2]) + 1)
+                return ".".join(parts)
+            except ValueError:
+                pass
+        if len(parts) == 2:
+            return f"{parts[0]}.{parts[1]}.1"
+        if len(parts) == 1 and parts[0].isdigit():
+            return f"{parts[0]}.0.1"
+        return version + ".1"
+
+    @classmethod
+    def _detect_ecosystem(cls, refs: tuple[ReferenceSpec, ...] = ()) -> str:
+        for ref in refs:
+            url = ref.url.lower()
+            if "npmjs.com" in url:
+                return "npm"
+            if "pypi.org" in url:
+                return "PyPI"
+        return "MCP"
 
     @classmethod
     def _extract_vulnerable_tools(cls, text: str) -> tuple[str, ...]:

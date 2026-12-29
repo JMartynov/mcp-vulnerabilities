@@ -29,6 +29,7 @@
   - `Done`: **157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173** *(Task 158: `atomic_save_json()` present in renamed paths `catalog.py`, `state.py`, `audit/drift.py`; Task 167: live `net_scanner.scan_target` wired in `audit/tui.py`; Task 170: guarded `data/vulnerabilities` backup copy & fail-hard release cascade in `777c9950`/`d6c8f5d4`)*
 - **Wave 30 (Tasks 174–177 — Competitive Roadmap Gaps):**
   - `Done`: **174** (`MEDIUM`, Web-based Interactive Protocol Debugger & Fuzzing Harness), **175** (`LOW`, LSP Inline Editor Diagnostics), **176** (`LOW`, SPDX 3.0 Export Format — supersedes misleading `Task 33` SPDX 3.0 claim), **177** (`LOW`, One-Click Registry Package Install Recipes)
+- **Wave 31 (Task 178 — `HIGH`, `Done`):** Multi-Source Vulnerability Extraction, Fusion, Converter & Delta Pipeline Hardening (P0–P3)
 
 ---
 

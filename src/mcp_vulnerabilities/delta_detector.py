@@ -2,9 +2,34 @@
 
 from __future__ import annotations
 
-from typing import Dict, Sequence
+import json
+from typing import Any, Dict, Sequence
 
 from .models import OsvVulnerability
+
+
+def _extract_cwe_ids(affected: Any) -> tuple[str, ...]:
+    """Return the sorted CWE identifiers attached to an affected package."""
+    db = getattr(affected, "database_specific", None)
+    if db is None:
+        return ()
+    if isinstance(db, dict):
+        cwe = db.get("cwe_ids") or ()
+    else:
+        cwe = getattr(db, "cwe_ids", ()) or ()
+    if isinstance(cwe, str):
+        cwe = (cwe,)
+    return tuple(sorted(str(c) for c in cwe))
+
+
+def _extract_db_flag(vuln: OsvVulnerability, key: str) -> Any:
+    """Read a flag from the top-level ``database_specific`` mapping or model."""
+    db = getattr(vuln, "database_specific", None)
+    if isinstance(db, dict):
+        return db.get(key)
+    if db is None:
+        return None
+    return getattr(db, key, None)
 
 
 class DeltaDetector:
@@ -13,27 +38,52 @@ class DeltaDetector:
     """
 
     @staticmethod
-    def _hash_affected_ranges(vuln: OsvVulnerability) -> str:
-        """Create a simple hash or canonical string of affected packages and ranges."""
-        parts = []
-        for affected in vuln.affected:
-            pkg_id = f"{affected.package.ecosystem}:{affected.package.name}"
+    def _signature(vuln: OsvVulnerability) -> str:
+        """Build a canonical, deterministic signature for an advisory."""
+        affected_parts: list[dict[str, Any]] = []
+        for affected in vuln.affected or ():
+            pkg = affected.package
             ranges = []
-            for r in affected.ranges:
-                events = []
-                for ev in r.events:
-                    events.append(f"i:{ev.introduced},f:{ev.fixed},l:{ev.last_affected},lim:{ev.limit}")
-                ranges.append(f"type:{r.type.value},events:[{','.join(events)}]")
-            parts.append(f"{pkg_id}=[{';'.join(ranges)}]")
-        return "|".join(parts)
+            for r in affected.ranges or ():
+                events = [
+                    {
+                        "introduced": ev.introduced,
+                        "fixed": ev.fixed,
+                        "last_affected": ev.last_affected,
+                        "limit": ev.limit,
+                    }
+                    for ev in r.events
+                ]
+                ranges.append({"type": r.type.value, "events": events})
+            ranges.sort(
+                key=lambda item: json.dumps(item, sort_keys=True, default=str)
+            )
+            affected_parts.append(
+                {
+                    "package": f"{pkg.ecosystem}:{pkg.name}",
+                    "ranges": ranges,
+                    "versions": sorted(str(v) for v in (getattr(affected, "versions", ()) or ())),
+                    "cwe_ids": list(_extract_cwe_ids(affected)),
+                }
+            )
+        affected_parts.sort(
+            key=lambda item: json.dumps(item, sort_keys=True, default=str)
+        )
 
-    @staticmethod
-    def _hash_severities(vuln: OsvVulnerability) -> str:
-        """Create a canonical string of severities."""
-        parts = []
-        for s in vuln.severity:
-            parts.append(f"{s.type.value}:{s.score}")
-        return "|".join(parts)
+        severities = [
+            {"type": s.type.value, "score": s.score}
+            for s in (vuln.severity or ())
+        ]
+
+        payload = {
+            "withdrawn": getattr(vuln, "withdrawn", None),
+            "aliases": sorted(str(alias) for alias in (getattr(vuln, "aliases", ()) or ())),
+            "affected": affected_parts,
+            "severity": severities,
+            "is_cisa_kev": _extract_db_flag(vuln, "is_cisa_kev"),
+            "known_exploited": _extract_db_flag(vuln, "known_exploited"),
+        }
+        return json.dumps(payload, sort_keys=True, default=str)
 
     def evaluate_deltas(
         self,
@@ -42,31 +92,25 @@ class DeltaDetector:
     ) -> bool:
         """
         Returns True if substantive security data updates exist.
+
         Substantive updates include:
-        1. New CVE/GHSA advisories.
-        2. Newly vulnerable package versions (range changes).
-        3. Updated risk assessments (severity updates).
+        1. Newly added or removed advisories.
+        2. Changed version/range coverage (affected versions or ranges).
+        3. Updated risk assessments (severity, CWE ids, KEV/exploited flags).
+        4. Lifecycle/metadata changes (withdrawn state, aliases).
         """
         old_map: Dict[str, OsvVulnerability] = {v.id: v for v in old_data}
         new_map: Dict[str, OsvVulnerability] = {v.id: v for v in new_data}
 
-        # 1. New advisories
-        new_ids = set(new_map.keys()) - set(old_map.keys())
-        if new_ids:
+        # 1. New or removed advisories
+        if set(new_map.keys()) != set(old_map.keys()):
             return True
 
-        # 2 & 3. Changed range or severity for existing advisories
+        # 2. Changed substantive fields for existing advisories
         for v_id, new_v in new_map.items():
-            if v_id in old_map:
-                old_v = old_map[v_id]
-
-                # Check ranges
-                if self._hash_affected_ranges(old_v) != self._hash_affected_ranges(new_v):
-                    return True
-
-                # Check severities
-                if self._hash_severities(old_v) != self._hash_severities(new_v):
-                    return True
+            old_v = old_map[v_id]
+            if self._signature(old_v) != self._signature(new_v):
+                return True
 
         return False
 

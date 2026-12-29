@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.8.34] - 2026-12-29
+
+### Fixed
+- **P0 — Same-ID Advisory Fusion & Superseded Cleanup (`ingestion/`)**: Merged same-ID advisories across sources instead of overwriting, and removed superseded `GHSA-*.json` records to prevent duplicate/stale entries.
+- **P1 — Multi-Source Extraction & Pagination Hardening (`ingestion/`)**:
+  - **NVD**: Added `cpeMatch` version-range extraction and `lastModStartDate` incremental querying.
+  - **GHSA/GitLab**: Fixed strict `>` patch-bump version boundary handling.
+  - **GHSA**: Added multi-package handling and `updated_at` pagination.
+  - **cvelist_delta**: Added commit pagination.
+- **P2 — Delta & Updates Pipeline (`ingestion/`)**: Added `DeltaDetector` field-level checks for `versions`, `withdrawn`, `aliases`, `cwe_ids`, and KEV status; `updates_builder` now tracks real `updated_advisories`.
+- **P3 — Backfill & Deduplication**: Backfilled and deduplicated to **948** canonical advisories.
+
 ## [1.8.30] - 2026-12-25
 
 ### Changed
