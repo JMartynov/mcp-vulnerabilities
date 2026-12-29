@@ -75,23 +75,6 @@ def create_parser() -> argparse.ArgumentParser:
     disc_p.add_argument(
         "--catalog-file", default="data/mcp_servers.json", help="Output catalog path"
     )
-
-    # Enrich
-    enrich_p = subparsers.add_parser(
-        "enrich", help="Enrich missing versions in the MCP servers catalog"
-    )
-    enrich_p.add_argument(
-        "--catalog-file", default="data/mcp_servers.json", help="Catalog file path"
-    )
-    enrich_p.add_argument(
-        "--limit", type=int, default=None, help="Maximum number of packages to enrich"
-    )
-    enrich_p.add_argument(
-        "--workers", type=int, default=10, help="Number of concurrent workers"
-    )
-    enrich_p.add_argument(
-        "--force", action="store_true", help="Force enrichment even if version exists"
-    )
     disc_p.add_argument("--no-npm", action="store_true", help="Skip npm discovery")
     disc_p.add_argument("--no-pypi", action="store_true", help="Skip PyPI discovery")
     disc_p.add_argument(
@@ -110,6 +93,23 @@ def create_parser() -> argparse.ArgumentParser:
     disc_p.add_argument("--prune-archived", action="store_true", help="Prune archived repositories")
     disc_p.add_argument("--prune-deleted", action="store_true", help="Prune deleted repositories")
     disc_p.add_argument("--offline-backoff", action="store_true", help="Enable exponential backoff for offline endpoints")
+
+    # Enrich
+    enrich_p = subparsers.add_parser(
+        "enrich", help="Enrich missing versions in the MCP servers catalog"
+    )
+    enrich_p.add_argument(
+        "--catalog-file", default="data/mcp_servers.json", help="Catalog file path"
+    )
+    enrich_p.add_argument(
+        "--limit", type=int, default=None, help="Maximum number of packages to enrich"
+    )
+    enrich_p.add_argument(
+        "--workers", type=int, default=10, help="Number of concurrent workers"
+    )
+    enrich_p.add_argument(
+        "--force", action="store_true", help="Force enrichment even if version exists"
+    )
 
     # network-scan
     network_scan_p = subparsers.add_parser("network-scan", help="Scan local and network TCP ports for active MCP servers and unauthenticated listeners")
