@@ -297,8 +297,11 @@ def is_version_in_ranges(
                 fixed_raw = limit_raw
 
             if intro_raw is not None:
-                if in_segment:
+                if in_segment and bounds:
                     _flush_segment(start_v, start_excl, bounds)
+                # An ``in_segment`` that reaches a new ``introduced`` without
+                # any closing bound is malformed; drop it rather than emitting
+                # a spurious open-below interval.
                 start_v = (
                     parse_version_lenient("0.0.0") if intro_raw == "0" else parse_version_lenient(intro_raw)
                 )

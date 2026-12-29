@@ -75,20 +75,61 @@ class AdvisoryFusionEngine:
 
         # Collect severities
         def get_severity_score(s: SeveritySpec) -> float:
-            # Try to extract base score from vector, else use fallback or parse directly if possible
-            match = re.search(r"AV:[NALP]/AC:[LH]/PR:[NLH]/UI:[NR]/S:[UC]/C:[NLH]/I:[NLH]/A:[NLH]", s.score)
+            score_str = str(s.score) if s.score is not None else ""
+            # Try to extract base score from a CVSS v3 vector.
+            match = re.search(
+                r"AV:[NALP]/AC:[LH]/PR:[NLH]/UI:[NR]/S:[UC]/C:[NLH]/I:[NLH]/A:[NLH]",
+                score_str,
+            )
             if match:
                 from mcp_vulnerabilities.cvss import calculate_cvss_v3_score
-                score = calculate_cvss_v3_score(s.score)
+
+                score = calculate_cvss_v3_score(score_str)
                 if score is not None:
                     return score
+            # Directly numeric score (e.g. "8.1").
             try:
-                return float(s.score)
-            except ValueError:
+                return float(score_str)
+            except (ValueError, TypeError):
                 return 0.0
-            # A full implementation would parse the CVSS vector properly, but for this exercise we
-            # can use the db_specific cvss_score to guide us, or heuristics.
-            return 0.0
+
+        # Representative scores for nominal severity tiers, used only when a
+        # vector cannot be scored directly (e.g. CVSS:4.0 vectors).
+        _SEVERITY_TIER_SCORES = {
+            "CRITICAL": 9.5,
+            "HIGH": 7.5,
+            "MEDIUM": 5.0,
+            "LOW": 2.5,
+        }
+
+        def _db_fallback_score(v: OsvVulnerability) -> float:
+            """Best effort score for advisories whose vectors we cannot parse."""
+            best = 0.0
+            for aff in v.affected:
+                db = getattr(aff, "database_specific", None)
+                if db is None:
+                    continue
+                cs = getattr(db, "cvss_score", None)
+                if cs is None:
+                    continue
+                try:
+                    val = float(cs)
+                except (TypeError, ValueError):
+                    continue
+                if val > best:
+                    best = val
+            if best > 0.0:
+                return best
+            for aff in v.affected:
+                db = getattr(aff, "database_specific", None)
+                if db is None:
+                    continue
+                sev = getattr(db, "severity", None)
+                if sev:
+                    mapped = _SEVERITY_TIER_SCORES.get(str(sev).upper(), 0.0)
+                    if mapped > best:
+                        best = mapped
+            return best
 
         best_score = -1.0
         best_priority = 999
@@ -102,8 +143,15 @@ class AdvisoryFusionEngine:
             elif v.id.startswith("GHSA-"): src_prio = 2
             elif v.id.startswith("GLAD-"): src_prio = 3
 
+            fallback_score: float | None = None
             for s in v.severity:
                 score = get_severity_score(s)
+                if score <= 0.0:
+                    # Vector could not be scored directly (e.g. CVSS:4.0); fall
+                    # back to a database_specific score or severity tier.
+                    if fallback_score is None:
+                        fallback_score = _db_fallback_score(v)
+                    score = fallback_score
                 # We try to prioritize based on source and then score
                 if src_prio < best_priority:
                     best_priority = src_prio
@@ -450,7 +498,14 @@ class AdvisoryFusionEngine:
 
                 for e in r.events:
                     if e.introduced is not None:
-                        _flush_segment()
+                        if pending_bounds:
+                            _flush_segment()
+                        else:
+                            # Consecutive ``introduced`` events with no bound in
+                            # between are malformed; discard the incomplete
+                            # segment instead of emitting a spurious
+                            # open-ended interval.
+                            current_intro = None
                         current_intro = e.introduced
                     if e.last_affected is not None:
                         pending_bounds.append((e.last_affected + "-last", "last"))
@@ -474,13 +529,6 @@ class AdvisoryFusionEngine:
             # A simplistic union implementation for parsing versions
             # In a robust system we'd use packaging.version for SemVer intervals
             # For this exercise, we will sort and merge overlapping intervals.
-
-            if any(fixed is not None for _, fixed, _ in ivals):
-                ivals = [
-                    (intro, fixed, excl)
-                    for intro, fixed, excl in ivals
-                    if not (intro == "0" and fixed is None)
-                ]
 
             def v_parse(v):
                 if v is None: return parse_version("999999.999999.999999") # Infinity
