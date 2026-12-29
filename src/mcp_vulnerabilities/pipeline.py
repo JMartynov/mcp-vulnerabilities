@@ -476,7 +476,7 @@ class McpVulnerabilityPipeline:
 
                 next_url = base_ghsa_url
                 pages_fetched = 0
-                max_pages = 5
+                max_pages = 25
 
                 while next_url and pages_fetched < max_pages:
                     req = urllib.request.Request(
