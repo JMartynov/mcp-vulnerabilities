@@ -130,8 +130,11 @@ class McpVulnerabilityPipeline:
 
         import datetime as _dt
 
+        run_now = _dt.datetime.now(_dt.timezone.utc)
+        last_mod_end = run_now.strftime("%Y-%m-%dT%H:%M:%S.000+00:00")
+        run_marker = run_now.strftime("%Y-%m-%dT%H:%M:%SZ")
+
         last_mod_start = None
-        last_mod_end = None
         if nvd_chk.last_updated_at:
             try:
                 start_dt = _dt.datetime.fromisoformat(
@@ -140,18 +143,15 @@ class McpVulnerabilityPipeline:
                 last_mod_start = start_dt.astimezone(_dt.timezone.utc).strftime(
                     "%Y-%m-%dT%H:%M:%S.000+00:00"
                 )
-                last_mod_end = _dt.datetime.now(_dt.timezone.utc).strftime(
-                    "%Y-%m-%dT%H:%M:%S.000+00:00"
-                )
             except Exception:
                 last_mod_start = None
-                last_mod_end = None
 
         headers = _get_nvd_headers()
         has_api_key = "apiKey" in headers
         # Wait 6s without key, 0.65s with key
         delay = 0.65 if has_api_key else 6.0
 
+        fetched_any = False
         for keyword in keywords:
             start_index = 0
             total_results = 1  # Dummy value to enter loop
@@ -187,6 +187,7 @@ class McpVulnerabilityPipeline:
                     logger.error(f"Failed to fetch NVD data for {keyword} at {start_index}")
                     break
 
+                fetched_any = True
                 total_results = data.get("totalResults", 0)
                 vulnerabilities = data.get("vulnerabilities", [])
                 nvd_scanned += len(vulnerabilities)
@@ -220,7 +221,7 @@ class McpVulnerabilityPipeline:
 
         self.state_manager.update_checkpoint(
             "nvd_api",
-            last_updated_at=last_mod_end or nvd_chk.last_updated_at,
+            last_updated_at=run_marker if fetched_any else nvd_chk.last_updated_at,
             records_scanned=nvd_chk.records_scanned + nvd_scanned,
             records_synced=nvd_chk.records_synced + nvd_synced,
         )
@@ -480,7 +481,7 @@ class McpVulnerabilityPipeline:
 
                                     is_rel = False
                                     for v_entry in (adv.get("vulnerabilities") or [{}]):
-                                        pkg_name = v_entry.get("package", {}).get("name")
+                                        pkg_name = (v_entry.get("package") or {}).get("name")
                                         entry_rel, _ = McpRelevanceFilter.is_relevant(
                                             package_name=pkg_name,
                                             summary=adv.get("summary", ""),
@@ -612,8 +613,8 @@ class McpVulnerabilityPipeline:
                     except urllib.error.HTTPError as e:
                         if e.code in (403, 429):
                             logger.error(f"GitHub API rate limit exceeded ({e.code}). Please configure GITHUB_TOKEN to elevate quotas.")
-                        else:
-                            raise
+                            break
+                        raise
                     delta_pages += 1
 
                 self.state_manager.update_checkpoint(

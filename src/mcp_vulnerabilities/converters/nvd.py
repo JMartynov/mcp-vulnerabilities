@@ -314,12 +314,10 @@ class NvdConverter:
                 return ".".join(parts)
             except ValueError:
                 pass
-        if len(parts) >= 2:
-            try:
-                parts[1] = str(int(parts[1]) + 1)
-                return ".".join(parts)
-            except ValueError:
-                pass
+        if len(parts) == 2:
+            return f"{parts[0]}.{parts[1]}.1"
+        if len(parts) == 1 and parts[0].isdigit():
+            return f"{parts[0]}.0.1"
         return version + ".1"
 
     @classmethod
