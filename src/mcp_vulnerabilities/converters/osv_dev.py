@@ -134,8 +134,15 @@ class OsvDevConverter:
                 cwe_ids=tuple(cwe_ids),
                 cvss_v3_vector=cvss_v3,
                 cvss_v4_vector=cvss_v4,
+                cvss_score=db_mcp_raw.get("cvss_score"),
+                epss_score=db_mcp_raw.get("epss_score"),
+                owasp_mcp_category=db_mcp_raw.get("owasp_mcp_category"),
+                verity_condition_id=db_mcp_raw.get("verity_condition_id"),
                 severity=db_mcp_raw.get("severity"),
-                remediation_guidance=cls._extract_mitigation(details),
+                remediation_guidance=(
+                    db_mcp_raw.get("remediation_guidance")
+                    or cls._extract_mitigation(details)
+                ),
             )
 
             affected_list.append(

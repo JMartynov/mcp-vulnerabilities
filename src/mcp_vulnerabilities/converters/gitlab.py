@@ -78,9 +78,11 @@ class GitLabAdvisoryConverter:
 
         # Ranges
         ranges = []
+        exact_versions: list[str] = []
         affected_range = data.get("affected_range")
         if affected_range:
             ver_pat = r"(\d+\.\d+(?:\.\d+)?(?:[a-zA-Z0-9_.-]+)?)"
+            fixed_versions = data.get("fixed_versions") or []
             # Handle disjunctions
             disjunctions = [r.strip() for r in affected_range.split("||")]
             for dj in disjunctions:
@@ -88,25 +90,41 @@ class GitLabAdvisoryConverter:
                 fixed = None
                 last_affected = None
                 exclusive_introduced: list[str] = []
+                exact_version: str | None = None
 
+                exact_m = re.search(r"(?<![<>!])=+\s*" + ver_pat, dj)
                 intro_m = re.search(r">=\s*" + ver_pat, dj)
                 strict_gt_m = re.search(r">\s*" + ver_pat, dj)
                 last_aff_m = re.search(r"<=\s*" + ver_pat, dj)
                 fixed_m = re.search(r"<\s*" + ver_pat, dj)
 
-                if intro_m:
-                    introduced = intro_m.group(1)
-                elif strict_gt_m:
-                    introduced = strict_gt_m.group(1)
-                    exclusive_introduced.append(introduced)
-                if last_aff_m:
-                    last_affected = last_aff_m.group(1)
-                if fixed_m:
-                    fixed = fixed_m.group(1)
+                if exact_m:
+                    exact_version = exact_m.group(1)
+                else:
+                    if intro_m:
+                        introduced = intro_m.group(1)
+                    elif strict_gt_m:
+                        introduced = strict_gt_m.group(1)
+                        exclusive_introduced.append(introduced)
+                    if last_aff_m:
+                        last_affected = last_aff_m.group(1)
+                    if fixed_m:
+                        fixed = fixed_m.group(1)
 
-                fixed_versions = data.get("fixed_versions")
+                if exact_version is not None:
+                    if exact_version not in exact_versions:
+                        exact_versions.append(exact_version)
+                    events = [
+                        EventSpec(introduced=exact_version),
+                        EventSpec(last_affected=exact_version),
+                    ]
+                    ranges.append(RangeSpec(type=RangeType.SEMVER, events=tuple(events)))
+                    continue
+
                 if fixed is None and last_affected is None and fixed_versions:
-                    fixed = fixed_versions[0]
+                    candidate = cls._pick_fixed_version(introduced, fixed_versions)
+                    if candidate is not None:
+                        fixed = candidate
 
                 events = []
                 if introduced:
@@ -152,6 +170,7 @@ class GitLabAdvisoryConverter:
                     purl=purl
                 ),
                 ranges=tuple(ranges),
+                versions=tuple(exact_versions),
                 database_specific=db_specific_mcp
             ),
         )
@@ -179,6 +198,27 @@ class GitLabAdvisoryConverter:
         )
 
         return osv_vuln
+
+    @classmethod
+    def _pick_fixed_version(
+        cls, introduced: str | None, fixed_versions: list[Any]
+    ) -> str | None:
+        """Pick the smallest fixed version strictly greater than introduced."""
+        if not fixed_versions:
+            return None
+
+        def _key(version: str) -> tuple[int, ...]:
+            nums = re.findall(r"\d+", version)
+            return tuple(int(n) for n in nums[:3])
+
+        intro_key = _key(introduced) if introduced else (0,)
+        candidates = [
+            str(fv) for fv in fixed_versions if _key(str(fv)) > intro_key
+        ]
+        if not candidates:
+            return None
+        candidates.sort(key=_key)
+        return candidates[0]
 
 
 GitLabConverter = GitLabAdvisoryConverter
