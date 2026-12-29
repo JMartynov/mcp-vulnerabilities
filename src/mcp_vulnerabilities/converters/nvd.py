@@ -5,6 +5,10 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from mcp_vulnerabilities.converters.common import (
+    infer_package_from_advisory,
+    infer_ranges_from_text,
+)
 from mcp_vulnerabilities.models import (
     AffectedPackage,
     DatabaseSpecificMcp,
@@ -155,6 +159,17 @@ class NvdConverter:
                         EventSpec(introduced=intro, last_affected=last_aff, fixed=fix)
                     )
 
+                if pkg_name == "unknown":
+                    inferred_pkg = infer_package_from_advisory(
+                        summary, details, [r.url for r in references]
+                    )
+                    if inferred_pkg is not None:
+                        ecosystem, pkg_name, purl = inferred_pkg
+                if not range_events:
+                    inferred_rng = infer_ranges_from_text(f"{summary}\n{details}")
+                    if inferred_rng is not None:
+                        range_events.extend(inferred_rng)
+
                 db_mcp = DatabaseSpecificMcp(
                     cwe_ids=tuple(cwe_ids),
                     cvss_v3_vector=cvss_v3_vector,
@@ -220,7 +235,11 @@ class NvdConverter:
                     if last_aff_val:
                         cpe_events.append(EventSpec(last_affected=str(last_aff_val)))
                 if not cpe_events:
-                    cpe_events.append(EventSpec(introduced="0"))
+                    inferred_rng = infer_ranges_from_text(f"{summary}\n{details}")
+                    if inferred_rng is not None:
+                        cpe_events.extend(inferred_rng)
+                    else:
+                        cpe_events.append(EventSpec(introduced="0"))
                 nvd_range_kwargs: dict[str, Any] = {}
                 if exclusive_introduced:
                     nvd_range_kwargs["database_specific"] = {"exclusive_introduced": exclusive_introduced}
@@ -245,7 +264,21 @@ class NvdConverter:
                 )
 
         if not affected_list:
-            inferred_pkg = cls._infer_package_name(summary)
+            inferred = infer_package_from_advisory(
+                summary, details, [r.url for r in references]
+            )
+            if inferred is not None:
+                ecosystem, inferred_pkg, purl = inferred
+            else:
+                inferred_pkg = cls._infer_package_name(summary)
+                ecosystem = "MCP"
+                purl = f"pkg:mcp/{inferred_pkg}"
+            inferred_ranges = infer_ranges_from_text(f"{summary}\n{details}")
+            fallback_events = (
+                inferred_ranges
+                if inferred_ranges is not None
+                else (EventSpec(introduced="0"),)
+            )
             db_mcp = DatabaseSpecificMcp(
                 cwe_ids=tuple(cwe_ids),
                 cvss_v3_vector=cvss_v3_vector,
@@ -257,9 +290,9 @@ class NvdConverter:
             affected_list.append(
                 AffectedPackage(
                     package=PackageSpec(
-                        name=inferred_pkg, ecosystem="MCP", purl=f"pkg:mcp/{inferred_pkg}"
+                        name=inferred_pkg, ecosystem=ecosystem, purl=purl
                     ),
-                    ranges=(RangeSpec(type=RangeType.SEMVER, events=(EventSpec(introduced="0"),)),),
+                    ranges=(RangeSpec(type=RangeType.SEMVER, events=fallback_events),),
                     database_specific=db_mcp,
                 )
             )
