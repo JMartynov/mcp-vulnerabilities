@@ -15,6 +15,25 @@ from mcp_vulnerabilities.catalog import build_unified_mcp_security_catalog
 logger = logging.getLogger(__name__)
 
 
+def _parse_dt(value: Any) -> datetime | None:
+    """Parse an ISO-8601 timestamp, returning None when missing or invalid."""
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def _is_advisory_updated(advisory: dict[str, Any]) -> bool:
+    """Return True when an advisory was modified after it was published."""
+    published = _parse_dt(advisory.get("published"))
+    modified = _parse_dt(advisory.get("modified"))
+    if published is None or modified is None:
+        return False
+    return modified > published
+
+
 def build_updates_data(
     output_dir: str | Path = "docs/data/updates",
     version: str | None = None,
@@ -51,6 +70,10 @@ def build_updates_data(
                     advisories.append(adv)
             except Exception as exc:
                 logger.debug("Skipping %s: %s", f, exc)
+
+    updated_advisory_records = [
+        adv for adv in advisories if _is_advisory_updated(adv)
+    ]
 
     # Load unified catalog
     raw_catalog = build_unified_mcp_security_catalog(
@@ -133,7 +156,7 @@ def build_updates_data(
     current_total_versions = sum(len(s.versions) for s in catalog.values())
 
     new_advisories = current_total_advs
-    updated_advisories = 0
+    updated_advisories = len(updated_advisory_records)
     new_mcp_servers = current_total_servers
     updated_mcp_versions = current_total_versions
 
@@ -172,7 +195,7 @@ def build_updates_data(
         "timestamp_utc": now_iso,
         "summary_counts": summary_counts,
         "updated_servers": updated_servers,
-        "updated_advisories": advisories[:30],  # sample most relevant
+        "updated_advisories": updated_advisory_records,
     }
 
     # Write latest_update.json
