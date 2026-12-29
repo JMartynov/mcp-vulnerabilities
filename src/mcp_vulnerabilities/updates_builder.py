@@ -9,6 +9,8 @@ import logging
 from pathlib import Path
 from typing import Any
 
+from packaging.version import InvalidVersion, Version
+
 from mcp_vulnerabilities import __version__
 from mcp_vulnerabilities.catalog import build_unified_mcp_security_catalog
 
@@ -32,6 +34,16 @@ def _is_advisory_updated(advisory: dict[str, Any]) -> bool:
     if published is None or modified is None:
         return False
     return modified > published
+
+
+def _version_sort_key(value: Any) -> tuple[int, Any]:
+    """Return a key ordering versions semantically with a safe fallback."""
+    if not isinstance(value, str) or not value:
+        return (1, "")
+    try:
+        return (0, Version(value))
+    except InvalidVersion:
+        return (1, value)
 
 
 def build_updates_data(
@@ -94,8 +106,6 @@ def build_updates_data(
             continue
 
         change_type = "NEW_VULNERABILITY" if rec.is_vulnerable else "PATCHED_VERSION"
-        if change_type not in ("NEW_VULNERABILITY", "NEW_SERVER", "NEW_VERSION", "PATCHED_VERSION"):
-            continue
 
         rec_dict = rec.to_dict()
         rec_dict["change_type"] = change_type
@@ -108,7 +118,11 @@ def build_updates_data(
                 keep_vers.add(rec_dict["recommended_safe_version"])
             if rec_dict.get("latest_version"):
                 keep_vers.add(rec_dict["latest_version"])
-            for v in all_vers[-2:]:
+            sorted_vers = sorted(
+                all_vers,
+                key=lambda v: _version_sort_key(v.get("version")),
+            )
+            for v in sorted_vers[-2:]:
                 keep_vers.add(v.get("version"))
             rec_dict["versions"] = [v for v in all_vers if v.get("version") in keep_vers]
 
