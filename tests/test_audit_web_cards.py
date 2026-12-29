@@ -124,3 +124,136 @@ def test_audit_script_execution(monkeypatch, tmp_path):
     assert "negative tools_count" in discrepancies_text
     assert "invalid repository_url" in discrepancies_text
     assert "missing for InvalidPkg: shard_02.json" in discrepancies_text
+
+
+def _run_audit(monkeypatch, tmp_path, catalog_data, shards, advisories):
+    catalog_path = tmp_path / "catalog.json"
+    shards_dir = tmp_path / "shards"
+    shards_dir.mkdir()
+    vuln_dir = tmp_path / "vulns"
+    vuln_dir.mkdir()
+    report_dir = tmp_path / "reports"
+
+    catalog_path.write_text(json.dumps(catalog_data))
+    for filename, payload in shards.items():
+        (shards_dir / filename).write_text(json.dumps(payload))
+    for index, payload in enumerate(advisories):
+        (vuln_dir / f"adv_{index}.json").write_text(json.dumps(payload))
+
+    monkeypatch.setattr("sys.argv", [
+        "audit_web_cards.py",
+        "--catalog", str(catalog_path),
+        "--shards-dir", str(shards_dir),
+        "--vulnerabilities", str(vuln_dir),
+        "--report-dir", str(report_dir),
+        "--strict",
+    ])
+
+    from scripts.audit_web_cards import audit
+
+    exit_code = 0
+    try:
+        audit()
+    except SystemExit as exc:
+        exit_code = exc.code if isinstance(exc.code, int) else 1
+
+    report = json.loads((report_dir / "audit_latest.json").read_text())
+    return exit_code, report
+
+
+def test_audit_patched_package_passes(monkeypatch, tmp_path):
+    sev, composite = _compute_composite_risk("LOW", False, [])
+    catalog = [
+        {
+            "id": "MCP:PatchedPkg",
+            "package_name": "PatchedPkg",
+            "ecosystem": "npm",
+            "shard_file": "shard_patched.json",
+            "latest_version": "2.0.0",
+            "is_vulnerable": False,
+            "static_risk_tier": "LOW",
+            "highest_cve_severity": sev,
+            "composite_risk_tier": composite,
+            "repository_url": "https://github.com/example/patched",
+            "tools_count": 1,
+        }
+    ]
+    advisory = {
+        "id": "CVE-2026-00001",
+        "affected": [
+            {
+                "package": {"ecosystem": "npm", "name": "PatchedPkg"},
+                "ranges": [
+                    {
+                        "type": "ECOSYSTEM",
+                        "events": [
+                            {"introduced": "0"},
+                            {"fixed": "1.15.0"},
+                        ],
+                    }
+                ],
+            }
+        ],
+        "database_specific": {"severity": "HIGH"},
+    }
+
+    exit_code, report = _run_audit(
+        monkeypatch,
+        tmp_path,
+        catalog,
+        {"shard_patched.json": {"PatchedPkg": {}}},
+        [advisory],
+    )
+
+    assert exit_code == 0
+    assert report["discrepancies_count"] == 0
+    assert report["discrepancies"] == []
+
+
+def test_audit_vulnerable_package_flagged(monkeypatch, tmp_path):
+    sev, composite = _compute_composite_risk("LOW", False, [])
+    catalog = [
+        {
+            "id": "MCP:VulnPkg",
+            "package_name": "VulnPkg",
+            "ecosystem": "npm",
+            "shard_file": "shard_vuln.json",
+            "latest_version": "1.0.0",
+            "is_vulnerable": False,
+            "static_risk_tier": "LOW",
+            "highest_cve_severity": sev,
+            "composite_risk_tier": composite,
+            "repository_url": "https://github.com/example/vuln",
+            "tools_count": 1,
+        }
+    ]
+    advisory = {
+        "id": "CVE-2026-00002",
+        "affected": [
+            {
+                "package": {"ecosystem": "npm", "name": "VulnPkg"},
+                "ranges": [
+                    {
+                        "type": "ECOSYSTEM",
+                        "events": [
+                            {"introduced": "0"},
+                            {"fixed": "1.15.0"},
+                        ],
+                    }
+                ],
+            }
+        ],
+        "database_specific": {"severity": "HIGH"},
+    }
+
+    exit_code, report = _run_audit(
+        monkeypatch,
+        tmp_path,
+        catalog,
+        {"shard_vuln.json": {"VulnPkg": {}}},
+        [advisory],
+    )
+
+    assert exit_code == 1
+    discrepancies_text = " ".join(report["discrepancies"])
+    assert "should be vulnerable according to OSV data" in discrepancies_text
