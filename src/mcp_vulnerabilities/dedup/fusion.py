@@ -419,7 +419,7 @@ class AdvisoryFusionEngine:
         for intro, fixed, r_type, repo, excl in intervals:
             grouped_intervals.setdefault((r_type, repo), []).append((intro, fixed, excl))
 
-        merged_ranges = []
+        merged_ranges: list[RangeSpec] = []
         for (r_type, repo), ivals in grouped_intervals.items():
             # A simplistic union implementation for parsing versions
             # In a robust system we'd use packaging.version for SemVer intervals

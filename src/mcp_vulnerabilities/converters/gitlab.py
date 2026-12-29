@@ -117,7 +117,7 @@ class GitLabAdvisoryConverter:
                     events.append(EventSpec(last_affected=last_affected))
 
                 if events:
-                    range_kwargs = {}
+                    range_kwargs: dict[str, Any] = {}
                     if exclusive_introduced:
                         range_kwargs["database_specific"] = {"exclusive_introduced": exclusive_introduced}
                     ranges.append(RangeSpec(type=RangeType.SEMVER, events=tuple(events), **range_kwargs))

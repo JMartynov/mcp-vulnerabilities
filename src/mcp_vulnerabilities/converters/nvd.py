@@ -194,7 +194,8 @@ class NvdConverter:
                         lower = str(m["versionStartIncluding"])
                     elif m.get("versionStartExcluding"):
                         lower = str(m["versionStartExcluding"])
-                        exclusive_introduced.append(lower)
+                        if lower not in exclusive_introduced:
+                            exclusive_introduced.append(lower)
                     fixed_val = m.get("versionEndExcluding")
                     last_aff_val = m.get("versionEndIncluding")
                     if not lower and (fixed_val or last_aff_val):
