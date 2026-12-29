@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 from typing import Any
 
@@ -79,31 +80,33 @@ class GitLabAdvisoryConverter:
         ranges = []
         affected_range = data.get("affected_range")
         if affected_range:
+            ver_pat = r"(\d+\.\d+(?:\.\d+)?(?:[a-zA-Z0-9_.-]+)?)"
             # Handle disjunctions
             disjunctions = [r.strip() for r in affected_range.split("||")]
             for dj in disjunctions:
-                events = []
-                # Simple parsing of "<=1.2.3", "<1.2.3", ">=1.0.0"
-                parts = dj.split()
-
                 introduced = "0"
                 fixed = None
                 last_affected = None
 
-                for part in parts:
-                    if part.startswith(">="):
-                        introduced = part[2:]
-                    elif part.startswith(">"):
-                        pass
-                    elif part.startswith("<="):
-                        last_affected = part[2:]
-                    elif part.startswith("<"):
-                        fixed = part[1:]
+                intro_m = re.search(r">=\s*" + ver_pat, dj)
+                strict_gt_m = re.search(r">\s*" + ver_pat, dj)
+                last_aff_m = re.search(r"<=\s*" + ver_pat, dj)
+                fixed_m = re.search(r"<\s*" + ver_pat, dj)
+
+                if intro_m:
+                    introduced = intro_m.group(1)
+                elif strict_gt_m:
+                    introduced = cls._bump_patch(strict_gt_m.group(1))
+                if last_aff_m:
+                    last_affected = last_aff_m.group(1)
+                if fixed_m:
+                    fixed = fixed_m.group(1)
 
                 fixed_versions = data.get("fixed_versions")
                 if fixed is None and last_affected is None and fixed_versions:
                     fixed = fixed_versions[0]
 
+                events = []
                 if introduced:
                     events.append(EventSpec(introduced=introduced))
                 if fixed:
@@ -171,6 +174,23 @@ class GitLabAdvisoryConverter:
         )
 
         return osv_vuln
+
+    @classmethod
+    def _bump_patch(cls, version: str) -> str:
+        parts = version.split(".")
+        if len(parts) >= 3:
+            try:
+                parts[2] = str(int(parts[2]) + 1)
+                return ".".join(parts)
+            except ValueError:
+                pass
+        if len(parts) >= 2:
+            try:
+                parts[1] = str(int(parts[1]) + 1)
+                return ".".join(parts)
+            except ValueError:
+                pass
+        return version + ".1"
 
 
 GitLabConverter = GitLabAdvisoryConverter

@@ -128,6 +128,25 @@ class McpVulnerabilityPipeline:
         nvd_synced = 0
         collected: list[OsvVulnerability] = []
 
+        import datetime as _dt
+
+        last_mod_start = None
+        last_mod_end = None
+        if nvd_chk.last_updated_at:
+            try:
+                start_dt = _dt.datetime.fromisoformat(
+                    nvd_chk.last_updated_at.replace("Z", "+00:00")
+                )
+                last_mod_start = start_dt.astimezone(_dt.timezone.utc).strftime(
+                    "%Y-%m-%dT%H:%M:%S.000+00:00"
+                )
+                last_mod_end = _dt.datetime.now(_dt.timezone.utc).strftime(
+                    "%Y-%m-%dT%H:%M:%S.000+00:00"
+                )
+            except Exception:
+                last_mod_start = None
+                last_mod_end = None
+
         headers = _get_nvd_headers()
         has_api_key = "apiKey" in headers
         # Wait 6s without key, 0.65s with key
@@ -139,6 +158,11 @@ class McpVulnerabilityPipeline:
 
             while start_index < total_results:
                 url = f"https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch={urllib.parse.quote(keyword)}&resultsPerPage={results_per_page}&startIndex={start_index}"
+                if last_mod_start and last_mod_end:
+                    url += (
+                        f"&lastModStartDate={urllib.parse.quote(last_mod_start)}"
+                        f"&lastModEndDate={urllib.parse.quote(last_mod_end)}"
+                    )
                 req = urllib.request.Request(url, headers=headers)
 
                 retries = 3
@@ -196,6 +220,7 @@ class McpVulnerabilityPipeline:
 
         self.state_manager.update_checkpoint(
             "nvd_api",
+            last_updated_at=last_mod_end or nvd_chk.last_updated_at,
             records_scanned=nvd_chk.records_scanned + nvd_scanned,
             records_synced=nvd_chk.records_synced + nvd_synced,
         )
@@ -441,21 +466,29 @@ class McpVulnerabilityPipeline:
                         with urllib.request.urlopen(req, timeout=12.0, context=_get_ssl_context()) as resp:
                             data = json.loads(resp.read().decode("utf-8"))
 
+                            stop_due_to_marker = False
                             if isinstance(data, list):
                                 ghsa_scanned += len(data)
                                 for adv in data:
                                     adv_updated_at = adv.get("updated_at")
+                                    if last_updated_at and adv_updated_at and adv_updated_at <= last_updated_at:
+                                        stop_due_to_marker = True
+                                        break
                                     if adv_updated_at:
                                         if not newest_advisory_updated_at or adv_updated_at > newest_advisory_updated_at:
                                             newest_advisory_updated_at = adv_updated_at
 
-                                    pkg_name = adv.get("vulnerabilities", [{}])[0].get("package", {}).get("name")
-                                    is_rel, _ = McpRelevanceFilter.is_relevant(
-                                        package_name=pkg_name,
-                                        summary=adv.get("summary", ""),
-                                        details=adv.get("description", ""),
-                                        raw_data=adv,
-                                    )
+                                    is_rel = False
+                                    for v_entry in (adv.get("vulnerabilities") or [{}]):
+                                        pkg_name = v_entry.get("package", {}).get("name")
+                                        entry_rel, _ = McpRelevanceFilter.is_relevant(
+                                            package_name=pkg_name,
+                                            summary=adv.get("summary", ""),
+                                            details=adv.get("description", ""),
+                                            raw_data=adv,
+                                        )
+                                        if entry_rel:
+                                            is_rel = True
                                     if is_rel:
                                         try:
                                             vuln = GhsaConverter.from_dict(adv)
@@ -468,16 +501,17 @@ class McpVulnerabilityPipeline:
                                             logger.debug("GHSA conversion error: %s", conv_e)
 
                             next_url = None
-                            link_header = resp.headers.get("Link")
-                            if link_header:
-                                links = link_header.split(",")
-                                for link in links:
-                                    if 'rel="next"' in link:
-                                        start_idx = link.find("<") + 1
-                                        end_idx = link.find(">")
-                                        if start_idx > 0 and end_idx > start_idx:
-                                            next_url = link[start_idx:end_idx]
-                                        break
+                            if not stop_due_to_marker:
+                                link_header = resp.headers.get("Link")
+                                if link_header:
+                                    links = link_header.split(",")
+                                    for link in links:
+                                        if 'rel="next"' in link:
+                                            start_idx = link.find("<") + 1
+                                            end_idx = link.find(">")
+                                            if start_idx > 0 and end_idx > start_idx:
+                                                next_url = link[start_idx:end_idx]
+                                            break
                     except urllib.error.HTTPError as e:
                         if e.code in (403, 429):
                             logger.error(f"GitHub API rate limit exceeded ({e.code}). Please configure GITHUB_TOKEN to elevate quotas.")
@@ -506,61 +540,82 @@ class McpVulnerabilityPipeline:
             newest_head_sha = last_marker
 
             try:
-                cve_delta_url = "https://api.github.com/repos/CVEProject/cvelistV5/commits?per_page=5"
-                req = urllib.request.Request(
-                    cve_delta_url,
-                    headers=_get_github_headers(),
-                )
-                try:
-                    with urllib.request.urlopen(req, timeout=12.0, context=_get_ssl_context()) as resp:
-                        commits = json.loads(resp.read().decode("utf-8"))
-                        if isinstance(commits, list) and commits:
-                            newest_head_sha = commits[0]["sha"]
+                next_delta_url = "https://api.github.com/repos/CVEProject/cvelistV5/commits?per_page=30"
+                delta_pages = 0
+                max_delta_pages = 10
+                marker_reached = False
 
-                            for commit in commits:
-                                commit_sha = commit["sha"]
-                                if last_marker and commit_sha == last_marker:
-                                    break
-
-                                detail_url = f"https://api.github.com/repos/CVEProject/cvelistV5/commits/{commit_sha}"
-                                detail_req = urllib.request.Request(
-                                    detail_url,
-                                    headers=_get_github_headers(),
-                                )
-                                try:
-                                    with urllib.request.urlopen(detail_req, timeout=12.0, context=_get_ssl_context()) as d_resp:
-                                        detail = json.loads(d_resp.read().decode("utf-8"))
-                                        for f_item in detail.get("files", []):
-                                            f_name = f_item.get("filename", "")
-                                            if f_name.endswith(".json") and "CVE-" in f_name:
-                                                cve_delta_scanned += 1
-                                                raw_url = f_item.get("raw_url")
-                                                if raw_url:
-                                                    try:
-                                                        with urllib.request.urlopen(raw_url, timeout=5.0, context=_get_ssl_context()) as r_resp:
-                                                            raw_cve = json.loads(r_resp.read().decode("utf-8"))
-                                                            cna = raw_cve.get("containers", {}).get("cna", {})
-                                                            desc_val = " ".join([d.get("value", "") for d in cna.get("descriptions", [])])
-                                                            is_rel, _ = McpRelevanceFilter.is_relevant(
-                                                                summary=desc_val[:200],
-                                                                details=desc_val,
-                                                                raw_data=raw_cve,
-                                                            )
-                                                            if is_rel:
-                                                                collected.append(CveJson5Converter.from_dict(raw_cve))
-                                                                cve_delta_synced += 1
-                                                    except Exception as cve_fetch_err:
-                                                        logger.debug("Failed to fetch raw CVE %s: %s", f_name, cve_fetch_err)
-                                except urllib.error.HTTPError as e:
-                                    if e.code in (403, 429):
-                                        logger.error(f"GitHub API rate limit exceeded ({e.code}) while fetching commit {commit_sha}. Please configure GITHUB_TOKEN.")
+                while next_delta_url and delta_pages < max_delta_pages and not marker_reached:
+                    req = urllib.request.Request(
+                        next_delta_url,
+                        headers=_get_github_headers(),
+                    )
+                    try:
+                        with urllib.request.urlopen(req, timeout=12.0, context=_get_ssl_context()) as resp:
+                            commits = json.loads(resp.read().decode("utf-8"))
+                            next_delta_url = None
+                            link_header = resp.headers.get("Link")
+                            if link_header:
+                                for link in link_header.split(","):
+                                    if 'rel="next"' in link:
+                                        s_idx = link.find("<") + 1
+                                        e_idx = link.find(">")
+                                        if s_idx > 0 and e_idx > s_idx:
+                                            next_delta_url = link[s_idx:e_idx]
                                         break
-                                    raise
-                except urllib.error.HTTPError as e:
-                    if e.code in (403, 429):
-                        logger.error(f"GitHub API rate limit exceeded ({e.code}). Please configure GITHUB_TOKEN to elevate quotas.")
-                    else:
-                        raise
+
+                            if isinstance(commits, list) and commits:
+                                if newest_head_sha == last_marker:
+                                    newest_head_sha = commits[0]["sha"]
+
+                                for commit in commits:
+                                    commit_sha = commit["sha"]
+                                    if last_marker and commit_sha == last_marker:
+                                        marker_reached = True
+                                        break
+
+                                    detail_url = f"https://api.github.com/repos/CVEProject/cvelistV5/commits/{commit_sha}"
+                                    detail_req = urllib.request.Request(
+                                        detail_url,
+                                        headers=_get_github_headers(),
+                                    )
+                                    try:
+                                        with urllib.request.urlopen(detail_req, timeout=12.0, context=_get_ssl_context()) as d_resp:
+                                            detail = json.loads(d_resp.read().decode("utf-8"))
+                                            for f_item in detail.get("files", []):
+                                                f_name = f_item.get("filename", "")
+                                                if f_name.endswith(".json") and "CVE-" in f_name:
+                                                    cve_delta_scanned += 1
+                                                    raw_url = f_item.get("raw_url")
+                                                    if raw_url:
+                                                        try:
+                                                            with urllib.request.urlopen(raw_url, timeout=5.0, context=_get_ssl_context()) as r_resp:
+                                                                raw_cve = json.loads(r_resp.read().decode("utf-8"))
+                                                                cna = raw_cve.get("containers", {}).get("cna", {})
+                                                                desc_val = " ".join([d.get("value", "") for d in cna.get("descriptions", [])])
+                                                                is_rel, _ = McpRelevanceFilter.is_relevant(
+                                                                    summary=desc_val[:200],
+                                                                    details=desc_val,
+                                                                    raw_data=raw_cve,
+                                                                )
+                                                                if is_rel:
+                                                                    collected.append(CveJson5Converter.from_dict(raw_cve))
+                                                                    cve_delta_synced += 1
+                                                        except Exception as cve_fetch_err:
+                                                            logger.debug("Failed to fetch raw CVE %s: %s", f_name, cve_fetch_err)
+                                    except urllib.error.HTTPError as e:
+                                        if e.code in (403, 429):
+                                            logger.error(f"GitHub API rate limit exceeded ({e.code}) while fetching commit {commit_sha}. Please configure GITHUB_TOKEN.")
+                                            marker_reached = True
+                                            break
+                                        raise
+                    except urllib.error.HTTPError as e:
+                        if e.code in (403, 429):
+                            logger.error(f"GitHub API rate limit exceeded ({e.code}). Please configure GITHUB_TOKEN to elevate quotas.")
+                        else:
+                            raise
+                    delta_pages += 1
+
                 self.state_manager.update_checkpoint(
                     "cvelist_delta",
                     last_marker=newest_head_sha,

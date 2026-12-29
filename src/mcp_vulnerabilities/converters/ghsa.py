@@ -168,15 +168,21 @@ class GhsaConverter:
             return [EventSpec(introduced="0")]
 
         clean = range_str.strip()
-        intro_match = re.search(r">=\s*(\d+\.\d+(?:\.\d+)?(?:[a-zA-Z0-9_.-]+)?)", clean)
-        fixed_match = re.search(r"<\s*(\d+\.\d+(?:\.\d+)?(?:[a-zA-Z0-9_.-]+)?)", clean)
-        last_aff_match = re.search(r"<=\s*(\d+\.\d+(?:\.\d+)?(?:[a-zA-Z0-9_.-]+)?)", clean)
+        ver_pat = r"(\d+\.\d+(?:\.\d+)?(?:[a-zA-Z0-9_.-]+)?)"
+        intro_match = re.search(r">=\s*" + ver_pat, clean)
+        strict_gt_match = re.search(r">\s*" + ver_pat, clean)
+        fixed_match = re.search(r"<\s*" + ver_pat, clean)
+        last_aff_match = re.search(r"<=\s*" + ver_pat, clean)
 
-        introduced = (
-            intro_match.group(1)
-            if intro_match
-            else ("0" if ("<" in clean or "<=" in clean) else None)
-        )
+        if intro_match:
+            introduced: str | None = intro_match.group(1)
+        elif strict_gt_match:
+            introduced = cls._bump_patch(strict_gt_match.group(1))
+        elif "<" in clean or "<=" in clean:
+            introduced = "0"
+        else:
+            introduced = None
+
         fixed = fixed_match.group(1) if fixed_match else first_patched
         last_affected = last_aff_match.group(1) if last_aff_match else None
 
@@ -191,6 +197,23 @@ class GhsaConverter:
             events.append(EventSpec(introduced="0"))
 
         return events
+
+    @classmethod
+    def _bump_patch(cls, version: str) -> str:
+        parts = version.split(".")
+        if len(parts) >= 3:
+            try:
+                parts[2] = str(int(parts[2]) + 1)
+                return ".".join(parts)
+            except ValueError:
+                pass
+        if len(parts) >= 2:
+            try:
+                parts[1] = str(int(parts[1]) + 1)
+                return ".".join(parts)
+            except ValueError:
+                pass
+        return version + ".1"
 
     @classmethod
     def _infer_vulnerable_tools(cls, text: str) -> list[str]:
