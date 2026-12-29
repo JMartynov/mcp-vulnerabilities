@@ -475,13 +475,15 @@ class AdvisoryFusionEngine:
                         # Equal version: ``fixed``/``limit`` (exclusive) is the
                         # tighter bound when intersected within one segment.
                         if kind == "last":
+                            raw = val.replace("-last", "")
                             return (
-                                parse_version(val.replace("-last", "")),
+                                parse_version(raw) if _is_valid_version(raw) else parse_version("0"),
                                 1,
                             )
                         if kind == "limit":
+                            raw = val.replace("-limit", "")
                             return (
-                                parse_version(val.replace("-limit", "")),
+                                parse_version(raw) if _is_valid_version(raw) else parse_version("0"),
                                 0,
                             )
                         return (
@@ -548,9 +550,17 @@ class AdvisoryFusionEngine:
                 if v is None:
                     return (parse_version("999999.999999.999999"), 2)
                 if v.endswith("-last"):
-                    return (parse_version(v.replace("-last", "")), 1)
+                    raw = v.replace("-last", "")
+                    return (
+                        parse_version(raw) if _is_valid_version(raw) else parse_version("0"),
+                        1,
+                    )
                 if v.endswith("-limit"):
-                    return (parse_version(v.replace("-limit", "")), 0)
+                    raw = v.replace("-limit", "")
+                    return (
+                        parse_version(raw) if _is_valid_version(raw) else parse_version("0"),
+                        0,
+                    )
                 return (
                     parse_version(v) if _is_valid_version(v) else parse_version("0"),
                     0,
@@ -590,27 +600,13 @@ class AdvisoryFusionEngine:
                         new_end = current[1]
                     else:
                         new_end = last_end
-                    # Keep the earliest concrete start. Only collapse the
-                    # OSV ``0`` sentinel into a concrete start when the two
-                    # intervals merely touch at a boundary (the concrete
-                    # interval starts exactly where the sentinel range ends).
-                    # If the concrete interval starts strictly inside the
-                    # sentinel range, the true lower bound is still ``0`` and
-                    # must be preserved.
+                    # Preserve the earliest start. A ``"0"`` start with a real
+                    # upper bound (``last_end is not None``) is a genuine
+                    # ``[0, end)`` interval and must never be collapsed into
+                    # the touching interval's start.
                     new_start = last[0]
-                    via_sentinel_collapse = False
-                    if (
-                        new_start == "0"
-                        and current[0] != "0"
-                        and last_end is not None
-                        and curr_start_v == end_key(last_end)[0]
-                    ):
-                        new_start = current[0]
-                        via_sentinel_collapse = True
                     # Determine exclusivity of merged lower bound
-                    if via_sentinel_collapse:
-                        new_excl = set(current[2])
-                    elif curr_start_v == v_parse(last[0]):
+                    if curr_start_v == v_parse(last[0]):
                         new_excl = set(last[2]) & set(current[2])
                     else:
                         new_excl = set(last[2])

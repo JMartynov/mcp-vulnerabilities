@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from packaging.version import InvalidVersion, parse as parse_version
+
 from mcp_vulnerabilities.converters.common import infer_vulnerable_tools
 
 from mcp_vulnerabilities.models import (
@@ -211,7 +213,13 @@ class GhsaConverter:
             else:
                 introduced = None
 
-            fixed = fixed_match.group(1) if fixed_match else first_patched
+            fixed = fixed_match.group(1) if fixed_match else None
+            if (
+                fixed is None
+                and first_patched
+                and cls._first_patched_applies(introduced, first_patched)
+            ):
+                fixed = first_patched
             last_affected = last_aff_match.group(1) if last_aff_match else None
 
             if introduced:
@@ -229,6 +237,23 @@ class GhsaConverter:
         if not branches:
             branches.append(([EventSpec(introduced="0")], []))
         return branches, exact_versions
+
+    @classmethod
+    def _first_patched_applies(
+        cls, introduced: str | None, first_patched: str
+    ) -> bool:
+        """Return whether a shared ``first_patched_version`` closes a branch.
+
+        A disjoint range such as ``< 1.0.0 || >= 2.0.0`` shares a single
+        ``first_patched_version``; it must only close the branch whose lower
+        bound lies below it (or a ``0``-anchored branch).
+        """
+        if introduced is None or introduced == "0":
+            return True
+        try:
+            return parse_version(first_patched) >= parse_version(introduced)
+        except (InvalidVersion, TypeError, ValueError):
+            return True
 
     @classmethod
     def _infer_vulnerable_tools(cls, text: str) -> list[str]:
