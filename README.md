@@ -2,7 +2,7 @@
 
 [![Daily MCP Vulnerability Ingestion & Sync](https://github.com/JMartynov/mcp-vulnerabilities/actions/workflows/daily_sync.yml/badge.svg)](https://github.com/JMartynov/mcp-vulnerabilities/actions/workflows/daily_sync.yml)
 [![PyPI version](https://img.shields.io/pypi/v/mcp-vulnerabilities.svg)](https://pypi.org/project/mcp-vulnerabilities/)
-[![Advisories Count](https://img.shields.io/badge/advisories-1%2C000%2B-red.svg)](data/vulnerabilities)
+[![Advisories Count](https://img.shields.io/badge/advisories-948-red.svg)](data/vulnerabilities)
 [![OSV Schema 1.6.0](https://img.shields.io/badge/schema-OSV%201.6.0-blue.svg)](https://ossf.github.io/osv-schema/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Security Explorer](https://img.shields.io/badge/Security_Explorer-Live_Portal-38bdf8?style=flat-square&logo=googlechrome)](https://jmartynov.github.io/mcp-vulnerabilities/)
