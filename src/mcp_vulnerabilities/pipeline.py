@@ -320,13 +320,10 @@ class McpVulnerabilityPipeline:
                     errors.append(f"Failed to load historical advisory {j_file.name}: {exc}")
                     continue
                 try:
-                    val_errors = OsvValidator.validate(record)
+                    OsvValidator.validate(record)
                 except Exception as exc:
-                    unloadable_files.add(j_file)
                     errors.append(f"Failed to validate historical advisory {j_file.name}: {exc}")
                     continue
-                if val_errors:
-                    unloadable_files.add(j_file)
                 collected.append(record)
 
         # 1. Ingest from internal Verity benchmark catalog

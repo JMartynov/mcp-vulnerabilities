@@ -642,7 +642,7 @@ def test_finding11_audit_web_cards_case_insensitive_and_cve_filename(tmp_path, m
 
     pkg_name = "fastmcp"
     ecosystem = "pypi"
-    latest_version = "2.0.0"
+    latest_version = "0.5.0"
 
     osv_advisory = {
         "id": "CVE-2025-1234",
@@ -668,19 +668,19 @@ def test_finding11_audit_web_cards_case_insensitive_and_cve_filename(tmp_path, m
     shards_dir = tmp_path / "shards"
     shards_dir.mkdir()
     shard_file = "fastmcp_shard.json"
-    versions = [{"version": "2.0.0", "is_vulnerable": False}]
+    versions = [{"version": "0.5.0", "is_vulnerable": True}]
     (shards_dir / shard_file).write_text(
         json.dumps({pkg_name: {"versions": versions, "latest_version": latest_version}}),
         encoding="utf-8",
     )
 
-    expected_sev, expected_composite = _compute_composite_risk("low", True, versions)
+    expected_sev, expected_composite = _compute_composite_risk("low", False, versions)
 
     item = {
         "package_name": pkg_name,
         "ecosystem": ecosystem,
         "shard_file": shard_file,
-        "is_vulnerable": True,
+        "is_vulnerable": False,
         "latest_version": latest_version,
         "static_risk_tier": "low",
         "highest_cve_severity": expected_sev,

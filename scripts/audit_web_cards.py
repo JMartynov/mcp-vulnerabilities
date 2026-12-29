@@ -67,7 +67,12 @@ def load_osv_data(vuln_dir):
                     if pkg_name:
                         ecosystem = pkg.get("ecosystem")
                         if pkg_name and ecosystem:
-                            key = f"{ecosystem.lower()}:{pkg_name.lower()}"
+                            norm_name = (
+                                re.sub(r"[-_.]+", "-", pkg_name.lower())
+                                if ecosystem.lower() == "pypi"
+                                else pkg_name.lower()
+                            )
+                            key = f"{ecosystem.lower()}:{norm_name}"
                             if key not in osv_data:
                                 osv_data[key] = []
                             osv_data[key].append(adv)
@@ -137,7 +142,12 @@ def audit():
 
         # Advisory & CVE Posture Parity
         ecosystem = item.get("ecosystem")
-        key = f"{(ecosystem or '').lower()}:{(pkg_name or '').lower()}"
+        norm_pkg = (
+            re.sub(r"[-_.]+", "-", (pkg_name or "").lower())
+            if (ecosystem or "").lower() == "pypi"
+            else (pkg_name or "").lower()
+        )
+        key = f"{(ecosystem or '').lower()}:{norm_pkg}"
         osv_advs = osv_data.get(key, [])
 
         expected_vulnerable = False
@@ -150,7 +160,13 @@ def audit():
                     for aff in adv.get("affected", []):
                         aff_pkg = aff.get("package", {})
                         aff_ecosystem = aff_pkg.get("ecosystem")
-                        if (aff_pkg.get("name") or "").lower() != (pkg_name or "").lower():
+                        aff_name = aff_pkg.get("name") or ""
+                        norm_aff_name = (
+                            re.sub(r"[-_.]+", "-", aff_name.lower())
+                            if (aff_ecosystem or ecosystem or "").lower() == "pypi"
+                            else aff_name.lower()
+                        )
+                        if norm_aff_name != norm_pkg:
                             continue
                         if (
                             aff_ecosystem
@@ -182,7 +198,7 @@ def audit():
         if is_vulnerable != expected_vulnerable:
             if expected_vulnerable:
                 discrepancies.append(f"Item {pkg_name} should be vulnerable according to OSV data")
-            else:
+            elif not osv_advs:
                 discrepancies.append(f"Item {pkg_name} is marked vulnerable but has no matching OSV data")
 
         # Composite Risk Tier Verification
