@@ -400,28 +400,66 @@ class AdvisoryFusionEngine:
                 # that value with "no pending intro" and silently dropped the
                 # range during union.
                 current_intro: str | None = None
+                pending_bounds: list[tuple[str, str]] = []
+
+                def _flush_segment() -> None:
+                    nonlocal current_intro, pending_bounds
+                    if not pending_bounds:
+                        if current_intro is not None:
+                            start = current_intro
+                            ival_excl = (
+                                {start} & excl_set if start != "0" else set()
+                            )
+                            intervals.append(
+                                (start, None, r.type, r.repo, ival_excl)
+                            )
+                        current_intro = None
+                        return
+                    start = current_intro if current_intro is not None else "0"
+                    ival_excl = (
+                        {start} & excl_set
+                        if (current_intro is not None and start != "0")
+                        else set()
+                    )
+
+                    def _bound_key(item: tuple[str, str]) -> tuple[Any, int]:
+                        val, kind = item
+                        # Equal version: ``fixed``/``limit`` (exclusive) is the
+                        # tighter bound when intersected within one segment.
+                        if kind == "last":
+                            return (
+                                parse_version(val.replace("-last", "")),
+                                1,
+                            )
+                        if kind == "limit":
+                            return (
+                                parse_version(val.replace("-limit", "")),
+                                0,
+                            )
+                        return (
+                            parse_version(val) if _is_valid_version(val) else parse_version("0"),
+                            0,
+                        )
+
+                    best_val, _ = min(pending_bounds, key=_bound_key)
+                    intervals.append(
+                        (start, best_val, r.type, r.repo, ival_excl)
+                    )
+                    current_intro = None
+                    pending_bounds = []
+
                 for e in r.events:
                     if e.introduced is not None:
+                        _flush_segment()
                         current_intro = e.introduced
+                    if e.last_affected is not None:
+                        pending_bounds.append((e.last_affected + "-last", "last"))
                     if e.fixed is not None:
-                        start = current_intro if current_intro is not None else "0"
-                        ival_excl = {start} & excl_set if (current_intro is not None and start != "0") else set()
-                        intervals.append((start, e.fixed, r.type, r.repo, ival_excl))
-                        current_intro = None
-                    elif e.last_affected is not None:
-                        start = current_intro if current_intro is not None else "0"
-                        ival_excl = {start} & excl_set if (current_intro is not None and start != "0") else set()
-                        intervals.append((start, e.last_affected + "-last", r.type, r.repo, ival_excl))
-                        current_intro = None
-                    elif e.limit is not None:
-                        start = current_intro if current_intro is not None else "0"
-                        ival_excl = {start} & excl_set if (current_intro is not None and start != "0") else set()
-                        intervals.append((start, e.limit + "-limit", r.type, r.repo, ival_excl))
-                        current_intro = None
-                if current_intro is not None:
-                    # Open interval [current_intro, infinity).
-                    ival_excl = {current_intro} & excl_set if current_intro != "0" else set()
-                    intervals.append((current_intro, None, r.type, r.repo, ival_excl))
+                        pending_bounds.append((e.fixed, "fixed"))
+                    if e.limit is not None:
+                        pending_bounds.append((e.limit + "-limit", "limit"))
+
+                _flush_segment()
 
         if not intervals:
             return []
@@ -450,50 +488,83 @@ class AdvisoryFusionEngine:
                 if v.endswith("-limit"): return parse_version(v.replace("-limit", ""))
                 return parse_version(v) if _is_valid_version(v) else parse_version("0")
 
+            def end_key(v: str | None) -> tuple[Any, int]:
+                # (version, rank): at equal version the higher rank wins in the
+                # union's max-end comparison. ``last_affected`` is inclusive
+                # (rank 1), ``fixed``/``limit`` are exclusive (rank 0), and
+                # ``None`` is +infinity.
+                if v is None:
+                    return (parse_version("999999.999999.999999"), 2)
+                if v.endswith("-last"):
+                    return (parse_version(v.replace("-last", "")), 1)
+                if v.endswith("-limit"):
+                    return (parse_version(v.replace("-limit", "")), 0)
+                return (
+                    parse_version(v) if _is_valid_version(v) else parse_version("0"),
+                    0,
+                )
+
             sorted_ivals = sorted(ivals, key=lambda x: v_parse(x[0]))
 
             merged: list[tuple[str, str | None, set[str]]] = []
             for current in sorted_ivals:
                 if not merged:
                     merged.append(current)
+                    continue
+                last = merged[-1]
+                last_end = last[1]
+                curr_start_v = v_parse(current[0])
+                if last_end is None:
+                    should_merge = True
                 else:
-                    last = merged[-1]
-                    # If current starts before or exactly at last ends
-                    if v_parse(current[0]) <= v_parse(last[1]):
-                        # Union: max of ends
-                        if last[1] is None or current[1] is None:
-                            new_end = None
-                        elif v_parse(current[1]) > v_parse(last[1]):
-                            new_end = current[1]
-                        else:
-                            new_end = last[1]
-                        # Keep the earliest concrete start. Only collapse the
-                        # OSV ``0`` sentinel into a concrete start when the two
-                        # intervals merely touch at a boundary (the concrete
-                        # interval starts exactly where the sentinel range ends).
-                        # If the concrete interval starts strictly inside the
-                        # sentinel range, the true lower bound is still ``0`` and
-                        # must be preserved.
-                        new_start = last[0]
-                        via_sentinel_collapse = False
-                        if (
-                            new_start == "0"
-                            and current[0] != "0"
-                            and last[1] is not None
-                            and v_parse(current[0]) == v_parse(last[1])
-                        ):
-                            new_start = current[0]
-                            via_sentinel_collapse = True
-                        # Determine exclusivity of merged lower bound
-                        if via_sentinel_collapse:
-                            new_excl = set(current[2])
-                        elif v_parse(current[0]) == v_parse(last[0]):
-                            new_excl = set(last[2]) & set(current[2])
-                        else:
-                            new_excl = set(last[2])
-                        merged[-1] = (new_start, new_end, new_excl)
+                    last_end_v, last_end_rank = end_key(last_end)
+                    if curr_start_v < last_end_v:
+                        should_merge = True
+                    elif curr_start_v == last_end_v:
+                        # Touching at an equal version: there is no gap iff the
+                        # boundary version is included by at least one interval.
+                        # ``fixed``/``limit`` end exclusive and the next start is
+                        # also exclusive -> the boundary version is uncovered,
+                        # so keep the intervals separate.
+                        last_inclusive = last_end_rank == 1
+                        curr_exclusive = current[0] in current[2]
+                        should_merge = last_inclusive or not curr_exclusive
                     else:
-                        merged.append(current)
+                        should_merge = False
+                if should_merge:
+                    if last_end is None or current[1] is None:
+                        new_end = None
+                    elif end_key(current[1]) > end_key(last_end):
+                        new_end = current[1]
+                    else:
+                        new_end = last_end
+                    # Keep the earliest concrete start. Only collapse the
+                    # OSV ``0`` sentinel into a concrete start when the two
+                    # intervals merely touch at a boundary (the concrete
+                    # interval starts exactly where the sentinel range ends).
+                    # If the concrete interval starts strictly inside the
+                    # sentinel range, the true lower bound is still ``0`` and
+                    # must be preserved.
+                    new_start = last[0]
+                    via_sentinel_collapse = False
+                    if (
+                        new_start == "0"
+                        and current[0] != "0"
+                        and last_end is not None
+                        and curr_start_v == end_key(last_end)[0]
+                    ):
+                        new_start = current[0]
+                        via_sentinel_collapse = True
+                    # Determine exclusivity of merged lower bound
+                    if via_sentinel_collapse:
+                        new_excl = set(current[2])
+                    elif curr_start_v == v_parse(last[0]):
+                        new_excl = set(last[2]) & set(current[2])
+                    else:
+                        new_excl = set(last[2])
+                    merged[-1] = (new_start, new_end, new_excl)
+                else:
+                    merged.append(current)
 
             # Convert back to a single RangeSpec per (type, repo) group,
             # concatenating all disjoint intervals into OSV event order.
