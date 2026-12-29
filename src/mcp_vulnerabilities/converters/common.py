@@ -107,6 +107,8 @@ def infer_package_from_advisory(
     for ref in ref_list:
         if not ref:
             continue
+        if "/security/advisories" in ref.lower():
+            continue
         m = _GITHUB_URL_RE.search(ref)
         if not m:
             continue
