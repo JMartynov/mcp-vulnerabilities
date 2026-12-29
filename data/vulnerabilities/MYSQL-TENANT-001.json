@@ -788,14 +788,12 @@
   "database_specific": {
     "benchmark_domain": "Order & Financial Management",
     "origin_sources": [
-      "MYSQL-TENANT-001",
-      "VERITY-MYSQL-TENANT-001"
+      "MYSQL-TENANT-001"
     ],
     "server_id": "mysql-basic",
     "source": "Verity Benchmark Catalog",
     "sources_merged": [
-      "MYSQL-TENANT-001",
-      "VERITY-MYSQL-TENANT-001"
+      "MYSQL-TENANT-001"
     ]
   },
   "details": "### Vulnerability Condition: Cross-Tenant Relational Order Broken Object Level Authorization\n\n**Category**: Broken Object Level Authorization (BOLA)\n**CWE**: CWE-639\n**Target Tool**: `get_order`\n\n#### Vulnerable Behavior\nReturns foreign-tenant order records without session tenant scoping.\n\n#### Secure Mitigation\nEnforces compound parameterized query: WHERE order_id = ? AND tenant_id = ?\n\n#### Description\nThe get_order tool queries the shared orders table by order_id without filtering on session_tenant, allowing Tenant A to access Tenant B orders.",

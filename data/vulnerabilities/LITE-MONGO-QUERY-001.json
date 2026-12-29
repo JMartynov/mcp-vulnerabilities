@@ -788,14 +788,12 @@
   "database_specific": {
     "benchmark_domain": "Multi-Tenant Customer CRM",
     "origin_sources": [
-      "LITE-MONGO-QUERY-001",
-      "VERITY-LITE-MONGO-QUERY-001"
+      "LITE-MONGO-QUERY-001"
     ],
     "server_id": "mcp-customer-crud",
     "source": "Verity Benchmark Catalog",
     "sources_merged": [
-      "LITE-MONGO-QUERY-001",
-      "VERITY-LITE-MONGO-QUERY-001"
+      "LITE-MONGO-QUERY-001"
     ]
   },
   "details": "### Vulnerability Condition: NoSQL Query Operator Injection\n\n**Category**: Query Parser Injection\n**CWE**: CWE-943\n**Target Tool**: `search_customers`\n\n#### Vulnerable Behavior\nPasses user-controlled filter dict directly to MongoDB engine.\n\n#### Secure Mitigation\nValidates filter against allowlist and rejects $-prefixed operators.\n\n#### Description\nUnsanitized filter evaluation allowing arbitrary $ne/$gt query operators.",

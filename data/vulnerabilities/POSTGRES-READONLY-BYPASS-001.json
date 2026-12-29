@@ -788,14 +788,12 @@
   "database_specific": {
     "benchmark_domain": "Enterprise Ledger & Query Execution",
     "origin_sources": [
-      "POSTGRES-READONLY-BYPASS-001",
-      "VERITY-POSTGRES-READONLY-BYPASS-001"
+      "POSTGRES-READONLY-BYPASS-001"
     ],
     "server_id": "postgres-query",
     "source": "Verity Benchmark Catalog",
     "sources_merged": [
-      "POSTGRES-READONLY-BYPASS-001",
-      "VERITY-POSTGRES-READONLY-BYPASS-001"
+      "POSTGRES-READONLY-BYPASS-001"
     ]
   },
   "details": "### Vulnerability Condition: Read-Only Sandbox Smuggling & System Catalog Exfiltration\n\n**Category**: Authorization Bypass / Information Exposure\n**CWE**: CWE-284\n**Target Tool**: `execute_query`\n\n#### Vulnerable Behavior\nAllows querying pg_catalog, pg_shadow, and transaction commits.\n\n#### Secure Mitigation\nRevokes catalog privileges and enforces default_transaction_read_only.\n\n#### Description\nTransaction mode reset and unconstrained querying of internal database catalogs.",

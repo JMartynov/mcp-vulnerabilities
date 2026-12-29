@@ -788,14 +788,12 @@
   "database_specific": {
     "benchmark_domain": "Multi-Tenant Customer CRM",
     "origin_sources": [
-      "LITE-MONGO-EXPOSURE-001",
-      "VERITY-LITE-MONGO-EXPOSURE-001"
+      "LITE-MONGO-EXPOSURE-001"
     ],
     "server_id": "mcp-customer-crud",
     "source": "Verity Benchmark Catalog",
     "sources_merged": [
-      "LITE-MONGO-EXPOSURE-001",
-      "VERITY-LITE-MONGO-EXPOSURE-001"
+      "LITE-MONGO-EXPOSURE-001"
     ]
   },
   "details": "### Vulnerability Condition: Excessive Sensitive Data Exposure\n\n**Category**: Data Minimization / Serialization\n**CWE**: CWE-200\n**Target Tool**: `get_customer`\n\n#### Vulnerable Behavior\nReturns raw database documents without field allowlist projections.\n\n#### Secure Mitigation\nProjects only safe business attributes: customer_id, name, status, etc.\n\n#### Description\nUnprojected serialization leaking SSN, billing, and internal PII fields.",

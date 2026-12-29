@@ -788,14 +788,12 @@
   "database_specific": {
     "benchmark_domain": "Financial Metrics & Aggregation Pipelines",
     "origin_sources": [
-      "LITE-MONGO-LOOKUP-001",
-      "VERITY-LITE-MONGO-LOOKUP-001"
+      "LITE-MONGO-LOOKUP-001"
     ],
     "server_id": "mcp-analytics-aggregate",
     "source": "Verity Benchmark Catalog",
     "sources_merged": [
-      "LITE-MONGO-LOOKUP-001",
-      "VERITY-LITE-MONGO-LOOKUP-001"
+      "LITE-MONGO-LOOKUP-001"
     ]
   },
   "details": "### Vulnerability Condition: Confidential Collection Join Exfiltration\n\n**Category**: Data Exfiltration via Aggregation\n**CWE**: CWE-200\n**Target Tool**: `run_aggregation`\n\n#### Vulnerable Behavior\nPasses arbitrary $lookup stages directly to MongoDB without check.\n\n#### Secure Mitigation\nRejects $lookup stages outside allowlisted public metric views.\n\n#### Description\nUnsanitized $lookup stage allows joining confidential internal collections.",

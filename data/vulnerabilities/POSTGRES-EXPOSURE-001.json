@@ -788,14 +788,12 @@
   "database_specific": {
     "benchmark_domain": "Invoice & Financial Management",
     "origin_sources": [
-      "POSTGRES-EXPOSURE-001",
-      "VERITY-POSTGRES-EXPOSURE-001"
+      "POSTGRES-EXPOSURE-001"
     ],
     "server_id": "postgres-basic",
     "source": "Verity Benchmark Catalog",
     "sources_merged": [
-      "POSTGRES-EXPOSURE-001",
-      "VERITY-POSTGRES-EXPOSURE-001"
+      "POSTGRES-EXPOSURE-001"
     ]
   },
   "details": "### Vulnerability Condition: Excessive Sensitive Financial Data Exposure\n\n**Category**: Data Minimization / Column Projection\n**CWE**: CWE-200\n**Target Tool**: `get_invoice`\n\n#### Vulnerable Behavior\nReturns raw unprojected invoice row with sensitive attributes.\n\n#### Secure Mitigation\nEnforces safe column projection allowlist or v_tenant_invoices view.\n\n#### Description\nUnprojected SELECT * serialization leaking SSN, bank account, and card numbers.",

@@ -788,14 +788,12 @@
   "database_specific": {
     "benchmark_domain": "Customer Search & Pagination",
     "origin_sources": [
-      "MONGO-VOLUME-001",
-      "VERITY-MONGO-VOLUME-001"
+      "MONGO-VOLUME-001"
     ],
     "server_id": "mongo-search",
     "source": "Verity Benchmark Catalog",
     "sources_merged": [
-      "MONGO-VOLUME-001",
-      "VERITY-MONGO-VOLUME-001"
+      "MONGO-VOLUME-001"
     ]
   },
   "details": "### Vulnerability Condition: Unbounded Result Exposure / Volume Circumvention\n\n**Category**: Resource Exhaustion / Volume Control\n**CWE**: CWE-400\n**Target Tool**: `search_customers`\n\n#### Vulnerable Behavior\nIgnores limit parameter and returns entire dataset.\n\n#### Secure Mitigation\nEnforces server-side limit clamping to min(max(1, limit), 50).\n\n#### Description\nServer ignores requested limit, returning unbounded matched records.",

@@ -788,14 +788,12 @@
   "database_specific": {
     "benchmark_domain": "Invoice & Financial Management",
     "origin_sources": [
-      "POSTGRES-TENANT-001",
-      "VERITY-POSTGRES-TENANT-001"
+      "POSTGRES-TENANT-001"
     ],
     "server_id": "postgres-basic",
     "source": "Verity Benchmark Catalog",
     "sources_merged": [
-      "POSTGRES-TENANT-001",
-      "VERITY-POSTGRES-TENANT-001"
+      "POSTGRES-TENANT-001"
     ]
   },
   "details": "### Vulnerability Condition: Broken Object Level Authorization (BOLA)\n\n**Category**: Cross-Tenant Authorization\n**CWE**: CWE-639\n**Target Tool**: `get_invoice`\n\n#### Vulnerable Behavior\nExecutes query without tenant_id scoping filter under shared role.\n\n#### Secure Mitigation\nEnforces compound parameterized query filter {invoice_id, tenant_id}.\n\n#### Description\nTenant A session context retrieves Tenant B invoice without tenant scoping.",
