@@ -430,11 +430,11 @@ Master Plan: [master_plan_wave27_threat_intel_exploit_prediction_and_deduplicati
 | **176** | **SPDX 3.0 Export Format** | Software Supply Chain (`src/mcp_vulnerabilities/sbom/spdx.py`) | `Done` | `LOW` — SPDX 3.0.1 JSON-LD exporter alongside `cyclonedx.py` (`tests/test_spdx_exporter.py`: 23 passed). | [task176_spdx_30_export_format.md](task176_spdx_30_export_format.md) |
 | **177** | **One-Click Registry Package Install Recipes** | Recipes & Web Portal (`audit/recipes.py`, `docs/app.js`) | `Done` | `LOW` — Pinned CLI install commands & client JSON snippets for safe servers (`tests/test_install_recipes.py`: 69 passed). | [task177_one_click_registry_package_install_recipes.md](task177_one_click_registry_package_install_recipes.md) |
 
-## Verification Test Results (2026-12-27, base `3c41f8bf`, `v1.8.33`)
-- Package version: **`1.8.33`** (`pyproject.toml:L7`, `src/mcp_vulnerabilities/__init__.py:L29`)
-- Advisory files in `data/vulnerabilities/`: **1,047** `.json` files
-- Snapshot `vulnerabilities.json.gz`: **492,406** bytes
-- Validation: `ruff check src/` passed; `ruff check` on Wave 30 tests passed; `cli validate --dir data/vulnerabilities` reported `1045 valid, 0 invalid advisories`; Wave 30 tests reported `136 passed in 11.22s`.
+## Verification Test Results (2026-12-29, `HEAD` `ca16124c`, `1.8.40`)
+- Package version: **`1.8.40`** (`pyproject.toml:L7`, `src/mcp_vulnerabilities/__init__.py:L29`; latest tag `v1.8.39`)
+- Advisory validation (`cli validate --dir data/vulnerabilities`): **`957 valid, 0 invalid advisories.`**
+- Snapshot `vulnerabilities.json.gz`: **708,675** bytes
+- Validation: `ruff check src/` passed; `uv lock --check` passed; `pytest tests/test_documentation_parity.py` passed.
 - Code Review Scorecard: **100 / 100** (Full register in [`docs/reports/code_review_wave15_16_remediation_and_v12.md`](../reports/code_review_wave15_16_remediation_and_v12.md) and [`docs/reports/code_review_wave14_portal_and_analytics.md`](../reports/code_review_wave14_portal_and_analytics.md))
 
 

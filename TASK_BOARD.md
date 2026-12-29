@@ -1,8 +1,8 @@
 # Task Board — `mcp-vulnerabilities`
 
 **Last Verified:** 2026-12-29  
-**Git `HEAD`:** `e9f82b39` (`chore(release): v1.8.34 - harden vulnerability extraction, fusion, and delta detection`)  
-**Latest Tag / Version:** `v1.8.38` (`pyproject.toml` & `src/mcp_vulnerabilities/__init__.py` match)  
+**Git `HEAD`:** `ca16124c` (`docs(tasks): mark Task 33 SPDX 3.0 discrepancy resolved by task176`)  
+**Latest Tag / Version:** `v1.8.39` (`pyproject.toml` `1.8.40` & `src/mcp_vulnerabilities/__init__.py` `1.8.40`)  
 **Detailed Task Catalog:** [docs/tasks/README.md](docs/tasks/README.md)  
 **GitHub Project Board:** [Project #4](https://github.com/users/JMartynov/projects/4)
 
@@ -12,12 +12,12 @@
 
 | Metric / Gate | Status | Observed Result |
 | :--- | :---: | :--- |
-| **Package version** (`release_bump.py --check`) | ✅ | `1.8.38` (`pyproject.toml` & `__init__.py` match) |
-| **Advisories** (`data/vulnerabilities/`) | ✅ | `953` canonical advisory `.json` files (deduplicated from `1,045`) |
-| **Snapshot** (`vulnerabilities.json.gz`) | ✅ | Rebuilt & published in `v1.8.38` |
+| **Package version** (`pyproject.toml` / `__init__.py`) | ✅ | `1.8.40` (latest tag `v1.8.39`) |
+| **Advisories** (`data/vulnerabilities/`) | ✅ | `957` valid advisories (`0` invalid) |
+| **Snapshot** (`vulnerabilities.json.gz`) | ✅ | `708,675` bytes |
 | **`ruff check src/`** | ✅ | `All checks passed!` |
-| **`cli validate --dir data/vulnerabilities`** | ✅ | `953 valid, 0 invalid advisories.` |
-| **Full test suite** (`pytest -q tests/`) | ✅ | `1062 passed, 3 skipped` (`0` failed) |
+| **`cli validate --dir data/vulnerabilities`** | ✅ | `957 valid, 0 invalid advisories.` |
+| **Docs parity** (`tests/test_documentation_parity.py`) | ✅ | Passed |
 | **`CHANGELOG.md` latest entry** | ✅ | `[1.8.38] - 2026-12-29` |
 
 ---
