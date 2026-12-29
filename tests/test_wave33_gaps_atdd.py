@@ -197,3 +197,64 @@ def test_dataset_no_placeholder_package_names():
     assert offenders == [], (
         f"Advisories with placeholder package names: {offenders[:10]}"
     )
+
+
+def _make_advisory_with_events(
+    adv_id: str, pkg_name: str, events: tuple[EventSpec, ...]
+) -> OsvVulnerability:
+    return OsvVulnerability(
+        id=adv_id,
+        summary="test summary",
+        details="test details",
+        published="2026-01-01T00:00:00Z",
+        modified="2026-01-01T00:00:00Z",
+        aliases=(),
+        severity=(),
+        affected=(
+            AffectedPackage(
+                package=PackageSpec(
+                    name=pkg_name,
+                    ecosystem="npm",
+                    purl=f"pkg:npm/{pkg_name}",
+                ),
+                ranges=(
+                    RangeSpec(
+                        type=RangeType.SEMVER,
+                        events=events,
+                    ),
+                ),
+                versions=(),
+                ecosystem_specific={},
+                database_specific=DatabaseSpecificMcp(
+                    vulnerable_tools=(),
+                    cwe_ids=(),
+                ),
+            ),
+        ),
+        references=(),
+        database_specific={},
+        threat_intelligence={},
+    )
+
+
+def test_fusion_narrows_unbounded_introduced_0_when_fixed_arrives():
+    unbounded = _make_advisory_with_events(
+        "CVE-2026-20001", "narrow-pkg", (EventSpec(introduced="0"),)
+    )
+    bounded = _make_advisory_with_events(
+        "GHSA-2000-0001-0001",
+        "narrow-pkg",
+        (EventSpec(introduced="0"), EventSpec(fixed="1.2.3")),
+    )
+    fused = AdvisoryFusionEngine().fuse_cluster([unbounded, bounded])
+    events = list(fused.affected[0].ranges[0].events)
+    assert events == [EventSpec(introduced="0"), EventSpec(fixed="1.2.3")]
+
+    open_later = _make_advisory_with_events(
+        "CVE-2026-20002", "narrow-pkg", (EventSpec(introduced="2.0.0"),)
+    )
+    fused_both = AdvisoryFusionEngine().fuse_cluster([open_later, bounded])
+    events_both = list(fused_both.affected[0].ranges[0].events)
+    assert any(e.fixed == "1.2.3" for e in events_both)
+    assert any(e.introduced == "2.0.0" for e in events_both)
+
