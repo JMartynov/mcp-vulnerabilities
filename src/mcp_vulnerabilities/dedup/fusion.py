@@ -437,6 +437,13 @@ class AdvisoryFusionEngine:
             # In a robust system we'd use packaging.version for SemVer intervals
             # For this exercise, we will sort and merge overlapping intervals.
 
+            if any(fixed is not None for _, fixed, _ in ivals):
+                ivals = [
+                    (intro, fixed, excl)
+                    for intro, fixed, excl in ivals
+                    if not (intro == "0" and fixed is None)
+                ]
+
             def v_parse(v):
                 if v is None: return parse_version("999999.999999.999999") # Infinity
                 if v.endswith("-last"): return parse_version(v.replace("-last", "")) # Approximations
@@ -488,9 +495,11 @@ class AdvisoryFusionEngine:
                     else:
                         merged.append(current)
 
-            # Convert back to RangeSpec
+            # Convert back to a single RangeSpec per (type, repo) group,
+            # concatenating all disjoint intervals into OSV event order.
+            evs: list[EventSpec] = []
+            combined_excl: set[str] = set()
             for intro, fixed, excl in merged:
-                evs = []
                 if intro != "0":
                     evs.append(EventSpec(introduced=intro))
                 else:
@@ -504,10 +513,19 @@ class AdvisoryFusionEngine:
                      else:
                          evs.append(EventSpec(fixed=fixed))
 
-                range_kwargs: dict[str, Any] = {}
-                if excl:
-                    range_kwargs["database_specific"] = {"exclusive_introduced": sorted(excl)}
-                merged_ranges.append(RangeSpec(type=r_type, repo=repo, events=tuple(evs), **range_kwargs))
+                combined_excl |= set(excl)
+
+            if not evs:
+                continue
+
+            range_kwargs: dict[str, Any] = {}
+            if combined_excl:
+                range_kwargs["database_specific"] = {
+                    "exclusive_introduced": sorted(combined_excl)
+                }
+            merged_ranges.append(
+                RangeSpec(type=r_type, repo=repo, events=tuple(evs), **range_kwargs)
+            )
 
         # Sort merged ranges to be deterministic
         merged_ranges.sort(key=lambda r: (r.type.value, r.repo or "", r.events[0].introduced if r.events and r.events[0].introduced else ""))
