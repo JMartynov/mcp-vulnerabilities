@@ -1,8 +1,8 @@
 # Task Board — `mcp-vulnerabilities`
 
-**Last Verified:** 2026-12-27  
-**Git `HEAD`:** `3c41f8bf` (`docs(tasks): restore task154 contract from history (8894e353)`)  
-**Latest Tag / Version:** `v1.8.33` (`pyproject.toml` & `src/mcp_vulnerabilities/__init__.py` match)  
+**Last Verified:** 2026-12-29  
+**Git `HEAD`:** `e9f82b39` (`chore(release): v1.8.34 - harden vulnerability extraction, fusion, and delta detection`)  
+**Latest Tag / Version:** `v1.8.34` (`pyproject.toml` & `src/mcp_vulnerabilities/__init__.py` match)  
 **Detailed Task Catalog:** [docs/tasks/README.md](docs/tasks/README.md)  
 **GitHub Project Board:** [Project #4](https://github.com/users/JMartynov/projects/4)
 
@@ -12,13 +12,13 @@
 
 | Metric / Gate | Status | Observed Result |
 | :--- | :---: | :--- |
-| **Package version** (`release_bump.py --check`) | ✅ | `1.8.33` (`pyproject.toml` & `__init__.py` match) |
-| **Advisories** (`data/vulnerabilities/`) | ✅ | `1,047` `.json` files |
-| **Snapshot** (`vulnerabilities.json.gz`) | ✅ | `492,406` bytes |
+| **Package version** (`release_bump.py --check`) | ✅ | `1.8.34` (`pyproject.toml` & `__init__.py` match) |
+| **Advisories** (`data/vulnerabilities/`) | ✅ | `948` canonical advisory `.json` files (deduplicated from `1,045`) |
+| **Snapshot** (`vulnerabilities.json.gz`) | ✅ | Rebuilt & published in `v1.8.34` |
 | **`ruff check src/`** | ✅ | `All checks passed!` |
-| **`cli validate --dir data/vulnerabilities`** | ✅ | `1045 valid, 0 invalid advisories.` |
-| **Wave 30 tests** (`pytest` 174–177) | ✅ | `136 passed in 11.22s` (`ruff` clean) |
-| **`CHANGELOG.md` latest entry** | ⚠️ | `[1.8.28] - 2026-12-24` — missing `[1.8.29]` and `[1.8.30]` release notes (gap flagged) |
+| **`cli validate --dir data/vulnerabilities`** | ✅ | `948 valid, 0 invalid advisories.` |
+| **Full test suite** (`pytest -q tests/`) | ✅ | `1062 passed, 3 skipped` (`0` failed) |
+| **`CHANGELOG.md` latest entry** | ✅ | `[1.8.34] - 2026-12-29` |
 
 ---
 
@@ -54,3 +54,6 @@
 17. ~~**`--client` validation/normalization & 4 secondary core client paths (`cli/handlers/audit.py`, `audit/parsers.py`):**~~ **Done** (`f108d71a`, `dd5d6087`, released in `v1.8.28`) — validated/normalized `--client` in `handle_audit` + `handle_fix` and added 4 missing secondary paths to `ClientConfigParser.get_standard_config_paths()` (strictly 15 core clients).
 18. **Local workspace artifacts (left untouched):** Untracked `.aider.input.history`, `.aider.tags.cache.v4/`, and 0-byte `mcp.json`.
 19. ~~**Task 33 SPDX 3.0 discrepancy:**~~ **Done** (**Task 176**) — implemented SPDX 3.0.1 JSON-LD exporter in `src/mcp_vulnerabilities/sbom/spdx.py` alongside `cyclonedx.py` (`tests/test_spdx_exporter.py`: 23 passed).
+20. **Live-API sync verification & stuck `ghsa_api` checkpoint (`data/vulnerabilities/sync_state.json`):** `ghsa_api.last_updated_at` is still `2026-10-08T13:45:16Z` and `nvd_api.last_updated_at` is `null`; run a live `--live-api` smoke sync to verify P1 converter/pagination fixes end-to-end against real NVD/GHSA/`cvelist_delta` responses.
+21. **Historical `MCP:unknown` & range-less advisories (`data/vulnerabilities/`):** Historical `MCP:unknown` CVEs (`58/200` in initial sample) and range-less `GMS-*` advisories (`14/200`) lacked cached `raw_nvd` / `cpe_configurations` locally; run a targeted re-sync from upstream to populate package names and version ranges.
+22. **Strict `>` SemVer prerelease edge case (`converters/ghsa.py`, `gitlab.py`, `nvd.py`):** `>1.0.0` maps to `introduced="1.0.1"` (matching `PyPaAdvisoryConverter._bump_patch`), which does not match hypothetical `1.0.0-post1` tags between `1.0.0` and `1.0.1`.
