@@ -636,8 +636,20 @@ class McpVulnerabilityPipeline:
                                                                 if is_rel:
                                                                     collected.append(CveJson5Converter.from_dict(raw_cve))
                                                                     cve_delta_synced += 1
+                                                        except urllib.error.HTTPError as cve_fetch_err:
+                                                            if cve_fetch_err.code in (403, 429):
+                                                                logger.error(
+                                                                    "GitHub API rate limit exceeded (%s) while fetching raw CVE %s. Please configure GITHUB_TOKEN.",
+                                                                    cve_fetch_err.code,
+                                                                    f_name,
+                                                                )
+                                                                delta_aborted = True
+                                                                break
+                                                            logger.debug("Failed to fetch raw CVE %s: %s", f_name, cve_fetch_err)
                                                         except Exception as cve_fetch_err:
                                                             logger.debug("Failed to fetch raw CVE %s: %s", f_name, cve_fetch_err)
+                                            if delta_aborted:
+                                                break
                                     except urllib.error.HTTPError as e:
                                         if e.code in (403, 429):
                                             logger.error(f"GitHub API rate limit exceeded ({e.code}) while fetching commit {commit_sha}. Please configure GITHUB_TOKEN.")
