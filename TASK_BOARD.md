@@ -2,7 +2,7 @@
 
 **Last Verified:** 2026-12-29  
 **Git `HEAD`:** `e9f82b39` (`chore(release): v1.8.34 - harden vulnerability extraction, fusion, and delta detection`)  
-**Latest Tag / Version:** `v1.8.34` (`pyproject.toml` & `src/mcp_vulnerabilities/__init__.py` match)  
+**Latest Tag / Version:** `v1.8.38` (`pyproject.toml` & `src/mcp_vulnerabilities/__init__.py` match)  
 **Detailed Task Catalog:** [docs/tasks/README.md](docs/tasks/README.md)  
 **GitHub Project Board:** [Project #4](https://github.com/users/JMartynov/projects/4)
 
@@ -12,13 +12,13 @@
 
 | Metric / Gate | Status | Observed Result |
 | :--- | :---: | :--- |
-| **Package version** (`release_bump.py --check`) | ✅ | `1.8.34` (`pyproject.toml` & `__init__.py` match) |
-| **Advisories** (`data/vulnerabilities/`) | ✅ | `948` canonical advisory `.json` files (deduplicated from `1,045`) |
-| **Snapshot** (`vulnerabilities.json.gz`) | ✅ | Rebuilt & published in `v1.8.34` |
+| **Package version** (`release_bump.py --check`) | ✅ | `1.8.38` (`pyproject.toml` & `__init__.py` match) |
+| **Advisories** (`data/vulnerabilities/`) | ✅ | `953` canonical advisory `.json` files (deduplicated from `1,045`) |
+| **Snapshot** (`vulnerabilities.json.gz`) | ✅ | Rebuilt & published in `v1.8.38` |
 | **`ruff check src/`** | ✅ | `All checks passed!` |
-| **`cli validate --dir data/vulnerabilities`** | ✅ | `948 valid, 0 invalid advisories.` |
+| **`cli validate --dir data/vulnerabilities`** | ✅ | `953 valid, 0 invalid advisories.` |
 | **Full test suite** (`pytest -q tests/`) | ✅ | `1062 passed, 3 skipped` (`0` failed) |
-| **`CHANGELOG.md` latest entry** | ✅ | `[1.8.34] - 2026-12-29` |
+| **`CHANGELOG.md` latest entry** | ✅ | `[1.8.38] - 2026-12-29` |
 
 ---
 
@@ -44,7 +44,7 @@
 7. ~~**Q3/Q6 — `README.md` client-count note & `CHANGELOG.md` backfill:**~~ **Done** (`f861e653`, released in `v1.8.24`) — updated `README.md` client-count note/banner (`14/17` -> `14/24`) and backfilled `CHANGELOG.md` (`v1.8.7`–`v1.8.22`, plus `v1.8.23` sync note and `v1.8.24`).
 8. ~~**Task 154 missing contract file:**~~ **Done** (`3c41f8bf`) — `docs/tasks/task154_ci_linux_multiprocessing_and_test_guards.md` restored from git history (`8894e353`).
 9. **Stale documentation counts & release notes:** `README.md` badge (`500+` -> `1,000+`), `AGENTS.md:L3` (`mcp-fingerprints>=1.3.3` -> `>=1.6.0`), and `docs/SPECIFICATION.md:L495` (phantom Amazon Q Developer entry) updated; `CHANGELOG.md` is still missing `[1.8.29]` and `[1.8.30]` release notes.
-10. **Open bug — CLI parser ordering (`src/mcp_vulnerabilities/cli/parser.py:L95-L109`):** `disc_p.add_argument(...)` lines (`--no-npm`, `--no-pypi`, `--prune`, etc.) appear after `enrich_p = subparsers.add_parser(...)` (`L80`). Move before `enrich_p`.
+10. ~~**Open bug — CLI parser ordering (`src/mcp_vulnerabilities/cli/parser.py:L95-L109`):** `disc_p.add_argument(...)` lines (`--no-npm`, `--no-pypi`, `--prune`, etc.) appear after `enrich_p = subparsers.add_parser(...)` (`L80`). Move before `enrich_p`.~~ **Done** — argument registrations moved before `enrich_p`.
 11. ~~**Test deprecation warnings:** 2 `datetime.utcnow()` warnings in `tests/test_epss_integration.py`.~~ **Done** (`db1cbe40`, released in `v1.8.26`) — replaced with `datetime.now(timezone.utc)` (`0` warnings).
 12. ~~**Remaining `sys.modules['mcp_fingerprints']` test stubs (6 files):**~~ **Done** (`db1cbe40`, released in `v1.8.26`) — removed all 6 remaining stubs for clean single-call collection.
 13. ~~**TOML parsing/quarantine & dependencies (`audit/parsers.py`, `audit/fixer.py`, `pyproject.toml`):**~~ **Done** (`19710b24`, `40529938`, `154bb511`, released in `v1.8.26`) — added `tomli-w>=1.0.0` + `tomli>=2.0.0; python_version < "3.11"`, `.toml` parsing, and TOML quarantine.
@@ -54,6 +54,6 @@
 17. ~~**`--client` validation/normalization & 4 secondary core client paths (`cli/handlers/audit.py`, `audit/parsers.py`):**~~ **Done** (`f108d71a`, `dd5d6087`, released in `v1.8.28`) — validated/normalized `--client` in `handle_audit` + `handle_fix` and added 4 missing secondary paths to `ClientConfigParser.get_standard_config_paths()` (strictly 15 core clients).
 18. **Local workspace artifacts (left untouched):** Untracked `.aider.input.history`, `.aider.tags.cache.v4/`, and 0-byte `mcp.json`.
 19. ~~**Task 33 SPDX 3.0 discrepancy:**~~ **Done** (**Task 176**) — implemented SPDX 3.0.1 JSON-LD exporter in `src/mcp_vulnerabilities/sbom/spdx.py` alongside `cyclonedx.py` (`tests/test_spdx_exporter.py`: 23 passed).
-20. **Live-API sync verification & stuck `ghsa_api` checkpoint (`data/vulnerabilities/sync_state.json`):** `ghsa_api.last_updated_at` is still `2026-10-08T13:45:16Z` and `nvd_api.last_updated_at` is `null`; run a live `--live-api` smoke sync to verify P1 converter/pagination fixes end-to-end against real NVD/GHSA/`cvelist_delta` responses.
-21. **Historical `MCP:unknown` & range-less advisories (`data/vulnerabilities/`):** Historical `MCP:unknown` CVEs (`58/200` in initial sample) and range-less `GMS-*` advisories (`14/200`) lacked cached `raw_nvd` / `cpe_configurations` locally; run a targeted re-sync from upstream to populate package names and version ranges.
+20. ~~**Live-API sync verification & stuck `ghsa_api` checkpoint (`data/vulnerabilities/sync_state.json`):** `ghsa_api.last_updated_at` is still `2026-10-08T13:45:16Z` and `nvd_api.last_updated_at` is `null`; run a live `--live-api` smoke sync to verify P1 converter/pagination fixes end-to-end against real NVD/GHSA/`cvelist_delta` responses.~~ **Done** — live `--live-api` sync verified (`ghsa_api.last_updated_at` advanced to `2026-12-29T10:52:57Z`).
+21. **Historical `MCP:unknown` & range-less advisories (`data/vulnerabilities/`):** `363` advisories still have `package.name == "unknown"` and `46` are `introduced: "0"`-only (no version ranges); awaiting upstream metadata re-sync to populate package names and version ranges.
 22. **Strict `>` SemVer prerelease edge case (`converters/ghsa.py`, `gitlab.py`, `nvd.py`):** `>1.0.0` maps to `introduced="1.0.1"` (matching `PyPaAdvisoryConverter._bump_patch`), which does not match hypothetical `1.0.0-post1` tags between `1.0.0` and `1.0.1`.

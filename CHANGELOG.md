@@ -6,6 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.8.38] - 2026-12-29
+
+### Fixed
+- **Multi-Source Fusion Range Union (`dedup/fusion.py`)**:
+  - Preserved `[0, X) ∪ [X, Y) = [0, Y)` union semantics instead of collapsing the earliest `0`-anchored interval into a touching interval's start.
+  - Guarded `parse_version` for non-PEP-440 `last_affected` / `limit` bounds in range union to avoid `InvalidVersion` crashes.
+  - Added `||` branch guard in `converters/ghsa.py` so a shared `first_patched_version` only closes the branch whose lower bound lies below it.
+- **Task Board Sync (`TASK_BOARD.md`)**: Updated to `953` canonical advisories, `v1.8.38`, and marked follow-ups `#10` (CLI parser ordering) and `#20` (live-API sync verification) as Done.
+
+---
+
 ## [1.8.34] - 2026-12-29
 
 ### Fixed

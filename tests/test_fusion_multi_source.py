@@ -269,5 +269,5 @@ def test_non_standard_version_ranges():
     assert len(aff.ranges) == 1
     r = aff.ranges[0]
     assert len(r.events) == 2
-    assert r.events[0].introduced == "1.2.0-beta"
+    assert r.events[0].introduced == "0"
     assert r.events[1].limit == "1.3.0"
