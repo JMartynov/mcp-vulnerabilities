@@ -721,3 +721,52 @@ def test_finding11_audit_web_cards_case_insensitive_and_cve_filename(tmp_path, m
     assert result["discrepancies_count"] >= 1
     joined = " ".join(result["discrepancies"]).lower()
     assert pkg_name.lower() in joined or "vulnerab" in joined
+
+
+# ---------------------------------------------------------------------------
+# Wave 34 Patch - Fusion & GHSA regression tests
+# ---------------------------------------------------------------------------
+
+
+def test_fusion_preserves_lower_0_interval_when_merging_with_touching_interval():
+    aff1 = _aff([EventSpec(introduced="0", fixed="1.0.0")])
+    aff2 = _aff([EventSpec(introduced="1.0.0", fixed="2.0.0")])
+
+    merged = AdvisoryFusionEngine._union_ranges([aff1, aff2])
+
+    assert is_version_in_ranges("0.5.0", merged) is True
+    assert is_version_in_ranges("1.5.0", merged) is True
+    assert is_version_in_ranges("2.0.0", merged) is False
+
+
+def test_fusion_handles_non_pep440_last_affected_without_crashing():
+    aff = _aff([EventSpec(introduced="0", last_affected="abc123def")])
+
+    merged = AdvisoryFusionEngine._union_ranges([aff])
+
+    assert len(merged) == 1
+    assert any(e.last_affected == "abc123def" for e in merged[0].events)
+
+
+def test_ghsa_disjoint_range_does_not_leak_first_patched():
+    vuln = GhsaConverter.from_dict(
+        {
+            "ghsa_id": "GHSA-0000-0000-0001",
+            "summary": "Disjoint range test",
+            "vulnerabilities": [
+                {
+                    "package": {"name": "pkg", "ecosystem": "npm"},
+                    "vulnerable_version_range": "< 1.0.0 || >= 2.0.0",
+                    "first_patched_version": "1.0.0",
+                }
+            ],
+        }
+    )
+
+    ranges = vuln.affected[0].ranges
+    assert len(ranges) == 2
+    branch_ge_2 = next(
+        r for r in ranges if any(e.introduced == "2.0.0" for e in r.events)
+    )
+    assert not any(e.fixed == "1.0.0" for e in branch_ge_2.events)
+
