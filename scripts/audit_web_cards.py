@@ -5,11 +5,11 @@ import os
 import sys
 import glob
 import re
-from pathlib import Path
 from datetime import datetime
 from urllib.parse import urlparse
 
-from mcp_vulnerabilities.site_builder import _extract_advisory_severity, _compute_composite_risk
+from mcp_vulnerabilities.cvss import is_version_in_ranges
+from mcp_vulnerabilities.site_builder import _compute_composite_risk
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
@@ -57,7 +57,7 @@ def load_osv_data(vuln_dir):
     osv_data = {}
     if not os.path.exists(vuln_dir):
         return osv_data
-    
+
     for f in (os.path.join(vuln_dir, x) for x in os.listdir(vuln_dir) if x.endswith(".json")):
         try:
             with open(f, 'r') as fp:
@@ -78,7 +78,7 @@ def load_osv_data(vuln_dir):
 
 def audit():
     args = parse_args()
-    
+
     if not os.path.exists(args.catalog):
         logging.error(f"Catalog file not found: {args.catalog}")
         if args.strict:
@@ -87,27 +87,27 @@ def audit():
 
     with open(args.catalog, 'r') as f:
         catalog = json.load(f)
-        
+
     osv_data = load_osv_data(args.vulnerabilities)
-    
+
     discrepancies = []
     processed_shards = set()
     all_shards_in_dir = set(os.path.abspath(os.path.join(args.shards_dir, f)) for f in os.listdir(args.shards_dir) if f.endswith(".json")) if os.path.exists(args.shards_dir) else set()
     has_vuln_files = bool(osv_data)
-    
+
     shard_cache = {}
     for item in catalog:
         pkg_name = item.get("package_name")
         shard_file = item.get("shard_file")
-        
+
         # Data Sanity
         if not pkg_name:
             discrepancies.append(f"Item {item.get('id')} has empty package_name")
-            
+
         for count_field in ["tools_count", "prompts_count", "resources_count", "vulnerable_versions_count", "total_versions_count"]:
             if item.get(count_field, 0) < 0:
                 discrepancies.append(f"Item {pkg_name} has negative {count_field}")
-                
+
         for url_field in ["repository_url", "homepage_url"]:
             if not is_valid_url(item.get(url_field)):
                 discrepancies.append(f"Item {pkg_name} has invalid {url_field}: {item.get(url_field)}")
@@ -119,7 +119,7 @@ def audit():
         else:
             shard_path = os.path.join(args.shards_dir, shard_file)
             processed_shards.add(os.path.abspath(shard_path))
-            
+
             if not os.path.exists(shard_path):
                 discrepancies.append(f"Shard file missing for {pkg_name}: {shard_file}")
             else:
@@ -132,22 +132,58 @@ def audit():
                         discrepancies.append(f"Package {pkg_name} not found in its referenced shard {shard_file}")
                 except Exception as e:
                     discrepancies.append(f"Failed to read shard {shard_file}: {e}")
-                    
+
+        pkg_entry = shard_data.get(pkg_name, {})
+        versions = pkg_entry.get("versions", [])
+        latest_version = item.get("latest_version") or pkg_entry.get("latest_version")
+
         # Advisory & CVE Posture Parity
         ecosystem = item.get("ecosystem")
         key = f"{ecosystem}:{pkg_name}"
         osv_advs = osv_data.get(key, [])
-        expected_vulnerable = len(osv_advs) > 0
+
+        expected_vulnerable = False
+        if osv_advs:
+            if not latest_version:
+                expected_vulnerable = True
+            else:
+                affects_latest = False
+                for adv in osv_advs:
+                    for aff in adv.get("affected", []):
+                        aff_pkg = aff.get("package", {})
+                        aff_ecosystem = aff_pkg.get("ecosystem")
+                        if aff_pkg.get("name") != pkg_name:
+                            continue
+                        if aff_ecosystem and ecosystem and aff_ecosystem != ecosystem:
+                            continue
+                        if is_version_in_ranges(
+                            latest_version,
+                            ranges=aff.get("ranges"),
+                            versions=aff.get("versions"),
+                        ):
+                            affects_latest = True
+                            break
+                    if affects_latest:
+                        break
+
+                if affects_latest:
+                    if not versions:
+                        expected_vulnerable = True
+                    else:
+                        matching = next(
+                            (v for v in versions if v.get("version") == latest_version),
+                            None,
+                        )
+                        expected_vulnerable = matching is None or bool(matching.get("is_vulnerable"))
+
         is_vulnerable = item.get("is_vulnerable", False)
         if is_vulnerable != expected_vulnerable:
             if expected_vulnerable:
                 discrepancies.append(f"Item {pkg_name} should be vulnerable according to OSV data")
             elif is_vulnerable and has_vuln_files and list(glob.glob(f"{args.vulnerabilities}/*{pkg_name}*.json")):
                 discrepancies.append(f"Item {pkg_name} is marked vulnerable but has no matching OSV data")
-                
+
         # Composite Risk Tier Verification
-        pkg_entry = shard_data.get(pkg_name, {})
-        versions = pkg_entry.get("versions", [])
         expected_sev, expected_composite = _compute_composite_risk(
             item.get("static_risk_tier"),
             item.get("is_vulnerable", False),
@@ -166,21 +202,21 @@ def audit():
     # Report Generation
     os.makedirs(args.report_dir, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    
+
     summary = {
         "total_packages": len(catalog),
         "discrepancies_count": len(discrepancies),
         "discrepancies": discrepancies,
         "timestamp": timestamp
     }
-    
+
     json_path = os.path.join(args.report_dir, "audit_latest.json")
     with open(json_path, 'w') as f:
         json.dump(summary, f, indent=2)
-        
+
     md_path = os.path.join(args.report_dir, f"audit_{timestamp}.md")
     with open(md_path, 'w') as f:
-        f.write(f"# Daily Web Card & Advisory Parity Audit Report\n\n")
+        f.write("# Daily Web Card & Advisory Parity Audit Report\n\n")
         f.write(f"**Date:** {timestamp}\n")
         f.write(f"**Total Packages Audited:** {len(catalog)}\n")
         f.write(f"**Discrepancies Found:** {len(discrepancies)}\n\n")
@@ -199,6 +235,6 @@ def audit():
             sys.exit(1)
     else:
         logging.info("Audit passed with 0 discrepancies.")
-        
+
 if __name__ == "__main__":
     audit()
