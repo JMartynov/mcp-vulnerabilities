@@ -250,10 +250,43 @@ def is_version_in_ranges(
                 exclusive_raw_list = list(raw_excl)
         exclusive_raw_strings = {str(x) for x in exclusive_raw_list}
 
+        def _compute_exclusive(intro_raw: Any) -> bool:
+            if str(intro_raw) in exclusive_raw_strings:
+                return True
+            try:
+                iv = parse_version_lenient(str(intro_raw))
+            except Exception:
+                return False
+            for ex in exclusive_raw_list:
+                try:
+                    if parse_version_lenient(str(ex)) == iv:
+                        return True
+                except Exception:
+                    pass
+            return False
+
+        def _flush_segment(
+            start_v: Version,
+            start_excl: bool,
+            bounds: list[tuple[Version, str]],
+        ) -> None:
+            if not bounds:
+                intervals.append((start_v, None, None, start_excl))
+                return
+            best_v, best_kind = min(
+                bounds,
+                key=lambda b: (b[0], 0 if b[1] in ("fixed", "limit") else 1),
+            )
+            if best_kind == "last":
+                intervals.append((start_v, None, best_v, start_excl))
+            else:
+                intervals.append((start_v, best_v, None, start_excl))
+
         intervals: list[tuple[Version | None, Version | None, Version | None, bool]] = []
-        curr_intro: Version | None = None
-        curr_last_aff: Version | None = None
-        curr_intro_excl: bool = False
+        in_segment = False
+        start_v = parse_version_lenient("0.0.0")
+        start_excl = False
+        bounds: list[tuple[Version, str]] = []
 
         for ev in raw_events:
             intro_raw = getattr(ev, "introduced", None) or (ev.get("introduced") if isinstance(ev, dict) else None)
@@ -264,32 +297,36 @@ def is_version_in_ranges(
                 fixed_raw = limit_raw
 
             if intro_raw is not None:
-                if curr_intro is not None:
-                    intervals.append((curr_intro, None, curr_last_aff, curr_intro_excl))
-                    curr_last_aff = None
-                curr_intro = (
+                if in_segment and bounds:
+                    _flush_segment(start_v, start_excl, bounds)
+                # An ``in_segment`` that reaches a new ``introduced`` without
+                # any closing bound is malformed; drop it rather than emitting
+                # a spurious open-below interval.
+                start_v = (
                     parse_version_lenient("0.0.0") if intro_raw == "0" else parse_version_lenient(intro_raw)
                 )
-                curr_intro_excl = str(intro_raw) in exclusive_raw_strings
-                if not curr_intro_excl:
-                    for ex in exclusive_raw_list:
-                        try:
-                            if parse_version_lenient(str(ex)) == curr_intro:
-                                curr_intro_excl = True
-                                break
-                        except Exception:
-                            pass
-            elif fixed_raw is not None:
-                fix_v = parse_version_lenient(fixed_raw)
-                intervals.append((curr_intro, fix_v, curr_last_aff, curr_intro_excl))
-                curr_intro = None
-                curr_last_aff = None
-                curr_intro_excl = False
-            elif last_aff_raw is not None:
-                curr_last_aff = parse_version_lenient(last_aff_raw)
+                start_excl = _compute_exclusive(intro_raw)
+                bounds = []
+                in_segment = True
 
-        if curr_intro is not None or curr_last_aff is not None:
-            intervals.append((curr_intro, None, curr_last_aff, curr_intro_excl))
+            if last_aff_raw is not None:
+                if not in_segment:
+                    in_segment = True
+                    start_v = parse_version_lenient("0.0.0")
+                    start_excl = False
+                    bounds = []
+                bounds.append((parse_version_lenient(last_aff_raw), "last"))
+
+            if fixed_raw is not None:
+                if not in_segment:
+                    in_segment = True
+                    start_v = parse_version_lenient("0.0.0")
+                    start_excl = False
+                    bounds = []
+                bounds.append((parse_version_lenient(fixed_raw), "fixed"))
+
+        if in_segment:
+            _flush_segment(start_v, start_excl, bounds)
 
         for intro_v, fix_v, last_aff_v, intro_excl in intervals:
             in_interval = True

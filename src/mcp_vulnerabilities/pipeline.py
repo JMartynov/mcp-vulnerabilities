@@ -140,6 +140,11 @@ class McpVulnerabilityPipeline:
                 start_dt = _dt.datetime.fromisoformat(
                     nvd_chk.last_updated_at.replace("Z", "+00:00")
                 )
+                if start_dt.tzinfo is None:
+                    start_dt = start_dt.replace(tzinfo=_dt.timezone.utc)
+                max_window = _dt.timedelta(days=120)
+                if (run_now - start_dt) > max_window:
+                    start_dt = run_now - max_window
                 last_mod_start = start_dt.astimezone(_dt.timezone.utc).strftime(
                     "%Y-%m-%dT%H:%M:%S.000+00:00"
                 )
@@ -152,6 +157,7 @@ class McpVulnerabilityPipeline:
         delay = 0.65 if has_api_key else 6.0
 
         fetched_any = False
+        all_keywords_ok = True
         for keyword in keywords:
             start_index = 0
             total_results = 1  # Dummy value to enter loop
@@ -185,6 +191,7 @@ class McpVulnerabilityPipeline:
 
                 if not data:
                     logger.error(f"Failed to fetch NVD data for {keyword} at {start_index}")
+                    all_keywords_ok = False
                     break
 
                 fetched_any = True
@@ -221,7 +228,11 @@ class McpVulnerabilityPipeline:
 
         self.state_manager.update_checkpoint(
             "nvd_api",
-            last_updated_at=run_marker if fetched_any else nvd_chk.last_updated_at,
+            last_updated_at=(
+                run_marker
+                if (fetched_any and all_keywords_ok)
+                else nvd_chk.last_updated_at
+            ),
             records_scanned=nvd_chk.records_scanned + nvd_scanned,
             records_synced=nvd_chk.records_synced + nvd_synced,
         )
@@ -296,15 +307,24 @@ class McpVulnerabilityPipeline:
             self.catalog_state.save()
 
         # 0. Pre-load historical advisories
+        unloadable_files: set[Path] = set()
         if not reset_checkpoints and self.output_dir.is_dir():
             for j_file in self.output_dir.glob("*.json"):
                 if j_file.name in ("index.json", "sync_state.json"):
                     continue
                 try:
                     data = json.loads(j_file.read_text(encoding="utf-8"))
-                    collected.append(OsvVulnerability.from_dict(data))
+                    record = OsvVulnerability.from_dict(data)
                 except Exception as exc:
+                    unloadable_files.add(j_file)
                     errors.append(f"Failed to load historical advisory {j_file.name}: {exc}")
+                    continue
+                try:
+                    OsvValidator.validate(record)
+                except Exception as exc:
+                    errors.append(f"Failed to validate historical advisory {j_file.name}: {exc}")
+                    continue
+                collected.append(record)
 
         # 1. Ingest from internal Verity benchmark catalog
         if include_verity_catalog:
@@ -521,9 +541,14 @@ class McpVulnerabilityPipeline:
 
                     pages_fetched += 1
 
+                completed_cleanly = next_url is None
                 self.state_manager.update_checkpoint(
                     "ghsa_api",
-                    last_updated_at=newest_advisory_updated_at,
+                    last_updated_at=(
+                        newest_advisory_updated_at
+                        if completed_cleanly
+                        else last_updated_at
+                    ),
                     records_scanned=ghsa_chk.records_scanned + ghsa_scanned,
                     records_synced=ghsa_chk.records_synced + ghsa_synced,
                 )
@@ -545,8 +570,14 @@ class McpVulnerabilityPipeline:
                 delta_pages = 0
                 max_delta_pages = 10
                 marker_reached = False
+                delta_aborted = False
 
-                while next_delta_url and delta_pages < max_delta_pages and not marker_reached:
+                while (
+                    next_delta_url
+                    and delta_pages < max_delta_pages
+                    and not marker_reached
+                    and not delta_aborted
+                ):
                     req = urllib.request.Request(
                         next_delta_url,
                         headers=_get_github_headers(),
@@ -602,24 +633,40 @@ class McpVulnerabilityPipeline:
                                                                 if is_rel:
                                                                     collected.append(CveJson5Converter.from_dict(raw_cve))
                                                                     cve_delta_synced += 1
+                                                        except urllib.error.HTTPError as cve_fetch_err:
+                                                            if cve_fetch_err.code in (403, 429):
+                                                                logger.error(
+                                                                    "GitHub API rate limit exceeded (%s) while fetching raw CVE %s. Please configure GITHUB_TOKEN.",
+                                                                    cve_fetch_err.code,
+                                                                    f_name,
+                                                                )
+                                                                delta_aborted = True
+                                                                break
+                                                            logger.debug("Failed to fetch raw CVE %s: %s", f_name, cve_fetch_err)
                                                         except Exception as cve_fetch_err:
                                                             logger.debug("Failed to fetch raw CVE %s: %s", f_name, cve_fetch_err)
+                                            if delta_aborted:
+                                                break
                                     except urllib.error.HTTPError as e:
                                         if e.code in (403, 429):
                                             logger.error(f"GitHub API rate limit exceeded ({e.code}) while fetching commit {commit_sha}. Please configure GITHUB_TOKEN.")
-                                            marker_reached = True
+                                            delta_aborted = True
                                             break
                                         raise
                     except urllib.error.HTTPError as e:
                         if e.code in (403, 429):
                             logger.error(f"GitHub API rate limit exceeded ({e.code}). Please configure GITHUB_TOKEN to elevate quotas.")
+                            delta_aborted = True
                             break
                         raise
                     delta_pages += 1
 
+                completed_cleanly = not delta_aborted and (
+                    next_delta_url is None or marker_reached
+                )
                 self.state_manager.update_checkpoint(
                     "cvelist_delta",
-                    last_marker=newest_head_sha,
+                    last_marker=newest_head_sha if completed_cleanly else last_marker,
                     records_scanned=cve_delta_chk.records_scanned + cve_delta_scanned,
                     records_synced=cve_delta_chk.records_synced + cve_delta_synced,
                 )
@@ -1041,6 +1088,8 @@ class McpVulnerabilityPipeline:
             if not existing_file.is_file():
                 continue
             if existing_file.name in protected_names:
+                continue
+            if existing_file in unloadable_files:
                 continue
             if existing_file.stem in emitted_id_set:
                 continue

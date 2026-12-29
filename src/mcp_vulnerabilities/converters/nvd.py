@@ -188,8 +188,10 @@ class NvdConverter:
             for (_, c_product), matches in grouped_cpe.items():
                 cpe_events: list[EventSpec] = []
                 exclusive_introduced: list[str] = []
+                exact_versions: list[str] = []
                 for m in matches:
                     lower: str | None = None
+                    exact_pin: str | None = None
                     if m.get("versionStartIncluding"):
                         lower = str(m["versionStartIncluding"])
                     elif m.get("versionStartExcluding"):
@@ -204,7 +206,13 @@ class NvdConverter:
                         mparts = str(m.get("criteria", "")).split(":")
                         exact = mparts[5] if len(mparts) > 5 else ""
                         if exact and exact not in ("*", "-"):
-                            lower = exact
+                            exact_pin = exact
+                            if exact not in exact_versions:
+                                exact_versions.append(exact)
+                    if exact_pin:
+                        cpe_events.append(EventSpec(introduced=exact_pin))
+                        cpe_events.append(EventSpec(last_affected=exact_pin))
+                        continue
                     if lower:
                         cpe_events.append(EventSpec(introduced=lower))
                     if fixed_val:
@@ -224,6 +232,7 @@ class NvdConverter:
                             purl=build_purl(cpe_ecosystem, c_product),
                         ),
                         ranges=(RangeSpec(type=RangeType.SEMVER, events=tuple(cpe_events), **nvd_range_kwargs),),
+                        versions=tuple(exact_versions),
                         database_specific=DatabaseSpecificMcp(
                             cwe_ids=tuple(cwe_ids),
                             cvss_v3_vector=cvss_v3_vector,

@@ -3,7 +3,6 @@ import json
 import logging
 import os
 import sys
-import glob
 import re
 from datetime import datetime
 from urllib.parse import urlparse
@@ -68,7 +67,12 @@ def load_osv_data(vuln_dir):
                     if pkg_name:
                         ecosystem = pkg.get("ecosystem")
                         if pkg_name and ecosystem:
-                            key = f"{ecosystem}:{pkg_name}"
+                            norm_name = (
+                                re.sub(r"[-_.]+", "-", pkg_name.lower())
+                                if ecosystem.lower() == "pypi"
+                                else pkg_name.lower()
+                            )
+                            key = f"{ecosystem.lower()}:{norm_name}"
                             if key not in osv_data:
                                 osv_data[key] = []
                             osv_data[key].append(adv)
@@ -93,7 +97,6 @@ def audit():
     discrepancies = []
     processed_shards = set()
     all_shards_in_dir = set(os.path.abspath(os.path.join(args.shards_dir, f)) for f in os.listdir(args.shards_dir) if f.endswith(".json")) if os.path.exists(args.shards_dir) else set()
-    has_vuln_files = bool(osv_data)
 
     shard_cache = {}
     for item in catalog:
@@ -139,7 +142,12 @@ def audit():
 
         # Advisory & CVE Posture Parity
         ecosystem = item.get("ecosystem")
-        key = f"{ecosystem}:{pkg_name}"
+        norm_pkg = (
+            re.sub(r"[-_.]+", "-", (pkg_name or "").lower())
+            if (ecosystem or "").lower() == "pypi"
+            else (pkg_name or "").lower()
+        )
+        key = f"{(ecosystem or '').lower()}:{norm_pkg}"
         osv_advs = osv_data.get(key, [])
 
         expected_vulnerable = False
@@ -152,9 +160,19 @@ def audit():
                     for aff in adv.get("affected", []):
                         aff_pkg = aff.get("package", {})
                         aff_ecosystem = aff_pkg.get("ecosystem")
-                        if aff_pkg.get("name") != pkg_name:
+                        aff_name = aff_pkg.get("name") or ""
+                        norm_aff_name = (
+                            re.sub(r"[-_.]+", "-", aff_name.lower())
+                            if (aff_ecosystem or ecosystem or "").lower() == "pypi"
+                            else aff_name.lower()
+                        )
+                        if norm_aff_name != norm_pkg:
                             continue
-                        if aff_ecosystem and ecosystem and aff_ecosystem != ecosystem:
+                        if (
+                            aff_ecosystem
+                            and ecosystem
+                            and aff_ecosystem.lower() != ecosystem.lower()
+                        ):
                             continue
                         if is_version_in_ranges(
                             latest_version,
@@ -180,7 +198,7 @@ def audit():
         if is_vulnerable != expected_vulnerable:
             if expected_vulnerable:
                 discrepancies.append(f"Item {pkg_name} should be vulnerable according to OSV data")
-            elif is_vulnerable and has_vuln_files and list(glob.glob(f"{args.vulnerabilities}/*{pkg_name}*.json")):
+            elif not osv_advs:
                 discrepancies.append(f"Item {pkg_name} is marked vulnerable but has no matching OSV data")
 
         # Composite Risk Tier Verification

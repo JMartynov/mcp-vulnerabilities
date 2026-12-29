@@ -75,20 +75,61 @@ class AdvisoryFusionEngine:
 
         # Collect severities
         def get_severity_score(s: SeveritySpec) -> float:
-            # Try to extract base score from vector, else use fallback or parse directly if possible
-            match = re.search(r"AV:[NALP]/AC:[LH]/PR:[NLH]/UI:[NR]/S:[UC]/C:[NLH]/I:[NLH]/A:[NLH]", s.score)
+            score_str = str(s.score) if s.score is not None else ""
+            # Try to extract base score from a CVSS v3 vector.
+            match = re.search(
+                r"AV:[NALP]/AC:[LH]/PR:[NLH]/UI:[NR]/S:[UC]/C:[NLH]/I:[NLH]/A:[NLH]",
+                score_str,
+            )
             if match:
                 from mcp_vulnerabilities.cvss import calculate_cvss_v3_score
-                score = calculate_cvss_v3_score(s.score)
+
+                score = calculate_cvss_v3_score(score_str)
                 if score is not None:
                     return score
+            # Directly numeric score (e.g. "8.1").
             try:
-                return float(s.score)
-            except ValueError:
+                return float(score_str)
+            except (ValueError, TypeError):
                 return 0.0
-            # A full implementation would parse the CVSS vector properly, but for this exercise we
-            # can use the db_specific cvss_score to guide us, or heuristics.
-            return 0.0
+
+        # Representative scores for nominal severity tiers, used only when a
+        # vector cannot be scored directly (e.g. CVSS:4.0 vectors).
+        _SEVERITY_TIER_SCORES = {
+            "CRITICAL": 9.5,
+            "HIGH": 7.5,
+            "MEDIUM": 5.0,
+            "LOW": 2.5,
+        }
+
+        def _db_fallback_score(v: OsvVulnerability) -> float:
+            """Best effort score for advisories whose vectors we cannot parse."""
+            best = 0.0
+            for aff in v.affected:
+                db = getattr(aff, "database_specific", None)
+                if db is None:
+                    continue
+                cs = getattr(db, "cvss_score", None)
+                if cs is None:
+                    continue
+                try:
+                    val = float(cs)
+                except (TypeError, ValueError):
+                    continue
+                if val > best:
+                    best = val
+            if best > 0.0:
+                return best
+            for aff in v.affected:
+                db = getattr(aff, "database_specific", None)
+                if db is None:
+                    continue
+                sev = getattr(db, "severity", None)
+                if sev:
+                    mapped = _SEVERITY_TIER_SCORES.get(str(sev).upper(), 0.0)
+                    if mapped > best:
+                        best = mapped
+            return best
 
         best_score = -1.0
         best_priority = 999
@@ -102,8 +143,15 @@ class AdvisoryFusionEngine:
             elif v.id.startswith("GHSA-"): src_prio = 2
             elif v.id.startswith("GLAD-"): src_prio = 3
 
+            fallback_score: float | None = None
             for s in v.severity:
                 score = get_severity_score(s)
+                if score <= 0.0:
+                    # Vector could not be scored directly (e.g. CVSS:4.0); fall
+                    # back to a database_specific score or severity tier.
+                    if fallback_score is None:
+                        fallback_score = _db_fallback_score(v)
+                    score = fallback_score
                 # We try to prioritize based on source and then score
                 if src_prio < best_priority:
                     best_priority = src_prio
@@ -400,28 +448,73 @@ class AdvisoryFusionEngine:
                 # that value with "no pending intro" and silently dropped the
                 # range during union.
                 current_intro: str | None = None
+                pending_bounds: list[tuple[str, str]] = []
+
+                def _flush_segment() -> None:
+                    nonlocal current_intro, pending_bounds
+                    if not pending_bounds:
+                        if current_intro is not None:
+                            start = current_intro
+                            ival_excl = (
+                                {start} & excl_set if start != "0" else set()
+                            )
+                            intervals.append(
+                                (start, None, r.type, r.repo, ival_excl)
+                            )
+                        current_intro = None
+                        return
+                    start = current_intro if current_intro is not None else "0"
+                    ival_excl = (
+                        {start} & excl_set
+                        if (current_intro is not None and start != "0")
+                        else set()
+                    )
+
+                    def _bound_key(item: tuple[str, str]) -> tuple[Any, int]:
+                        val, kind = item
+                        # Equal version: ``fixed``/``limit`` (exclusive) is the
+                        # tighter bound when intersected within one segment.
+                        if kind == "last":
+                            return (
+                                parse_version(val.replace("-last", "")),
+                                1,
+                            )
+                        if kind == "limit":
+                            return (
+                                parse_version(val.replace("-limit", "")),
+                                0,
+                            )
+                        return (
+                            parse_version(val) if _is_valid_version(val) else parse_version("0"),
+                            0,
+                        )
+
+                    best_val, _ = min(pending_bounds, key=_bound_key)
+                    intervals.append(
+                        (start, best_val, r.type, r.repo, ival_excl)
+                    )
+                    current_intro = None
+                    pending_bounds = []
+
                 for e in r.events:
                     if e.introduced is not None:
+                        if pending_bounds:
+                            _flush_segment()
+                        else:
+                            # Consecutive ``introduced`` events with no bound in
+                            # between are malformed; discard the incomplete
+                            # segment instead of emitting a spurious
+                            # open-ended interval.
+                            current_intro = None
                         current_intro = e.introduced
+                    if e.last_affected is not None:
+                        pending_bounds.append((e.last_affected + "-last", "last"))
                     if e.fixed is not None:
-                        start = current_intro if current_intro is not None else "0"
-                        ival_excl = {start} & excl_set if (current_intro is not None and start != "0") else set()
-                        intervals.append((start, e.fixed, r.type, r.repo, ival_excl))
-                        current_intro = None
-                    elif e.last_affected is not None:
-                        start = current_intro if current_intro is not None else "0"
-                        ival_excl = {start} & excl_set if (current_intro is not None and start != "0") else set()
-                        intervals.append((start, e.last_affected + "-last", r.type, r.repo, ival_excl))
-                        current_intro = None
-                    elif e.limit is not None:
-                        start = current_intro if current_intro is not None else "0"
-                        ival_excl = {start} & excl_set if (current_intro is not None and start != "0") else set()
-                        intervals.append((start, e.limit + "-limit", r.type, r.repo, ival_excl))
-                        current_intro = None
-                if current_intro is not None:
-                    # Open interval [current_intro, infinity).
-                    ival_excl = {current_intro} & excl_set if current_intro != "0" else set()
-                    intervals.append((current_intro, None, r.type, r.repo, ival_excl))
+                        pending_bounds.append((e.fixed, "fixed"))
+                    if e.limit is not None:
+                        pending_bounds.append((e.limit + "-limit", "limit"))
+
+                _flush_segment()
 
         if not intervals:
             return []
@@ -433,16 +526,13 @@ class AdvisoryFusionEngine:
 
         merged_ranges: list[RangeSpec] = []
         for (r_type, repo), ivals in grouped_intervals.items():
+            if any(end is not None for _, end, *_ in ivals):
+                ivals = [
+                    iv for iv in ivals if not (iv[0] == "0" and iv[1] is None)
+                ]
             # A simplistic union implementation for parsing versions
             # In a robust system we'd use packaging.version for SemVer intervals
             # For this exercise, we will sort and merge overlapping intervals.
-
-            if any(fixed is not None for _, fixed, _ in ivals):
-                ivals = [
-                    (intro, fixed, excl)
-                    for intro, fixed, excl in ivals
-                    if not (intro == "0" and fixed is None)
-                ]
 
             def v_parse(v):
                 if v is None: return parse_version("999999.999999.999999") # Infinity
@@ -450,82 +540,134 @@ class AdvisoryFusionEngine:
                 if v.endswith("-limit"): return parse_version(v.replace("-limit", ""))
                 return parse_version(v) if _is_valid_version(v) else parse_version("0")
 
+            def end_key(v: str | None) -> tuple[Any, int]:
+                # (version, rank): at equal version the higher rank wins in the
+                # union's max-end comparison. ``last_affected`` is inclusive
+                # (rank 1), ``fixed``/``limit`` are exclusive (rank 0), and
+                # ``None`` is +infinity.
+                if v is None:
+                    return (parse_version("999999.999999.999999"), 2)
+                if v.endswith("-last"):
+                    return (parse_version(v.replace("-last", "")), 1)
+                if v.endswith("-limit"):
+                    return (parse_version(v.replace("-limit", "")), 0)
+                return (
+                    parse_version(v) if _is_valid_version(v) else parse_version("0"),
+                    0,
+                )
+
             sorted_ivals = sorted(ivals, key=lambda x: v_parse(x[0]))
 
             merged: list[tuple[str, str | None, set[str]]] = []
             for current in sorted_ivals:
                 if not merged:
                     merged.append(current)
+                    continue
+                last = merged[-1]
+                last_end = last[1]
+                curr_start_v = v_parse(current[0])
+                if last_end is None:
+                    should_merge = True
                 else:
-                    last = merged[-1]
-                    # If current starts before or exactly at last ends
-                    if v_parse(current[0]) <= v_parse(last[1]):
-                        # Union: max of ends
-                        if last[1] is None or current[1] is None:
-                            new_end = None
-                        elif v_parse(current[1]) > v_parse(last[1]):
-                            new_end = current[1]
-                        else:
-                            new_end = last[1]
-                        # Keep the earliest concrete start. Only collapse the
-                        # OSV ``0`` sentinel into a concrete start when the two
-                        # intervals merely touch at a boundary (the concrete
-                        # interval starts exactly where the sentinel range ends).
-                        # If the concrete interval starts strictly inside the
-                        # sentinel range, the true lower bound is still ``0`` and
-                        # must be preserved.
-                        new_start = last[0]
-                        via_sentinel_collapse = False
-                        if (
-                            new_start == "0"
-                            and current[0] != "0"
-                            and last[1] is not None
-                            and v_parse(current[0]) == v_parse(last[1])
-                        ):
-                            new_start = current[0]
-                            via_sentinel_collapse = True
-                        # Determine exclusivity of merged lower bound
-                        if via_sentinel_collapse:
-                            new_excl = set(current[2])
-                        elif v_parse(current[0]) == v_parse(last[0]):
-                            new_excl = set(last[2]) & set(current[2])
-                        else:
-                            new_excl = set(last[2])
-                        merged[-1] = (new_start, new_end, new_excl)
+                    last_end_v, last_end_rank = end_key(last_end)
+                    if curr_start_v < last_end_v:
+                        should_merge = True
+                    elif curr_start_v == last_end_v:
+                        # Touching at an equal version: there is no gap iff the
+                        # boundary version is included by at least one interval.
+                        # ``fixed``/``limit`` end exclusive and the next start is
+                        # also exclusive -> the boundary version is uncovered,
+                        # so keep the intervals separate.
+                        last_inclusive = last_end_rank == 1
+                        curr_exclusive = current[0] in current[2]
+                        should_merge = last_inclusive or not curr_exclusive
                     else:
-                        merged.append(current)
-
-            # Convert back to a single RangeSpec per (type, repo) group,
-            # concatenating all disjoint intervals into OSV event order.
-            evs: list[EventSpec] = []
-            combined_excl: set[str] = set()
-            for intro, fixed, excl in merged:
-                if intro != "0":
-                    evs.append(EventSpec(introduced=intro))
+                        should_merge = False
+                if should_merge:
+                    if last_end is None or current[1] is None:
+                        new_end = None
+                    elif end_key(current[1]) > end_key(last_end):
+                        new_end = current[1]
+                    else:
+                        new_end = last_end
+                    # Keep the earliest concrete start. Only collapse the
+                    # OSV ``0`` sentinel into a concrete start when the two
+                    # intervals merely touch at a boundary (the concrete
+                    # interval starts exactly where the sentinel range ends).
+                    # If the concrete interval starts strictly inside the
+                    # sentinel range, the true lower bound is still ``0`` and
+                    # must be preserved.
+                    new_start = last[0]
+                    via_sentinel_collapse = False
+                    if (
+                        new_start == "0"
+                        and current[0] != "0"
+                        and last_end is not None
+                        and curr_start_v == end_key(last_end)[0]
+                    ):
+                        new_start = current[0]
+                        via_sentinel_collapse = True
+                    # Determine exclusivity of merged lower bound
+                    if via_sentinel_collapse:
+                        new_excl = set(current[2])
+                    elif curr_start_v == v_parse(last[0]):
+                        new_excl = set(last[2]) & set(current[2])
+                    else:
+                        new_excl = set(last[2])
+                    merged[-1] = (new_start, new_end, new_excl)
                 else:
-                    evs.append(EventSpec(introduced="0"))
+                    merged.append(current)
 
-                if fixed is not None:
-                     if fixed.endswith("-last"):
-                         evs.append(EventSpec(last_affected=fixed.replace("-last", "")))
-                     elif fixed.endswith("-limit"):
-                         evs.append(EventSpec(limit=fixed.replace("-limit", "")))
-                     else:
-                         evs.append(EventSpec(fixed=fixed))
+            def _build_events(
+                items: list[tuple[str, str | None, set[str]]],
+            ) -> list[EventSpec]:
+                built: list[EventSpec] = []
+                for intro, fixed, _excl in items:
+                    built.append(EventSpec(introduced=intro))
+                    if fixed is not None:
+                        if fixed.endswith("-last"):
+                            built.append(
+                                EventSpec(last_affected=fixed.replace("-last", ""))
+                            )
+                        elif fixed.endswith("-limit"):
+                            built.append(
+                                EventSpec(limit=fixed.replace("-limit", ""))
+                            )
+                        else:
+                            built.append(EventSpec(fixed=fixed))
+                return built
 
-                combined_excl |= set(excl)
-
-            if not evs:
+            # Preserve the OSV "0"-anchored combined-event representation;
+            # otherwise emit one RangeSpec per merged interval.
+            if any(iv[0] == "0" for iv in merged):
+                combined_excl: set[str] = set()
+                for _intro, _fixed, iv_excl in merged:
+                    combined_excl |= set(iv_excl)
+                evs = _build_events(merged)
+                if not evs:
+                    continue
+                range_kwargs: dict[str, Any] = {}
+                if combined_excl:
+                    range_kwargs["database_specific"] = {
+                        "exclusive_introduced": sorted(combined_excl)
+                    }
+                merged_ranges.append(
+                    RangeSpec(type=r_type, repo=repo, events=tuple(evs), **range_kwargs)
+                )
                 continue
 
-            range_kwargs: dict[str, Any] = {}
-            if combined_excl:
-                range_kwargs["database_specific"] = {
-                    "exclusive_introduced": sorted(combined_excl)
-                }
-            merged_ranges.append(
-                RangeSpec(type=r_type, repo=repo, events=tuple(evs), **range_kwargs)
-            )
+            for intro, fixed, iv_excl in merged:
+                evs = _build_events([(intro, fixed, iv_excl)])
+                if not evs:
+                    continue
+                range_kwargs = {}
+                if iv_excl:
+                    range_kwargs["database_specific"] = {
+                        "exclusive_introduced": sorted(iv_excl)
+                    }
+                merged_ranges.append(
+                    RangeSpec(type=r_type, repo=repo, events=tuple(evs), **range_kwargs)
+                )
 
         # Sort merged ranges to be deterministic
         merged_ranges.sort(key=lambda r: (r.type.value, r.repo or "", r.events[0].introduced if r.events and r.events[0].introduced else ""))

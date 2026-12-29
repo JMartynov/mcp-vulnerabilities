@@ -54,7 +54,14 @@ class DeltaDetector:
                     }
                     for ev in r.events
                 ]
-                ranges.append({"type": r.type.value, "events": events})
+                ranges.append(
+                    {
+                        "type": r.type.value,
+                        "events": events,
+                        "repo": getattr(r, "repo", None),
+                        "database_specific": getattr(r, "database_specific", None),
+                    }
+                )
             ranges.sort(
                 key=lambda item: json.dumps(item, sort_keys=True, default=str)
             )

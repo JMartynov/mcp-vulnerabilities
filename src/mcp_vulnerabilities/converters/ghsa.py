@@ -112,13 +112,10 @@ class GhsaConverter:
             )
             purl = build_purl(ecosystem, name)
 
-            range_events, exclusive_introduced = cls._parse_ghsa_range(
+            branches, exact_versions = cls._parse_ghsa_range(
                 v.get("vulnerable_version_range"),
                 v.get("first_patched_version"),
             )
-            range_kwargs: dict[str, Any] = {}
-            if exclusive_introduced:
-                range_kwargs["database_specific"] = {"exclusive_introduced": exclusive_introduced}
 
             vulnerable_tools = infer_vulnerable_tools(details)
             valid_sevs = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
@@ -135,16 +132,23 @@ class GhsaConverter:
             range_type = (
                 RangeType.SEMVER if ecosystem.lower() in ("npm", "pypi") else RangeType.ECOSYSTEM
             )
+            ranges: list[RangeSpec] = []
+            for branch_events, exclusive_introduced in branches:
+                range_kwargs: dict[str, Any] = {}
+                if exclusive_introduced:
+                    range_kwargs["database_specific"] = {"exclusive_introduced": exclusive_introduced}
+                ranges.append(
+                    RangeSpec(
+                        type=range_type,
+                        events=tuple(branch_events),
+                        **range_kwargs,
+                    )
+                )
             affected_list.append(
                 AffectedPackage(
                     package=PackageSpec(name=name, ecosystem=ecosystem, purl=purl),
-                    ranges=(
-                        RangeSpec(
-                            type=range_type,
-                            events=tuple(range_events),
-                            **range_kwargs,
-                        ),
-                    ),
+                    ranges=tuple(ranges),
+                    versions=tuple(exact_versions),
                     database_specific=db_mcp,
                 )
             )
@@ -163,46 +167,68 @@ class GhsaConverter:
         )
 
     @classmethod
-    def _parse_ghsa_range(cls, range_str: str | None, first_patched: str | None) -> tuple[list[EventSpec], list[str]]:
-        """Parse GHSA vulnerable_version_range e.g. '>= 0.0.5, < 0.1.16' into EventSpec list."""
-        events: list[EventSpec] = []
-        exclusive_introduced: list[str] = []
+    def _parse_ghsa_range(
+        cls, range_str: str | None, first_patched: str | None
+    ) -> tuple[list[tuple[list[EventSpec], list[str]]], list[str]]:
+        """Parse GHSA vulnerable_version_range into branch EventSpec lists and exact versions."""
+        exact_versions: list[str] = []
         if not range_str:
             if first_patched:
-                return [EventSpec(introduced="0"), EventSpec(fixed=first_patched)], []
-            return [EventSpec(introduced="0")], []
+                return [([EventSpec(introduced="0"), EventSpec(fixed=first_patched)], [])], []
+            return [([EventSpec(introduced="0")], [])], []
 
-        clean = range_str.strip()
         ver_pat = r"(\d+\.\d+(?:\.\d+)?(?:[a-zA-Z0-9_.-]+)?)"
-        intro_match = re.search(r">=\s*" + ver_pat, clean)
-        strict_gt_match = re.search(r">\s*" + ver_pat, clean)
-        fixed_match = re.search(r"<\s*" + ver_pat, clean)
-        last_aff_match = re.search(r"<=\s*" + ver_pat, clean)
+        branches: list[tuple[list[EventSpec], list[str]]] = []
+        for raw_branch in range_str.split("||"):
+            clean = raw_branch.strip()
+            if not clean:
+                continue
+            events: list[EventSpec] = []
+            exclusive_introduced: list[str] = []
 
-        if intro_match:
-            introduced: str | None = intro_match.group(1)
-        elif strict_gt_match:
-            introduced = strict_gt_match.group(1)
-            exclusive_introduced.append(introduced)
-        elif "<" in clean or "<=" in clean:
-            introduced = "0"
-        else:
-            introduced = None
+            exact_match = re.search(r"(?<![<>!])=+\s*" + ver_pat, clean)
+            intro_match = re.search(r">=\s*" + ver_pat, clean)
+            strict_gt_match = re.search(r">\s*" + ver_pat, clean)
+            fixed_match = re.search(r"<\s*" + ver_pat, clean)
+            last_aff_match = re.search(r"<=\s*" + ver_pat, clean)
 
-        fixed = fixed_match.group(1) if fixed_match else first_patched
-        last_affected = last_aff_match.group(1) if last_aff_match else None
+            if exact_match:
+                exact_ver = exact_match.group(1)
+                if exact_ver not in exact_versions:
+                    exact_versions.append(exact_ver)
+                events.append(EventSpec(introduced=exact_ver))
+                events.append(EventSpec(last_affected=exact_ver))
+                branches.append((events, exclusive_introduced))
+                continue
 
-        if introduced:
-            events.append(EventSpec(introduced=introduced))
-        if last_affected:
-            events.append(EventSpec(last_affected=last_affected))
-        if fixed:
-            events.append(EventSpec(fixed=fixed))
+            if intro_match:
+                introduced: str | None = intro_match.group(1)
+            elif strict_gt_match:
+                introduced = strict_gt_match.group(1)
+                exclusive_introduced.append(introduced)
+            elif "<" in clean or "<=" in clean:
+                introduced = "0"
+            else:
+                introduced = None
 
-        if not events:
-            events.append(EventSpec(introduced="0"))
+            fixed = fixed_match.group(1) if fixed_match else first_patched
+            last_affected = last_aff_match.group(1) if last_aff_match else None
 
-        return events, exclusive_introduced
+            if introduced:
+                events.append(EventSpec(introduced=introduced))
+            if last_affected:
+                events.append(EventSpec(last_affected=last_affected))
+            if fixed:
+                events.append(EventSpec(fixed=fixed))
+
+            if not events:
+                events.append(EventSpec(introduced="0"))
+
+            branches.append((events, exclusive_introduced))
+
+        if not branches:
+            branches.append(([EventSpec(introduced="0")], []))
+        return branches, exact_versions
 
     @classmethod
     def _infer_vulnerable_tools(cls, text: str) -> list[str]:
