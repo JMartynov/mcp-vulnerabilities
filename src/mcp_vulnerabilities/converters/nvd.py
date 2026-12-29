@@ -187,12 +187,14 @@ class NvdConverter:
             cpe_ecosystem = cls._detect_ecosystem(tuple(references))
             for (_, c_product), matches in grouped_cpe.items():
                 cpe_events: list[EventSpec] = []
+                exclusive_introduced: list[str] = []
                 for m in matches:
                     lower: str | None = None
                     if m.get("versionStartIncluding"):
                         lower = str(m["versionStartIncluding"])
                     elif m.get("versionStartExcluding"):
-                        lower = cls._bump_patch(str(m["versionStartExcluding"]))
+                        lower = str(m["versionStartExcluding"])
+                        exclusive_introduced.append(lower)
                     fixed_val = m.get("versionEndExcluding")
                     last_aff_val = m.get("versionEndIncluding")
                     if not lower and (fixed_val or last_aff_val):
@@ -210,6 +212,9 @@ class NvdConverter:
                         cpe_events.append(EventSpec(last_affected=str(last_aff_val)))
                 if not cpe_events:
                     cpe_events.append(EventSpec(introduced="0"))
+                nvd_range_kwargs: dict[str, Any] = {}
+                if exclusive_introduced:
+                    nvd_range_kwargs["database_specific"] = {"exclusive_introduced": exclusive_introduced}
                 affected_list.append(
                     AffectedPackage(
                         package=PackageSpec(
@@ -217,7 +222,7 @@ class NvdConverter:
                             ecosystem=cpe_ecosystem,
                             purl=build_purl(cpe_ecosystem, c_product),
                         ),
-                        ranges=(RangeSpec(type=RangeType.SEMVER, events=tuple(cpe_events)),),
+                        ranges=(RangeSpec(type=RangeType.SEMVER, events=tuple(cpe_events), **nvd_range_kwargs),),
                         database_specific=DatabaseSpecificMcp(
                             cwe_ids=tuple(cwe_ids),
                             cvss_v3_vector=cvss_v3_vector,
@@ -304,21 +309,6 @@ class NvdConverter:
             if cleaned and cleaned.lower() not in stopwords and len(cleaned) > 1:
                 return cleaned
         return "unknown-mcp"
-
-    @classmethod
-    def _bump_patch(cls, version: str) -> str:
-        parts = version.split(".")
-        if len(parts) >= 3:
-            try:
-                parts[2] = str(int(parts[2]) + 1)
-                return ".".join(parts)
-            except ValueError:
-                pass
-        if len(parts) == 2:
-            return f"{parts[0]}.{parts[1]}.1"
-        if len(parts) == 1 and parts[0].isdigit():
-            return f"{parts[0]}.0.1"
-        return version + ".1"
 
     @classmethod
     def _detect_ecosystem(cls, refs: tuple[ReferenceSpec, ...] = ()) -> str:

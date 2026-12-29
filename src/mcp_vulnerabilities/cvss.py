@@ -240,9 +240,20 @@ def is_version_in_ranges(
 
     for r in evaluable_ranges:
         raw_events = getattr(r, "events", None) or (r.get("events", []) if isinstance(r, dict) else [])
-        intervals: list[tuple[Version | None, Version | None, Version | None]] = []
+        r_db_spec = getattr(r, "database_specific", None)
+        if r_db_spec is None and isinstance(r, dict):
+            r_db_spec = r.get("database_specific")
+        exclusive_raw_list: list[Any] = []
+        if isinstance(r_db_spec, dict):
+            raw_excl = r_db_spec.get("exclusive_introduced")
+            if isinstance(raw_excl, (list, tuple, set)):
+                exclusive_raw_list = list(raw_excl)
+        exclusive_raw_strings = {str(x) for x in exclusive_raw_list}
+
+        intervals: list[tuple[Version | None, Version | None, Version | None, bool]] = []
         curr_intro: Version | None = None
         curr_last_aff: Version | None = None
+        curr_intro_excl: bool = False
 
         for ev in raw_events:
             intro_raw = getattr(ev, "introduced", None) or (ev.get("introduced") if isinstance(ev, dict) else None)
@@ -254,29 +265,41 @@ def is_version_in_ranges(
 
             if intro_raw is not None:
                 if curr_intro is not None:
-                    intervals.append((curr_intro, None, curr_last_aff))
+                    intervals.append((curr_intro, None, curr_last_aff, curr_intro_excl))
                     curr_last_aff = None
                 curr_intro = (
                     parse_version_lenient("0.0.0") if intro_raw == "0" else parse_version_lenient(intro_raw)
                 )
+                curr_intro_excl = str(intro_raw) in exclusive_raw_strings
+                if not curr_intro_excl:
+                    for ex in exclusive_raw_list:
+                        try:
+                            if parse_version_lenient(str(ex)) == curr_intro:
+                                curr_intro_excl = True
+                                break
+                        except Exception:
+                            pass
             elif fixed_raw is not None:
                 fix_v = parse_version_lenient(fixed_raw)
-                intervals.append((curr_intro, fix_v, curr_last_aff))
+                intervals.append((curr_intro, fix_v, curr_last_aff, curr_intro_excl))
                 curr_intro = None
                 curr_last_aff = None
+                curr_intro_excl = False
             elif last_aff_raw is not None:
                 curr_last_aff = parse_version_lenient(last_aff_raw)
 
         if curr_intro is not None or curr_last_aff is not None:
-            intervals.append((curr_intro, None, curr_last_aff))
+            intervals.append((curr_intro, None, curr_last_aff, curr_intro_excl))
 
-        for intro_v, fix_v, last_aff_v in intervals:
+        for intro_v, fix_v, last_aff_v, intro_excl in intervals:
             in_interval = True
             if intro_v is not None and target_v < intro_v:
                 in_interval = False
             if fix_v is not None and target_v >= fix_v:
                 in_interval = False
             if last_aff_v is not None and target_v > last_aff_v:
+                in_interval = False
+            if in_interval and intro_excl and intro_v is not None and target_v == intro_v:
                 in_interval = False
 
             if in_interval and (

@@ -112,10 +112,13 @@ class GhsaConverter:
             )
             purl = build_purl(ecosystem, name)
 
-            range_events = cls._parse_ghsa_range(
+            range_events, exclusive_introduced = cls._parse_ghsa_range(
                 v.get("vulnerable_version_range"),
                 v.get("first_patched_version"),
             )
+            range_kwargs: dict[str, Any] = {}
+            if exclusive_introduced:
+                range_kwargs["database_specific"] = {"exclusive_introduced": exclusive_introduced}
 
             vulnerable_tools = infer_vulnerable_tools(details)
             valid_sevs = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
@@ -139,6 +142,7 @@ class GhsaConverter:
                         RangeSpec(
                             type=range_type,
                             events=tuple(range_events),
+                            **range_kwargs,
                         ),
                     ),
                     database_specific=db_mcp,
@@ -159,13 +163,14 @@ class GhsaConverter:
         )
 
     @classmethod
-    def _parse_ghsa_range(cls, range_str: str | None, first_patched: str | None) -> list[EventSpec]:
+    def _parse_ghsa_range(cls, range_str: str | None, first_patched: str | None) -> tuple[list[EventSpec], list[str]]:
         """Parse GHSA vulnerable_version_range e.g. '>= 0.0.5, < 0.1.16' into EventSpec list."""
         events: list[EventSpec] = []
+        exclusive_introduced: list[str] = []
         if not range_str:
             if first_patched:
-                return [EventSpec(introduced="0"), EventSpec(fixed=first_patched)]
-            return [EventSpec(introduced="0")]
+                return [EventSpec(introduced="0"), EventSpec(fixed=first_patched)], []
+            return [EventSpec(introduced="0")], []
 
         clean = range_str.strip()
         ver_pat = r"(\d+\.\d+(?:\.\d+)?(?:[a-zA-Z0-9_.-]+)?)"
@@ -177,7 +182,8 @@ class GhsaConverter:
         if intro_match:
             introduced: str | None = intro_match.group(1)
         elif strict_gt_match:
-            introduced = cls._bump_patch(strict_gt_match.group(1))
+            introduced = strict_gt_match.group(1)
+            exclusive_introduced.append(introduced)
         elif "<" in clean or "<=" in clean:
             introduced = "0"
         else:
@@ -196,22 +202,7 @@ class GhsaConverter:
         if not events:
             events.append(EventSpec(introduced="0"))
 
-        return events
-
-    @classmethod
-    def _bump_patch(cls, version: str) -> str:
-        parts = version.split(".")
-        if len(parts) >= 3:
-            try:
-                parts[2] = str(int(parts[2]) + 1)
-                return ".".join(parts)
-            except ValueError:
-                pass
-        if len(parts) == 2:
-            return f"{parts[0]}.{parts[1]}.1"
-        if len(parts) == 1 and parts[0].isdigit():
-            return f"{parts[0]}.0.1"
-        return version + ".1"
+        return events, exclusive_introduced
 
     @classmethod
     def _infer_vulnerable_tools(cls, text: str) -> list[str]:

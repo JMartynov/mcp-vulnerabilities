@@ -87,6 +87,7 @@ class GitLabAdvisoryConverter:
                 introduced = "0"
                 fixed = None
                 last_affected = None
+                exclusive_introduced: list[str] = []
 
                 intro_m = re.search(r">=\s*" + ver_pat, dj)
                 strict_gt_m = re.search(r">\s*" + ver_pat, dj)
@@ -96,7 +97,8 @@ class GitLabAdvisoryConverter:
                 if intro_m:
                     introduced = intro_m.group(1)
                 elif strict_gt_m:
-                    introduced = cls._bump_patch(strict_gt_m.group(1))
+                    introduced = strict_gt_m.group(1)
+                    exclusive_introduced.append(introduced)
                 if last_aff_m:
                     last_affected = last_aff_m.group(1)
                 if fixed_m:
@@ -115,7 +117,10 @@ class GitLabAdvisoryConverter:
                     events.append(EventSpec(last_affected=last_affected))
 
                 if events:
-                    ranges.append(RangeSpec(type=RangeType.SEMVER, events=tuple(events)))
+                    range_kwargs = {}
+                    if exclusive_introduced:
+                        range_kwargs["database_specific"] = {"exclusive_introduced": exclusive_introduced}
+                    ranges.append(RangeSpec(type=RangeType.SEMVER, events=tuple(events), **range_kwargs))
 
         if not ranges and data.get("fixed_versions"):
             events = [EventSpec(introduced="0"), EventSpec(fixed=str(data["fixed_versions"][0]))]
@@ -174,21 +179,6 @@ class GitLabAdvisoryConverter:
         )
 
         return osv_vuln
-
-    @classmethod
-    def _bump_patch(cls, version: str) -> str:
-        parts = version.split(".")
-        if len(parts) >= 3:
-            try:
-                parts[2] = str(int(parts[2]) + 1)
-                return ".".join(parts)
-            except ValueError:
-                pass
-        if len(parts) == 2:
-            return f"{parts[0]}.{parts[1]}.1"
-        if len(parts) == 1 and parts[0].isdigit():
-            return f"{parts[0]}.0.1"
-        return version + ".1"
 
 
 GitLabConverter = GitLabAdvisoryConverter

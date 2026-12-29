@@ -369,9 +369,19 @@ class AdvisoryFusionEngine:
     @classmethod
     def _union_ranges(cls, aff_list: list[AffectedPackage]) -> list[RangeSpec]:
         """Compute the mathematical union of affected intervals."""
-        intervals: list[tuple[str, str | None, Any, str | None]] = []
+        intervals: list[tuple[str, str | None, Any, str | None, set[str]]] = []
         for a in aff_list:
             for r in a.ranges:
+                r_db = getattr(r, "database_specific", None)
+                if r_db is None and isinstance(r, dict):
+                    r_db = r.get("database_specific")
+                excl_list: list[Any] = []
+                if isinstance(r_db, dict):
+                    raw_excl = r_db.get("exclusive_introduced")
+                    if isinstance(raw_excl, (list, tuple, set)):
+                        excl_list = list(raw_excl)
+                excl_set = {str(x) for x in excl_list}
+
                 # ``None`` sentinel: no introduced event seen yet. This matters
                 # for ``EventSpec(introduced="0")``-only ranges, which mean "all
                 # versions affected"; the previous ``"0"`` sentinel conflated
@@ -383,27 +393,31 @@ class AdvisoryFusionEngine:
                         current_intro = e.introduced
                     if e.fixed is not None:
                         start = current_intro if current_intro is not None else "0"
-                        intervals.append((start, e.fixed, r.type, r.repo))
+                        ival_excl = {start} & excl_set if (current_intro is not None and start != "0") else set()
+                        intervals.append((start, e.fixed, r.type, r.repo, ival_excl))
                         current_intro = None
                     elif e.last_affected is not None:
                         start = current_intro if current_intro is not None else "0"
-                        intervals.append((start, e.last_affected + "-last", r.type, r.repo))
+                        ival_excl = {start} & excl_set if (current_intro is not None and start != "0") else set()
+                        intervals.append((start, e.last_affected + "-last", r.type, r.repo, ival_excl))
                         current_intro = None
                     elif e.limit is not None:
                         start = current_intro if current_intro is not None else "0"
-                        intervals.append((start, e.limit + "-limit", r.type, r.repo))
+                        ival_excl = {start} & excl_set if (current_intro is not None and start != "0") else set()
+                        intervals.append((start, e.limit + "-limit", r.type, r.repo, ival_excl))
                         current_intro = None
                 if current_intro is not None:
                     # Open interval [current_intro, infinity).
-                    intervals.append((current_intro, None, r.type, r.repo))
+                    ival_excl = {current_intro} & excl_set if current_intro != "0" else set()
+                    intervals.append((current_intro, None, r.type, r.repo, ival_excl))
 
         if not intervals:
             return []
 
         # Group by type and repo
-        grouped_intervals: dict[tuple[Any, str | None], list[tuple[str, str | None]]] = {}
-        for intro, fixed, r_type, repo in intervals:
-            grouped_intervals.setdefault((r_type, repo), []).append((intro, fixed))
+        grouped_intervals: dict[tuple[Any, str | None], list[tuple[str, str | None, set[str]]]] = {}
+        for intro, fixed, r_type, repo, excl in intervals:
+            grouped_intervals.setdefault((r_type, repo), []).append((intro, fixed, excl))
 
         merged_ranges = []
         for (r_type, repo), ivals in grouped_intervals.items():
@@ -419,7 +433,7 @@ class AdvisoryFusionEngine:
 
             sorted_ivals = sorted(ivals, key=lambda x: v_parse(x[0]))
 
-            merged: list[tuple[str, str | None]] = []
+            merged: list[tuple[str, str | None, set[str]]] = []
             for current in sorted_ivals:
                 if not merged:
                     merged.append(current)
@@ -442,6 +456,7 @@ class AdvisoryFusionEngine:
                         # sentinel range, the true lower bound is still ``0`` and
                         # must be preserved.
                         new_start = last[0]
+                        via_sentinel_collapse = False
                         if (
                             new_start == "0"
                             and current[0] != "0"
@@ -449,12 +464,20 @@ class AdvisoryFusionEngine:
                             and v_parse(current[0]) == v_parse(last[1])
                         ):
                             new_start = current[0]
-                        merged[-1] = (new_start, new_end)
+                            via_sentinel_collapse = True
+                        # Determine exclusivity of merged lower bound
+                        if via_sentinel_collapse:
+                            new_excl = set(current[2])
+                        elif v_parse(current[0]) == v_parse(last[0]):
+                            new_excl = set(last[2]) & set(current[2])
+                        else:
+                            new_excl = set(last[2])
+                        merged[-1] = (new_start, new_end, new_excl)
                     else:
                         merged.append(current)
 
             # Convert back to RangeSpec
-            for intro, fixed in merged:
+            for intro, fixed, excl in merged:
                 evs = []
                 if intro != "0":
                     evs.append(EventSpec(introduced=intro))
@@ -469,7 +492,10 @@ class AdvisoryFusionEngine:
                      else:
                          evs.append(EventSpec(fixed=fixed))
 
-                merged_ranges.append(RangeSpec(type=r_type, repo=repo, events=tuple(evs)))
+                range_kwargs: dict[str, Any] = {}
+                if excl:
+                    range_kwargs["database_specific"] = {"exclusive_introduced": sorted(excl)}
+                merged_ranges.append(RangeSpec(type=r_type, repo=repo, events=tuple(evs), **range_kwargs))
 
         # Sort merged ranges to be deterministic
         merged_ranges.sort(key=lambda r: (r.type.value, r.repo or "", r.events[0].introduced if r.events and r.events[0].introduced else ""))

@@ -263,11 +263,24 @@ def test_nvd_converter_extracts_cpe_bounds_into_ranges() -> None:
 
 
 def test_ghsa_parser_strict_greater_bound_bumps_patch() -> None:
-    events = GhsaConverter._parse_ghsa_range("> 1.0.0, < 1.2.3", None)
-    introduced = [ev.introduced for ev in events if ev.introduced is not None]
-    fixed = [ev.fixed for ev in events if ev.fixed is not None]
-    assert "1.0.1" in introduced
+    advisory = _ghsa_advisory(
+        "GHSA-test-0001",
+        "2025-02-01T00:00:00Z",
+        [
+            {
+                "package": {"ecosystem": "npm", "name": "test-pkg"},
+                "vulnerable_version_range": "> 1.0.0, < 1.2.3",
+                "first_patched_version": "1.2.3",
+            }
+        ],
+    )
+    vuln = GhsaConverter.from_dict(advisory)
+    range_spec = vuln.affected[0].ranges[0]
+    introduced = [ev.introduced for ev in range_spec.events if ev.introduced is not None]
+    fixed = [ev.fixed for ev in range_spec.events if ev.fixed is not None]
+    assert "1.0.0" in introduced
     assert "1.2.3" in fixed
+    assert range_spec.database_specific["exclusive_introduced"] == ["1.0.0"]
 
 
 def test_gitlab_converter_strict_greater_bound_bumps_patch() -> None:
@@ -284,13 +297,12 @@ def test_gitlab_converter_strict_greater_bound_bumps_patch() -> None:
     }
 
     converted = GitLabAdvisoryConverter.from_dict(data)
-    all_events = [
-        ev for rng in converted.affected[0].ranges for ev in rng.events
-    ]
-    introduced = [ev.introduced for ev in all_events if ev.introduced is not None]
-    fixed = [ev.fixed for ev in all_events if ev.fixed is not None]
-    assert "1.0.1" in introduced
+    range_spec = converted.affected[0].ranges[0]
+    introduced = [ev.introduced for ev in range_spec.events if ev.introduced is not None]
+    fixed = [ev.fixed for ev in range_spec.events if ev.fixed is not None]
+    assert "1.0.0" in introduced
     assert "1.2.3" in fixed
+    assert range_spec.database_specific["exclusive_introduced"] == ["1.0.0"]
 
 
 def test_ghsa_api_checks_all_vulnerability_entries(
