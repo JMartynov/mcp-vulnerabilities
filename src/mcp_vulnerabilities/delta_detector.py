@@ -62,7 +62,7 @@ class DeltaDetector:
                 {
                     "package": f"{pkg.ecosystem}:{pkg.name}",
                     "ranges": ranges,
-                    "versions": sorted(str(v) for v in (affected.versions or ())),
+                    "versions": sorted(str(v) for v in (getattr(affected, "versions", ()) or ())),
                     "cwe_ids": list(_extract_cwe_ids(affected)),
                 }
             )
@@ -76,8 +76,8 @@ class DeltaDetector:
         ]
 
         payload = {
-            "withdrawn": vuln.withdrawn,
-            "aliases": sorted(str(alias) for alias in (vuln.aliases or ())),
+            "withdrawn": getattr(vuln, "withdrawn", None),
+            "aliases": sorted(str(alias) for alias in (getattr(vuln, "aliases", ()) or ())),
             "affected": affected_parts,
             "severity": severities,
             "is_cisa_kev": _extract_db_flag(vuln, "is_cisa_kev"),

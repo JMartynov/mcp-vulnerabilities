@@ -381,7 +381,7 @@ class AdvisoryFusionEngine:
                 for e in r.events:
                     if e.introduced is not None:
                         current_intro = e.introduced
-                    elif e.fixed is not None:
+                    if e.fixed is not None:
                         start = current_intro if current_intro is not None else "0"
                         intervals.append((start, e.fixed, r.type, r.repo))
                         current_intro = None
