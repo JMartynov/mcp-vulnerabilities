@@ -2,7 +2,7 @@
 
 **Last Verified:** 2026-12-29  
 **Git `HEAD`:** `ca16124c` (`docs(tasks): mark Task 33 SPDX 3.0 discrepancy resolved by task176`)  
-**Latest Tag / Version:** `v1.8.39` (`pyproject.toml` `1.8.40` & `src/mcp_vulnerabilities/__init__.py` `1.8.40`)  
+**Latest Tag / Version:** `v1.9.1` (`pyproject.toml` `1.9.1` & `src/mcp_vulnerabilities/__init__.py` `1.9.1`)  
 **Detailed Task Catalog:** [docs/tasks/README.md](docs/tasks/README.md)  
 **GitHub Project Board:** [Project #4](https://github.com/users/JMartynov/projects/4)
 
@@ -12,7 +12,7 @@
 
 | Metric / Gate | Status | Observed Result |
 | :--- | :---: | :--- |
-| **Package version** (`pyproject.toml` / `__init__.py`) | ✅ | `1.8.40` (latest tag `v1.8.39`) |
+| **Package version** (`pyproject.toml` / `__init__.py`) | ✅ | `1.9.1` (latest tag `v1.9.1`) |
 | **Advisories** (`data/vulnerabilities/`) | ✅ | `957` valid advisories (`0` invalid) |
 | **Snapshot** (`vulnerabilities.json.gz`) | ✅ | `708,675` bytes |
 | **`ruff check src/`** | ✅ | `All checks passed!` |

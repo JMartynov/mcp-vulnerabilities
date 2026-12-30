@@ -6,7 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [1.9.0] - 2026-12-30
+## [1.9.1] - 2026-12-30
 
 ### Added
 - **Online Vulnerability Checking in `mcp-vuln proxy` (Issue #114)**:
