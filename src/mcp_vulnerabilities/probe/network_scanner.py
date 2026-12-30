@@ -5,7 +5,6 @@ Performs fast concurrent TCP port pre-check and JSON-RPC 2.0 handshake across ca
 
 import asyncio
 import hashlib
-import inspect
 import json
 import logging
 import urllib.error
@@ -17,7 +16,7 @@ from typing import List, Dict, Any, Optional
 from mcp_fingerprints.transport import McpHttpClient
 
 from mcp_vulnerabilities.probe.transport import (
-    _build_mcp_client,
+    _call_discover,
     _call_raw_request,
     _diag_rpc,
     _diag_session_id,
@@ -145,18 +144,6 @@ def _normalize_discovery(obj: Any) -> Dict[str, Any]:
     return normalized
 
 
-def _invoke_discover(discover_fn: Any, info: Dict[str, Any]) -> Any:
-    try:
-        params = inspect.signature(discover_fn).parameters
-    except (TypeError, ValueError):
-        params = {}
-    if "client_info" in params:
-        return discover_fn(client_info=info)
-    if "clientInfo" in params:
-        return discover_fn(clientInfo=info)
-    return discover_fn()
-
-
 def _client_receive(client: Any, timeout: float) -> Any:
     receive = getattr(client, "receive", None)
     if not callable(receive):
@@ -170,7 +157,13 @@ def _client_receive(client: Any, timeout: float) -> Any:
             return receive()
 
 
-def _raw_discover(client: Any, info: Dict[str, Any]) -> Dict[str, Any]:
+def _raw_discover(
+    client: Any,
+    url: str,
+    info: Dict[str, Any],
+    headers: Optional[Dict[str, str]],
+    timeout: float,
+) -> Dict[str, Any]:
     protocol_version = "2025-03-26"
     init_payload = {
         "jsonrpc": "2.0",
@@ -183,7 +176,9 @@ def _raw_discover(client: Any, info: Dict[str, Any]) -> Dict[str, Any]:
         },
     }
     try:
-        diag = _call_raw_request(client, init_payload)
+        diag = _call_raw_request(
+            client, url, init_payload, headers=headers, timeout=timeout
+        )
     except Exception:
         return {}
     if _diag_status(diag) in (401, 403):
@@ -207,18 +202,19 @@ def _raw_discover(client: Any, info: Dict[str, Any]) -> Dict[str, Any]:
         "resources": [],
     }
 
+    base_headers: Dict[str, str] = dict(headers or {})
     sid = _diag_session_id(diag) or getattr(client, "session_id", None)
     if sid:
         _set_client_session(client, str(sid))
-    session_headers: Optional[Dict[str, str]] = (
-        {"Mcp-Session-Id": str(sid)} if sid else None
-    )
+        base_headers["Mcp-Session-Id"] = str(sid)
 
     try:
         _call_raw_request(
             client,
+            url,
             {"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}},
-            headers=session_headers,
+            headers=base_headers or None,
+            timeout=timeout,
         )
     except Exception:
         pass
@@ -234,13 +230,15 @@ def _raw_discover(client: Any, info: Dict[str, Any]) -> Dict[str, Any]:
         try:
             resp_diag = _call_raw_request(
                 client,
+                url,
                 {
                     "jsonrpc": "2.0",
                     "id": request_id,
                     "method": method,
                     "params": {},
                 },
-                headers=session_headers,
+                headers=base_headers or None,
+                timeout=timeout,
             )
             request_id += 1
         except Exception:
@@ -255,10 +253,14 @@ def _raw_discover(client: Any, info: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _manual_discover(
-    client: Any, info: Dict[str, Any], timeout: float
+    client: Any,
+    url: str,
+    info: Dict[str, Any],
+    headers: Optional[Dict[str, str]],
+    timeout: float,
 ) -> Dict[str, Any]:
     if callable(getattr(client, "raw_request", None)):
-        discovered = _raw_discover(client, info)
+        discovered = _raw_discover(client, url, info, headers, timeout)
         if discovered:
             return discovered
 
@@ -485,15 +487,17 @@ class NetworkMCPScanner:
     ) -> tuple[int, Dict[str, Any]]:
         def _sync() -> tuple[int, Dict[str, Any]]:
             try:
-                client = _build_mcp_client(
-                    McpHttpClient,
+                client = McpHttpClient(
+                    allow_private_ips=True,
+                    insecure=insecure,
+                )
+                diag = _call_raw_request(
+                    client,
                     url,
+                    payload,
                     headers=headers,
                     timeout=self.timeout,
-                    insecure=insecure,
-                    allow_private_ips=True,
                 )
-                diag = client.raw_request(payload)
             except Exception:
                 return 0, {}
             return _diagnostic_status(diag), _diagnostic_rpc(diag)
@@ -523,59 +527,47 @@ class NetworkMCPScanner:
         }
 
         def _sync() -> Dict[str, Any]:
-            client = _build_mcp_client(
-                McpHttpClient,
-                url,
-                headers=headers,
-                timeout=self.timeout,
-                insecure=insecure,
+            client = McpHttpClient(
                 allow_private_ips=allow_private_ips,
+                insecure=insecure,
             )
-            started = False
-            start_fn = getattr(client, "start", None)
-            if callable(start_fn):
+            normalized: Dict[str, Any] = {}
+            discover_fn = getattr(client, "discover", None)
+            if callable(discover_fn):
                 try:
-                    start_fn()
-                    started = True
+                    discovered = _call_discover(
+                        client,
+                        url,
+                        headers=headers,
+                        timeout=self.timeout,
+                    )
+                    normalized = _normalize_discovery(discovered)
                 except Exception:
-                    pass
-            try:
-                normalized: Dict[str, Any] = {}
-                discover_fn = getattr(client, "discover", None)
-                if callable(discover_fn):
-                    try:
-                        discovered = _invoke_discover(discover_fn, info)
-                        normalized = _normalize_discovery(discovered)
-                    except Exception:
-                        normalized = {}
-                caps = normalized.get("capabilities") or {}
-                needs_manual = not normalized or (
-                    bool(caps.get("tools")) and not normalized.get("tools")
+                    normalized = {}
+            caps = normalized.get("capabilities")
+            if not isinstance(caps, dict):
+                caps = {}
+            needs_manual = not normalized or (
+                bool(caps.get("tools")) and not normalized.get("tools")
+            )
+            if needs_manual:
+                manual = _manual_discover(
+                    client, url, info, headers, self.timeout
                 )
-                if needs_manual:
-                    manual = _manual_discover(client, info, self.timeout)
-                    if manual:
-                        if normalized:
-                            merged = dict(normalized)
-                            for key in ("tools", "prompts", "resources"):
-                                if not merged.get(key) and manual.get(key):
-                                    merged[key] = manual[key]
-                            merged.setdefault("reachable", manual.get("reachable", True))
-                            merged.setdefault(
-                                "mcp_handshake", manual.get("mcp_handshake", True)
-                            )
-                            normalized = merged
-                        else:
-                            normalized = manual
-                return normalized
-            finally:
-                if started:
-                    stop_fn = getattr(client, "stop", None)
-                    if callable(stop_fn):
-                        try:
-                            stop_fn()
-                        except Exception:
-                            pass
+                if manual:
+                    if normalized:
+                        merged = dict(normalized)
+                        for key in ("tools", "prompts", "resources"):
+                            if not merged.get(key) and manual.get(key):
+                                merged[key] = manual[key]
+                        merged.setdefault("reachable", manual.get("reachable", True))
+                        merged.setdefault(
+                            "mcp_handshake", manual.get("mcp_handshake", True)
+                        )
+                        normalized = merged
+                    else:
+                        normalized = manual
+            return normalized
 
         try:
             discovered = await asyncio.to_thread(_sync)

@@ -1,5 +1,4 @@
 import collections
-import inspect
 import json
 import logging
 import queue
@@ -237,79 +236,75 @@ def _translate_library_error(exc: Exception) -> TransportError:
 
 
 def _build_mcp_client(
-    client_cls: Any,
-    url: str,
     *,
     headers: Optional[Dict[str, str]] = None,
-    timeout: float = 5.0,
     insecure: bool = False,
     allow_private_ips: bool = False,
-    max_response_bytes: Optional[int] = None,
+    client_name: str = "mcp-fingerprints",
 ) -> Any:
-    """Instantiate ``McpHttpClient`` across signature variations."""
-    try:
-        params = inspect.signature(client_cls).parameters
-    except (TypeError, ValueError):
-        params = None
+    """Instantiate the canonical ``McpHttpClient`` using keyword arguments only."""
+    return McpHttpClient(
+        allow_private_ips=allow_private_ips,
+        insecure=insecure,
+        client_name=client_name,
+        default_headers=dict(headers) if headers else None,
+    )
 
-    candidates: Dict[str, Any] = {
-        "headers": headers,
-        "timeout": timeout,
-        "insecure": insecure,
-        "allow_private_ips": allow_private_ips,
-    }
-    if max_response_bytes is not None:
-        if (
-            params is not None
-            and "max_response_bytes" not in params
-            and "max_bytes" in params
-        ):
-            candidates["max_bytes"] = max_response_bytes
-        else:
-            candidates["max_response_bytes"] = max_response_bytes
 
-    if params is None:
-        kwargs = {k: v for k, v in candidates.items() if v is not None}
-        try:
-            return client_cls(url, **kwargs)
-        except TypeError:
-            return client_cls(url)
+def _diag_fields(diag: Any) -> list[tuple[str, Any]]:
+    """Collect ``(name, value)`` pairs from a diagnostic mapping or object."""
+    if diag is None:
+        return []
+    if isinstance(diag, dict):
+        return [(str(key), value) for key, value in diag.items()]
 
-    var_kw = any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values())
-    url_keys = ("url", "base_url", "endpoint", "target_url", "uri")
+    fields: list[tuple[str, Any]] = []
+    seen: set[str] = set()
 
-    kwargs: Dict[str, Any] = {}
-    for name, value in candidates.items():
-        if value is None:
-            continue
-        if name in params or var_kw:
-            kwargs[name] = value
+    def _add(name: str, value: Any) -> None:
+        if name in seen:
+            return
+        seen.add(name)
+        fields.append((name, value))
 
-    url_kw_used = False
-    for name in url_keys:
-        if name in params:
-            kwargs[name] = url
-            url_kw_used = True
-            break
-    if not url_kw_used and var_kw:
-        kwargs.setdefault("url", url)
-        url_kw_used = True
-
-    if url_kw_used:
-        return client_cls(**kwargs)
-    return client_cls(url, **kwargs)
+    tuple_fields = getattr(diag, "_fields", None)
+    if isinstance(tuple_fields, (list, tuple)):
+        for name in tuple_fields:
+            try:
+                _add(str(name), getattr(diag, name))
+            except Exception:
+                continue
+    data = getattr(diag, "__dict__", None)
+    if isinstance(data, dict):
+        for key, value in data.items():
+            _add(str(key), value)
+    for cls in type(diag).__mro__:
+        slots = getattr(cls, "__slots__", ())
+        if isinstance(slots, str):
+            slots = (slots,)
+        for slot in slots:
+            if slot in ("__dict__", "__weakref__"):
+                continue
+            try:
+                value = getattr(diag, slot)
+            except Exception:
+                continue
+            _add(str(slot), value)
+    return fields
 
 
 def _diag_status(diag: Any) -> int:
-    if isinstance(diag, dict):
-        for key in ("status_code", "status", "http_status", "code"):
-            value = diag.get(key)
-            if isinstance(value, int):
-                return value
+    if diag is None:
         return 0
-    for attr in ("status_code", "status", "http_status", "code"):
-        value = getattr(diag, attr, None)
-        if isinstance(value, int):
+    fields = _diag_fields(diag)
+    preferred = ("status_code", "status", "http_status", "code")
+    for name in preferred:
+        for key, value in fields:
+            if key == name and isinstance(value, int):
+                return value
+    for key, value in fields:
+        low = key.lower()
+        if isinstance(value, int) and ("status" in low or low.endswith("code")):
             return value
     return 0
 
@@ -359,52 +354,106 @@ def _diag_rpc(diag: Any) -> Dict[str, Any]:
         return {}
     if isinstance(diag, dict) and ("result" in diag or "error" in diag):
         return diag
-    for attr in ("messages", "events", "parsed", "rpc_messages", "data"):
-        value = getattr(diag, attr, None)
-        if isinstance(value, list):
+
+    def _pick_from(value: Any) -> Optional[Dict[str, Any]]:
+        if isinstance(value, dict):
+            if "result" in value or "error" in value:
+                return value
+            for nested in value.values():
+                picked = _pick_from(nested)
+                if picked:
+                    return picked
+            return None
+        if isinstance(value, (list, tuple)):
             for item in value:
                 if isinstance(item, dict) and ("result" in item or "error" in item):
                     return item
             for item in reversed(value):
                 if isinstance(item, dict):
                     return item
-        elif isinstance(value, dict):
-            return value
-    for attr in ("rpc", "response", "message", "json", "json_body"):
-        value = getattr(diag, attr, None)
-        if isinstance(value, dict):
-            return value
-    body = getattr(diag, "body", None)
-    if body is None:
-        body = getattr(diag, "response_body", None)
-    if body is None:
-        body = getattr(diag, "text", None)
-    if body is None:
-        body = getattr(diag, "content", None)
-    if isinstance(body, bytes):
-        body = body.decode("utf-8", "replace")
-    if isinstance(body, str) and body:
-        return _parse_rpc_text(body)
+            return None
+        if isinstance(value, bytes):
+            value = value.decode("utf-8", "replace")
+        if isinstance(value, str) and value.strip():
+            parsed = _parse_rpc_text(value)
+            if parsed:
+                return parsed
+        return None
+
+    fields = _diag_fields(diag)
+    by_name: Dict[str, Any] = {}
+    for key, value in fields:
+        by_name.setdefault(key, value)
+
+    preferred = (
+        "messages",
+        "events",
+        "parsed",
+        "rpc_messages",
+        "data",
+        "sse_events",
+        "parsed_json",
+        "rpc",
+        "response",
+        "message",
+        "json",
+        "json_body",
+        "body",
+        "response_body",
+        "text",
+        "content",
+        "body_text",
+        "response_text",
+        "response_body_text",
+        "raw_body",
+        "payload",
+        "response_data",
+        "parsed_body",
+    )
+    for name in preferred:
+        value = by_name.get(name)
+        if value is None:
+            try:
+                value = getattr(diag, name)
+            except Exception:
+                value = None
+        if value is None:
+            continue
+        picked = _pick_from(value)
+        if picked:
+            return picked
+
+    for _key, value in fields:
+        picked = _pick_from(value)
+        if picked:
+            return picked
     return {}
 
 
 def _diag_session_id(diag: Any) -> Optional[str]:
     if diag is None:
         return None
-    for attr in ("session_id", "mcp_session_id"):
-        value = getattr(diag, attr, None)
-        if value is None and isinstance(diag, dict):
-            value = diag.get(attr)
-        if value:
+    fields = _diag_fields(diag)
+    for key, value in fields:
+        if key in ("session_id", "mcp_session_id") and value:
             return str(value)
-    for attr in ("headers", "response_headers"):
-        headers = getattr(diag, attr, None)
-        if headers is None and isinstance(diag, dict):
-            headers = diag.get(attr)
-        if isinstance(headers, dict):
-            for key, value in headers.items():
-                if str(key).lower() == "mcp-session-id" and value:
-                    return str(value)
+    for _key, value in fields:
+        if hasattr(value, "items"):
+            pairs = list(value.items())
+        elif isinstance(value, (list, tuple)):
+            pairs = [
+                item
+                for item in value
+                if isinstance(item, (list, tuple)) and len(item) == 2
+            ]
+        else:
+            continue
+        for header_key, header_value in pairs:
+            if str(header_key).lower() == "mcp-session-id" and header_value:
+                return str(header_value)
+    for key, value in fields:
+        if "session" in key.lower() and isinstance(value, str) and value:
+            return value
     return None
 
 
@@ -425,23 +474,36 @@ def _set_client_session(client: Any, sid: str) -> None:
 
 
 def _call_raw_request(
-    client: Any, payload: Dict[str, Any], headers: Optional[Dict[str, str]] = None
+    client: Any,
+    url: str,
+    payload: Dict[str, Any],
+    *,
+    headers: Optional[Dict[str, str]] = None,
+    timeout: float = 10.0,
 ) -> Any:
     raw = getattr(client, "raw_request", None)
     if not callable(raw):
         return None
-    try:
-        params = inspect.signature(raw).parameters
-    except (TypeError, ValueError):
-        params = {}
-    kwargs: Dict[str, Any] = {}
-    if headers and "headers" in params:
-        kwargs["headers"] = headers
-    if "payload" in params:
-        return raw(payload=payload, **kwargs)
-    if "body" in params:
-        return raw(body=payload, **kwargs)
-    return raw(payload, **kwargs)
+    return raw(
+        url,
+        method="POST",
+        headers=headers,
+        body=payload,
+        timeout=timeout,
+    )
+
+
+def _call_discover(
+    client: Any,
+    url: str,
+    *,
+    headers: Optional[Dict[str, str]] = None,
+    timeout: float = 10.0,
+) -> Any:
+    discover = getattr(client, "discover", None)
+    if not callable(discover):
+        return None
+    return discover(url, headers=headers, timeout=timeout)
 
 
 class HttpSseTransport(BaseTransport):
@@ -698,13 +760,8 @@ class StreamableHttpTransport(BaseTransport):
 
     def _build_client(self) -> Any:
         return _build_mcp_client(
-            McpHttpClient,
-            self.url,
-            headers=self.headers,
-            timeout=self.timeout,
             insecure=self.insecure,
             allow_private_ips=True,
-            max_response_bytes=self.max_response_bytes,
         )
 
     def start(self) -> None:
@@ -713,13 +770,6 @@ class StreamableHttpTransport(BaseTransport):
         self._pending = queue.Queue()
         self._client = self._build_client()
         self._raw_mode = callable(getattr(self._client, "raw_request", None))
-        if not self._raw_mode:
-            start_fn = getattr(self._client, "start", None)
-            if callable(start_fn):
-                try:
-                    start_fn()
-                except Exception:
-                    pass
 
     def stop(self) -> None:
         self._active = False
@@ -743,11 +793,17 @@ class StreamableHttpTransport(BaseTransport):
         if not self._active or self._client is None:
             raise TransportError("Transport is not active.")
         if self._raw_mode:
-            headers: Optional[Dict[str, str]] = None
+            headers: Dict[str, str] = dict(self.headers)
             if self.session_id:
-                headers = {"Mcp-Session-Id": self.session_id}
+                headers["Mcp-Session-Id"] = self.session_id
             try:
-                diag = _call_raw_request(self._client, message, headers=headers)
+                diag = _call_raw_request(
+                    self._client,
+                    self.url,
+                    message,
+                    headers=headers or None,
+                    timeout=self.timeout,
+                )
             except TransportError:
                 raise
             except Exception as e:
