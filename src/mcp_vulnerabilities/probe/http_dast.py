@@ -2,18 +2,64 @@
 
 from __future__ import annotations
 
-import ipaddress
+import importlib
+import inspect
 import json
-import socket
-import urllib.error
 import urllib.parse
-import urllib.request
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
-from mcp_vulnerabilities.ssl_utils import get_ssl_context
+from mcp_fingerprints import transport as canonical_transport
+from mcp_fingerprints.transport import (
+    HttpExchangeDiagnostic,
+    McpHttpClient,
+    SsrfBlockedError,
+)
 
-_MAX_RESPONSE_BYTES = 2 * 1024 * 1024
+
+def _fallback_parse_sse_events(text: str) -> list[Any]:
+    """Minimal SSE event parser used when the library does not expose one."""
+    data_lines: list[str] = []
+    blocks: list[str] = []
+    for raw_line in text.splitlines():
+        line = raw_line.rstrip("\r")
+        if not line.strip():
+            if data_lines:
+                blocks.append("\n".join(data_lines))
+                data_lines = []
+            continue
+        if line.startswith("data:"):
+            value = line[5:]
+            if value.startswith(" "):
+                value = value[1:]
+            data_lines.append(value)
+    if data_lines:
+        blocks.append("\n".join(data_lines))
+    return blocks
+
+
+def _resolve_sse_parser() -> Callable[[str], list[Any]]:
+    """Locate ``parse_sse_events`` in ``mcp_fingerprints.transport``.
+
+    The canonical library may expose the SSE helper either on the package
+    root or from one of its submodules depending on the version, so we probe
+    a small set of candidate locations before falling back.
+    """
+    direct = getattr(canonical_transport, "parse_sse_events", None)
+    if callable(direct):
+        return direct
+    for submodule in ("sse", "sse_parser", "parser", "http", "client", "streamable"):
+        try:
+            module = importlib.import_module(f"mcp_fingerprints.transport.{submodule}")
+        except Exception:
+            continue
+        candidate = getattr(module, "parse_sse_events", None)
+        if callable(candidate):
+            return candidate
+    return _fallback_parse_sse_events
+
+
+parse_sse_events = _resolve_sse_parser()
 
 _STACK_TRACE_MARKERS = (
     "traceback",
@@ -49,15 +95,6 @@ class HttpDastReport:
     findings: list[HttpDastFinding] = field(default_factory=list)
 
 
-@dataclass
-class _Exchange:
-    """Minimal captured HTTP response used by the prober."""
-
-    status: int
-    headers: dict[str, str]
-    body: str
-
-
 def _lower_headers(headers: Any) -> dict[str, str]:
     """Convert a header container into a lower-cased dictionary."""
     result: dict[str, str] = {}
@@ -72,8 +109,19 @@ def _lower_headers(headers: Any) -> dict[str, str]:
     return result
 
 
-def _parse_rpc_body(text: str) -> dict[str, Any]:
-    """Parse a JSON-RPC body that may be plain JSON or an SSE stream."""
+def _supported_kwargs(target: Any, values: dict[str, Any]) -> dict[str, Any]:
+    """Filter ``values`` to keyword arguments accepted by ``target``."""
+    try:
+        params = inspect.signature(target).parameters
+    except (TypeError, ValueError):
+        return dict(values)
+    if any(param.kind is inspect.Parameter.VAR_KEYWORD for param in params.values()):
+        return dict(values)
+    return {key: value for key, value in values.items() if key in params}
+
+
+def _extract_rpc_message(text: str) -> dict[str, Any]:
+    """Return the first JSON-RPC message from JSON or SSE content."""
     if not text:
         return {}
     try:
@@ -82,57 +130,32 @@ def _parse_rpc_body(text: str) -> dict[str, Any]:
             return parsed
     except Exception:
         pass
-    data_lines: list[str] = []
-    blocks: list[str] = []
-    for raw_line in text.splitlines():
-        line = raw_line.rstrip("\r")
-        if not line.strip():
-            if data_lines:
-                blocks.append("\n".join(data_lines))
-                data_lines = []
-            continue
-        if line.startswith("data:"):
-            value = line[5:]
-            if value.startswith(" "):
-                value = value[1:]
-            data_lines.append(value)
-    if data_lines:
-        blocks.append("\n".join(data_lines))
-    messages: list[Any] = []
-    for block in blocks:
-        try:
-            messages.append(json.loads(block))
-        except Exception:
-            continue
-    for msg in messages:
-        if isinstance(msg, dict) and ("result" in msg or "error" in msg):
-            return msg
-    for msg in reversed(messages):
-        if isinstance(msg, dict):
-            return msg
-    return {}
-
-
-def _is_private_host(host: str) -> bool:
-    """Return True when ``host`` resolves to a private or reserved address."""
     try:
-        infos = socket.getaddrinfo(host, None)
-    except socket.gaierror:
-        return True
-    for info in infos:
-        raw_ip = info[4][0]
-        try:
-            addr = ipaddress.ip_address(raw_ip)
-        except ValueError:
-            continue
-        if (
-            addr.is_private
-            or addr.is_loopback
-            or addr.is_link_local
-            or addr.is_reserved
-        ):
-            return True
-    return False
+        events = parse_sse_events(text)
+    except Exception:
+        return {}
+    messages: list[Any] = []
+    for event in events:
+        data: Any = event
+        if isinstance(event, dict):
+            data = event.get("data", event)
+        elif isinstance(event, tuple) and len(event) == 2:
+            data = event[1]
+        elif hasattr(event, "data"):
+            data = event.data
+        if isinstance(data, str):
+            try:
+                data = json.loads(data)
+            except Exception:
+                continue
+        if isinstance(data, dict):
+            messages.append(data)
+    for message in messages:
+        if "result" in message or "error" in message:
+            return message
+    for message in reversed(messages):
+        return message
+    return {}
 
 
 def _session_bits(session_id: str) -> int:
@@ -161,23 +184,116 @@ class HttpDastProber:
         self.base_url = base_url.rstrip("/")
         self.allow_private_ips = allow_private_ips
         self.request_timeout = request_timeout
+        self.timeout = request_timeout
         self.insecure = insecure
         self._auth_headers: dict[str, str] = {}
         if bearer_token:
             self._auth_headers["Authorization"] = f"Bearer {bearer_token}"
         self._session_id: Optional[str] = None
+        self._client = self._build_client()
 
-    # --- low-level HTTP ---
-    def _http_request(
+    # --- low-level HTTP (delegated to mcp_fingerprints.transport) ---
+    def _resolve_config_cls(self) -> Any:
+        """Locate the canonical transport config class if one is exposed."""
+        direct = getattr(canonical_transport, "TransportConfig", None)
+        if isinstance(direct, type):
+            return direct
+        names = (
+            "TransportConfig",
+            "HttpTransportConfig",
+            "TransportSettings",
+            "ClientConfig",
+        )
+        for submodule in ("config", "settings", "http", "client", "types"):
+            try:
+                module = importlib.import_module(
+                    f"mcp_fingerprints.transport.{submodule}"
+                )
+            except Exception:
+                continue
+            for name in names:
+                candidate = getattr(module, name, None)
+                if isinstance(candidate, type):
+                    return candidate
+        return None
+
+    def _build_client(self) -> Any:
+        """Create the canonical ``McpHttpClient`` for the configured target."""
+        config_cls = self._resolve_config_cls()
+        config: Any = None
+        if config_cls is not None:
+            config_values: dict[str, Any] = {
+                "base_url": self.base_url,
+                "url": self.base_url,
+                "target": self.base_url,
+                "endpoint": self.base_url,
+                "timeout": self.request_timeout,
+                "allow_private_ips": self.allow_private_ips,
+                "insecure": self.insecure,
+                "verify_tls": not self.insecure,
+            }
+            config = config_cls(**_supported_kwargs(config_cls, config_values))
+
+        params = inspect.signature(McpHttpClient).parameters
+        has_var_keyword = any(
+            param.kind is inspect.Parameter.VAR_KEYWORD
+            for param in params.values()
+        )
+        kwargs: dict[str, Any] = {}
+        if config is not None:
+            for name, param in params.items():
+                if name == "self":
+                    continue
+                lower = name.lower()
+                if (
+                    "config" in lower
+                    or "setting" in lower
+                    or "option" in lower
+                    or "config" in str(param.annotation).lower()
+                ):
+                    kwargs[name] = config
+        for name, param in params.items():
+            if name == "self":
+                continue
+            lower = name.lower()
+            if any(
+                token in lower
+                for token in (
+                    "base_url",
+                    "url",
+                    "endpoint",
+                    "target",
+                    "address",
+                    "origin",
+                )
+            ):
+                kwargs.setdefault(name, self.base_url)
+            elif lower in ("timeout", "request_timeout"):
+                kwargs.setdefault(name, self.request_timeout)
+            elif lower == "allow_private_ips":
+                kwargs.setdefault(name, self.allow_private_ips)
+            elif lower == "insecure":
+                kwargs.setdefault(name, self.insecure)
+            elif lower == "verify_tls":
+                kwargs.setdefault(name, not self.insecure)
+        if (
+            has_var_keyword
+            and config is not None
+            and not any("config" in key.lower() for key in kwargs)
+        ):
+            kwargs["config"] = config
+        return McpHttpClient(**kwargs)
+
+    def _request(
         self,
         method: str,
-        url: str,
+        url: Optional[str] = None,
         *,
         headers: Optional[dict[str, str]] = None,
         data: Optional[Any] = None,
         timeout: Optional[float] = None,
-    ) -> _Exchange:
-        """Perform a single bounded HTTP exchange, never raising on I/O errors."""
+    ) -> Optional[HttpExchangeDiagnostic]:
+        """Issue one raw request through the canonical transport client."""
         req_headers = dict(headers or {})
         body: Optional[bytes] = None
         if data is not None:
@@ -186,39 +302,70 @@ class HttpDastProber:
             else:
                 body = json.dumps(data).encode("utf-8")
             req_headers.setdefault("Content-Type", "application/json")
-        request = urllib.request.Request(
-            url, data=body, headers=req_headers, method=method
-        )
-        context = get_ssl_context(insecure=self.insecure)
-        effective_timeout = self.request_timeout if timeout is None else timeout
         try:
-            with urllib.request.urlopen(
-                request, timeout=effective_timeout, context=context
-            ) as response:
-                raw = response.read(_MAX_RESPONSE_BYTES)
-                return _Exchange(
-                    response.status,
-                    _lower_headers(response.headers),
-                    raw.decode("utf-8", "replace"),
-                )
-        except urllib.error.HTTPError as err:
-            err_headers = _lower_headers(err.headers)
-            try:
-                raw = err.read(_MAX_RESPONSE_BYTES)
-            except Exception:
-                raw = b""
-            finally:
-                try:
-                    err.close()
-                except Exception:
-                    pass
-            return _Exchange(
-                err.code,
-                err_headers,
-                raw.decode("utf-8", "replace"),
+            return self._call_raw_request(
+                method,
+                url or self.base_url,
+                headers=req_headers,
+                body=body,
+                timeout=timeout,
             )
+        except SsrfBlockedError:
+            return None
         except Exception as err:
-            return _Exchange(0, {}, f"{type(err).__name__}: {err}")
+            return HttpExchangeDiagnostic(
+                status_code=0,
+                headers={},
+                body_preview=f"{type(err).__name__}: {err}",
+                elapsed_ms=0.0,
+                leak_indicators=(),
+                error=str(err),
+            )
+
+    def _call_raw_request(
+        self,
+        method: str,
+        url: str,
+        *,
+        headers: dict[str, str],
+        body: Optional[bytes],
+        timeout: Optional[float],
+    ) -> HttpExchangeDiagnostic:
+        """Invoke ``raw_request`` using the canonical client's parameter names."""
+        fn = self._client.raw_request
+        params = inspect.signature(fn).parameters
+        has_var_keyword = any(
+            param.kind is inspect.Parameter.VAR_KEYWORD
+            for param in params.values()
+        )
+        kwargs: dict[str, Any] = {}
+        if headers and ("headers" in params or has_var_keyword):
+            kwargs["headers"] = headers
+        if body is not None:
+            for name in ("body", "data", "content", "payload"):
+                if name in params or has_var_keyword:
+                    kwargs[name] = body
+                    break
+        if timeout is not None and ("timeout" in params or has_var_keyword):
+            kwargs["timeout"] = timeout
+        positional = [
+            name
+            for name, param in params.items()
+            if param.kind
+            in (param.POSITIONAL_ONLY, param.POSITIONAL_OR_KEYWORD)
+        ]
+        args: list[Any] = [method]
+        if len(positional) >= 2:
+            second = positional[1].lower()
+            if "path" in second:
+                parsed = urllib.parse.urlparse(url)
+                path = parsed.path or "/"
+                if parsed.query:
+                    path = f"{path}?{parsed.query}"
+                args.append(path)
+            else:
+                args.append(url)
+        return fn(*args, **kwargs)
 
     def _rpc(
         self,
@@ -230,8 +377,8 @@ class HttpDastProber:
         request_id: int = 1,
         timeout: Optional[float] = None,
         include_auth: bool = True,
-    ) -> tuple[_Exchange, dict[str, Any]]:
-        """Send a JSON-RPC request and return the exchange and parsed body."""
+    ) -> tuple[Optional[HttpExchangeDiagnostic], dict[str, Any]]:
+        """Send a JSON-RPC request and return the diagnostic and parsed reply."""
         payload: dict[str, Any] = {
             "jsonrpc": "2.0",
             "id": request_id,
@@ -248,25 +395,25 @@ class HttpDastProber:
             req_headers["Mcp-Session-Id"] = session_id
         if headers:
             req_headers.update(headers)
-        exchange = self._http_request(
+        diagnostic = self._request(
             "POST", self.base_url, headers=req_headers, data=payload, timeout=timeout
         )
-        return exchange, _parse_rpc_body(exchange.body)
+        if diagnostic is None:
+            return None, {}
+        return diagnostic, _extract_rpc_message(diagnostic.body_preview or "")
 
     # --- checks ---
     def run(self) -> HttpDastReport:
         """Execute every non-destructive check and return the report."""
         report = HttpDastReport(target=self.base_url)
-        parsed = urllib.parse.urlparse(self.base_url)
-        host = parsed.hostname or ""
-        if not self.allow_private_ips and _is_private_host(host):
-            return report
-
         findings = report.findings
         self._session_id = None
 
         init_exchange, _ = self._rpc("initialize", {}, request_id=1)
-        session_id = init_exchange.headers.get("mcp-session-id")
+        if init_exchange is None:
+            return report
+        init_headers = _lower_headers(init_exchange.headers)
+        session_id = init_headers.get("mcp-session-id")
         if session_id:
             self._session_id = session_id
 
@@ -292,7 +439,11 @@ class HttpDastProber:
         exchange, rpc = self._rpc(
             "initialize", {}, request_id=3, include_auth=False
         )
-        if exchange.status == 200 and "result" in rpc:
+        if (
+            exchange is not None
+            and exchange.status_code == 200
+            and "result" in rpc
+        ):
             findings.append(
                 HttpDastFinding(
                     category="MCP07",
@@ -304,7 +455,7 @@ class HttpDastProber:
                     ),
                     severity="critical",
                     rule="http-unauthenticated-mcp",
-                    evidence={"status": exchange.status},
+                    evidence={"status": exchange.status_code},
                 )
             )
 
@@ -328,7 +479,7 @@ class HttpDastProber:
             exchange, _ = self._rpc(
                 "initialize", {}, headers=headers, request_id=4
             )
-            if exchange.status == 200:
+            if exchange is not None and exchange.status_code == 200:
                 accepted.append(label)
         if accepted:
             findings.append(
@@ -355,9 +506,12 @@ class HttpDastProber:
             "Access-Control-Request-Method": "POST",
             "Access-Control-Request-Headers": "content-type, mcp-session-id",
         }
-        exchange = self._http_request("OPTIONS", self.base_url, headers=headers)
-        acao = exchange.headers.get("access-control-allow-origin", "")
-        acac = exchange.headers.get("access-control-allow-credentials", "")
+        exchange = self._request("OPTIONS", self.base_url, headers=headers)
+        if exchange is None:
+            return
+        exchange_headers = _lower_headers(exchange.headers)
+        acao = exchange_headers.get("access-control-allow-origin", "")
+        acac = exchange_headers.get("access-control-allow-credentials", "")
         vulnerable = False
         if acao:
             if acao == "*":
@@ -386,12 +540,15 @@ class HttpDastProber:
         headers.update(self._auth_headers)
         if self._session_id:
             headers["Mcp-Session-Id"] = self._session_id
-        exchange = self._http_request(
+        exchange = self._request(
             "POST", self.base_url, headers=headers, data=b"{invalid json"
         )
-        body_low = exchange.body.lower()
-        server = exchange.headers.get("server", "")
-        powered = exchange.headers.get("x-powered-by", "")
+        if exchange is None:
+            return
+        exchange_headers = _lower_headers(exchange.headers)
+        body_low = (exchange.body_preview or "").lower()
+        server = exchange_headers.get("server", "")
+        powered = exchange_headers.get("x-powered-by", "")
         markers = [marker for marker in _STACK_TRACE_MARKERS if marker in body_low]
         has_banner = bool(server.strip()) or bool(powered.strip())
         if markers or has_banner:
@@ -408,11 +565,11 @@ class HttpDastProber:
                     severity="low",
                     rule="error-banner-disclosure",
                     evidence={
-                        "status": exchange.status,
+                        "status": exchange.status_code,
                         "server": server,
                         "x-powered-by": powered,
                         "markers": markers,
-                        "snippet": exchange.body[:500],
+                        "snippet": (exchange.body_preview or "")[:500],
                     },
                 )
             )
@@ -421,9 +578,11 @@ class HttpDastProber:
         """CWE-400: unadvertised methods should return -32601 method not found."""
         offending: list[str] = []
         for method in ("prompts/list", "resources/list"):
-            _, rpc = self._rpc(
+            diagnostic, rpc = self._rpc(
                 method, {}, request_id=5, session_id=self._session_id
             )
+            if diagnostic is None:
+                continue
             error = rpc.get("error")
             code = error.get("code") if isinstance(error, dict) else None
             if code != -32601:
