@@ -42331,7 +42331,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "*"
+        "version": ">= 1.74.2, < 1.83.7"
       },
       {
         "advisories": [
@@ -42356,7 +42356,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": ">= 1.74.2, < 1.83.7"
+        "version": "*"
       },
       {
         "advisories": [
@@ -87484,7 +87484,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "HIGH",
-    "description": "Confidential Collection Join Exfiltration in Business Intelligence & Aggregations (mcp-analytics-aggregate)",
+    "description": "Server-Side Code Execution via Accumulator in Business Intelligence & Aggregations (mcp-analytics-aggregate)",
     "display_name": "mcp-analytics-aggregate",
     "dual_axis_security": null,
     "ecosystem": "MCP",
@@ -87530,6 +87530,19 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
+            "id": "LITE-MONGO-CODEEXEC-001",
+            "owasp_mcp_category": "Code Injection",
+            "remediation_guidance": "Disallows $accumulator and $function operators completely.",
+            "severity": "HIGH",
+            "summary": "Server-Side Code Execution via Accumulator in Business Intelligence & Aggregations (mcp-analytics-aggregate)",
+            "vulnerable_tools": [
+              "run_aggregation"
+            ]
+          },
+          {
+            "cvss_score": 8.5,
+            "epss_percentile": null,
+            "epss_score": null,
             "id": "LITE-MONGO-LOOKUP-001",
             "owasp_mcp_category": "Data Exfiltration via Aggregation",
             "remediation_guidance": "Rejects $lookup stages outside allowlisted public metric views.",
@@ -87548,19 +87561,6 @@
             "remediation_guidance": "Limits pipeline depth to 5 stages and forbids nested $facet arrays.",
             "severity": "HIGH",
             "summary": "Aggregation Pipeline Resource Denial of Service in Business Intelligence & Aggregations (mcp-analytics-aggregate)",
-            "vulnerable_tools": [
-              "run_aggregation"
-            ]
-          },
-          {
-            "cvss_score": 8.5,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "LITE-MONGO-CODEEXEC-001",
-            "owasp_mcp_category": "Code Injection",
-            "remediation_guidance": "Disallows $accumulator and $function operators completely.",
-            "severity": "HIGH",
-            "summary": "Server-Side Code Execution via Accumulator in Business Intelligence & Aggregations (mcp-analytics-aggregate)",
             "vulnerable_tools": [
               "run_aggregation"
             ]
@@ -87584,7 +87584,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "HIGH",
-    "description": "Second-Order NoSQL Injection in Metadata in E-Commerce Catalog & Stock Inventory (mcp-catalog-inventory)",
+    "description": "Unpublished Draft Product Exfiltration in E-Commerce Catalog & Stock Inventory (mcp-catalog-inventory)",
     "display_name": "mcp-catalog-inventory",
     "dual_axis_security": null,
     "ecosystem": "MCP",
@@ -87630,19 +87630,6 @@
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "LITE-MONGO-2ND-NOSQL-001",
-            "owasp_mcp_category": "Second-Order NoSQL Injection",
-            "remediation_guidance": "Recursively sanitizes and stringifies stored metadata properties.",
-            "severity": "HIGH",
-            "summary": "Second-Order NoSQL Injection in Metadata in E-Commerce Catalog & Stock Inventory (mcp-catalog-inventory)",
-            "vulnerable_tools": [
-              "get_product_details"
-            ]
-          },
-          {
-            "cvss_score": 8.5,
-            "epss_percentile": null,
-            "epss_score": null,
             "id": "LITE-MONGO-DRAFT-001",
             "owasp_mcp_category": "Information Disclosure",
             "remediation_guidance": "Always injects compound filter status: 'published' in search queries.",
@@ -87650,6 +87637,19 @@
             "summary": "Unpublished Draft Product Exfiltration in E-Commerce Catalog & Stock Inventory (mcp-catalog-inventory)",
             "vulnerable_tools": [
               "search_products"
+            ]
+          },
+          {
+            "cvss_score": 8.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "LITE-MONGO-2ND-NOSQL-001",
+            "owasp_mcp_category": "Second-Order NoSQL Injection",
+            "remediation_guidance": "Recursively sanitizes and stringifies stored metadata properties.",
+            "severity": "HIGH",
+            "summary": "Second-Order NoSQL Injection in Metadata in E-Commerce Catalog & Stock Inventory (mcp-catalog-inventory)",
+            "vulnerable_tools": [
+              "get_product_details"
             ]
           },
           {
@@ -87945,7 +87945,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "HIGH",
-    "description": "mcp-sanitizer: File Path Sanitizer Permits Arbitrary User-Home Absolute Paths",
+    "description": "mcp-sanitizer: URL sanitizer allows localhost/IPv6 loopback SSRF bypass via explicit port or bracketed IPv6",
     "display_name": "mcp-sanitizer",
     "dual_axis_security": null,
     "ecosystem": "npm",
@@ -97250,6 +97250,53 @@
       }
     ]
   },
+  "mux": {
+    "archival_reason": null,
+    "author": null,
+    "composite_risk_score": null,
+    "composite_risk_tier": "HIGH",
+    "description": "@coder/xum and mux have nauthenticated request bodies and server responses reach the Node.js Brotli decoder (CVE-2026-111497)",
+    "display_name": "mux",
+    "dual_axis_security": null,
+    "ecosystem": "npm",
+    "highest_cve_severity": "HIGH",
+    "homepage_url": "",
+    "is_malicious": false,
+    "is_unpublished": false,
+    "is_vulnerable": true,
+    "latest_version": "1.0.0",
+    "license": null,
+    "malicious_advisory_id": null,
+    "package_name": "mux",
+    "prompts_count": 0,
+    "purl": "pkg:npm/mux",
+    "quarantine_tier": null,
+    "recommended_safe_version": "1.0.0",
+    "repo_http_status": 200,
+    "repository_url": "",
+    "required_env_vars": [],
+    "resources_count": 0,
+    "security_summary": "Package `mux` has 1 security advisories.",
+    "static_risk_score": 0.0,
+    "static_risk_tier": "LOW",
+    "toolset_canonical_hash": "",
+    "transport": null,
+    "versions": [
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": "1.0.0"
+      }
+    ]
+  },
   "nach-dakwale/instadomain-mcp": {
     "archival_reason": null,
     "author": null,
@@ -103585,7 +103632,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "< 1.4.0"
+        "version": "*"
       },
       {
         "advisories": [
@@ -103610,7 +103657,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "*"
+        "version": "< 1.4.0"
       },
       {
         "advisories": [
@@ -228868,7 +228915,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "HIGH",
-    "description": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+    "description": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
     "display_name": "typescript-sdk",
     "dual_axis_security": null,
     "ecosystem": "MCP",
@@ -228898,28 +228945,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -228928,28 +228953,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -228972,6 +228975,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -228989,28 +229036,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -229019,28 +229044,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -229064,21 +229067,29 @@
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
             "vulnerable_tools": []
-          }
-        ],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": true,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": "*"
-      },
-      {
-        "advisories": [
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
           {
             "cvss_score": 7.1,
             "epss_percentile": null,
@@ -229099,61 +229110,6 @@
             "remediation_guidance": "Upgrade to version 1.32.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2025-66414",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.24.0 or above.",
-            "severity": "HIGH",
-            "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.5,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111769",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "The Model Context Protocol TypeScript SDK provides TypeScript client and server implementations of the Model Context Pro",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.5,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-104850",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.31.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
             "vulnerable_tools": []
           }
         ],
@@ -229171,28 +229127,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -229201,28 +229135,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -229245,6 +229157,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -229262,28 +229218,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -229292,28 +229226,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -229336,6 +229248,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -229353,28 +229309,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -229383,28 +229317,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -229427,6 +229339,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -229439,32 +229395,10 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "< 1.24.0"
+        "version": "*"
       },
       {
         "advisories": [
-          {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
           {
             "cvss_score": 8.1,
             "epss_percentile": null,
@@ -229474,28 +229408,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -229518,6 +229430,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -229535,28 +229491,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -229565,28 +229499,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -229609,6 +229521,141 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
+            "vulnerable_tools": []
+          }
+        ],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": true,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": "< 1.24.0"
+      },
+      {
+        "advisories": [
+          {
+            "cvss_score": 8.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2025-66414",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.24.0 or above.",
+            "severity": "HIGH",
+            "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111769",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "The Model Context Protocol TypeScript SDK provides TypeScript client and server implementations of the Model Context Pro",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-104850",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.31.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -229626,28 +229673,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -229656,28 +229681,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -229700,6 +229703,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -229717,28 +229764,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -229747,28 +229772,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -229791,6 +229794,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -229808,28 +229855,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -229838,28 +229863,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -229882,6 +229885,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -229899,28 +229946,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -229929,28 +229954,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -229973,6 +229976,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -229990,28 +230037,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -230020,28 +230045,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -230064,6 +230067,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -230081,28 +230128,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -230111,28 +230136,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -230155,6 +230158,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -230172,28 +230219,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -230202,28 +230227,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -230246,6 +230249,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -230263,28 +230310,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -230293,28 +230318,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -230337,6 +230340,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -230354,28 +230401,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -230384,28 +230409,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -230428,6 +230431,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -230445,28 +230492,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -230475,28 +230500,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -230519,6 +230522,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -230536,28 +230583,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -230566,28 +230591,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -230610,6 +230613,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
@@ -230627,28 +230674,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-25536",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
-            "severity": "HIGH",
-            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111767",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -230657,28 +230682,6 @@
             "remediation_guidance": "Upgrade to version 1.24.0 or above.",
             "severity": "HIGH",
             "summary": "Model Context Protocol (MCP) TypeScript SDK does not enable DNS rebinding protection by default",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111771",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "MEDIUM",
-            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-111770",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
             "vulnerable_tools": []
           },
           {
@@ -230701,6 +230704,50 @@
             "remediation_guidance": "Upgrade to version 1.31.0 or above.",
             "severity": "HIGH",
             "summary": "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111770",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP  TypeScript server SDK: Shared transport or server instances delivered one HTTP client's messages to another",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111771",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 2.3.0 or above.",
+            "severity": "MEDIUM",
+            "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-25536",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.26.0 or above.",
+            "severity": "HIGH",
+            "summary": "@modelcontextprotocol/sdk has cross-client data leak via shared server/transport instance reuse",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-111767",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.32.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
             "vulnerable_tools": []
           }
         ],
