@@ -60,8 +60,9 @@ def main():
             elif msg.get("method") == "resources/list":
                 sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": msg.get("id"), "result": {"resources": []}}) + '\n')
                 sys.stdout.flush()
-        except Exception:
+        except Exception as e:
             pass
 
 if __name__ == '__main__':
     main()
+    
