@@ -119,6 +119,7 @@ class NoSqlDastProber:
 
     # --- transport helpers ---
     def _list_tool_names(self) -> set[str]:
+        """Return the set of tool names advertised by the target."""
         list_tools = getattr(self.transport, "list_tools", None)
         if not callable(list_tools):
             return set(READ_TOOL_NAMES) | set(WRITE_TOOL_NAMES)
@@ -133,6 +134,7 @@ class NoSqlDastProber:
         return names
 
     def _connect(self, session_id: str) -> None:
+        """Initialize a transport session, ignoring failures."""
         connect_fn = getattr(self.transport, "connect", None)
         try:
             if callable(connect_fn):
@@ -145,6 +147,7 @@ class NoSqlDastProber:
     def _call(
         self, session_id: str, name: str, arguments: dict[str, Any]
     ) -> Any:
+        """Call a read-only tool, converting exceptions into error responses."""
         if name in WRITE_TOOL_NAMES:
             return {"isError": True, "error": "write tools are never probed"}
         try:

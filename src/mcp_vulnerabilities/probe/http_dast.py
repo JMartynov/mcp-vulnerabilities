@@ -51,6 +51,8 @@ class HttpDastReport:
 
 @dataclass
 class _Exchange:
+    """Minimal captured HTTP response used by the prober."""
+
     status: int
     headers: dict[str, str]
     body: str
@@ -200,13 +202,19 @@ class HttpDastProber:
                     raw.decode("utf-8", "replace"),
                 )
         except urllib.error.HTTPError as err:
+            err_headers = _lower_headers(err.headers)
             try:
                 raw = err.read(_MAX_RESPONSE_BYTES)
             except Exception:
                 raw = b""
+            finally:
+                try:
+                    err.close()
+                except Exception:
+                    pass
             return _Exchange(
                 err.code,
-                _lower_headers(err.headers),
+                err_headers,
                 raw.decode("utf-8", "replace"),
             )
         except Exception as err:
