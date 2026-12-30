@@ -707,6 +707,9 @@ The `mcp-vuln` CLI provides 35 specialized subcommands structured into functiona
 > [!NOTE]
 > **`probe-safe` exit codes**: `CLEAN` exits `0`, `SUSPICIOUS` exits `1`, and `MALICIOUS`, `PROBE_FAILED`, and `UNKNOWN` exit `2` (fail-closed).
 
+> [!NOTE]
+> **DAST probers**: `mcp_vulnerabilities.probe.http_dast.HttpDastProber` is the Tier 1 deterministic HTTP/transport DAST prober that audits MCP HTTP/SSE endpoints for transport, CORS, header/banner, verbose-error, host/origin (DNS rebinding), authentication, predictable-session, unadvertised-method, and schema-bound weaknesses. `mcp_vulnerabilities.probe.nosql_dast.NoSqlDastProber` is the Tier 2 **opt-in** NoSQL/MongoDB DAST prober that probes for NoSQL operator injection (`$where`, `$ne`, `$regex`, `$expr`) and unsafe query/resource-bound patterns only when explicitly enabled (`active_probe=True` plus a named canary collection); write tools are never invoked.
+
 ### 🖥️ Dashboards & Services
 | Subcommand | Description | Key Flags |
 | :--- | :--- | :--- |
