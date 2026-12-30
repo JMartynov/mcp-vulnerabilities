@@ -32,6 +32,8 @@ def create_parser() -> argparse.ArgumentParser:
     proxy_parser.add_argument("--canary-detection", action="store_true", help="Enable canary secret leak detection")
     proxy_parser.add_argument("--lockfile", default=None, help="Path to MCP lockfile for contract verification")
     proxy_parser.add_argument("--server-key", default=None, help="Server key for lockfile contract selection")
+    proxy_parser.add_argument("--min-severity", choices=["LOW", "MEDIUM", "HIGH", "CRITICAL"], default=None, help="Minimum vulnerability severity threshold for online checks")
+    proxy_parser.add_argument("--min-epss", type=float, default=0.0, help="Minimum EPSS score threshold for online checks")
     proxy_parser.add_argument("--workspace-dir", default=None, help="Workspace directory for lockfile discovery")
     proxy_parser.add_argument("--enforce-lockfile", action="store_true", help="Enforce lockfile presence and verification")
     proxy_parser.add_argument("--http-listen", default=None, help="Address to listen on for HTTP proxy mode")

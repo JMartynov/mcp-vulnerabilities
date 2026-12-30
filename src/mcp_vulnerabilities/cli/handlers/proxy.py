@@ -60,6 +60,10 @@ def handle_proxy(args: argparse.Namespace) -> None:
     from mcp_vulnerabilities.proxy.interceptor import McpStdioProxy
     from mcp_vulnerabilities.proxy.policy import ProxyPolicyEngine
 
+    cmd_args = getattr(args, "command_args", None) or []
+    if cmd_args and cmd_args[0] == "--":
+        cmd_args = cmd_args[1:]
+
     policy_engine = ProxyPolicyEngine(
         package_name=args.package,
         blocked_tools=set(args.blocked_tools),
@@ -75,6 +79,9 @@ def handle_proxy(args: argparse.Namespace) -> None:
             getattr(args, "lint_allowlist", None)
         ),
         allow_pure_moves=bool(getattr(args, "allow_pure_moves", False)),
+        min_severity=getattr(args, "min_severity", None),
+        min_epss=getattr(args, "min_epss", 0.0),
+        command_args=cmd_args or None,
     )
 
     http_listen = getattr(args, "http_listen", None)
@@ -115,10 +122,6 @@ def handle_proxy(args: argparse.Namespace) -> None:
         finally:
             http_proxy.stop()
         sys.exit(result if isinstance(result, int) else 0)
-
-    cmd_args = args.command_args
-    if cmd_args and cmd_args[0] == "--":
-        cmd_args = cmd_args[1:]
 
     if not cmd_args:
         print("Error: Must specify a command to wrap", file=sys.stderr)

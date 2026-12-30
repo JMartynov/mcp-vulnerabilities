@@ -80,19 +80,36 @@ class McpStdioProxy:
 
         decision = self.policy_engine.evaluate_request(msg)
         if not decision.allowed:
-            event = AuditEvent("POLICY_VIOLATION", decision.severity, decision.reason, {"request": msg}, "Blocked" if self.mode == "block" else "Logged")
+            should_block = (
+                self.mode == "block"
+                or decision.force_block
+                or decision.rule_id == "MALICIOUS_SERVER_BLOCKED"
+            )
+            context: dict[str, Any] = {"request": msg, "rule_id": decision.rule_id}
+            if decision.data:
+                context.update(decision.data)
+            event = AuditEvent(
+                "POLICY_VIOLATION",
+                decision.severity,
+                decision.reason,
+                context,
+                "Blocked" if should_block else "Logged",
+            )
             self.log_audit_event(event)
 
-            if self.mode == "block":
+            if should_block:
                 if msg_id is not None:
+                    error_data: dict[str, Any] = {"rule_id": decision.rule_id}
+                    if decision.data:
+                        error_data.update(decision.data)
                     error_resp = {
                         "jsonrpc": "2.0",
                         "id": msg_id,
                         "error": {
                             "code": -32001,
                             "message": f"Blocked by MCP Security Proxy: {decision.reason}",
-                            "data": {"rule_id": decision.rule_id}
-                        }
+                            "data": error_data,
+                        },
                     }
                     return None, error_resp
                 return None, None
