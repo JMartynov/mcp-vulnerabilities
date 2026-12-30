@@ -6,6 +6,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.9.0] - 2026-12-30
+
+### Added
+- **Online Vulnerability Checking in `mcp-vuln proxy` (Issue #114)**:
+  - Resolves the target server package/version on `initialize`, `tools/list`, and `notifications/tools/list_changed` against the vulnerability database.
+  - Added `--min-severity [LOW|MEDIUM|HIGH|CRITICAL]` (default `None`) and `--min-epss <float>` (default `0.0`) thresholds.
+  - Unconditionally blocks `MAL-*` (OpenSSF malicious package) advisories.
+  - Returns JSON-RPC `-32001` errors with `VULNERABLE_SERVER_BLOCKED` / `MALICIOUS_SERVER_BLOCKED` and emits structured `AuditEvent` records.
+  - Falls back offline to the bundled `vulnerabilities.json.gz` when the online feed is unreachable.
+
+## [1.8.40] - 2026-12-30
+
+### Changed
+- Maintenance release preceding `1.9.0`.
+
+## [1.8.39] - 2026-12-30
+
+### Changed
+- Maintenance release preceding `1.8.40`.
+
+---
+
 ## [1.8.38] - 2026-12-29
 
 ### Fixed

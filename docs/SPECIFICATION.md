@@ -607,6 +607,17 @@ When running with `--audit-log <file>`, blocked and intercepted actions are reco
 
 ---
 
+### 4.4 Online Vulnerability Checking (Issue #114)
+
+The proxy performs online vulnerability checks when the child server is resolved on `initialize`, `tools/list`, and `notifications/tools/list_changed`:
+- **Thresholds**: `--min-severity [LOW|MEDIUM|HIGH|CRITICAL]` (default `None`) and `--min-epss <float>` (default `0.0`).
+- **Unconditional Malicious Blocking**: Any `MAL-*` (OpenSSF malicious package) advisory blocks regardless of thresholds.
+- **JSON-RPC `-32001` Responses**: Threshold violations return `VULNERABLE_SERVER_BLOCKED`; malicious advisories return `MALICIOUS_SERVER_BLOCKED`.
+- **AuditEvent Emission**: Each block emits a structured `AuditEvent`.
+- **Offline Fallback**: When the online feed is unavailable, the proxy falls back to the bundled `vulnerabilities.json.gz`.
+
+---
+
 ## 5. AST Interprocedural Call-Graph Reachability Engine
 
 The v1.2 specification introduces a static reachability classification model to accurately filter vulnerabilities reported in `mcp-vuln audit-transitive`.

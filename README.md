@@ -521,6 +521,13 @@ mcp-vuln proxy \
    - **Connect-Time & Import Description Lint**: `ProxyPolicyEngine` and `mcp-vuln probe` (as well as `PassportBuilder.build_from_source`) reject un-allowlisted `HIGH`/`CRITICAL` description lint findings (`IMPORT_LINT_REJECTED`) unless `--allow-lint-warnings` is passed or specific rules are exempted via `--lint-allowlist`.
    - **Outside-Tree Lockfiles**: With `--enforce-lockfile`, lockfiles in `workspace_unprotected` or inside `--workspace-dir` are rejected (`WORKSPACE_LOCKFILE_REJECTED` / `UNTRUSTED_LOCKFILE_LOCATION`); without enforcement, a `WORKSPACE_LOCKFILE_UNPROTECTED` warning event is emitted.
    - **Truncation Receipts, Diff Digests & Pure-Move Policy**: Truncation bound violations lock the session (`TRUNCATION_BOUND_EXCEEDED`) and attach `rendered_fragments` to `AuditEvent` metadata. Drift events include `unified_diff` and `diff_digest`, while pure description relocations lock with `DESCRIPTION_TAMPERING` unless `--allow-pure-moves` (`PURE_RELOCATION_ALLOWED`) is enabled.
+7. **Online Vulnerability Checking on `initialize` & `tools/list` / `notifications/tools/list_changed`**: Before permitting `tools/call`, the proxy resolves the target package/version against the vulnerability database on `initialize`, `tools/list`, and `notifications/tools/list_changed`. Findings at or above `--min-severity` (`LOW|MEDIUM|HIGH|CRITICAL`, default `None`) or `--min-epss` (`float`, default `0.0`) block the session with `VULNERABLE_SERVER_BLOCKED`. Any `MAL-*` (OpenSSF malicious package) advisory is blocked unconditionally with `MALICIOUS_SERVER_BLOCKED`. Both return JSON-RPC error code `-32001` and emit an `AuditEvent`. When the online feed is unreachable, the proxy falls back offline to the bundled `vulnerabilities.json.gz`.
+````
+
+````markdown
+README.md
+<<<<<<< SEARCH
+| `proxy` | Inline bidirectional JSON-RPC firewall and guardrail filter | `--package`, `--mode [block\|audit]`, `--block-tool`, `--audit-log`, `--sandbox [docker\|subprocess\|none]`, `--canary-detection`, `--lockfile`, `--server-key`, `--workspace-dir`, `--enforce-lockfile`, `--http-listen`, `--target-url`, `--allow-pure-moves`, `--allow-lint-warnings`, `--lint-allowlist`, `-- <cmd>` |
 
 ---
 
