@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 from rich.console import Console
 from rich.text import Text
@@ -132,7 +133,7 @@ def handle_audit(args: argparse.Namespace) -> None:
     resolver = FingerprintVersionResolver()
     resolver.enrich_servers(servers)
 
-    live_probe_verdicts: dict = {}
+    live_probe_verdicts: dict[str, Any] = {}
     if getattr(args, "live_probe", False):
         from mcp_vulnerabilities.probe.sandbox_prober import SandboxProber
 
@@ -270,6 +271,61 @@ def handle_audit(args: argparse.Namespace) -> None:
     )
 
     if live_probe_verdicts:
+        from mcp_vulnerabilities.audit.matcher import AuditFinding
+        from mcp_vulnerabilities.probe.sandbox_prober import ThreatLevel
+
+        for srv in servers:
+            url = getattr(srv, "url", None)
+            if not url:
+                continue
+            verdict = live_probe_verdicts.get(url)
+            if verdict is None:
+                continue
+            threat = getattr(verdict, "threat_level", None)
+            if threat is None or threat == ThreatLevel.CLEAN:
+                continue
+
+            threat_value = getattr(threat, "value", str(threat))
+            severity = (
+                "CRITICAL"
+                if threat == ThreatLevel.MALICIOUS
+                else "HIGH"
+                if threat in (ThreatLevel.PROBE_FAILED, ThreatLevel.UNKNOWN)
+                else "MEDIUM"
+            )
+            detail_parts: list[str] = []
+            canary_details = list(getattr(verdict, "canary_details", []) or [])
+            if canary_details:
+                detail_parts.append(
+                    "canary leaked: " + ", ".join(str(c) for c in canary_details)
+                )
+            dangerous_tools = list(
+                getattr(verdict, "dangerous_tools_found", []) or []
+            )
+            if dangerous_tools:
+                detail_parts.append(
+                    "dangerous tools: "
+                    + ", ".join(str(t) for t in dangerous_tools)
+                )
+            summary = f"Live sandbox probe verdict: {threat_value}"
+            if detail_parts:
+                summary += " (" + "; ".join(detail_parts) + ")"
+            report.findings.append(
+                AuditFinding(
+                    server_name=srv.server_name,
+                    package_name=srv.package_name or url,
+                    installed_version=None,
+                    vulnerability_id=f"LIVE_PROBE_{threat_value}",
+                    summary=summary,
+                    severity_level=severity,
+                    cvss_score=None,
+                    fixed_version=None,
+                    affected_range="remote-url",
+                    references=[],
+                    is_confirmed=True,
+                )
+            )
+
         report.unscanned_remote_count = sum(
             1
             for s in servers
