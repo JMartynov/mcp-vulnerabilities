@@ -704,6 +704,9 @@ The `mcp-vuln` CLI provides 35 specialized subcommands structured into functiona
 | `probe-safe` | Pre-execution sandboxed network prober using official `python:3.12-slim` containers with pre-flight availability check | `--url`, `--sandbox-type [docker\|subprocess]`, `--timeout`, `--allow-outbound` |
 | `sandbox` | Safely execute untrusted MCP packages in an isolated container | `ecosystem`, `package`, `--version`, `--timeout`, `--network [bridge\|none]` |
 
+> [!NOTE]
+> **`probe-safe` exit codes**: `CLEAN` exits `0`, `SUSPICIOUS` exits `1`, and `MALICIOUS`, `PROBE_FAILED`, and `UNKNOWN` exit `2` (fail-closed).
+
 ### 🖥️ Dashboards & Services
 | Subcommand | Description | Key Flags |
 | :--- | :--- | :--- |
