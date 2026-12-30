@@ -5,7 +5,6 @@ from __future__ import annotations
 import importlib
 import inspect
 import json
-import urllib.parse
 from dataclasses import dataclass, field
 from typing import Any, Callable, Optional
 
@@ -14,6 +13,7 @@ from mcp_fingerprints.transport import (
     HttpExchangeDiagnostic,
     McpHttpClient,
     SsrfBlockedError,
+    TransportConfig,
 )
 
 
@@ -109,16 +109,6 @@ def _lower_headers(headers: Any) -> dict[str, str]:
     return result
 
 
-def _supported_kwargs(target: Any, values: dict[str, Any]) -> dict[str, Any]:
-    """Filter ``values`` to keyword arguments accepted by ``target``."""
-    try:
-        params = inspect.signature(target).parameters
-    except (TypeError, ValueError):
-        return dict(values)
-    if any(param.kind is inspect.Parameter.VAR_KEYWORD for param in params.values()):
-        return dict(values)
-    return {key: value for key, value in values.items() if key in params}
-
 
 def _extract_rpc_message(text: str) -> dict[str, Any]:
     """Return the first JSON-RPC message from JSON or SSE content."""
@@ -193,96 +183,47 @@ class HttpDastProber:
         self._client = self._build_client()
 
     # --- low-level HTTP (delegated to mcp_fingerprints.transport) ---
-    def _resolve_config_cls(self) -> Any:
-        """Locate the canonical transport config class if one is exposed."""
-        direct = getattr(canonical_transport, "TransportConfig", None)
-        if isinstance(direct, type):
-            return direct
-        names = (
-            "TransportConfig",
-            "HttpTransportConfig",
-            "TransportSettings",
-            "ClientConfig",
-        )
-        for submodule in ("config", "settings", "http", "client", "types"):
-            try:
-                module = importlib.import_module(
-                    f"mcp_fingerprints.transport.{submodule}"
-                )
-            except Exception:
-                continue
-            for name in names:
-                candidate = getattr(module, name, None)
-                if isinstance(candidate, type):
-                    return candidate
-        return None
-
     def _build_client(self) -> Any:
-        """Create the canonical ``McpHttpClient`` for the configured target."""
-        config_cls = self._resolve_config_cls()
-        config: Any = None
-        if config_cls is not None:
-            config_values: dict[str, Any] = {
-                "base_url": self.base_url,
-                "url": self.base_url,
-                "target": self.base_url,
-                "endpoint": self.base_url,
-                "timeout": self.request_timeout,
-                "allow_private_ips": self.allow_private_ips,
-                "insecure": self.insecure,
-                "verify_tls": not self.insecure,
-            }
-            config = config_cls(**_supported_kwargs(config_cls, config_values))
+        """Create the canonical ``McpHttpClient`` for the configured target.
 
-        params = inspect.signature(McpHttpClient).parameters
-        has_var_keyword = any(
-            param.kind is inspect.Parameter.VAR_KEYWORD
-            for param in params.values()
+        The library's constructor has shifted between releases (keyword-only
+        per-field args vs. a single ``TransportConfig``), so we inspect its
+        signature and pass only the arguments it actually accepts.
+        """
+        candidates: dict[str, Any] = {
+            "allow_private_ips": self.allow_private_ips,
+            "insecure": self.insecure,
+            "timeout": self.request_timeout,
+            "client_name": "mcp-fingerprints",
+            "default_headers": None,
+        }
+        try:
+            params = inspect.signature(McpHttpClient.__init__).parameters
+        except (TypeError, ValueError):
+            params = {}
+        if params:
+            has_var_kw = any(
+                p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values()
+            )
+            if has_var_kw:
+                kwargs = dict(candidates)
+            else:
+                kwargs = {k: v for k, v in candidates.items() if k in params}
+            if "config" in params:
+                try:
+                    kwargs["config"] = TransportConfig(
+                        timeout=self.request_timeout,
+                        allow_private_ips=self.allow_private_ips,
+                        insecure=self.insecure,
+                    )
+                except TypeError:
+                    pass
+            return McpHttpClient(**kwargs)
+        return McpHttpClient(
+            allow_private_ips=self.allow_private_ips,
+            insecure=self.insecure,
+            client_name="mcp-fingerprints",
         )
-        kwargs: dict[str, Any] = {}
-        if config is not None:
-            for name, param in params.items():
-                if name == "self":
-                    continue
-                lower = name.lower()
-                if (
-                    "config" in lower
-                    or "setting" in lower
-                    or "option" in lower
-                    or "config" in str(param.annotation).lower()
-                ):
-                    kwargs[name] = config
-        for name, param in params.items():
-            if name == "self":
-                continue
-            lower = name.lower()
-            if any(
-                token in lower
-                for token in (
-                    "base_url",
-                    "url",
-                    "endpoint",
-                    "target",
-                    "address",
-                    "origin",
-                )
-            ):
-                kwargs.setdefault(name, self.base_url)
-            elif lower in ("timeout", "request_timeout"):
-                kwargs.setdefault(name, self.request_timeout)
-            elif lower == "allow_private_ips":
-                kwargs.setdefault(name, self.allow_private_ips)
-            elif lower == "insecure":
-                kwargs.setdefault(name, self.insecure)
-            elif lower == "verify_tls":
-                kwargs.setdefault(name, not self.insecure)
-        if (
-            has_var_keyword
-            and config is not None
-            and not any("config" in key.lower() for key in kwargs)
-        ):
-            kwargs["config"] = config
-        return McpHttpClient(**kwargs)
 
     def _request(
         self,
@@ -331,41 +272,14 @@ class HttpDastProber:
         body: Optional[bytes],
         timeout: Optional[float],
     ) -> HttpExchangeDiagnostic:
-        """Invoke ``raw_request`` using the canonical client's parameter names."""
-        fn = self._client.raw_request
-        params = inspect.signature(fn).parameters
-        has_var_keyword = any(
-            param.kind is inspect.Parameter.VAR_KEYWORD
-            for param in params.values()
+        """Invoke ``McpHttpClient.raw_request`` with its canonical signature."""
+        return self._client.raw_request(
+            url,
+            method=method,
+            headers=headers or None,
+            body=body,
+            timeout=timeout if timeout is not None else self.request_timeout,
         )
-        kwargs: dict[str, Any] = {}
-        if headers and ("headers" in params or has_var_keyword):
-            kwargs["headers"] = headers
-        if body is not None:
-            for name in ("body", "data", "content", "payload"):
-                if name in params or has_var_keyword:
-                    kwargs[name] = body
-                    break
-        if timeout is not None and ("timeout" in params or has_var_keyword):
-            kwargs["timeout"] = timeout
-        positional = [
-            name
-            for name, param in params.items()
-            if param.kind
-            in (param.POSITIONAL_ONLY, param.POSITIONAL_OR_KEYWORD)
-        ]
-        args: list[Any] = [method]
-        if len(positional) >= 2:
-            second = positional[1].lower()
-            if "path" in second:
-                parsed = urllib.parse.urlparse(url)
-                path = parsed.path or "/"
-                if parsed.query:
-                    path = f"{path}?{parsed.query}"
-                args.append(path)
-            else:
-                args.append(url)
-        return fn(*args, **kwargs)
 
     def _rpc(
         self,
