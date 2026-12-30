@@ -1042,7 +1042,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "< 0.5.71"
+        "version": "< 0.2.39"
       },
       {
         "advisories": [
@@ -1158,7 +1158,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "< 0.2.39"
+        "version": "< 0.5.71"
       },
       {
         "advisories": [
@@ -9991,7 +9991,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "< 0.16.6"
+        "version": "< 0.14.1"
       },
       {
         "advisories": [
@@ -10027,7 +10027,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "< 0.14.1"
+        "version": "< 0.16.6"
       },
       {
         "advisories": [
@@ -64003,7 +64003,7 @@
     "dual_axis_security": null,
     "ecosystem": "generic",
     "highest_cve_severity": null,
-    "homepage_url": "https://andre.vote",
+    "homepage_url": "",
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": false,
@@ -64022,7 +64022,7 @@
     "security_summary": "Server `joelgombin/andre-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 2 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
-    "toolset_canonical_hash": "sha256:d86a94bb73e653251b80e0c72c91f9da7d374b7b10f7fdfefe233e87fa1049c5",
+    "toolset_canonical_hash": "sha256:2c002459cb9968b522f4f1f975b322ba3b53cb5e4fd687809a4afe30c06777f4",
     "transport": "stdio",
     "versions": [
       {
@@ -65295,21 +65295,1325 @@
       },
       {
         "advisories": [],
-        "connections": [
-          {
-            "configSchema": {},
-            "deploymentUrl": "https://mcp.andre.vote/mcp",
-            "type": "streamable-http"
-          }
-        ],
+        "connections": [],
         "dual_axis_security": null,
         "is_vulnerable": false,
         "prompts": [],
         "release_date": null,
         "required_env_vars": [],
         "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:0aef2a434970fdb3246e9315475012acfb8cff88dc33fe62d177bb9093e9a86a",
+            "description": "Crée un tableau de données formaté à partir de données structurées.",
+            "name": "create_data_table",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": "object",
+                "name": "columns",
+                "nested_properties": null,
+                "required": true,
+                "type": "array"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "description",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": "object",
+                "name": "rows",
+                "nested_properties": null,
+                "required": true,
+                "type": "array"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "title",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `create_data_table` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:51f94783f7f224874e8d23a33a07ce9ab6ffbda798ff7c0369343f44d0a1280d",
+            "description": "Exporte des données électorales vers un fichier téléchargeable (CSV, JSON, TSV).",
+            "name": "export_data",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "data",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": "csv",
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "file_format",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "filename",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "source_path",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 3.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `export_data` [MEDIUM] reads, writes, or modifies host filesystem paths.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:4bec84b9c5fe50e4d443c6679c24bd61506021461dca123e078b60a870216ddf",
+            "description": "Génère une carte électorale (PNG) pour une élection.",
+            "name": "generate_map",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "canton",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "circonscription",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "commune",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "department",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "election_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": "bv",
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "geography",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": "family",
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "metric",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "nuance",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "region",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `generate_map` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:c58469ffc0550a2593ce9902cd9f5bc545e94725608bf0bc7a63b7bd6d1478a1",
+            "description": "Requête les divisions administratives françaises.",
+            "name": "query_admin",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "action",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "commune_code",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "departement_code",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "epci_code",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "postal_code",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "search_term",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `query_admin` [MEDIUM] issues raw database queries that could lead to SQL injection.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:dd62de81cd0748cc76f0be0dcc58f6bc869211354b7609c545cb5e1652b33696",
+            "description": "Requête les données DLP (composition sociale des candidats municipaux 2020).",
+            "name": "query_dlp",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "action",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "classe",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "commune_code",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "departement_code",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "search",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "sexe",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": false,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "sortants_only",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": false,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tetes_only",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `query_dlp` [MEDIUM] issues raw database queries that could lead to SQL injection.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:668c2595a674dbfccd6016a8a9232d38a497aabb6893cace684c487bf8075327",
+            "description": "Requête les données électorales françaises (1999-2026).",
+            "name": "query_elections",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "action",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "bureau_code",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "bureau_id",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": false,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "by_family",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "candidate_name",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "candidate_query",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "candidate_search",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "canton_code",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "circonscription_code",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "commune_code",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "commune_codes",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "commune_metric",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "compare_to_election",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "condition",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "departement_code",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "election_id",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "elections",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "epci",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "famille",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "family_name",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "group_by",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "limit",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "list_search",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "nuance_code",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "nuance_level",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "offset",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "order",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "population_max",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "population_min",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "rank_metric",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "region_code",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "scrutin_type",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "sort_by",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "top_n",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "tour",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": false,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "use_ferd_coding",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": false,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "with_sociodem",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `query_elections` [MEDIUM] issues raw database queries that could lead to SQL injection.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:c4651f69972e31e326bbc6e45f0576a88f477afb4a2a375e2bc827333aa8b844",
+            "description": "Requête les élus de la République française (base BRÉF + RNE après 2020).",
+            "name": "query_elus",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "action",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": false,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "active_only",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "commune_code",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "departement_code",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "function",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "mandate_type",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "profession",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "search_term",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `query_elus` [MEDIUM] issues raw database queries that could lead to SQL injection.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:d363ad8b4378d41fd6f9eb0a6fe7eaa61d2722d48888449ad7dfac8fa623f1c8",
+            "description": "Requête les données socio-démographiques au niveau bureau de vote.",
+            "name": "query_sociodem",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "action",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "commune_code",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "commune_codes",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "order",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "variable",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `query_sociodem` [MEDIUM] issues raw database queries that could lead to SQL injection.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:eafec54acb461cb61c9e51acd9af396b03437166a1056a01f29dc2236005b63e",
+            "description": "Exécute une requête SQL directe sur la base DuckDB (read-only).",
+            "name": "query_sql",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "query",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              }
+            ],
+            "risk_score": 4.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `query_sql` [MEDIUM] issues raw database queries that could lead to SQL injection.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:11a4ceedb19edea0316ed698731edf87c6bbf2f70df3da30ce09264ede5c0dd6",
+            "description": "Simule les scénarios de fusion de listes municipales entre T1 et T2.",
+            "name": "simulate_fusions",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "action",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "commune_code",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "election_id",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": 0.75,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "report_rate",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `simulate_fusions` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:a6800d5bf5f995267e1d20a2c621f87c3f0e1783a61510c50346263a4c88fa56",
+            "description": "Crée une visualisation Plotly (retourne le spec JSON).",
+            "name": "visualize",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "a",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "b",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "c",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "chart_type",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "color",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "data",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "data_file",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "path",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "reference_line",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "sample_size",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "size",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "source",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "spec",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "subtitle",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "target",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "title",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "values",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "x",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "y",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "y2",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "z",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 3.0,
+            "risk_tier": "MEDIUM",
+            "security_comment": "Tool `visualize` [MEDIUM] reads, writes, or modifies host filesystem paths.",
+            "threat_findings": []
+          }
+        ],
+        "toolset_canonical_hash": "sha256:2c002459cb9968b522f4f1f975b322ba3b53cb5e4fd687809a4afe30c06777f4",
         "version": "1.28.1"
       }
     ]
@@ -69099,7 +70403,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "HIGH",
-    "description": "FrontMCP and mcp-from-openapi have bypass of OpenAPI external $ref SSRF fix",
+    "description": "mcp-from-openapi is Vulnerable to SSRF via $ref Dereferencing in Untrusted OpenAPI Specifications",
     "display_name": "mcp-from-openapi",
     "dual_axis_security": null,
     "ecosystem": "npm",
@@ -74755,7 +76059,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "HIGH",
-    "description": "The Model Context Protocol Python SDK is the official Python SDK for Model Context Protocol servers and clients. In mcp ",
+    "description": "The MCP Python SDK, called mcp on PyPI, is a Python implementation of the Model Context Protocol (MCP). From 1.23.0 unti",
     "display_name": "modelcontextprotocol/python-sdk",
     "dual_axis_security": null,
     "ecosystem": "GitHub",
@@ -74764,7 +76068,7 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": true,
-    "latest_version": ">= 2.0.0a1, < 2.1.0",
+    "latest_version": "< 1.10.0",
     "license": null,
     "malicious_advisory_id": null,
     "package_name": "modelcontextprotocol/python-sdk",
@@ -74785,17 +76089,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.5,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-109527",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "The Model Context Protocol Python SDK is the official Python SDK for Model Context Protocol servers and clients. In mcp ",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 7.6,
             "epss_percentile": null,
             "epss_score": null,
@@ -74804,6 +76097,17 @@
             "remediation_guidance": "",
             "severity": "HIGH",
             "summary": "The MCP Python SDK, called mcp on PyPI, is a Python implementation of the Model Context Protocol (MCP). From 1.23.0 unti",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2025-53365",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "The MCP Python SDK, called `mcp` on PyPI, is a Python implementation of the Model Context Protocol (MCP). Prior to versi",
             "vulnerable_tools": []
           },
           {
@@ -74818,31 +76122,6 @@
             "vulnerable_tools": []
           },
           {
-            "cvss_score": 8.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2025-53365",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "The MCP Python SDK, called `mcp` on PyPI, is a Python implementation of the Model Context Protocol (MCP). Prior to versi",
-            "vulnerable_tools": []
-          }
-        ],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": true,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": ">= 1.23.0, < 1.27.2"
-      },
-      {
-        "advisories": [
-          {
             "cvss_score": 7.5,
             "epss_percentile": null,
             "epss_score": null,
@@ -74851,97 +76130,6 @@
             "remediation_guidance": "",
             "severity": "HIGH",
             "summary": "The Model Context Protocol Python SDK is the official Python SDK for Model Context Protocol servers and clients. In mcp ",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-52870",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "The MCP Python SDK, called mcp on PyPI, is a Python implementation of the Model Context Protocol (MCP). From 1.23.0 unti",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.9,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-59951",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "MEDIUM",
-            "summary": "The MCP Python SDK, called mcp on PyPI, is a Python implementation of the Model Context Protocol (MCP). From 1.8.0 until",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2025-53365",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "The MCP Python SDK, called `mcp` on PyPI, is a Python implementation of the Model Context Protocol (MCP). Prior to versi",
-            "vulnerable_tools": []
-          }
-        ],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": true,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": "< 1.10.0"
-      },
-      {
-        "advisories": [
-          {
-            "cvss_score": 7.5,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-109527",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "The Model Context Protocol Python SDK is the official Python SDK for Model Context Protocol servers and clients. In mcp ",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.6,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-52870",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "The MCP Python SDK, called mcp on PyPI, is a Python implementation of the Model Context Protocol (MCP). From 1.23.0 unti",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 6.9,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-59951",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "MEDIUM",
-            "summary": "The MCP Python SDK, called mcp on PyPI, is a Python implementation of the Model Context Protocol (MCP). From 1.8.0 until",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.7,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2025-53365",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "The MCP Python SDK, called `mcp` on PyPI, is a Python implementation of the Model Context Protocol (MCP). Prior to versi",
             "vulnerable_tools": []
           }
         ],
@@ -74959,17 +76147,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 7.5,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-109527",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "The Model Context Protocol Python SDK is the official Python SDK for Model Context Protocol servers and clients. In mcp ",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 7.6,
             "epss_percentile": null,
             "epss_score": null,
@@ -74978,6 +76155,17 @@
             "remediation_guidance": "",
             "severity": "HIGH",
             "summary": "The MCP Python SDK, called mcp on PyPI, is a Python implementation of the Model Context Protocol (MCP). From 1.23.0 unti",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2025-53365",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "The MCP Python SDK, called `mcp` on PyPI, is a Python implementation of the Model Context Protocol (MCP). Prior to versi",
             "vulnerable_tools": []
           },
           {
@@ -74992,6 +76180,42 @@
             "vulnerable_tools": []
           },
           {
+            "cvss_score": 7.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-109527",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "The Model Context Protocol Python SDK is the official Python SDK for Model Context Protocol servers and clients. In mcp ",
+            "vulnerable_tools": []
+          }
+        ],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": true,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": ">= 1.23.0, < 1.27.2"
+      },
+      {
+        "advisories": [
+          {
+            "cvss_score": 7.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-52870",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "The MCP Python SDK, called mcp on PyPI, is a Python implementation of the Model Context Protocol (MCP). From 1.23.0 unti",
+            "vulnerable_tools": []
+          },
+          {
             "cvss_score": 8.7,
             "epss_percentile": null,
             "epss_score": null,
@@ -75000,6 +76224,28 @@
             "remediation_guidance": "",
             "severity": "HIGH",
             "summary": "The MCP Python SDK, called `mcp` on PyPI, is a Python implementation of the Model Context Protocol (MCP). Prior to versi",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.9,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-59951",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "MEDIUM",
+            "summary": "The MCP Python SDK, called mcp on PyPI, is a Python implementation of the Model Context Protocol (MCP). From 1.8.0 until",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-109527",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "The Model Context Protocol Python SDK is the official Python SDK for Model Context Protocol servers and clients. In mcp ",
             "vulnerable_tools": []
           }
         ],
@@ -75013,6 +76259,64 @@
         "tools": [],
         "toolset_canonical_hash": "",
         "version": ">= 2.0.0a1, < 2.1.0"
+      },
+      {
+        "advisories": [
+          {
+            "cvss_score": 7.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-52870",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "The MCP Python SDK, called mcp on PyPI, is a Python implementation of the Model Context Protocol (MCP). From 1.23.0 unti",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.7,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2025-53365",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "The MCP Python SDK, called `mcp` on PyPI, is a Python implementation of the Model Context Protocol (MCP). Prior to versi",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.9,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-59951",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "MEDIUM",
+            "summary": "The MCP Python SDK, called mcp on PyPI, is a Python implementation of the Model Context Protocol (MCP). From 1.8.0 until",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 7.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-109527",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "The Model Context Protocol Python SDK is the official Python SDK for Model Context Protocol servers and clients. In mcp ",
+            "vulnerable_tools": []
+          }
+        ],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": true,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": "< 1.10.0"
       }
     ]
   },
@@ -75365,7 +76669,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "*"
+        "version": "< 1.4.0"
       },
       {
         "advisories": [
@@ -75390,7 +76694,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "< 1.4.0"
+        "version": "*"
       },
       {
         "advisories": [
@@ -81288,7 +82592,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "HIGH",
-    "description": "Incorrect Type Conversion or Cast vulnerability in BeamMCP.Server in ScriptKittyOS beam_mcp allows an MCP client's JSON ",
+    "description": "Allocation of Resources Without Limits or Throttling vulnerability in BeamMCP.Schema in ScriptKittyOS beam_mcp allows an",
     "display_name": "scriptkittyos/beam_mcp",
     "dual_axis_security": null,
     "ecosystem": "MCP",
@@ -81339,7 +82643,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "289dbdbad641943b29a3b8d1eb36506cc8cec10a"
+        "version": "7aa300ae1456c1fe52a32cd4f50779996a1b0c58"
       },
       {
         "advisories": [],
@@ -81352,7 +82656,7 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "7aa300ae1456c1fe52a32cd4f50779996a1b0c58"
+        "version": "289dbdbad641943b29a3b8d1eb36506cc8cec10a"
       },
       {
         "advisories": [],

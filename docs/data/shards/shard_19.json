@@ -28372,7 +28372,7 @@
   },
   "comet-mcp": {
     "archival_reason": null,
-    "author": "hanzili",
+    "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "LOW",
     "description": "MCP Server that gives Claude Code superpowers with Perplexity Comet browser - agentic web browsing, deep research, and real-time monitoring",
@@ -28385,7 +28385,7 @@
     "is_unpublished": false,
     "is_vulnerable": false,
     "latest_version": "2.3.0",
-    "license": "MIT",
+    "license": null,
     "malicious_advisory_id": null,
     "package_name": "comet-mcp",
     "prompts_count": 0,
@@ -28399,7 +28399,7 @@
     "security_summary": "Server `comet-mcp` evaluated with highest capability tier [LOW]. Analyzed 0 tools (0 critical, 0 high risk). Vulnerability audit: 0 vulnerable version(s), 5 safe version(s).",
     "static_risk_score": 0.0,
     "static_risk_tier": "LOW",
-    "toolset_canonical_hash": "sha256:60468c1b80e6a705fc358c2baea8e6f24272be3488bb8e10d37b492ea59eab63",
+    "toolset_canonical_hash": "sha256:8dffa0052b840dcf693707c5b32d115f40f575fe1dd43cb67c0ab5cc0b876eac",
     "transport": "stdio",
     "versions": [
       {
@@ -28576,8 +28576,121 @@
         "release_date": null,
         "required_env_vars": [],
         "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tools": [
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:1ee41a4fda7d6772268a329ed182d4d2d90d2f1a147afaadcf0ed5940fafab53",
+            "description": "Send a prompt to Comet/Perplexity and wait for the complete response (blocking). Ideal for tasks requiring real browser interaction (login walls, dynamic content, filling forms) or deep research with agentic browsing.",
+            "name": "comet_ask",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "newChat",
+                "nested_properties": null,
+                "required": false,
+                "type": "boolean"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "prompt",
+                "nested_properties": null,
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "timeout",
+                "nested_properties": null,
+                "required": false,
+                "type": "number"
+              }
+            ],
+            "risk_score": 1.5,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `comet_ask` [LOW] processes unstructured prompts susceptible to injection overrides.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:2ad4f2a04a755fc339021cfe9a218c07a1f1dd72ff0a4d2896365a8cad3a3b74",
+            "description": "Connect to Comet browser (auto-starts if needed)",
+            "name": "comet_connect",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `comet_connect` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:6a0b3e39165a6f8359f2774893bf3b81acc86e00e1993c060c5b7bda25a97f03",
+            "description": "Switch Perplexity search mode. Modes:",
+            "name": "comet_mode",
+            "parameters": [
+              {
+                "default": null,
+                "description": null,
+                "enum": null,
+                "format": null,
+                "items_type": null,
+                "name": "mode",
+                "nested_properties": null,
+                "required": false,
+                "type": "string"
+              }
+            ],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `comet_mode` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:b5ca0355c64980b53f138c90c52c952c3f3b1747eea4ee898f235a5b81c31dc4",
+            "description": "Check agent status and progress. Call repeatedly to monitor agentic tasks.",
+            "name": "comet_poll",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `comet_poll` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:9da8135f75e7f22d0abe97336fe489b9251502a4b4213022154ac09043ca7f4c",
+            "description": "Capture a screenshot of current page",
+            "name": "comet_screenshot",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `comet_screenshot` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          },
+          {
+            "annotations": {},
+            "canonical_hash": "sha256:2125e0f59116155c60f22484fdef8c8c334fe59cd98763561a11190a8b10174d",
+            "description": "Stop the current agent task if it",
+            "name": "comet_stop",
+            "parameters": [],
+            "risk_score": 0.0,
+            "risk_tier": "LOW",
+            "security_comment": "Tool `comet_stop` operates with safe parameters and poses minimal static capability risk.",
+            "threat_findings": []
+          }
+        ],
+        "toolset_canonical_hash": "sha256:8dffa0052b840dcf693707c5b32d115f40f575fe1dd43cb67c0ab5cc0b876eac",
         "version": "2.3.0"
       }
     ]
@@ -29164,13 +29277,13 @@
       {
         "advisories": [
           {
-            "cvss_score": 6.5,
+            "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-45582",
+            "id": "CVE-2026-45707",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
-            "severity": "MEDIUM",
+            "severity": "HIGH",
             "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
             "vulnerable_tools": []
           },
@@ -29186,17 +29299,6 @@
             "vulnerable_tools": []
           },
           {
-            "cvss_score": 9.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-44694",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. From ",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 5.4,
             "epss_percentile": null,
             "epss_score": null,
@@ -29208,17 +29310,6 @@
             "vulnerable_tools": []
           },
           {
-            "cvss_score": 8.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-45707",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
@@ -29227,6 +29318,28 @@
             "remediation_guidance": "",
             "severity": "HIGH",
             "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. In ve",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-45582",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "MEDIUM",
+            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 9.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-44694",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. From ",
             "vulnerable_tools": []
           }
         ],
@@ -29244,13 +29357,13 @@
       {
         "advisories": [
           {
-            "cvss_score": 6.5,
+            "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-45582",
+            "id": "CVE-2026-45707",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
-            "severity": "MEDIUM",
+            "severity": "HIGH",
             "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
             "vulnerable_tools": []
           },
@@ -29266,17 +29379,6 @@
             "vulnerable_tools": []
           },
           {
-            "cvss_score": 9.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-44694",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. From ",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 5.4,
             "epss_percentile": null,
             "epss_score": null,
@@ -29288,17 +29390,6 @@
             "vulnerable_tools": []
           },
           {
-            "cvss_score": 8.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-45707",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
@@ -29307,6 +29398,28 @@
             "remediation_guidance": "",
             "severity": "HIGH",
             "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. In ve",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-45582",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "MEDIUM",
+            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 9.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-44694",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. From ",
             "vulnerable_tools": []
           }
         ],
@@ -29324,13 +29437,13 @@
       {
         "advisories": [
           {
-            "cvss_score": 6.5,
+            "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-45582",
+            "id": "CVE-2026-45707",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
-            "severity": "MEDIUM",
+            "severity": "HIGH",
             "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
             "vulnerable_tools": []
           },
@@ -29346,17 +29459,6 @@
             "vulnerable_tools": []
           },
           {
-            "cvss_score": 9.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-44694",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. From ",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 5.4,
             "epss_percentile": null,
             "epss_score": null,
@@ -29365,17 +29467,6 @@
             "remediation_guidance": "",
             "severity": "MEDIUM",
             "summary": "n8n-mcp before 2.98.1 contains a prototype pollution vulnerability that allows MCP clients to modify Object.prototype by",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-45707",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
             "vulnerable_tools": []
           },
           {
@@ -29388,21 +29479,7 @@
             "severity": "HIGH",
             "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. In ve",
             "vulnerable_tools": []
-          }
-        ],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": true,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": ">= 2.18.7, < 2.50.2"
-      },
-      {
-        "advisories": [
+          },
           {
             "cvss_score": 6.5,
             "epss_percentile": null,
@@ -29415,17 +29492,6 @@
             "vulnerable_tools": []
           },
           {
-            "cvss_score": 4.2,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-55608",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "MEDIUM",
-            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 9.1,
             "epss_percentile": null,
             "epss_score": null,
@@ -29434,39 +29500,6 @@
             "remediation_guidance": "",
             "severity": "CRITICAL",
             "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. From ",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 5.4,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-144960",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "MEDIUM",
-            "summary": "n8n-mcp before 2.98.1 contains a prototype pollution vulnerability that allows MCP clients to modify Object.prototype by",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-45707",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.5,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-42449",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. In ve",
             "vulnerable_tools": []
           }
         ],
@@ -29484,13 +29517,13 @@
       {
         "advisories": [
           {
-            "cvss_score": 6.5,
+            "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-45582",
+            "id": "CVE-2026-45707",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
-            "severity": "MEDIUM",
+            "severity": "HIGH",
             "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
             "vulnerable_tools": []
           },
@@ -29506,17 +29539,6 @@
             "vulnerable_tools": []
           },
           {
-            "cvss_score": 9.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-44694",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "CRITICAL",
-            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. From ",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 5.4,
             "epss_percentile": null,
             "epss_score": null,
@@ -29528,17 +29550,6 @@
             "vulnerable_tools": []
           },
           {
-            "cvss_score": 8.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-45707",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
@@ -29547,6 +29558,28 @@
             "remediation_guidance": "",
             "severity": "HIGH",
             "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. In ve",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-45582",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "MEDIUM",
+            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 9.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-44694",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. From ",
             "vulnerable_tools": []
           }
         ],
@@ -29564,13 +29597,13 @@
       {
         "advisories": [
           {
-            "cvss_score": 6.5,
+            "cvss_score": 8.1,
             "epss_percentile": null,
             "epss_score": null,
-            "id": "CVE-2026-45582",
+            "id": "CVE-2026-45707",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
-            "severity": "MEDIUM",
+            "severity": "HIGH",
             "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
             "vulnerable_tools": []
           },
@@ -29579,6 +29612,39 @@
             "epss_percentile": null,
             "epss_score": null,
             "id": "CVE-2026-55608",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "MEDIUM",
+            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 5.4,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-144960",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "MEDIUM",
+            "summary": "n8n-mcp before 2.98.1 contains a prototype pollution vulnerability that allows MCP clients to modify Object.prototype by",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-42449",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. In ve",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-45582",
             "owasp_mcp_category": null,
             "remediation_guidance": "",
             "severity": "MEDIUM",
@@ -29595,7 +29661,21 @@
             "severity": "CRITICAL",
             "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. From ",
             "vulnerable_tools": []
-          },
+          }
+        ],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": true,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": ">= 2.18.7, < 2.50.2"
+      },
+      {
+        "advisories": [
           {
             "cvss_score": 8.1,
             "epss_percentile": null,
@@ -29608,6 +29688,17 @@
             "vulnerable_tools": []
           },
           {
+            "cvss_score": 4.2,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-55608",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "MEDIUM",
+            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
+            "vulnerable_tools": []
+          },
+          {
             "cvss_score": 8.5,
             "epss_percentile": null,
             "epss_score": null,
@@ -29616,6 +29707,28 @@
             "remediation_guidance": "",
             "severity": "HIGH",
             "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. In ve",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 6.5,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-45582",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "MEDIUM",
+            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. Prior",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 9.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-44694",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "CRITICAL",
+            "summary": "n8n-MCP is an MCP server that provides AI assistants access to n8n node documentation, properties, and operations. From ",
             "vulnerable_tools": []
           }
         ],
@@ -50087,7 +50200,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "CRITICAL",
-    "description": "MCP-for-Stata: Stata Command Injection via Unsanitized `package` in `ado_package_install`",
+    "description": "MCP-for-Stata is an MCP server for Stata to integrate Stata into an agent. Prior to version 1.17.3, the `log_file_name` ",
     "display_name": "mcp-for-stata",
     "dual_axis_security": null,
     "ecosystem": "MCP",
@@ -50117,17 +50230,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 8.4,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-55071",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.19.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP-for-Stata: Stata Command Injection via Unsanitized `package` in `ado_package_install`",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 9.3,
             "epss_percentile": null,
             "epss_score": null,
@@ -50136,6 +50238,17 @@
             "remediation_guidance": "",
             "severity": "CRITICAL",
             "summary": "MCP-for-Stata is an MCP server for Stata to integrate Stata into an agent. Prior to version 1.17.3, the `log_file_name` ",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.4,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-55071",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.19.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP-for-Stata: Stata Command Injection via Unsanitized `package` in `ado_package_install`",
             "vulnerable_tools": []
           }
         ],
@@ -50153,17 +50266,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 8.4,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-55071",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.19.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP-for-Stata: Stata Command Injection via Unsanitized `package` in `ado_package_install`",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 9.3,
             "epss_percentile": null,
             "epss_score": null,
@@ -50172,6 +50274,17 @@
             "remediation_guidance": "",
             "severity": "CRITICAL",
             "summary": "MCP-for-Stata is an MCP server for Stata to integrate Stata into an agent. Prior to version 1.17.3, the `log_file_name` ",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.4,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-55071",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.19.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP-for-Stata: Stata Command Injection via Unsanitized `package` in `ado_package_install`",
             "vulnerable_tools": []
           }
         ],
@@ -50189,17 +50302,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 8.4,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-55071",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 1.19.0 or above.",
-            "severity": "HIGH",
-            "summary": "MCP-for-Stata: Stata Command Injection via Unsanitized `package` in `ado_package_install`",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 9.3,
             "epss_percentile": null,
             "epss_score": null,
@@ -50208,6 +50310,17 @@
             "remediation_guidance": "",
             "severity": "CRITICAL",
             "summary": "MCP-for-Stata is an MCP server for Stata to integrate Stata into an agent. Prior to version 1.17.3, the `log_file_name` ",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.4,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-55071",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 1.19.0 or above.",
+            "severity": "HIGH",
+            "summary": "MCP-for-Stata: Stata Command Injection via Unsanitized `package` in `ado_package_install`",
             "vulnerable_tools": []
           }
         ],
@@ -55846,6 +55959,225 @@
       }
     ]
   },
+  "nextcloud-mcp-server": {
+    "archival_reason": null,
+    "author": null,
+    "composite_risk_score": null,
+    "composite_risk_tier": "CRITICAL",
+    "description": "Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.11",
+    "display_name": "nextcloud-mcp-server",
+    "dual_axis_security": null,
+    "ecosystem": "PyPI",
+    "highest_cve_severity": "CRITICAL",
+    "homepage_url": "",
+    "is_malicious": false,
+    "is_unpublished": false,
+    "is_vulnerable": true,
+    "latest_version": "0.117.2",
+    "license": null,
+    "malicious_advisory_id": null,
+    "package_name": "nextcloud-mcp-server",
+    "prompts_count": 0,
+    "purl": "pkg:pypi/nextcloud-mcp-server",
+    "quarantine_tier": null,
+    "recommended_safe_version": null,
+    "repo_http_status": 200,
+    "repository_url": "",
+    "required_env_vars": [],
+    "resources_count": 0,
+    "security_summary": "Package `nextcloud-mcp-server` has 3 security advisories.",
+    "static_risk_score": 0.0,
+    "static_risk_tier": "LOW",
+    "toolset_canonical_hash": "",
+    "transport": null,
+    "versions": [
+      {
+        "advisories": [
+          {
+            "cvss_score": 9.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-55640",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 0.117.2 or above.",
+            "severity": "CRITICAL",
+            "summary": "Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.11",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 9.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-55640",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 0.117.2 or above.",
+            "severity": "CRITICAL",
+            "summary": "Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.11",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 9.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-55640",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 0.117.2 or above.",
+            "severity": "CRITICAL",
+            "summary": "Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.11",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 9.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-55640",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 0.117.2 or above.",
+            "severity": "CRITICAL",
+            "summary": "Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.11",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-62970",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.12",
+            "vulnerable_tools": []
+          }
+        ],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": true,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": "< 0.117.2"
+      },
+      {
+        "advisories": [
+          {
+            "cvss_score": 9.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-55640",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 0.117.2 or above.",
+            "severity": "CRITICAL",
+            "summary": "Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.11",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 9.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-55640",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 0.117.2 or above.",
+            "severity": "CRITICAL",
+            "summary": "Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.11",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 9.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-55640",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 0.117.2 or above.",
+            "severity": "CRITICAL",
+            "summary": "Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.11",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 9.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-55640",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 0.117.2 or above.",
+            "severity": "CRITICAL",
+            "summary": "Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.11",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-62970",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.12",
+            "vulnerable_tools": []
+          }
+        ],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": true,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": "< 0.126.4"
+      },
+      {
+        "advisories": [
+          {
+            "cvss_score": 9.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-55640",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 0.117.2 or above.",
+            "severity": "CRITICAL",
+            "summary": "Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.11",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 9.1,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-55640",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "Upgrade to version 0.117.2 or above.",
+            "severity": "CRITICAL",
+            "summary": "Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.11",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.6,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-62970",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "Nextcloud MCP Server is a production-ready MCP server that connects AI assistants to a Nextcloud instance. Prior to 0.12",
+            "vulnerable_tools": []
+          }
+        ],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": true,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": "0.117.2"
+      }
+    ]
+  },
   "nickgeorgeseo/mcp-gatehouse": {
     "archival_reason": null,
     "author": null,
@@ -58718,236 +59050,6 @@
         ],
         "toolset_canonical_hash": "sha256:f31dd47a4b832c8e81433a374565e9715abc3b0882498e289e592655fdae02fd",
         "version": "0.4.0"
-      }
-    ]
-  },
-  "openclaw": {
-    "archival_reason": null,
-    "author": null,
-    "composite_risk_score": null,
-    "composite_risk_tier": "HIGH",
-    "description": "OpenClaw: Agent gateway config mutations could change protected operator settings",
-    "display_name": "openclaw",
-    "dual_axis_security": null,
-    "ecosystem": "npm",
-    "highest_cve_severity": "HIGH",
-    "homepage_url": "",
-    "is_malicious": false,
-    "is_unpublished": false,
-    "is_vulnerable": true,
-    "latest_version": "2026.5.20",
-    "license": null,
-    "malicious_advisory_id": null,
-    "package_name": "openclaw",
-    "prompts_count": 0,
-    "purl": "pkg:npm/openclaw",
-    "quarantine_tier": null,
-    "recommended_safe_version": null,
-    "repo_http_status": 200,
-    "repository_url": "",
-    "required_env_vars": [],
-    "resources_count": 0,
-    "security_summary": "Package `openclaw` has 6 security advisories.",
-    "static_risk_score": 0.0,
-    "static_risk_tier": "LOW",
-    "toolset_canonical_hash": "",
-    "transport": null,
-    "versions": [
-      {
-        "advisories": [
-          {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "GHSA-7jm2-g593-4qrc",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2026.4.20 or above.",
-            "severity": "HIGH",
-            "summary": "OpenClaw: Agent gateway config mutations could change protected operator settings",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.3,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-44995",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2026.4.20 or above.",
-            "severity": "HIGH",
-            "summary": "OpenClaw: MCP stdio server env could load dangerous startup variables from workspace config",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.3,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-44995",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2026.4.20 or above.",
-            "severity": "HIGH",
-            "summary": "OpenClaw: MCP stdio server env could load dangerous startup variables from workspace config",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.3,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-44995",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2026.4.20 or above.",
-            "severity": "HIGH",
-            "summary": "OpenClaw: MCP stdio server env could load dangerous startup variables from workspace config",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.3,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-44995",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2026.4.20 or above.",
-            "severity": "HIGH",
-            "summary": "OpenClaw: MCP stdio server env could load dangerous startup variables from workspace config",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-45001",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "OpenClaw before 2026.4.20 contains a guard bypass vulnerability in the agent-facing gateway config.patch and config.appl",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.4,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-53814",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2026.5.20 or above.",
-            "severity": "HIGH",
-            "summary": "OpenClaw: Hook-triggered CLI runs could receive owner MCP tool authority",
-            "vulnerable_tools": []
-          }
-        ],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": true,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": "2026.2.21"
-      },
-      {
-        "advisories": [
-          {
-            "cvss_score": 7.3,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-44995",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2026.4.20 or above.",
-            "severity": "HIGH",
-            "summary": "OpenClaw: MCP stdio server env could load dangerous startup variables from workspace config",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.3,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-44995",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2026.4.20 or above.",
-            "severity": "HIGH",
-            "summary": "OpenClaw: MCP stdio server env could load dangerous startup variables from workspace config",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-45001",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "OpenClaw before 2026.4.20 contains a guard bypass vulnerability in the agent-facing gateway config.patch and config.appl",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.4,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-53814",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2026.5.20 or above.",
-            "severity": "HIGH",
-            "summary": "OpenClaw: Hook-triggered CLI runs could receive owner MCP tool authority",
-            "vulnerable_tools": []
-          }
-        ],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": true,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": "2026.4.20"
-      },
-      {
-        "advisories": [
-          {
-            "cvss_score": 7.3,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-44995",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2026.4.20 or above.",
-            "severity": "HIGH",
-            "summary": "OpenClaw: MCP stdio server env could load dangerous startup variables from workspace config",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.3,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-44995",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "Upgrade to version 2026.4.20 or above.",
-            "severity": "HIGH",
-            "summary": "OpenClaw: MCP stdio server env could load dangerous startup variables from workspace config",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 7.1,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-45001",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "OpenClaw before 2026.4.20 contains a guard bypass vulnerability in the agent-facing gateway config.patch and config.appl",
-            "vulnerable_tools": []
-          }
-        ],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": true,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": "2026.5.20"
       }
     ]
   },
@@ -69373,19 +69475,6 @@
         "resources": [],
         "tools": [],
         "toolset_canonical_hash": "",
-        "version": "*"
-      },
-      {
-        "advisories": [],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": false,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
         "version": ">= 1.74.2, < 1.83.7"
       },
       {
@@ -69400,6 +69489,19 @@
         "tools": [],
         "toolset_canonical_hash": "",
         "version": "1.74.2,<1.83.7"
+      },
+      {
+        "advisories": [],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": false,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": "*"
       },
       {
         "advisories": [],
@@ -69666,7 +69768,7 @@
     "author": null,
     "composite_risk_score": null,
     "composite_risk_tier": "HIGH",
-    "description": "RMCP is an official Rust SDK for the Model Context Protocol. Prior to 2.0.0, the rmcp crate's OAuth implementation in cr",
+    "description": "RMCP is an official Rust SDK for the Model Context Protocol. Prior to version 1.4.0, the rmcp crate's Streamable HTTP se",
     "display_name": "rust-sdk",
     "dual_axis_security": null,
     "ecosystem": "MCP",
@@ -69675,7 +69777,7 @@
     "is_malicious": false,
     "is_unpublished": false,
     "is_vulnerable": true,
-    "latest_version": "< 1.4.0",
+    "latest_version": "< 2.0.0",
     "license": null,
     "malicious_advisory_id": null,
     "package_name": "rust-sdk",
@@ -69696,17 +69798,6 @@
       {
         "advisories": [
           {
-            "cvss_score": 8.2,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-63127",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "RMCP is an official Rust SDK for the Model Context Protocol. Prior to 2.0.0, the rmcp crate's OAuth implementation in cr",
-            "vulnerable_tools": []
-          },
-          {
             "cvss_score": 8.8,
             "epss_percentile": null,
             "epss_score": null,
@@ -69716,21 +69807,7 @@
             "severity": "HIGH",
             "summary": "RMCP is an official Rust SDK for the Model Context Protocol. Prior to version 1.4.0, the rmcp crate's Streamable HTTP se",
             "vulnerable_tools": []
-          }
-        ],
-        "connections": [],
-        "dual_axis_security": null,
-        "is_vulnerable": true,
-        "prompts": [],
-        "release_date": null,
-        "required_env_vars": [],
-        "resources": [],
-        "tools": [],
-        "toolset_canonical_hash": "",
-        "version": "< 2.0.0"
-      },
-      {
-        "advisories": [
+          },
           {
             "cvss_score": 8.2,
             "epss_percentile": null,
@@ -69740,17 +69817,6 @@
             "remediation_guidance": "",
             "severity": "HIGH",
             "summary": "RMCP is an official Rust SDK for the Model Context Protocol. Prior to 2.0.0, the rmcp crate's OAuth implementation in cr",
-            "vulnerable_tools": []
-          },
-          {
-            "cvss_score": 8.8,
-            "epss_percentile": null,
-            "epss_score": null,
-            "id": "CVE-2026-42559",
-            "owasp_mcp_category": null,
-            "remediation_guidance": "",
-            "severity": "HIGH",
-            "summary": "RMCP is an official Rust SDK for the Model Context Protocol. Prior to version 1.4.0, the rmcp crate's Streamable HTTP se",
             "vulnerable_tools": []
           }
         ],
@@ -69764,6 +69830,42 @@
         "tools": [],
         "toolset_canonical_hash": "",
         "version": "< 1.4.0"
+      },
+      {
+        "advisories": [
+          {
+            "cvss_score": 8.8,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-42559",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "RMCP is an official Rust SDK for the Model Context Protocol. Prior to version 1.4.0, the rmcp crate's Streamable HTTP se",
+            "vulnerable_tools": []
+          },
+          {
+            "cvss_score": 8.2,
+            "epss_percentile": null,
+            "epss_score": null,
+            "id": "CVE-2026-63127",
+            "owasp_mcp_category": null,
+            "remediation_guidance": "",
+            "severity": "HIGH",
+            "summary": "RMCP is an official Rust SDK for the Model Context Protocol. Prior to 2.0.0, the rmcp crate's OAuth implementation in cr",
+            "vulnerable_tools": []
+          }
+        ],
+        "connections": [],
+        "dual_axis_security": null,
+        "is_vulnerable": true,
+        "prompts": [],
+        "release_date": null,
+        "required_env_vars": [],
+        "resources": [],
+        "tools": [],
+        "toolset_canonical_hash": "",
+        "version": "< 2.0.0"
       }
     ]
   },
