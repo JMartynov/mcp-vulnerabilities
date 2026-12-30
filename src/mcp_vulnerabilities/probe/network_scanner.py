@@ -5,6 +5,7 @@ Performs fast concurrent TCP port pre-check and JSON-RPC 2.0 handshake across ca
 
 import asyncio
 import hashlib
+import inspect
 import json
 import logging
 import urllib.error
@@ -13,6 +14,16 @@ import urllib.request
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 
+from mcp_fingerprints.transport import McpHttpClient
+
+from mcp_vulnerabilities.probe.transport import (
+    _build_mcp_client,
+    _call_raw_request,
+    _diag_rpc,
+    _diag_session_id,
+    _diag_status,
+    _set_client_session,
+)
 from mcp_vulnerabilities.ssl_utils import get_ssl_context
 
 logger = logging.getLogger(__name__)
@@ -95,6 +106,261 @@ def _extract_rpc_response(text: str) -> Dict[str, Any]:
             return msg
     return {}
 
+
+
+def _get_field(obj: Any, *names: str, default: Any = None) -> Any:
+    for name in names:
+        if isinstance(obj, dict):
+            if name in obj:
+                return obj[name]
+        elif hasattr(obj, name):
+            return getattr(obj, name)
+    return default
+
+
+def _normalize_discovery(obj: Any) -> Dict[str, Any]:
+    if obj is None:
+        return {}
+    if isinstance(obj, dict):
+        if not obj:
+            return {}
+    elif not any(
+        hasattr(obj, attr)
+        for attr in ("protocolVersion", "protocol_version", "capabilities", "tools")
+    ):
+        return {}
+    normalized: Dict[str, Any] = {
+        "protocolVersion": _get_field(obj, "protocolVersion", "protocol_version"),
+        "capabilities": _get_field(obj, "capabilities", default={}) or {},
+        "tools": _get_field(obj, "tools", default=[]) or [],
+        "prompts": _get_field(obj, "prompts", default=[]) or [],
+        "resources": _get_field(obj, "resources", default=[]) or [],
+    }
+    reachable = _get_field(obj, "reachable", "is_reachable")
+    if reachable is not None:
+        normalized["reachable"] = bool(reachable)
+    mcp_handshake = _get_field(obj, "mcp_handshake", "mcpHandshake", "handshake")
+    if mcp_handshake is not None:
+        normalized["mcp_handshake"] = bool(mcp_handshake)
+    return normalized
+
+
+def _invoke_discover(discover_fn: Any, info: Dict[str, Any]) -> Any:
+    try:
+        params = inspect.signature(discover_fn).parameters
+    except (TypeError, ValueError):
+        params = {}
+    if "client_info" in params:
+        return discover_fn(client_info=info)
+    if "clientInfo" in params:
+        return discover_fn(clientInfo=info)
+    return discover_fn()
+
+
+def _client_receive(client: Any, timeout: float) -> Any:
+    receive = getattr(client, "receive", None)
+    if not callable(receive):
+        return {}
+    try:
+        return receive(timeout=timeout)
+    except TypeError:
+        try:
+            return receive(timeout)
+        except TypeError:
+            return receive()
+
+
+def _raw_discover(client: Any, info: Dict[str, Any]) -> Dict[str, Any]:
+    protocol_version = "2025-03-26"
+    init_payload = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": protocol_version,
+            "capabilities": {},
+            "clientInfo": info,
+        },
+    }
+    try:
+        diag = _call_raw_request(client, init_payload)
+    except Exception:
+        return {}
+    if _diag_status(diag) in (401, 403):
+        return {}
+    rpc = _diagnostic_rpc(diag)
+    result = rpc.get("result") if isinstance(rpc, dict) else None
+    if not isinstance(result, dict):
+        return {}
+
+    capabilities = result.get("capabilities")
+    if not isinstance(capabilities, dict):
+        capabilities = {}
+
+    out: Dict[str, Any] = {
+        "reachable": True,
+        "mcp_handshake": True,
+        "protocolVersion": result.get("protocolVersion", protocol_version),
+        "capabilities": capabilities,
+        "tools": [],
+        "prompts": [],
+        "resources": [],
+    }
+
+    sid = _diag_session_id(diag) or getattr(client, "session_id", None)
+    if sid:
+        _set_client_session(client, str(sid))
+    session_headers: Optional[Dict[str, str]] = (
+        {"Mcp-Session-Id": str(sid)} if sid else None
+    )
+
+    try:
+        _call_raw_request(
+            client,
+            {"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}},
+            headers=session_headers,
+        )
+    except Exception:
+        pass
+
+    request_id = 2
+    for cap_key, method in (
+        ("tools", "tools/list"),
+        ("prompts", "prompts/list"),
+        ("resources", "resources/list"),
+    ):
+        if not capabilities.get(cap_key):
+            continue
+        try:
+            resp_diag = _call_raw_request(
+                client,
+                {
+                    "jsonrpc": "2.0",
+                    "id": request_id,
+                    "method": method,
+                    "params": {},
+                },
+                headers=session_headers,
+            )
+            request_id += 1
+        except Exception:
+            continue
+        resp_rpc = _diagnostic_rpc(resp_diag)
+        payload = resp_rpc.get("result") if isinstance(resp_rpc, dict) else None
+        if isinstance(payload, dict):
+            items = payload.get(cap_key)
+            if isinstance(items, list):
+                out[cap_key] = items
+    return out
+
+
+def _manual_discover(
+    client: Any, info: Dict[str, Any], timeout: float
+) -> Dict[str, Any]:
+    if callable(getattr(client, "raw_request", None)):
+        discovered = _raw_discover(client, info)
+        if discovered:
+            return discovered
+
+    send = getattr(client, "send", None)
+    if not callable(send):
+        return {}
+
+    protocol_version = "2025-03-26"
+    try:
+        send(
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": protocol_version,
+                    "capabilities": {},
+                    "clientInfo": info,
+                },
+            }
+        )
+        init_resp = _client_receive(client, timeout)
+    except Exception:
+        return {}
+
+    if not isinstance(init_resp, dict):
+        return {}
+    result = init_resp.get("result")
+    if not isinstance(result, dict):
+        return {}
+
+    capabilities = result.get("capabilities")
+    if not isinstance(capabilities, dict):
+        capabilities = {}
+
+    out: Dict[str, Any] = {
+        "reachable": True,
+        "mcp_handshake": True,
+        "protocolVersion": result.get("protocolVersion", protocol_version),
+        "capabilities": capabilities,
+        "tools": [],
+        "prompts": [],
+        "resources": [],
+    }
+
+    request_id = 2
+    for cap_key, method in (
+        ("tools", "tools/list"),
+        ("prompts", "prompts/list"),
+        ("resources", "resources/list"),
+    ):
+        if not capabilities.get(cap_key):
+            continue
+        try:
+            send(
+                {
+                    "jsonrpc": "2.0",
+                    "id": request_id,
+                    "method": method,
+                    "params": {},
+                }
+            )
+            response = _client_receive(client, timeout)
+            request_id += 1
+        except Exception:
+            continue
+        if not isinstance(response, dict):
+            continue
+        payload = response.get("result")
+        if isinstance(payload, dict):
+            items = payload.get(cap_key)
+            if isinstance(items, list):
+                out[cap_key] = items
+    return out
+
+
+def _diagnostic_status(diag: Any) -> int:
+    return _diag_status(diag)
+
+
+def _diagnostic_messages(diag: Any) -> List[Dict[str, Any]]:
+    messages: List[Any] = []
+    for attr in ("messages", "events", "parsed", "data"):
+        value = getattr(diag, attr, None)
+        if isinstance(value, list):
+            messages.extend(value)
+        elif isinstance(value, dict):
+            messages.append(value)
+    body = getattr(diag, "body", None)
+    if body is None:
+        body = getattr(diag, "text", None)
+    if isinstance(body, bytes):
+        body = body.decode("utf-8", "replace")
+    if isinstance(body, str) and body:
+        extracted = _extract_rpc_response(body)
+        if extracted:
+            messages.append(extracted)
+    return [m for m in messages if isinstance(m, dict)]
+
+
+def _diagnostic_rpc(diag: Any) -> Dict[str, Any]:
+    return _diag_rpc(diag)
 
 
 def _canonical_tool_hashes(tools: List[Dict[str, Any]]) -> tuple[str, Dict[str, str]]:
@@ -217,98 +483,23 @@ class NetworkMCPScanner:
         headers: Optional[Dict[str, str]] = None,
         insecure: bool = False,
     ) -> tuple[int, Dict[str, Any]]:
-        hdrs: Dict[str, str] = {
-            "Content-Type": "application/json",
-            "Accept": "application/json, text/event-stream",
-        }
-        if headers:
-            hdrs.update(headers)
-
-        try:
-            import httpx
-        except ImportError:
-            httpx = None
-
-        if httpx is not None:
+        def _sync() -> tuple[int, Dict[str, Any]]:
             try:
-                verify = (
-                    get_ssl_context(insecure=insecure)
-                    if url.lower().startswith("https")
-                    else True
-                )
-                async with httpx.AsyncClient(
-                    timeout=self.timeout, verify=verify
-                ) as client:
-                    resp = await client.post(url, json=payload, headers=hdrs)
-                    status = resp.status_code
-                    raw_text = getattr(resp, "text", None)
-                    data = _extract_rpc_response(raw_text) if isinstance(raw_text, str) else {}
-                    if not data and callable(getattr(resp, "json", None)):
-                        try:
-                            candidate = resp.json()
-                            if isinstance(candidate, dict):
-                                data = candidate
-                        except Exception:
-                            pass
-                    if isinstance(status, int) and isinstance(data, dict):
-                        return status, data
-            except Exception:
-                return 0, {}
-
-        try:
-            import aiohttp
-        except ImportError:
-            aiohttp = None
-
-        if aiohttp is not None:
-            try:
-                timeout = aiohttp.ClientTimeout(total=self.timeout)
-                connector = None
-                if url.lower().startswith("https"):
-                    connector = aiohttp.TCPConnector(
-                        ssl=get_ssl_context(insecure=insecure)
-                    )
-                async with aiohttp.ClientSession(
-                    timeout=timeout, connector=connector
-                ) as session:
-                    async with session.post(url, json=payload, headers=hdrs) as resp:
-                        status = resp.status
-                        text = await resp.text()
-                        data = _extract_rpc_response(text)
-                        if isinstance(status, int) and isinstance(data, dict):
-                            return status, data
-            except Exception:
-                return 0, {}
-
-        def _sync_post() -> tuple[int, Dict[str, Any]]:
-            req = urllib.request.Request(
-                url,
-                data=json.dumps(payload).encode("utf-8"),
-                headers=hdrs,
-                method="POST",
-            )
-            try:
-                with urllib.request.urlopen(
-                    req,
+                client = _build_mcp_client(
+                    McpHttpClient,
+                    url,
+                    headers=headers,
                     timeout=self.timeout,
-                    context=get_ssl_context(insecure=insecure),
-                ) as resp:
-                    body = resp.read().decode("utf-8", "replace")
-                    data = _extract_rpc_response(body)
-                    return resp.status, data
-            except urllib.error.HTTPError as err:
-                body = ""
-                try:
-                    body = err.read().decode("utf-8", "replace")
-                except Exception:
-                    pass
-                data = _extract_rpc_response(body)
-                return err.code, data
+                    insecure=insecure,
+                    allow_private_ips=True,
+                )
+                diag = client.raw_request(payload)
             except Exception:
                 return 0, {}
+            return _diagnostic_status(diag), _diagnostic_rpc(diag)
 
         try:
-            return await asyncio.to_thread(_sync_post)
+            return await asyncio.to_thread(_sync)
         except Exception:
             return 0, {}
 
@@ -318,12 +509,9 @@ class NetworkMCPScanner:
         client_info: Optional[Dict[str, Any]] = None,
         headers: Optional[Dict[str, str]] = None,
         insecure: bool = False,
+        allow_private_ips: bool = False,
     ) -> Dict[str, Any]:
         info = client_info or {"name": "mcp-vuln-scanner", "version": "1.2.0"}
-        hdrs: Dict[str, str] = {"MCP-Protocol-Version": "2026-07-28"}
-        if headers:
-            hdrs.update(headers)
-
         out: Dict[str, Any] = {
             "protocolVersion": None,
             "capabilities": {},
@@ -334,74 +522,77 @@ class NetworkMCPScanner:
             "mcp_handshake": False,
         }
 
-        discover_payload = {
-            "jsonrpc": "2.0",
-            "method": "server/discover",
-            "params": {
-                "protocolVersion": "2026-07-28",
-                "capabilities": {},
-                "clientInfo": info,
-            },
-            "id": 1,
-        }
-        status, data = await self._post_json(
-            url, discover_payload, hdrs, insecure=insecure
-        )
-
-        is_legacy = False
-        if 0 < status < 500:
-            out["reachable"] = True
-            if isinstance(data, dict) and isinstance(data.get("error"), dict):
-                code = data["error"].get("code")
-                if code in (-32601, -32602):
-                    is_legacy = True
-
-        if not is_legacy and 0 < status < 500 and isinstance(data, dict) and "result" in data:
-            result = data.get("result", {}) or {}
-            out["protocolVersion"] = result.get("protocolVersion", "2026-07-28")
-            out["capabilities"] = result.get("capabilities", {}) or {}
-
-        if is_legacy:
-            init_payload = {
-                "jsonrpc": "2.0",
-                "method": "initialize",
-                "params": {
-                    "protocolVersion": "2024-11-05",
-                    "capabilities": {},
-                    "clientInfo": info,
-                },
-                "id": 1,
-            }
-            status, data = await self._post_json(
-                url, init_payload, hdrs, insecure=insecure
+        def _sync() -> Dict[str, Any]:
+            client = _build_mcp_client(
+                McpHttpClient,
+                url,
+                headers=headers,
+                timeout=self.timeout,
+                insecure=insecure,
+                allow_private_ips=allow_private_ips,
             )
-            if 0 < status < 500:
-                out["reachable"] = True
-                if isinstance(data, dict) and "result" in data:
-                    result = data.get("result", {}) or {}
-                    out["protocolVersion"] = "2024-11-05"
-                    out["capabilities"] = result.get("capabilities", {}) or {}
-
-        if 0 < status < 500 and isinstance(data, dict) and ("result" in data or "jsonrpc" in data):
-            out["mcp_handshake"] = True
-            for method_name, key in (
-                ("tools/list", "tools"),
-                ("prompts/list", "prompts"),
-                ("resources/list", "resources"),
-            ):
+            started = False
+            start_fn = getattr(client, "start", None)
+            if callable(start_fn):
                 try:
-                    list_status, list_data = await self._post_json(
-                        url,
-                        {"jsonrpc": "2.0", "method": method_name, "params": {}, "id": 2},
-                        hdrs,
-                        insecure=insecure,
-                    )
-                    if list_status == 200 and isinstance(list_data, dict):
-                        list_result = list_data.get("result", {}) or {}
-                        out[key] = list_result.get(key, []) or []
+                    start_fn()
+                    started = True
                 except Exception:
                     pass
+            try:
+                normalized: Dict[str, Any] = {}
+                discover_fn = getattr(client, "discover", None)
+                if callable(discover_fn):
+                    try:
+                        discovered = _invoke_discover(discover_fn, info)
+                        normalized = _normalize_discovery(discovered)
+                    except Exception:
+                        normalized = {}
+                caps = normalized.get("capabilities") or {}
+                needs_manual = not normalized or (
+                    bool(caps.get("tools")) and not normalized.get("tools")
+                )
+                if needs_manual:
+                    manual = _manual_discover(client, info, self.timeout)
+                    if manual:
+                        if normalized:
+                            merged = dict(normalized)
+                            for key in ("tools", "prompts", "resources"):
+                                if not merged.get(key) and manual.get(key):
+                                    merged[key] = manual[key]
+                            merged.setdefault("reachable", manual.get("reachable", True))
+                            merged.setdefault(
+                                "mcp_handshake", manual.get("mcp_handshake", True)
+                            )
+                            normalized = merged
+                        else:
+                            normalized = manual
+                return normalized
+            finally:
+                if started:
+                    stop_fn = getattr(client, "stop", None)
+                    if callable(stop_fn):
+                        try:
+                            stop_fn()
+                        except Exception:
+                            pass
 
+        try:
+            discovered = await asyncio.to_thread(_sync)
+        except Exception as e:
+            logger.debug(f"Handshake error on {url}: {e}")
+            return out
+
+        if not discovered:
+            return out
+
+        out["reachable"] = bool(discovered.get("reachable", True))
+        out["mcp_handshake"] = bool(discovered.get("mcp_handshake", True))
+        out["protocolVersion"] = discovered.get("protocolVersion")
+        out["capabilities"] = discovered.get("capabilities", {}) or {}
+        out["tools"] = discovered.get("tools", []) or []
+        out["prompts"] = discovered.get("prompts", []) or []
+        out["resources"] = discovered.get("resources", []) or []
         return out
 
     async def probe_endpoint(
@@ -442,7 +633,10 @@ class NetworkMCPScanner:
 
             try:
                 base = await self._handshake(
-                    url, client_info=client_info, insecure=insecure
+                    url,
+                    client_info=client_info,
+                    insecure=insecure,
+                    allow_private_ips=True,
                 )
                 result["reachable"] = base["reachable"]
                 result["mcp_handshake"] = base["mcp_handshake"]
@@ -466,7 +660,10 @@ class NetworkMCPScanner:
                                 suffix += 1
                             profile_key = f"{profile_key}#{suffix}"
                         profile_result = await self._handshake(
-                            url, client_info=profile, insecure=insecure
+                            url,
+                            client_info=profile,
+                            insecure=insecure,
+                            allow_private_ips=True,
                         )
                         profile_tools[profile_key] = profile_result.get("tools", []) or []
                     discrepancies = _diff_tool_profiles(profile_tools)

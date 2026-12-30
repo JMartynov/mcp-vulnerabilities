@@ -1,4 +1,5 @@
 import collections
+import inspect
 import json
 import logging
 import queue
@@ -10,6 +11,8 @@ import urllib.parse
 import urllib.request
 from abc import ABC, abstractmethod
 from typing import Any, Callable, Dict, Optional
+
+from mcp_fingerprints.transport import McpHttpClient
 
 from mcp_vulnerabilities.ssl_utils import get_ssl_context
 
@@ -205,6 +208,240 @@ class TransportAuthError(TransportError):
 
 class TransportProtocolError(TransportError):
     pass
+
+
+def _translate_library_error(exc: Exception) -> TransportError:
+    if isinstance(exc, TransportError):
+        return exc
+    name = type(exc).__name__.lower()
+    message = str(exc)
+    low = message.lower()
+    if (
+        "auth" in name
+        or "401" in message
+        or "403" in message
+        or "unauthorized" in low
+        or "forbidden" in low
+    ):
+        return TransportAuthError(message)
+    if "timeout" in name or "timed out" in low or "timeout" in low:
+        return TransportTimeoutError(message)
+    if (
+        "protocol" in name
+        or "sse" in low
+        or "invalid json" in low
+        or "unexpected" in low
+    ):
+        return TransportProtocolError(message)
+    return TransportError(message)
+
+
+def _build_mcp_client(
+    client_cls: Any,
+    url: str,
+    *,
+    headers: Optional[Dict[str, str]] = None,
+    timeout: float = 5.0,
+    insecure: bool = False,
+    allow_private_ips: bool = False,
+    max_response_bytes: Optional[int] = None,
+) -> Any:
+    """Instantiate ``McpHttpClient`` across signature variations."""
+    try:
+        params = inspect.signature(client_cls).parameters
+    except (TypeError, ValueError):
+        params = None
+
+    candidates: Dict[str, Any] = {
+        "headers": headers,
+        "timeout": timeout,
+        "insecure": insecure,
+        "allow_private_ips": allow_private_ips,
+    }
+    if max_response_bytes is not None:
+        if (
+            params is not None
+            and "max_response_bytes" not in params
+            and "max_bytes" in params
+        ):
+            candidates["max_bytes"] = max_response_bytes
+        else:
+            candidates["max_response_bytes"] = max_response_bytes
+
+    if params is None:
+        kwargs = {k: v for k, v in candidates.items() if v is not None}
+        try:
+            return client_cls(url, **kwargs)
+        except TypeError:
+            return client_cls(url)
+
+    var_kw = any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values())
+    url_keys = ("url", "base_url", "endpoint", "target_url", "uri")
+
+    kwargs: Dict[str, Any] = {}
+    for name, value in candidates.items():
+        if value is None:
+            continue
+        if name in params or var_kw:
+            kwargs[name] = value
+
+    url_kw_used = False
+    for name in url_keys:
+        if name in params:
+            kwargs[name] = url
+            url_kw_used = True
+            break
+    if not url_kw_used and var_kw:
+        kwargs.setdefault("url", url)
+        url_kw_used = True
+
+    if url_kw_used:
+        return client_cls(**kwargs)
+    return client_cls(url, **kwargs)
+
+
+def _diag_status(diag: Any) -> int:
+    if isinstance(diag, dict):
+        for key in ("status_code", "status", "http_status", "code"):
+            value = diag.get(key)
+            if isinstance(value, int):
+                return value
+        return 0
+    for attr in ("status_code", "status", "http_status", "code"):
+        value = getattr(diag, attr, None)
+        if isinstance(value, int):
+            return value
+    return 0
+
+
+def _parse_rpc_text(text: str) -> Dict[str, Any]:
+    if not text:
+        return {}
+    try:
+        parsed = json.loads(text)
+        if isinstance(parsed, dict):
+            return parsed
+    except Exception:
+        pass
+    blocks: list[str] = []
+    data_lines: list[str] = []
+    for raw_line in text.splitlines():
+        line = raw_line.rstrip("\r")
+        if not line.strip():
+            if data_lines:
+                blocks.append("\n".join(data_lines))
+                data_lines = []
+            continue
+        if line.startswith("data:"):
+            val = line[5:]
+            if val.startswith(" "):
+                val = val[1:]
+            data_lines.append(val)
+    if data_lines:
+        blocks.append("\n".join(data_lines))
+    messages: list[Any] = []
+    for block in blocks:
+        try:
+            messages.append(json.loads(block))
+        except Exception:
+            continue
+    for msg in messages:
+        if isinstance(msg, dict) and ("result" in msg or "error" in msg):
+            return msg
+    for msg in reversed(messages):
+        if isinstance(msg, dict):
+            return msg
+    return {}
+
+
+def _diag_rpc(diag: Any) -> Dict[str, Any]:
+    if diag is None:
+        return {}
+    if isinstance(diag, dict) and ("result" in diag or "error" in diag):
+        return diag
+    for attr in ("messages", "events", "parsed", "rpc_messages", "data"):
+        value = getattr(diag, attr, None)
+        if isinstance(value, list):
+            for item in value:
+                if isinstance(item, dict) and ("result" in item or "error" in item):
+                    return item
+            for item in reversed(value):
+                if isinstance(item, dict):
+                    return item
+        elif isinstance(value, dict):
+            return value
+    for attr in ("rpc", "response", "message", "json", "json_body"):
+        value = getattr(diag, attr, None)
+        if isinstance(value, dict):
+            return value
+    body = getattr(diag, "body", None)
+    if body is None:
+        body = getattr(diag, "response_body", None)
+    if body is None:
+        body = getattr(diag, "text", None)
+    if body is None:
+        body = getattr(diag, "content", None)
+    if isinstance(body, bytes):
+        body = body.decode("utf-8", "replace")
+    if isinstance(body, str) and body:
+        return _parse_rpc_text(body)
+    return {}
+
+
+def _diag_session_id(diag: Any) -> Optional[str]:
+    if diag is None:
+        return None
+    for attr in ("session_id", "mcp_session_id"):
+        value = getattr(diag, attr, None)
+        if value is None and isinstance(diag, dict):
+            value = diag.get(attr)
+        if value:
+            return str(value)
+    for attr in ("headers", "response_headers"):
+        headers = getattr(diag, attr, None)
+        if headers is None and isinstance(diag, dict):
+            headers = diag.get(attr)
+        if isinstance(headers, dict):
+            for key, value in headers.items():
+                if str(key).lower() == "mcp-session-id" and value:
+                    return str(value)
+    return None
+
+
+def _set_client_session(client: Any, sid: str) -> None:
+    for attr in ("session_id", "mcp_session_id"):
+        if hasattr(client, attr):
+            try:
+                setattr(client, attr, sid)
+                return
+            except Exception:
+                pass
+    setter = getattr(client, "set_session_id", None)
+    if callable(setter):
+        try:
+            setter(sid)
+        except Exception:
+            pass
+
+
+def _call_raw_request(
+    client: Any, payload: Dict[str, Any], headers: Optional[Dict[str, str]] = None
+) -> Any:
+    raw = getattr(client, "raw_request", None)
+    if not callable(raw):
+        return None
+    try:
+        params = inspect.signature(raw).parameters
+    except (TypeError, ValueError):
+        params = {}
+    kwargs: Dict[str, Any] = {}
+    if headers and "headers" in params:
+        kwargs["headers"] = headers
+    if "payload" in params:
+        return raw(payload=payload, **kwargs)
+    if "body" in params:
+        return raw(body=payload, **kwargs)
+    return raw(payload, **kwargs)
 
 
 class HttpSseTransport(BaseTransport):
@@ -432,7 +669,7 @@ class HttpSseTransport(BaseTransport):
 
 
 class StreamableHttpTransport(BaseTransport):
-    """MCP Streamable HTTP transport (single-endpoint POST JSON / SSE responses)."""
+    """Streamable HTTP transport backed by ``mcp_fingerprints.transport``."""
 
     def __init__(
         self,
@@ -452,140 +689,108 @@ class StreamableHttpTransport(BaseTransport):
         self.max_response_bytes = max_response_bytes
         self.session_id: Optional[str] = None
         self._active = False
-        self._queue: queue.Queue = queue.Queue()
-        self._lock = threading.Lock()
+        self._client: Optional[Any] = None
+        self._pending: queue.Queue = queue.Queue()
+        self._raw_mode = False
 
     def _get_ssl_context(self):
         return get_ssl_context(insecure=self.insecure)
 
+    def _build_client(self) -> Any:
+        return _build_mcp_client(
+            McpHttpClient,
+            self.url,
+            headers=self.headers,
+            timeout=self.timeout,
+            insecure=self.insecure,
+            allow_private_ips=True,
+            max_response_bytes=self.max_response_bytes,
+        )
+
     def start(self) -> None:
         self._active = True
         self.session_id = None
-        self._queue = queue.Queue()
+        self._pending = queue.Queue()
+        self._client = self._build_client()
+        self._raw_mode = callable(getattr(self._client, "raw_request", None))
+        if not self._raw_mode:
+            start_fn = getattr(self._client, "start", None)
+            if callable(start_fn):
+                try:
+                    start_fn()
+                except Exception:
+                    pass
 
     def stop(self) -> None:
         self._active = False
-        self._queue.put(_SENTINEL)
+        client = self._client
+        self._client = None
+        if client is not None:
+            stop_fn = getattr(client, "stop", None)
+            if callable(stop_fn):
+                try:
+                    stop_fn()
+                except Exception:
+                    pass
 
-    def _read_bounded(self, response: Any) -> bytes:
-        chunks: list[bytes] = []
-        total = 0
-        while True:
-            chunk = response.read(65536)
-            if not chunk:
-                break
-            total += len(chunk)
-            if total > self.max_response_bytes:
-                raise TransportProtocolError(
-                    f"Streamable HTTP response exceeded {self.max_response_bytes} bytes."
-                )
-            chunks.append(chunk)
-        return b"".join(chunks)
-
-    def _parse_sse_messages(self, raw_text: str) -> list[Dict[str, Any]]:
-        messages: list[Dict[str, Any]] = []
-        data_lines: list[str] = []
-        for line in raw_text.splitlines():
-            if not line.strip():
-                if data_lines:
-                    payload = "\n".join(data_lines)
-                    try:
-                        parsed = json.loads(payload)
-                        if isinstance(parsed, dict):
-                            messages.append(parsed)
-                        elif isinstance(parsed, list):
-                            messages.extend(item for item in parsed if isinstance(item, dict))
-                    except json.JSONDecodeError:
-                        pass
-                    data_lines = []
-                continue
-            if line.startswith("data:"):
-                val = line[5:]
-                if val.startswith(" "):
-                    val = val[1:]
-                data_lines.append(val)
-        if data_lines:
-            payload = "\n".join(data_lines)
-            try:
-                parsed = json.loads(payload)
-                if isinstance(parsed, dict):
-                    messages.append(parsed)
-                elif isinstance(parsed, list):
-                    messages.extend(item for item in parsed if isinstance(item, dict))
-            except json.JSONDecodeError:
-                pass
-        return messages
+    def _sync_session(self) -> None:
+        if self._client is not None:
+            sid = getattr(self._client, "session_id", None)
+            if sid:
+                self.session_id = sid
 
     def send(self, message: Dict[str, Any]) -> None:
-        if not self._active:
+        if not self._active or self._client is None:
             raise TransportError("Transport is not active.")
-
-        req_headers = dict(self.headers)
-        req_headers["Content-Type"] = "application/json"
-        req_headers["Accept"] = "application/json, text/event-stream"
-        if self.session_id:
-            req_headers["Mcp-Session-Id"] = self.session_id
-
-        data = json.dumps(message, allow_nan=False).encode("utf-8")
-        req = urllib.request.Request(
-            self.url, data=data, headers=req_headers, method="POST"
-        )
+        if self._raw_mode:
+            headers: Optional[Dict[str, str]] = None
+            if self.session_id:
+                headers = {"Mcp-Session-Id": self.session_id}
+            try:
+                diag = _call_raw_request(self._client, message, headers=headers)
+            except TransportError:
+                raise
+            except Exception as e:
+                raise _translate_library_error(e) from e
+            status = _diag_status(diag)
+            if status in (401, 403):
+                raise TransportAuthError(f"Authentication failed: HTTP {status}")
+            sid = _diag_session_id(diag)
+            if sid:
+                self.session_id = sid
+                _set_client_session(self._client, sid)
+            rpc = _diag_rpc(diag)
+            if rpc:
+                self._pending.put(rpc)
+            return
+        send_fn = getattr(self._client, "send", None)
+        if not callable(send_fn):
+            raise TransportError("Underlying transport does not support send().")
         try:
-            with urllib.request.urlopen(
-                req, timeout=self.timeout, context=self._get_ssl_context()
-            ) as response:
-                sid = response.headers.get("Mcp-Session-Id") or response.headers.get("mcp-session-id")
-                if sid:
-                    self.session_id = sid
-                content_type = (response.headers.get("Content-Type") or "").lower()
-                raw = self._read_bounded(response)
-        except urllib.error.HTTPError as e:
-            if e.code in (401, 403):
-                raise TransportAuthError(f"Authentication failed: HTTP {e.code}")
-            raise TransportError(f"HTTP error during Streamable HTTP POST: {e}")
-        except TimeoutError:
-            raise TransportTimeoutError(
-                f"Timeout of {self.timeout}s exceeded during Streamable HTTP POST."
-            )
+            send_fn(message)
         except TransportError:
             raise
         except Exception as e:
-            raise TransportError(f"Failed to send Streamable HTTP message: {e}")
-
-        if not raw.strip():
-            return
-
-        raw_text = raw.decode("utf-8", errors="replace")
-        if "text/event-stream" in content_type:
-            for msg in self._parse_sse_messages(raw_text):
-                self._queue.put(msg)
-            return
-
-        try:
-            parsed = json.loads(raw_text)
-        except json.JSONDecodeError as e:
-            raise TransportProtocolError(f"Invalid JSON in Streamable HTTP response: {e}")
-
-        if isinstance(parsed, dict):
-            self._queue.put(parsed)
-        elif isinstance(parsed, list):
-            for item in parsed:
-                if isinstance(item, dict):
-                    self._queue.put(item)
-        else:
-            raise TransportProtocolError("Streamable HTTP response must be a JSON object or array.")
+            raise _translate_library_error(e) from e
+        finally:
+            self._sync_session()
 
     def receive(self, timeout: Optional[float] = None) -> Dict[str, Any]:
-        if not self._active and self._queue.empty():
+        if not self._active or self._client is None:
             raise TransportError("Transport is not active.")
         effective_timeout = self.timeout if timeout is None else timeout
+        if self._raw_mode:
+            try:
+                return self._pending.get(timeout=effective_timeout)
+            except queue.Empty:
+                raise TransportTimeoutError(
+                    f"Timeout of {effective_timeout}s exceeded while waiting for response."
+                )
         try:
-            item = self._queue.get(timeout=effective_timeout)
-        except queue.Empty:
-            raise TransportTimeoutError(
-                f"Timeout of {effective_timeout}s exceeded while waiting for response."
-            )
-        if item is _SENTINEL:
-            self._queue.put(_SENTINEL)
-            raise TransportError("Streamable HTTP transport closed.")
-        return item
+            return self._client.receive(timeout=effective_timeout)
+        except TransportError:
+            raise
+        except Exception as e:
+            raise _translate_library_error(e) from e
+        finally:
+            self._sync_session()
