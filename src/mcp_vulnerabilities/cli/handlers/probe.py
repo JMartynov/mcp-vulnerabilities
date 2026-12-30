@@ -929,7 +929,11 @@ def handle_probe_safe(args: argparse.Namespace) -> None:
             print(f"\nRecommendation:\n  {verdict.remediation_recommendation}")
             print("=" * 70)
 
-        if verdict.threat_level == ThreatLevel.MALICIOUS:
+        if verdict.threat_level in (
+            ThreatLevel.MALICIOUS,
+            ThreatLevel.PROBE_FAILED,
+            ThreatLevel.UNKNOWN,
+        ):
             sys.exit(2)
         elif verdict.threat_level == ThreatLevel.SUSPICIOUS:
             sys.exit(1)

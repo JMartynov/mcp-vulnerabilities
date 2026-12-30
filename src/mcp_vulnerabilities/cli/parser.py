@@ -360,6 +360,12 @@ def create_parser() -> argparse.ArgumentParser:
     aud_p.add_argument("--save-baseline", default=None, help="Save scanned client server inventory as an approved baseline snapshot file")
     aud_p.add_argument("--diff", "--diff-baseline", dest="diff_baseline", default=None, help="Path to approved baseline snapshot JSON file to compare against current state")
     aud_p.add_argument("--fail-on-drift", action="store_true", help="Exit with exit code 2 if baseline drift is detected")
+    aud_p.add_argument(
+        "--live-probe",
+        action="store_true",
+        default=False,
+        help="Run sandboxed live probes against remote MCP URLs discovered in client configs",
+    )
 
     # Audit Transitive
 

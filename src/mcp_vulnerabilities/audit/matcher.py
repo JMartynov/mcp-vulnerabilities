@@ -55,6 +55,13 @@ class AuditFinding:
 class AuditReport:
     scanned_servers: list[DiscoveredClientServer]
     findings: list[AuditFinding] = field(default_factory=list)
+    unscanned_remote_count: int = 0
+
+    @property
+    def status(self) -> str:
+        if self.unscanned_remote_count > 0:
+            return "UNSCANNED_REMOTE"
+        return "OK"
 
     @property
     def has_critical_or_high(self) -> bool:
@@ -68,6 +75,8 @@ class AuditReport:
         return {
             "total_servers_scanned": len(self.scanned_servers),
             "total_vulnerabilities_found": len(self.findings),
+            "status": self.status,
+            "unscanned_remote_count": self.unscanned_remote_count,
             "has_critical_or_high": self.has_critical_or_high,
             "servers": [
                 {
@@ -308,7 +317,16 @@ class VulnerabilityMatcher:
                     if rank >= min_rank:
                         findings.append(finding)
 
-        return AuditReport(scanned_servers=servers, findings=findings)
+        unscanned_remote_count = sum(
+            1
+            for s in servers
+            if getattr(s, "url", None) and not getattr(s, "declared_tools", [])
+        )
+        return AuditReport(
+            scanned_servers=servers,
+            findings=findings,
+            unscanned_remote_count=unscanned_remote_count,
+        )
 
     def _find_advisories_for_server(
         self,

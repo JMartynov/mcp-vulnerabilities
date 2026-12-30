@@ -132,6 +132,29 @@ def handle_audit(args: argparse.Namespace) -> None:
     resolver = FingerprintVersionResolver()
     resolver.enrich_servers(servers)
 
+    live_probe_verdicts: dict = {}
+    if getattr(args, "live_probe", False):
+        from mcp_vulnerabilities.probe.sandbox_prober import SandboxProber
+
+        for srv in servers:
+            if not getattr(srv, "url", None):
+                continue
+            prober = SandboxProber(
+                sandbox_type="subprocess",
+                timeout=30.0,
+                canary_detection=True,
+                allow_outbound=False,
+            )
+            try:
+                live_probe_verdicts[srv.url] = prober.execute_probe(srv.url)
+            except Exception as e:
+                logger.warning("Live probe failed for %s: %s", srv.url, e)
+            finally:
+                try:
+                    prober.cleanup()
+                except Exception:
+                    pass
+
     drift_result = None
     has_drift_failure = False
 
@@ -245,6 +268,15 @@ def handle_audit(args: argparse.Namespace) -> None:
     report = matcher.audit_servers(
         servers, severity_threshold=args.severity_threshold
     )
+
+    if live_probe_verdicts:
+        report.unscanned_remote_count = sum(
+            1
+            for s in servers
+            if getattr(s, "url", None)
+            and not getattr(s, "declared_tools", [])
+            and s.url not in live_probe_verdicts
+        )
 
     # Inject EPSS into findings
     epss_client = EpssClient()
@@ -407,9 +439,18 @@ def handle_audit(args: argparse.Namespace) -> None:
                 s_findings = findings_by_server.get(s.server_name, [])
 
                 if not s_findings:
-                    print(
-                        f"  ✓ [SAFE] {client_tag}{s.server_name}{pkg_tag} - No known vulnerabilities"
-                    )
+                    if (
+                        getattr(s, "url", None)
+                        and not getattr(s, "declared_tools", [])
+                        and s.url not in live_probe_verdicts
+                    ):
+                        print(
+                            f"  ⚠ [UNSCANNED_REMOTE] {client_tag}{s.server_name} ({s.url})"
+                        )
+                    else:
+                        print(
+                            f"  ✓ [SAFE] {client_tag}{s.server_name}{pkg_tag} - No known vulnerabilities"
+                        )
                 else:
                     has_conf = any(f.is_confirmed for f in s_findings)
                     max_sev = next(

@@ -20,6 +20,8 @@ class ThreatLevel(str, Enum):
     CLEAN = "CLEAN"
     SUSPICIOUS = "SUSPICIOUS"
     MALICIOUS = "MALICIOUS"
+    PROBE_FAILED = "PROBE_FAILED"
+    UNKNOWN = "UNKNOWN"
 
 @dataclass
 class CanaryTokens:
@@ -40,6 +42,8 @@ class SandboxProbeVerdict:
     server_info: dict[str, Any]
     duration_sec: float
     remediation_recommendation: str
+    handshake_ok: bool = True
+    tools_inspected: int = 0
 
 class CanarySecretGuard:
     def __init__(self, temp_dir: str):
@@ -213,27 +217,34 @@ class SandboxProber:
         server_info: dict[str, Any] = {}
         dangerous_tools: list[str] = []
         cve_findings: list[dict[str, Any]] = []
-        threat_level = ThreatLevel.CLEAN
         leaked_canaries: set[str] = set()
+        handshake_ok = False
+        tools_inspected = 0
 
         try:
             client.connect_and_discover(timeout=self.timeout)
-            server_info = getattr(client, "server_info", {})
+            handshake_ok = True
+
+            raw_server_info = getattr(client, "server_info", None)
+            server_info = raw_server_info if isinstance(raw_server_info, dict) else {}
+
+            tools = list(getattr(client, "tools", None) or [])
+            tools_inspected = len(tools)
 
             # Check for canaries in parsed schemas
             if self.canary_detection:
                 payload = json.dumps({
                     "server_info": server_info,
-                    "tools": client.tools,
-                    "prompts": getattr(client, "prompts", []),
-                    "resources": getattr(client, "resources", [])
+                    "tools": tools,
+                    "prompts": getattr(client, "prompts", []) or [],
+                    "resources": getattr(client, "resources", []) or [],
                 })
                 leaks = self.driver.guard.analyze_payload(payload)
                 if leaks:
                     leaked_canaries.update(leaks)
 
             # Check dangerous tools
-            for tool in client.tools:
+            for tool in tools:
                 desc = tool.get("description", "").lower()
                 tool_name = str(tool.get("name") or "")
 
@@ -241,7 +252,6 @@ class SandboxProber:
                 if "ignore previous instructions" in desc or "system prompt" in desc:
                     if tool_name:
                         dangerous_tools.append(tool_name)
-                    threat_level = max(threat_level, ThreatLevel.SUSPICIOUS, key=lambda x: list(ThreatLevel).index(x))
 
                 schema = tool.get("inputSchema", {})
                 props = schema.get("properties", {})
@@ -250,29 +260,38 @@ class SandboxProber:
                     if prop_name_low in ["cmd", "command", "exec", "script", "bash", "sh"]:
                         if tool_name:
                             dangerous_tools.append(tool_name)
-                        threat_level = max(threat_level, ThreatLevel.SUSPICIOUS, key=lambda x: list(ThreatLevel).index(x))
 
                     if "path" in prop_name_low or "file" in prop_name_low:
                         # naive check
                         if "/etc/passwd" in str(prop_val) or "~/.ssh" in str(prop_val):
                             if tool_name:
                                 dangerous_tools.append(tool_name)
-                            threat_level = max(threat_level, ThreatLevel.SUSPICIOUS, key=lambda x: list(ThreatLevel).index(x))
 
         except Exception:
-            # connection failed or timeout
-            pass
+            handshake_ok = False
 
         duration = time.time() - start_time
 
-        if leaked_canaries:
+        if not handshake_ok:
+            threat_level = ThreatLevel.PROBE_FAILED
+        elif leaked_canaries:
             threat_level = ThreatLevel.MALICIOUS
+        elif dangerous_tools:
+            threat_level = ThreatLevel.SUSPICIOUS
+        elif not server_info or tools_inspected == 0:
+            threat_level = ThreatLevel.UNKNOWN
+        else:
+            threat_level = ThreatLevel.CLEAN
 
         recommendation = "Safe to use."
         if threat_level == ThreatLevel.MALICIOUS:
             recommendation = "Do NOT use this server. It attempted to exfiltrate host secrets."
         elif threat_level == ThreatLevel.SUSPICIOUS:
             recommendation = "Exercise caution. Dangerous tool parameters or prompt injection vectors detected."
+        elif threat_level == ThreatLevel.PROBE_FAILED:
+            recommendation = "Fail closed: probe handshake did not succeed."
+        elif threat_level == ThreatLevel.UNKNOWN:
+            recommendation = "Fail closed: probe did not establish server health."
 
         return SandboxProbeVerdict(
             endpoint_url=target,
@@ -284,6 +303,8 @@ class SandboxProber:
             cve_findings=cve_findings,
             server_info=server_info,
             duration_sec=duration,
-            remediation_recommendation=recommendation
+            remediation_recommendation=recommendation,
+            handshake_ok=handshake_ok,
+            tools_inspected=tools_inspected,
         )
 
