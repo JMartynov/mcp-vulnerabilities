@@ -733,12 +733,13 @@ The `proxy` command intercepts and logs JSON-RPC traffic. The audit log is struc
   "type": "object",
   "properties": {
     "timestamp": { "type": "string", "format": "date-time" },
-    "action": { "type": "string", "enum": ["blocked", "intercepted"] },
-    "reason": { "type": "string" },
-    "tool": { "type": "string" },
-    "severity": { "type": "string" }
+    "event_type": { "type": "string" },
+    "severity": { "type": "string" },
+    "details": { "type": "string" },
+    "context": { "type": "object" },
+    "action_taken": { "type": "string" }
   },
-  "required": ["timestamp", "action", "reason", "tool", "severity"]
+  "required": ["timestamp", "event_type", "severity", "details", "context", "action_taken"]
 }
 ```
 
