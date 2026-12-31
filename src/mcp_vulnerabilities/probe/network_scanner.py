@@ -20,6 +20,7 @@ from mcp_vulnerabilities.probe.transport import (
     _diag_rpc,
     _diag_session_id,
     _diag_status,
+    _merge_default_headers,
     _set_client_session,
 )
 from mcp_vulnerabilities.ssl_utils import get_ssl_context
@@ -104,6 +105,37 @@ def _extract_rpc_response(text: str) -> Dict[str, Any]:
             return msg
     return {}
 
+
+
+def _normalize_profiles(profiles: Any) -> Optional[List[Dict[str, Any]]]:
+    """Coerce ``differential_profiles`` (str/JSON/list) into profile dicts."""
+    if not profiles:
+        return None
+    if isinstance(profiles, str):
+        text = profiles.strip()
+        if not text:
+            return None
+        if text.startswith(("[", "{")):
+            try:
+                parsed = json.loads(text)
+            except Exception:
+                return None
+            if isinstance(parsed, dict):
+                return [parsed] if parsed else None
+            if isinstance(parsed, list):
+                return [p for p in parsed if isinstance(p, dict)] or None
+            return None
+        return [
+            {"name": token.strip()}
+            for token in text.split(",")
+            if token.strip()
+        ] or None
+    if isinstance(profiles, dict):
+        return [profiles] if profiles else None
+    if isinstance(profiles, (list, tuple, set)):
+        normalized = [p for p in profiles if isinstance(p, dict)]
+        return normalized or None
+    return None
 
 
 def _get_field(obj: Any, *names: str, default: Any = None) -> Any:
@@ -489,6 +521,13 @@ class NetworkMCPScanner:
         session_holder: Optional[Dict[str, str]] = None,
     ) -> tuple[int, Dict[str, Any]]:
         timeout_val = self.timeout if timeout is None else timeout
+        request_headers = _merge_default_headers(
+            headers,
+            {
+                "Accept": "application/json, text/event-stream",
+                "Content-Type": "application/json",
+            },
+        )
 
         def _sync() -> tuple[int, Dict[str, Any], Optional[str]]:
             try:
@@ -500,7 +539,7 @@ class NetworkMCPScanner:
                     client,
                     url,
                     payload,
-                    headers=headers,
+                    headers=request_headers or None,
                     timeout=timeout_val,
                 )
             except Exception:
@@ -521,7 +560,7 @@ class NetworkMCPScanner:
                 await self._post_json_via_httpx(
                     url,
                     payload,
-                    headers=headers,
+                    headers=request_headers,
                     insecure=insecure,
                     timeout=timeout_val,
                 )
@@ -548,6 +587,13 @@ class NetworkMCPScanner:
             return 0, {}, None
 
         timeout_val = self.timeout if timeout is None else timeout
+        request_headers = _merge_default_headers(
+            headers,
+            {
+                "Accept": "application/json, text/event-stream",
+                "Content-Type": "application/json",
+            },
+        )
         try:
             async with httpx.AsyncClient(
                 verify=not insecure,
@@ -556,7 +602,7 @@ class NetworkMCPScanner:
                 response = await client.post(
                     url,
                     json=payload,
-                    headers=headers or None,
+                    headers=request_headers or None,
                 )
         except Exception:
             return 0, {}, None
@@ -571,6 +617,10 @@ class NetworkMCPScanner:
             data = {}
         if not isinstance(data, dict):
             data = {}
+        if not data:
+            text = getattr(response, "text", None)
+            if isinstance(text, str) and text.strip():
+                data = _extract_rpc_response(text)
 
         sid: Optional[str] = None
         resp_headers = getattr(response, "headers", None)
@@ -844,6 +894,7 @@ class NetworkMCPScanner:
                 "sigstore_verified": False,
             }
 
+            profiles = _normalize_profiles(differential_profiles)
             try:
                 base = await self._handshake(
                     url,
@@ -859,9 +910,9 @@ class NetworkMCPScanner:
                 result["resources"] = base["resources"]
                 result["protocolVersion"] = base.get("protocolVersion")
 
-                if differential_profiles:
+                if profiles:
                     profile_tools: Dict[str, List[Dict[str, Any]]] = {}
-                    for index, profile in enumerate(differential_profiles):
+                    for index, profile in enumerate(profiles):
                         raw_key = str(profile.get("name", "")) if isinstance(profile, dict) else ""
                         profile_key = raw_key.strip()
                         if not profile_key:

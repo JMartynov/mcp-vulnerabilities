@@ -252,6 +252,18 @@ def _build_mcp_client(
     )
 
 
+def _merge_default_headers(
+    headers: Optional[Dict[str, str]], defaults: Dict[str, str]
+) -> Dict[str, str]:
+    """Return ``headers`` with ``defaults`` filled in for missing keys (case-insensitive)."""
+    merged: Dict[str, str] = dict(headers or {})
+    existing = {key.lower() for key in merged}
+    for key, value in defaults.items():
+        if key.lower() not in existing:
+            merged[key] = value
+    return merged
+
+
 def _finalize_diag_fields(
     fields: list[tuple[str, Any]], seen: set[str]
 ) -> list[tuple[str, Any]]:
@@ -888,7 +900,13 @@ class StreamableHttpTransport(BaseTransport):
         if not self._active or self._client is None:
             raise TransportError("Transport is not active.")
         if self._raw_mode:
-            headers: Dict[str, str] = dict(self.headers)
+            headers = _merge_default_headers(
+                self.headers,
+                {
+                    "Accept": "application/json, text/event-stream",
+                    "Content-Type": "application/json",
+                },
+            )
             if self.session_id:
                 headers["Mcp-Session-Id"] = self.session_id
             try:
@@ -913,6 +931,8 @@ class StreamableHttpTransport(BaseTransport):
                 raise TransportProtocolError(
                     f"Endpoint returned HTTP {status}; not a Streamable HTTP endpoint."
                 )
+            if 400 <= status <= 599:
+                raise TransportProtocolError(f"Endpoint returned HTTP {status}.")
             sid = _diag_session_id(diag)
             if sid:
                 self.session_id = sid

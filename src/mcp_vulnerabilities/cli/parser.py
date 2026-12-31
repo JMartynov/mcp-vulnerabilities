@@ -478,6 +478,12 @@ def create_parser() -> argparse.ArgumentParser:
         help="URL for HTTP/SSE MCP server",
     )
     identify_p.add_argument(
+        "--transport",
+        choices=["auto", "streamable", "sse"],
+        default="auto",
+        help="HTTP transport mode (default: auto)",
+    )
+    identify_p.add_argument(
         "--timeout",
         type=float,
         default=30.0,
@@ -525,6 +531,12 @@ def create_parser() -> argparse.ArgumentParser:
         "--url",
         dest="server_url",
         help="URL of SSE MCP server (e.g. 'http://localhost:8000/sse')",
+    )
+    probe_p.add_argument(
+        "--transport",
+        choices=["auto", "streamable", "sse"],
+        default="auto",
+        help="HTTP transport mode (default: auto)",
     )
     probe_p.add_argument(
         "--timeout",
