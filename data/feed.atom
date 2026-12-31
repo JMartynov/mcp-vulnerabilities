@@ -5,10 +5,28 @@
   <id>https://github.com/JMartynov/mcp-vulnerabilities/feed.atom</id>
   <link rel="self" href="https://github.com/JMartynov/mcp-vulnerabilities/raw/main/data/feed.atom" />
   <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities" />
-  <updated>2026-12-31T03:30:30Z</updated>
+  <updated>2026-12-31T09:31:39Z</updated>
   <author>
     <name>MCP Security Community</name>
   </author>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-162743</id>
+    <title>[MEDIUM] CVE-2026-162743: A weakness has been identified in activepieces 0.94.0/0.95.0. This issue affects the function ap_run_action of the compo</title>
+    <link rel="alternate" href="https://github.com/activepieces/activepieces" />
+    <updated>2026-12-31T09:31:39Z</updated>
+    <published>2026-12-31T08:30:08.755Z</published>
+    <summary>A weakness has been identified in activepieces 0.94.0/0.95.0. This issue affects the function ap_run_action of the compo</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-162743&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; activepieces&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;A weakness has been identified in activepieces 0.94.0/0.95.0. This issue affects the function ap_run_action of the component MCP Server Tools. This manipulation causes code injection. It is possible to initiate the attack remotely. The vendor was contacted early about this disclosure but did not respond in any way.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/activepieces/activepieces"&gt;https://github.com/activepieces/activepieces&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/activepieces/activepieces/security/advisories/GHSA-p439-vvj8-pcfw"&gt;https://github.com/activepieces/activepieces/security/advisories/GHSA-p439-vvj8-pcfw&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/advisories/GHSA-765j-vr38-xhv3"&gt;https://github.com/advisories/GHSA-765j-vr38-xhv3&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://nvd.nist.gov/vuln/detail/CVE-2026-162743"&gt;https://nvd.nist.gov/vuln/detail/CVE-2026-162743&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>urn:mcp:vulnerability:CVE-2026-147689</id>
     <title>[CRITICAL] CVE-2026-147689: BaaRai ARTEX before 0.7.0 contains a cross-site request forgery vulnerability that allows same-site attackers to perform</title>
@@ -2013,21 +2031,6 @@ To remediate this issue, users should upgrade to version 0.1.10 or later.&lt;/p&
 &lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;CKAN MCP Server is a tool for querying CKAN open data portals. Prior to version 0.4.109, ckan_list_resources (with check_source_portal, default on) derives the destination of a server-side HTTP request from response data rather than from caller input. The host, port and scheme are taken from the url field of a dataset's resources — metadata controlled by whoever published the dataset — so a caller who merely lists the resources of a malicious dataset causes the server to issue requests to an attacker-chosen origin. This is a single defect: an outbound destination is constructed from untrusted data without being constrained to the trust boundary the rest of the server enforces (server_url / CKAN_ALLOWED_DOMAINS). This issue has been patched in version 0.4.109.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
 &lt;li&gt;&lt;a href="https://github.com/ondata/ckan-mcp-server/security/advisories/GHSA-3369-fmrv-vh4j"&gt;https://github.com/ondata/ckan-mcp-server/security/advisories/GHSA-3369-fmrv-vh4j&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-76895</id>
-    <title>[MEDIUM] CVE-2026-76895: CKAN MCP Server is a tool for querying CKAN open data portals. Prior to version 0.4.109, tool output is assembled from p</title>
-    <link rel="alternate" href="https://github.com/ondata/ckan-mcp-server/security/advisories/GHSA-c499-9f77-93m8" />
-    <updated>2026-12-02T21:18:17.307Z</updated>
-    <published>2026-12-02T18:19:05.540Z</published>
-    <summary>CKAN MCP Server is a tool for querying CKAN open data portals. Prior to version 0.4.109, tool output is assembled from p</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-76895&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 6.9)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; ckan-mcp-server&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;CKAN MCP Server is a tool for querying CKAN open data portals. Prior to version 0.4.109, tool output is assembled from portal-controlled fields without any output-encoding step. ckan_package_show and the sibling renderers insert dataset title, notes, resource name/description/url and group titles verbatim into the result returned to the MCP client. These fields are free text controlled by whoever published the dataset, and server_url may point at any portal, including one the attacker operates. A single missing control — neutralization of untrusted content at the rendering boundary — lets an attacker fully determine the content of a tool result. This issue has been patched in version 0.4.109.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/ondata/ckan-mcp-server/security/advisories/GHSA-c499-9f77-93m8"&gt;https://github.com/ondata/ckan-mcp-server/security/advisories/GHSA-c499-9f77-93m8&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;&lt;/p&gt;</content>
   </entry>
 </feed>
