@@ -1,13 +1,28 @@
 import gzip
 import json
 import logging
+from types import SimpleNamespace
 from pathlib import Path
-from typing import Any, Dict, List, Set, Tuple
+from typing import Any, Dict, List, Protocol, Set, Tuple
 
 from .models import FingerprintMatchResult, ServerPackageSpec, VersionFingerprint
 from .canonicalizer import extract_tool_signature, compute_toolset_canonical_hash
 
 logger = logging.getLogger(__name__)
+
+
+class FingerprintMatcherProtocol(Protocol):
+    """Structural contract for matchers consumed by ``mcp_fingerprints.prober``."""
+
+    def match(
+        self,
+        tools: list[dict[str, Any]],
+        prompts: list[dict[str, Any]] | None = None,
+        resources: list[dict[str, Any]] | None = None,
+        server_name_hint: str | None = None,
+        min_confidence_threshold: float = 0.65,
+        verify_descriptions: bool = True,
+    ) -> Any: ...
 
 
 class FingerprintMatcher:
@@ -18,6 +33,7 @@ class FingerprintMatcher:
         self.by_tool_hash: Dict[str, Set[str]] = {}
         self.by_tool_name: Dict[str, Set[str]] = {}
         self.packages: Dict[str, ServerPackageSpec] = {}
+        self.fast_index = None
         self.load_data(data_path)
 
     def load_data(self, data_path: Path | None = None) -> None:
@@ -188,3 +204,31 @@ class FingerprintMatcher:
             )
 
         return sorted(final_results, key=lambda x: x.confidence_score, reverse=True)
+
+    def match(
+        self,
+        tools: list[dict[str, Any]],
+        prompts: list[dict[str, Any]] | None = None,
+        resources: list[dict[str, Any]] | None = None,
+        server_name_hint: str | None = None,
+        min_confidence_threshold: float = 0.65,
+        verify_descriptions: bool = True,
+    ) -> Any:
+        """Compatibility adapter matching the ``McpProber`` matcher contract."""
+        _ = (prompts, resources, server_name_hint, verify_descriptions)
+        results = self.match_tools(list(tools or []))
+        for result in results:
+            if result.confidence_score >= min_confidence_threshold:
+                return SimpleNamespace(
+                    matched=True,
+                    is_identified=True,
+                    package_name=result.package_name,
+                    matched_version=result.version,
+                    version=result.version,
+                    confidence_score=result.confidence_score,
+                    ecosystem=result.ecosystem,
+                    repository_url=result.repository_url,
+                    match_layer=result.match_type,
+                    match_type=result.match_type,
+                )
+        return None

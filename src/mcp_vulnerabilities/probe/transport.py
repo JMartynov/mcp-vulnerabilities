@@ -251,15 +251,38 @@ def _build_mcp_client(
     )
 
 
+def _finalize_diag_fields(
+    fields: list[tuple[str, Any]], seen: set[str]
+) -> list[tuple[str, Any]]:
+    preview = None
+    for key, value in fields:
+        if key in ("body_preview", "body_excerpt") and value:
+            preview = value
+            break
+    if preview is not None:
+        for alias in ("body_preview", "body_excerpt"):
+            if alias not in seen:
+                seen.add(alias)
+                fields.append((alias, preview))
+    if "leak_indicators" not in seen:
+        seen.add("leak_indicators")
+        fields.append(("leak_indicators", []))
+    return fields
+
+
 def _diag_fields(diag: Any) -> list[tuple[str, Any]]:
     """Collect ``(name, value)`` pairs from a diagnostic mapping or object."""
     if diag is None:
         return []
-    if isinstance(diag, dict):
-        return [(str(key), value) for key, value in diag.items()]
 
     fields: list[tuple[str, Any]] = []
     seen: set[str] = set()
+
+    if isinstance(diag, dict):
+        for key, value in diag.items():
+            fields.append((str(key), value))
+            seen.add(str(key))
+        return _finalize_diag_fields(fields, seen)
 
     def _add(name: str, value: Any) -> None:
         if name in seen:
@@ -290,7 +313,7 @@ def _diag_fields(diag: Any) -> list[tuple[str, Any]]:
             except Exception:
                 continue
             _add(str(slot), value)
-    return fields
+    return _finalize_diag_fields(fields, seen)
 
 
 def _diag_status(diag: Any) -> int:
@@ -412,6 +435,8 @@ def _diag_rpc(diag: Any) -> Dict[str, Any]:
         "message",
         "json",
         "json_body",
+        "body_preview",
+        "body_excerpt",
         "body",
         "response_body",
         "text",
@@ -533,6 +558,7 @@ class HttpSseTransport(BaseTransport):
         self.headers = headers or {}
         self.timeout = timeout
         self.insecure = insecure
+        self.session_id: Optional[str] = None
         self.on_tools_list_changed = on_tools_list_changed
         self.tools_list_changed_count: int = 0
         self.endpoint: Optional[str] = None
@@ -545,6 +571,8 @@ class HttpSseTransport(BaseTransport):
         self._endpoint_event = threading.Event()
 
     def _get_ssl_context(self):
+        if not self.url.lower().startswith("https://"):
+            return None
         return get_ssl_context(insecure=self.insecure)
 
     def start(self) -> None:
@@ -572,23 +600,41 @@ class HttpSseTransport(BaseTransport):
         except Exception as e:
             raise TransportError(f"Failed to connect to SSE endpoint: {e}")
 
+        def _read_chunk() -> bytes:
+            response = self.sse_response
+            if response is None:
+                return b""
+            read1 = getattr(response, "read1", None)
+            if callable(read1):
+                return read1(65536)
+            return response.read(1)
+
         def read_sse():
             try:
                 data_lines: list[str] = []
                 event_name: Optional[str] = None
+                buffer = b""
                 while not self._stop_event.is_set():
+                    while b"\n" not in buffer:
+                        try:
+                            chunk = _read_chunk()
+                        except TimeoutError:
+                            if self._stop_event.is_set():
+                                return
+                            raise
+                        if not chunk:
+                            return
+                        if (
+                            len(buffer) + len(chunk) > MAX_HTTP_RESPONSE_BYTES
+                            and b"\n" not in chunk
+                        ):
+                            raise TransportProtocolError(
+                                f"SSE line exceeded {MAX_HTTP_RESPONSE_BYTES} bytes."
+                            )
+                        buffer += chunk
+                    raw_line, buffer = buffer.split(b"\n", 1)
                     try:
-                        line = self.sse_response.readline(MAX_HTTP_RESPONSE_BYTES)
-                    except TimeoutError:
-                        continue
-                    if not line:
-                        break
-                    if len(line) >= MAX_HTTP_RESPONSE_BYTES and not line.endswith(b"\n"):
-                        raise TransportProtocolError(
-                            f"SSE line exceeded {MAX_HTTP_RESPONSE_BYTES} bytes."
-                        )
-                    try:
-                        decoded = line.decode("utf-8").rstrip("\r\n")
+                        decoded = raw_line.decode("utf-8").rstrip("\r")
                     except UnicodeDecodeError:
                         continue
 
@@ -698,6 +744,12 @@ class HttpSseTransport(BaseTransport):
             with urllib.request.urlopen(
                 req, timeout=self.timeout, context=self._get_ssl_context()
             ) as response:
+                try:
+                    session_header = response.headers.get("Mcp-Session-Id")
+                except Exception:
+                    session_header = None
+                if session_header:
+                    self.session_id = session_header
                 total = 0
                 while True:
                     chunk = response.read(65536)
@@ -828,6 +880,10 @@ class StreamableHttpTransport(BaseTransport):
             status = _diag_status(diag)
             if status in (401, 403):
                 raise TransportAuthError(f"Authentication failed: HTTP {status}")
+            if status in (404, 405):
+                raise TransportProtocolError(
+                    f"Endpoint returned HTTP {status}; not a Streamable HTTP endpoint."
+                )
             sid = _diag_session_id(diag)
             if sid:
                 self.session_id = sid
@@ -867,3 +923,54 @@ class StreamableHttpTransport(BaseTransport):
             raise _translate_library_error(e) from e
         finally:
             self._sync_session()
+
+
+def connect_http_client(
+    client_cls: Any,
+    url: str,
+    *,
+    headers: Optional[Dict[str, str]] = None,
+    timeout: float = 5.0,
+    surfaces: Any = None,
+    transport_mode: str = "auto",
+) -> Any:
+    """Connect a probe client over HTTP, auto-detecting Streamable vs legacy SSE."""
+    mode = (transport_mode or "auto").lower()
+    factories: list[Callable[[], BaseTransport]] = []
+    if mode in ("auto", "streamable", "streamable-http", "streamable_http"):
+        factories.append(
+            lambda: StreamableHttpTransport(url, headers=headers, timeout=timeout)
+        )
+    if mode in ("auto", "sse", "legacy-sse", "legacy_sse", "http-sse"):
+        factories.append(
+            lambda: HttpSseTransport(url, headers=headers, timeout=timeout)
+        )
+    if not factories:
+        factories.append(
+            lambda: StreamableHttpTransport(url, headers=headers, timeout=timeout)
+        )
+
+    last_error: Optional[Exception] = None
+    for factory in factories:
+        transport: Optional[BaseTransport] = None
+        try:
+            transport = factory()
+            client = client_cls(transport)
+            if surfaces is not None:
+                try:
+                    client.connect_and_discover(timeout=timeout, surfaces=surfaces)
+                except TypeError:
+                    client.connect_and_discover(timeout=timeout)
+            else:
+                client.connect_and_discover(timeout=timeout)
+            return client
+        except Exception as exc:
+            last_error = exc
+            if transport is not None:
+                try:
+                    transport.stop()
+                except Exception:
+                    pass
+    if last_error is not None:
+        raise last_error
+    raise TransportError(f"Unable to connect to {url} using transport mode {mode!r}.")

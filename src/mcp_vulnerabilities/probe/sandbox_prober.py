@@ -12,7 +12,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, List
 from mcp_vulnerabilities.probe.client import McpProbeClient
-from mcp_vulnerabilities.probe.transport import StdioTransport, HttpSseTransport
+from mcp_vulnerabilities.probe.transport import StdioTransport, HttpSseTransport, StreamableHttpTransport
 
 logger = logging.getLogger(__name__)
 
@@ -194,21 +194,110 @@ class SandboxProber:
     def cleanup(self):
         self.driver.cleanup()
 
+    @staticmethod
+    def _client_has_partial_discovery(client: Any) -> bool:
+        server_info = getattr(client, "server_info", None)
+        if not isinstance(server_info, dict) or not server_info:
+            return False
+        return isinstance(getattr(client, "tools", None), list)
+
+    def _connect_client(self, target: str, is_http: bool):
+        attempts: list[tuple[str, Any, Any]] = []
+        if is_http:
+            attempts.append(
+                (
+                    "streamable-http",
+                    lambda: StreamableHttpTransport(
+                        target, timeout=self.timeout
+                    ),
+                    None,
+                )
+            )
+            attempts.append(
+                (
+                    "legacy-sse[tools]",
+                    lambda: HttpSseTransport(target, timeout=self.timeout),
+                    {"tools"},
+                )
+            )
+            attempts.append(
+                (
+                    "legacy-sse",
+                    lambda: HttpSseTransport(target, timeout=self.timeout),
+                    None,
+                )
+            )
+            attempts.append(
+                (
+                    "streamable-http[tools]",
+                    lambda: StreamableHttpTransport(
+                        target, timeout=self.timeout
+                    ),
+                    {"tools"},
+                )
+            )
+        else:
+            wrapped_target = self.driver.wrap_command(target, is_http=False)
+            env_vars = self.driver.get_env()
+            attempts.append(
+                (
+                    "stdio",
+                    lambda: StdioTransport(wrapped_target, env=env_vars),
+                    None,
+                )
+            )
+
+        last_error: Exception | None = None
+        for label, factory, surfaces in attempts:
+            transport = None
+            client = None
+            try:
+                transport = factory()
+                client = McpProbeClient(transport)
+                if surfaces is None:
+                    client.connect_and_discover(timeout=self.timeout)
+                else:
+                    try:
+                        client.connect_and_discover(
+                            timeout=self.timeout, surfaces=set(surfaces)
+                        )
+                    except TypeError:
+                        client.connect_and_discover(timeout=self.timeout)
+                return client
+            except Exception as exc:
+                last_error = exc
+                if client is not None and self._client_has_partial_discovery(
+                    client
+                ):
+                    logger.warning(
+                        "Sandbox probe transport attempt %r partially discovered "
+                        "%s before failing (%s: %s); using partial results.",
+                        label,
+                        target,
+                        type(exc).__name__,
+                        exc,
+                    )
+                    return client
+                logger.warning(
+                    "Sandbox probe transport attempt %r failed for %s: %s: %s",
+                    label,
+                    target,
+                    type(exc).__name__,
+                    exc,
+                )
+                try:
+                    if transport is not None:
+                        transport.stop()
+                except Exception:
+                    pass
+        if last_error is not None:
+            raise last_error
+        raise RuntimeError("No transport available for probe.")
+
     def execute_probe(self, target: str) -> SandboxProbeVerdict:
         is_http = target.startswith("http://") or target.startswith("https://")
 
         start_time = time.time()
-
-        if is_http:
-            wrapped_target = target
-            transport = HttpSseTransport(wrapped_target, timeout=self.timeout)
-            env_vars = os.environ.copy() # Transport uses current env for HTTP
-        else:
-            wrapped_target = self.driver.wrap_command(target, is_http=False)
-            env_vars = self.driver.get_env()
-            transport = StdioTransport(wrapped_target, env=env_vars)
-
-        client = McpProbeClient(transport)
 
         # We need to capture the traffic for canary detection.
         # We will override client's _send_request or capture stdout if we can.
@@ -222,7 +311,7 @@ class SandboxProber:
         tools_inspected = 0
 
         try:
-            client.connect_and_discover(timeout=self.timeout)
+            client = self._connect_client(target, is_http)
             handshake_ok = True
 
             raw_server_info = getattr(client, "server_info", None)

@@ -20,7 +20,11 @@ from mcp_vulnerabilities.cli.common import logger
 from mcp_vulnerabilities.fingerprints.matcher import FingerprintMatcher
 from mcp_vulnerabilities.probe.client import McpProbeClient
 from mcp_vulnerabilities.probe.fingerprinter import McpFingerprinter
-from mcp_vulnerabilities.probe.transport import HttpSseTransport, StdioTransport
+from mcp_vulnerabilities.probe.transport import (
+    HttpSseTransport,
+    StdioTransport,
+    connect_http_client,
+)
 
 
 def _parse_differential_profiles(raw: str | None) -> list[dict[str, Any]]:
@@ -252,7 +256,7 @@ def handle_identify(args: argparse.Namespace) -> None:
                 print(f"Error: PROCESS_PROBE_TIMEOUT - {e}")
             else:
                 logger.error(f"Probe failed: {e}")
-            sys.exit(1)
+            sys.exit(2)
 
         if args.format == "json":
             import json
@@ -343,6 +347,10 @@ def handle_identify(args: argparse.Namespace) -> None:
                         for v in res.vulnerabilities:
                             print(f"  ✗ {v.id}: {v.summary}")
             print("=" * 70)
+
+        if getattr(res, "vulnerabilities", None):
+            sys.exit(1)
+        sys.exit(0)
 
 
 def handle_scan_binaries(args: argparse.Namespace) -> None:
@@ -438,11 +446,11 @@ def handle_probe(args: argparse.Namespace) -> None:
         logger.error("No vulnerability database found at %s or %s", snap_p, data_p)
         sys.exit(2)
 
+    headers_dict: dict[str, str] = {}
     if args.server_command:
         transport = StdioTransport(args.server_command)
         target = args.server_command
     elif args.server_url:
-        headers_dict = {}
         if args.auth_header:
             parts = args.auth_header.split(":", 1)
             if len(parts) == 2:
@@ -451,9 +459,6 @@ def handle_probe(args: argparse.Namespace) -> None:
             parts = h.split(":", 1)
             if len(parts) == 2:
                 headers_dict[parts[0].strip()] = parts[1].strip()
-        transport = HttpSseTransport(
-            args.server_url, headers=headers_dict, timeout=args.timeout
-        )
         target = args.server_url
     else:
         logger.error("Either --command or --url must be provided for probe.")
@@ -466,14 +471,26 @@ def handle_probe(args: argparse.Namespace) -> None:
     )
 
     probe_client_cls = getattr(cli, "McpProbeClient", McpProbeClient)
-    client = probe_client_cls(transport)
     try:
         logger.info(f"Connecting to target: {target}")
-        client.connect_and_discover(timeout=args.timeout, surfaces=surfaces_set)
+        if args.server_command:
+            client = probe_client_cls(transport)
+            client.connect_and_discover(
+                timeout=args.timeout, surfaces=surfaces_set
+            )
+        else:
+            client = connect_http_client(
+                probe_client_cls,
+                args.server_url,
+                headers=headers_dict,
+                timeout=args.timeout,
+                surfaces=surfaces_set,
+                transport_mode=getattr(args, "transport", "auto"),
+            )
         logger.info("Successfully discovered server capabilities.")
     except Exception as e:
         logger.error(f"Probe failed: {e}")
-        sys.exit(1)
+        sys.exit(2)
     tamper_report = None
     _has_strict_failure = False
     if getattr(args, "verify_signatures", False):
@@ -1001,5 +1018,19 @@ def handle_scan_source(args: argparse.Namespace) -> None:
 def handle_network_scan(args: argparse.Namespace) -> None:
     from mcp_vulnerabilities.probe.network_scanner import run_network_scan
 
-    run_network_scan(args)
+    results = run_network_scan(args) or []
+    has_findings = any(
+        isinstance(r, dict)
+        and (
+            r.get("selective_poisoning_detected")
+            or r.get("differential_discrepancies")
+        )
+        for r in results
+    )
+    if has_findings:
+        sys.exit(1)
+    if not results or not any(
+        isinstance(r, dict) and r.get("mcp_handshake") for r in results
+    ):
+        sys.exit(2)
     sys.exit(0)

@@ -110,6 +110,22 @@ def _lower_headers(headers: Any) -> dict[str, str]:
 
 
 
+def _exchange_body(exchange: Any) -> str:
+    """Best-effort body text from an HTTP exchange diagnostic (preview/excerpt)."""
+    if exchange is None:
+        return ""
+    for attr in ("body_preview", "body_excerpt", "body", "text"):
+        value = getattr(exchange, attr, None)
+        if value:
+            return str(value)
+    if isinstance(exchange, dict):
+        for key in ("body_preview", "body_excerpt", "body", "text"):
+            value = exchange.get(key)
+            if value:
+                return str(value)
+    return ""
+
+
 def _extract_rpc_message(text: str) -> dict[str, Any]:
     """Return the first JSON-RPC message from JSON or SSE content."""
     if not text:
@@ -314,7 +330,7 @@ class HttpDastProber:
         )
         if diagnostic is None:
             return None, {}
-        return diagnostic, _extract_rpc_message(diagnostic.body_preview or "")
+        return diagnostic, _extract_rpc_message(_exchange_body(diagnostic))
 
     # --- checks ---
     def run(self) -> HttpDastReport:
@@ -460,7 +476,7 @@ class HttpDastProber:
         if exchange is None:
             return
         exchange_headers = _lower_headers(exchange.headers)
-        body_low = (exchange.body_preview or "").lower()
+        body_low = _exchange_body(exchange).lower()
         server = exchange_headers.get("server", "")
         powered = exchange_headers.get("x-powered-by", "")
         markers = [marker for marker in _STACK_TRACE_MARKERS if marker in body_low]
@@ -483,7 +499,7 @@ class HttpDastProber:
                         "server": server,
                         "x-powered-by": powered,
                         "markers": markers,
-                        "snippet": (exchange.body_preview or "")[:500],
+                        "snippet": _exchange_body(exchange)[:500],
                     },
                 )
             )

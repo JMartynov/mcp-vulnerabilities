@@ -1160,3 +1160,4 @@ def run_network_scan(args):
     output_path = getattr(args, "output", None)
     if output_path:
         Path(output_path).write_text(output_text, encoding="utf-8")
+    return results
