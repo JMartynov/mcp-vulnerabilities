@@ -949,13 +949,30 @@ class StreamableHttpTransport(BaseTransport):
                 raise TransportProtocolError(
                     f"Endpoint returned HTTP {status}; not a Streamable HTTP endpoint."
                 )
-            if 400 <= status <= 599:
-                raise TransportProtocolError(f"Endpoint returned HTTP {status}.")
             sid = _diag_session_id(diag)
             if sid:
                 self.session_id = sid
                 _set_client_session(self._client, sid)
             rpc = _diag_rpc(diag)
+            if status == 400:
+                if rpc:
+                    self._pending.put(rpc)
+                    return
+                if message.get("method") == "server/discover":
+                    self._pending.put(
+                        {
+                            "jsonrpc": "2.0",
+                            "id": message.get("id"),
+                            "error": {
+                                "code": -32601,
+                                "message": "HTTP 400 on server/discover",
+                            },
+                        }
+                    )
+                    return
+                raise TransportProtocolError(f"Endpoint returned HTTP {status}.")
+            if 400 <= status <= 599 and not rpc:
+                raise TransportProtocolError(f"Endpoint returned HTTP {status}.")
             if (
                 not rpc
                 and status == 200
