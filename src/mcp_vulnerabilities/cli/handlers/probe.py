@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -72,6 +73,64 @@ def _normalize_lint_allowlist(raw: Any) -> set[str]:
             if stripped and stripped != "--":
                 result.add(stripped)
     return result
+
+
+_MACHINE_READABLE_FORMATS = {
+    "json",
+    "cyclonedx",
+    "sbom",
+    "sarif",
+    "spdx",
+    "spdx-3.0",
+}
+
+
+def _configure_stderr_logging() -> None:
+    """Redirect any stdout-bound stream handlers to stderr."""
+    seen: set[int] = set()
+    candidates = list(logging.getLogger().handlers) + list(logger.handlers)
+    for handler in candidates:
+        if id(handler) in seen:
+            continue
+        seen.add(id(handler))
+        if (
+            isinstance(handler, logging.StreamHandler)
+            and getattr(handler, "stream", None) is sys.stdout
+        ):
+            try:
+                handler.setStream(sys.stderr)
+            except Exception:
+                handler.stream = sys.stderr
+
+
+def _collect_affected_tools(
+    tamper_report: Any,
+    report: Any,
+    threat_findings: list[Any] | None,
+) -> list[str]:
+    """Collect deduplicated affected tool names from all sources."""
+    affected: list[str] = []
+    seen: set[str] = set()
+
+    def _add(name: Any) -> None:
+        if not isinstance(name, str):
+            return
+        cleaned = name.strip()
+        if cleaned and cleaned not in seen:
+            seen.add(cleaned)
+            affected.append(cleaned)
+
+    for incident in getattr(tamper_report, "incidents", None) or []:
+        for tool in getattr(incident, "affected_tools", None) or []:
+            _add(tool)
+
+    for warning in getattr(report, "tool_warnings", None) or []:
+        _add(getattr(warning, "tool_name", None))
+
+    for finding in threat_findings or []:
+        _add(getattr(finding, "matched_target", None))
+
+    return affected
 
 
 def _adapt_probe_client(client: Any) -> Any:
@@ -354,6 +413,9 @@ def handle_identify(args: argparse.Namespace) -> None:
 
 
 def handle_scan_binaries(args: argparse.Namespace) -> None:
+    if getattr(args, "format", None) in _MACHINE_READABLE_FORMATS:
+        _configure_stderr_logging()
+
     from mcp_vulnerabilities.analyzers.binary_malware import BinaryMalwareScanner
 
     scanner = BinaryMalwareScanner(
@@ -376,6 +438,8 @@ def handle_scan_binaries(args: argparse.Namespace) -> None:
     elif args.format == "sarif":
         import json
 
+        from mcp_vulnerabilities import __version__
+
         sarif: dict[str, Any] = {
             "version": "2.1.0",
             "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
@@ -384,7 +448,7 @@ def handle_scan_binaries(args: argparse.Namespace) -> None:
                     "tool": {
                         "driver": {
                             "name": "MCP Binary Malware Scanner",
-                            "version": "1.0",
+                            "version": __version__,
                         }
                     },
                     "results": [],
@@ -434,6 +498,9 @@ def handle_scan_binaries(args: argparse.Namespace) -> None:
 
 
 def handle_probe(args: argparse.Namespace) -> None:
+    if getattr(args, "format", None) in _MACHINE_READABLE_FORMATS:
+        _configure_stderr_logging()
+
     import mcp_vulnerabilities.cli as cli
 
     snap_p = Path(args.snapshot)
@@ -842,10 +909,13 @@ def handle_probe(args: argparse.Namespace) -> None:
             else:
                 print("  No compliance violations detected.")
 
+    affected_tools = _collect_affected_tools(tamper_report, report, findings)
+
     if args.format == "json":
         import json
 
         out = report.to_dict()
+        out["affected_tools"] = affected_tools
         if run_threat:
             out["threat_findings"] = [f.to_dict() for f in findings]
         if import_lint_rejected:
@@ -887,6 +957,8 @@ def handle_probe(args: argparse.Namespace) -> None:
         print(exporter.to_json(indent=2))
     elif args.format == "sarif":
         import json
+
+        from mcp_vulnerabilities import __version__
 
         if compliance_report:
             from mcp_vulnerabilities.sarif import ComplianceSarifReporter
@@ -942,13 +1014,15 @@ def handle_probe(args: argparse.Namespace) -> None:
                         "tool": {
                             "driver": {
                                 "name": "MCP Vulnerability Probe",
-                                "version": "1.0.0",
+                                "version": __version__,
                             }
                         },
                         "results": sarif_results,
                     }
                 ],
             }
+        run = sarif_out["runs"][0]
+        run.setdefault("properties", {})["affected_tools"] = affected_tools
         print(json.dumps(sarif_out, indent=2))
 
     if getattr(args, "compliance", None) and getattr(

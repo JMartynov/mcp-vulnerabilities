@@ -7,6 +7,8 @@ from mcp_vulnerabilities.fingerprints.canonicalizer import extract_tool_signatur
 
 class CycloneDxBomBuilder:
     def __init__(self):
+        from mcp_vulnerabilities import __version__
+
         self.bom = {
             "bomFormat": "CycloneDX",
             "specVersion": "1.6",
@@ -20,7 +22,7 @@ class CycloneDxBomBuilder:
                             "type": "application",
                             "author": "mcp-vulnerabilities",
                             "name": "mcp-vuln",
-                            "version": "1.0.0"
+                            "version": __version__
                         }
                     ]
                 }

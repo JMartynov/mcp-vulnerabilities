@@ -17,6 +17,8 @@ class SarifReporter:
 
     @classmethod
     def _create_base_sarif(cls) -> Dict[str, Any]:
+        from mcp_vulnerabilities import __version__
+
         return {
             "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
             "version": "2.1.0",
@@ -25,7 +27,7 @@ class SarifReporter:
                     "tool": {
                         "driver": {
                             "name": "mcp-vulnerabilities",
-                            "version": "1.0.0",
+                            "version": __version__,
                             "informationUri": "https://github.com/JMartynov/mcp-vulnerabilities",
                             "rules": []
                         }
