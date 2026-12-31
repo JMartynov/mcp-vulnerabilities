@@ -684,7 +684,14 @@ def handle_probe(args: argparse.Namespace) -> None:
         )
         findings = engine.analyze(target_obj)
 
-        if args.format not in ("json", "cyclonedx", "sbom", "spdx", "spdx-3.0"):
+        if args.format not in (
+            "json",
+            "cyclonedx",
+            "sbom",
+            "sarif",
+            "spdx",
+            "spdx-3.0",
+        ):
             print("\n" + "=" * 70)
             print(" HEURISTIC THREAT ANALYSIS")
             print("=" * 70)
@@ -760,7 +767,14 @@ def handle_probe(args: argparse.Namespace) -> None:
         readiness_report = linter.lint_schema(
             client.tools, target_name=report.server_name
         )
-        if args.format not in ("json", "cyclonedx", "sbom", "spdx", "spdx-3.0"):
+        if args.format not in (
+            "json",
+            "cyclonedx",
+            "sbom",
+            "sarif",
+            "spdx",
+            "spdx-3.0",
+        ):
             colors = {
                 "A": "\033[92m",
                 "B": "\033[94m",
@@ -880,14 +894,62 @@ def handle_probe(args: argparse.Namespace) -> None:
             sarif_out = ComplianceSarifReporter.generate_compliance_sarif(
                 compliance_report, target_path="probe"
             )
-            print(json.dumps(sarif_out, indent=2))
         else:
-            print(
-                json.dumps(
-                    {"error": "Sarif format requires compliance flag for probe command"},
-                    indent=2,
+            severity_levels = {
+                "CRITICAL": "error",
+                "HIGH": "error",
+                "MEDIUM": "warning",
+                "LOW": "note",
+                "INFO": "note",
+            }
+            sarif_results: list[dict[str, Any]] = []
+            for f in getattr(report, "findings", None) or []:
+                vuln_id = getattr(f, "vulnerability_id", "VULNERABILITY")
+                pkg = getattr(f, "package_name", "")
+                ver = getattr(f, "installed_version", "")
+                sarif_results.append(
+                    {
+                        "ruleId": str(vuln_id),
+                        "level": "error",
+                        "message": {
+                            "text": f"{pkg} @ {ver}: {vuln_id}".strip()
+                        },
+                    }
                 )
-            )
+            for tf in findings or []:
+                severity = getattr(
+                    getattr(tf, "severity", None), "value", "MEDIUM"
+                )
+                sarif_results.append(
+                    {
+                        "ruleId": str(getattr(tf, "rule_id", "THREAT")),
+                        "level": severity_levels.get(
+                            str(severity).upper(), "warning"
+                        ),
+                        "message": {
+                            "text": str(
+                                getattr(tf, "title", "")
+                                or getattr(tf, "description", "")
+                            )
+                        },
+                    }
+                )
+            sarif_out = {
+                "version": "2.1.0",
+                "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+                "runs": [
+                    {
+                        "tool": {
+                            "driver": {
+                                "name": "MCP Vulnerability Probe",
+                                "version": "1.0.0",
+                            }
+                        },
+                        "results": sarif_results,
+                    }
+                ],
+            }
+        print(json.dumps(sarif_out, indent=2))
 
     if getattr(args, "compliance", None) and getattr(
         args, "fail_on_non_compliant", False
