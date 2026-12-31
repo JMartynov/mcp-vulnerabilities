@@ -1122,8 +1122,8 @@ def _format_scan_results(results: List[Dict[str, Any]], fmt: str) -> str:
     return "\n".join(lines)
 
 
-def run_network_scan(args):
-    """Run network scanner."""
+def run_network_scan(args: Any) -> List[Dict[str, Any]]:
+    """Run the network scan and return the per-endpoint probe results."""
     ports = _parse_ports(getattr(args, "ports", None))
     hosts = _resolve_hosts(args)
     timeout = float(getattr(args, "timeout", 1.0) or 1.0)

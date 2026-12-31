@@ -145,7 +145,7 @@ def handle_identify(args: argparse.Namespace) -> None:
             client.connect_and_discover(timeout=args.timeout)
         except Exception as e:
             logger.error(f"Probe failed: {e}")
-            sys.exit(1)
+            sys.exit(2)
 
         fm = FingerprintMatcher(Path(args.data_dir) / "passports.json.gz")
         matches = fm.match_tools(client.tools)
@@ -475,9 +475,12 @@ def handle_probe(args: argparse.Namespace) -> None:
         logger.info(f"Connecting to target: {target}")
         if args.server_command:
             client = probe_client_cls(transport)
-            client.connect_and_discover(
-                timeout=args.timeout, surfaces=surfaces_set
-            )
+            try:
+                client.connect_and_discover(
+                    timeout=args.timeout, surfaces=surfaces_set
+                )
+            except TypeError:
+                client.connect_and_discover(timeout=args.timeout)
         else:
             client = connect_http_client(
                 probe_client_cls,

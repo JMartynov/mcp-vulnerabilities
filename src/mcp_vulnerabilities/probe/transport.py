@@ -3,6 +3,7 @@ import json
 import logging
 import queue
 import shlex
+import socket
 import subprocess
 import threading
 import urllib.error
@@ -575,6 +576,30 @@ class HttpSseTransport(BaseTransport):
             return None
         return get_ssl_context(insecure=self.insecure)
 
+    @staticmethod
+    def _response_socket(response: Any) -> Any:
+        """Best-effort access to the socket backing an ``HTTPResponse``."""
+        stream = getattr(response, "fp", None)
+        raw = getattr(stream, "raw", None)
+        sock = getattr(raw, "_sock", None)
+        if sock is not None and hasattr(sock, "settimeout"):
+            return sock
+        return None
+
+    def _clear_read_timeout(self, response: Any) -> None:
+        """Disable the read timeout on the long-lived SSE stream socket.
+
+        The SSE connection is expected to idle between events; the request
+        timeout only bounds connection setup and POST requests.
+        """
+        sock = self._response_socket(response)
+        if sock is None:
+            return
+        try:
+            sock.settimeout(None)
+        except OSError:
+            logger.debug("Unable to clear SSE read timeout.", exc_info=True)
+
     def start(self) -> None:
         self._stop_event.clear()
         self._endpoint_event.clear()
@@ -599,6 +624,8 @@ class HttpSseTransport(BaseTransport):
             raise TransportError(f"URL error during SSE connection: {e}")
         except Exception as e:
             raise TransportError(f"Failed to connect to SSE endpoint: {e}")
+
+        self._clear_read_timeout(self.sse_response)
 
         def _read_chunk() -> bytes:
             response = self.sse_response
@@ -713,21 +740,23 @@ class HttpSseTransport(BaseTransport):
             raise TransportProtocolError("SSE stream closed before receiving 'endpoint' event.")
 
     def stop(self) -> None:
+        """Stop the SSE reader, unblocking any pending socket read."""
         self._stop_event.set()
-        if self.sse_response:
+        response = self.sse_response
+        self.sse_response = None
+        if response is not None:
+            sock = self._response_socket(response)
+            if sock is not None:
+                try:
+                    sock.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
             try:
-                self.sse_response.close()
+                response.close()
             except Exception:
                 pass
-            self.sse_response = None
         if hasattr(self, 'queue'):
             self.queue.put(_SENTINEL)
-        if self.sse_thread and self.sse_thread.is_alive():
-            try:
-                # We can't interrupt readline directly safely, but closing the socket usually does it
-                pass
-            except Exception:
-                pass
 
     def send(self, message: Dict[str, Any]) -> None:
         if not self.endpoint:

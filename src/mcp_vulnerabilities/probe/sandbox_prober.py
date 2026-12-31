@@ -10,11 +10,21 @@ import uuid
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List
+from types import SimpleNamespace
+from typing import Any, Callable, Dict, List
 from mcp_vulnerabilities.probe.client import McpProbeClient
-from mcp_vulnerabilities.probe.transport import StdioTransport, HttpSseTransport, StreamableHttpTransport
+from mcp_vulnerabilities.probe.transport import (
+    BaseTransport,
+    HttpSseTransport,
+    StdioTransport,
+    StreamableHttpTransport,
+    TransportProtocolError,
+    TransportTimeoutError,
+)
 
 logger = logging.getLogger(__name__)
+
+_MCP_PROTOCOL_VERSION = "2025-03-26"
 
 class ThreatLevel(str, Enum):
     CLEAN = "CLEAN"
@@ -196,88 +206,142 @@ class SandboxProber:
 
     @staticmethod
     def _client_has_partial_discovery(client: Any) -> bool:
+        """Return True when a client discovered ``serverInfo`` and a tool list."""
         server_info = getattr(client, "server_info", None)
         if not isinstance(server_info, dict) or not server_info:
             return False
         return isinstance(getattr(client, "tools", None), list)
 
-    def _connect_client(self, target: str, is_http: bool):
-        attempts: list[tuple[str, Any, Any]] = []
-        if is_http:
-            attempts.append(
-                (
-                    "streamable-http",
-                    lambda: StreamableHttpTransport(
-                        target, timeout=self.timeout
-                    ),
-                    None,
+    def _rpc_request(
+        self,
+        transport: BaseTransport,
+        request_id: int,
+        method: str,
+        params: Dict[str, Any],
+        timeout: float,
+    ) -> Dict[str, Any]:
+        """Send a JSON-RPC request and return the matching response message."""
+        payload: Dict[str, Any] = {
+            "jsonrpc": "2.0",
+            "id": request_id,
+            "method": method,
+        }
+        if params:
+            payload["params"] = params
+        transport.send(payload)
+        deadline = time.monotonic() + timeout
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TransportTimeoutError(
+                    f"Timed out waiting for {method!r} response (id={request_id})."
                 )
-            )
-            attempts.append(
-                (
-                    "legacy-sse[tools]",
-                    lambda: HttpSseTransport(target, timeout=self.timeout),
-                    {"tools"},
-                )
-            )
-            attempts.append(
-                (
-                    "legacy-sse",
-                    lambda: HttpSseTransport(target, timeout=self.timeout),
-                    None,
-                )
-            )
-            attempts.append(
-                (
-                    "streamable-http[tools]",
-                    lambda: StreamableHttpTransport(
-                        target, timeout=self.timeout
-                    ),
-                    {"tools"},
-                )
-            )
-        else:
-            wrapped_target = self.driver.wrap_command(target, is_http=False)
-            env_vars = self.driver.get_env()
-            attempts.append(
-                (
-                    "stdio",
-                    lambda: StdioTransport(wrapped_target, env=env_vars),
-                    None,
-                )
-            )
+            message = transport.receive(timeout=remaining)
+            if isinstance(message, dict) and message.get("id") == request_id:
+                return message
 
+    def _minimal_http_discover(
+        self, transport: BaseTransport, timeout: float
+    ) -> SimpleNamespace:
+        """Handshake over HTTP and list only the surfaces the server advertises.
+
+        Legacy SSE deployments often answer ``initialize`` and ``tools/list``
+        but never reply to unadvertised ``prompts/list`` / ``resources/list``
+        requests, which would otherwise stall full-surface discovery.
+        """
+        transport.start()
+        init_response = self._rpc_request(
+            transport,
+            1,
+            "initialize",
+            {
+                "protocolVersion": _MCP_PROTOCOL_VERSION,
+                "capabilities": {},
+                "clientInfo": {
+                    "name": "mcp-vulnerabilities-sandbox-probe",
+                    "version": "1.0.0",
+                },
+            },
+            timeout,
+        )
+        result = init_response.get("result")
+        if not isinstance(result, dict):
+            raise TransportProtocolError(
+                "initialize response did not include a result object."
+            )
+        raw_server_info = result.get("serverInfo")
+        server_info: Dict[str, Any] = (
+            raw_server_info if isinstance(raw_server_info, dict) else {}
+        )
+        raw_capabilities = result.get("capabilities")
+        capabilities: Dict[str, Any] = (
+            raw_capabilities if isinstance(raw_capabilities, dict) else {}
+        )
+
+        try:
+            transport.send(
+                {
+                    "jsonrpc": "2.0",
+                    "method": "notifications/initialized",
+                    "params": {},
+                }
+            )
+        except Exception as exc:
+            logger.debug("Failed to send notifications/initialized: %s", exc)
+
+        surfaces: Dict[str, List[Dict[str, Any]]] = {
+            "tools": [],
+            "prompts": [],
+            "resources": [],
+        }
+        request_id = 2
+        for surface in ("tools", "prompts", "resources"):
+            if capabilities and surface not in capabilities:
+                continue
+            try:
+                response = self._rpc_request(
+                    transport, request_id, f"{surface}/list", {}, timeout
+                )
+            except Exception as exc:
+                logger.debug("Sandbox %s/list request failed: %s", surface, exc)
+                request_id += 1
+                continue
+            request_id += 1
+            payload = response.get("result")
+            items = payload.get(surface) if isinstance(payload, dict) else None
+            if isinstance(items, list):
+                surfaces[surface] = [
+                    item for item in items if isinstance(item, dict)
+                ]
+
+        return SimpleNamespace(
+            server_info=server_info,
+            tools=surfaces["tools"],
+            prompts=surfaces["prompts"],
+            resources=surfaces["resources"],
+            transport=transport,
+        )
+
+    def _connect_http(self, target: str) -> Any:
+        """Connect to an HTTP MCP endpoint, auto-detecting the transport."""
+        attempts: List[tuple[str, Callable[[], BaseTransport]]] = [
+            (
+                "streamable-http",
+                lambda: StreamableHttpTransport(target, timeout=self.timeout),
+            ),
+            (
+                "legacy-sse",
+                lambda: HttpSseTransport(target, timeout=self.timeout),
+            ),
+        ]
         last_error: Exception | None = None
-        for label, factory, surfaces in attempts:
-            transport = None
-            client = None
+        for label, factory in attempts:
+            transport: BaseTransport | None = None
             try:
                 transport = factory()
-                client = McpProbeClient(transport)
-                if surfaces is None:
-                    client.connect_and_discover(timeout=self.timeout)
-                else:
-                    try:
-                        client.connect_and_discover(
-                            timeout=self.timeout, surfaces=set(surfaces)
-                        )
-                    except TypeError:
-                        client.connect_and_discover(timeout=self.timeout)
-                return client
+                return self._minimal_http_discover(transport, self.timeout)
             except Exception as exc:
                 last_error = exc
-                if client is not None and self._client_has_partial_discovery(
-                    client
-                ):
-                    logger.warning(
-                        "Sandbox probe transport attempt %r partially discovered "
-                        "%s before failing (%s: %s); using partial results.",
-                        label,
-                        target,
-                        type(exc).__name__,
-                        exc,
-                    )
-                    return client
                 logger.warning(
                     "Sandbox probe transport attempt %r failed for %s: %s: %s",
                     label,
@@ -285,14 +349,55 @@ class SandboxProber:
                     type(exc).__name__,
                     exc,
                 )
-                try:
-                    if transport is not None:
+                if transport is not None:
+                    try:
                         transport.stop()
-                except Exception:
-                    pass
+                    except Exception:
+                        logger.debug(
+                            "Failed to stop transport after %r failure.",
+                            label,
+                            exc_info=True,
+                        )
         if last_error is not None:
             raise last_error
         raise RuntimeError("No transport available for probe.")
+
+    def _connect_stdio(self, target: str) -> Any:
+        """Connect to a stdio MCP server through the sandboxed driver."""
+        wrapped_target = self.driver.wrap_command(target, is_http=False)
+        env_vars = self.driver.get_env()
+        transport = StdioTransport(wrapped_target, env=env_vars)
+        client = McpProbeClient(transport)
+        try:
+            client.connect_and_discover(timeout=self.timeout)
+        except Exception as exc:
+            if self._client_has_partial_discovery(client):
+                logger.warning(
+                    "Sandbox probe stdio discovery for %s partially completed "
+                    "before failing (%s: %s); using partial results.",
+                    target,
+                    type(exc).__name__,
+                    exc,
+                )
+                return client
+            logger.warning(
+                "Sandbox probe stdio attempt failed for %s: %s: %s",
+                target,
+                type(exc).__name__,
+                exc,
+            )
+            try:
+                transport.stop()
+            except Exception:
+                logger.debug("Failed to stop stdio transport.", exc_info=True)
+            raise
+        return client
+
+    def _connect_client(self, target: str, is_http: bool) -> Any:
+        """Connect to ``target`` and run discovery, choosing transport by URL."""
+        if is_http:
+            return self._connect_http(target)
+        return self._connect_stdio(target)
 
     def execute_probe(self, target: str) -> SandboxProbeVerdict:
         is_http = target.startswith("http://") or target.startswith("https://")
@@ -310,6 +415,7 @@ class SandboxProber:
         handshake_ok = False
         tools_inspected = 0
 
+        client: Any = None
         try:
             client = self._connect_client(target, is_http)
             handshake_ok = True
@@ -360,6 +466,18 @@ class SandboxProber:
 
         except Exception:
             handshake_ok = False
+        finally:
+            transport = (
+                getattr(client, "transport", None) if client is not None else None
+            )
+            stop_transport = getattr(transport, "stop", None)
+            if callable(stop_transport):
+                try:
+                    stop_transport()
+                except Exception:
+                    logger.debug(
+                        "Failed to stop sandbox probe transport.", exc_info=True
+                    )
 
         duration = time.time() - start_time
 
