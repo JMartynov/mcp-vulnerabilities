@@ -1035,17 +1035,69 @@ def handle_probe(args: argparse.Namespace) -> None:
                         },
                     }
                 )
+            sarif_rules: list[dict[str, Any]] = []
+            seen_rule_ids: set[str] = set()
+            for df in http_dast_findings or []:
+                if not isinstance(df, dict):
+                    continue
+                rule_id = str(
+                    df.get("rule_id") or df.get("rule") or "HTTP-DAST"
+                )
+                severity = str(df.get("severity") or "MEDIUM").upper()
+                level = severity_levels.get(severity, "warning")
+                message_text = str(
+                    df.get("title") or df.get("description") or rule_id
+                )
+                result_entry: dict[str, Any] = {
+                    "ruleId": rule_id,
+                    "level": level,
+                    "message": {"text": message_text},
+                }
+                props: dict[str, Any] = {}
+                cwe = df.get("cwe_id") or df.get("cwe")
+                if cwe:
+                    props["cwe"] = str(cwe)
+                owasp_mcp_id = df.get("owasp_mcp_id")
+                if owasp_mcp_id:
+                    props["owasp_mcp_id"] = str(owasp_mcp_id)
+                if props:
+                    result_entry["properties"] = props
+                sarif_results.append(result_entry)
+
+                if rule_id in seen_rule_ids:
+                    continue
+                seen_rule_ids.add(rule_id)
+                rule_meta: dict[str, Any] = {
+                    "id": rule_id,
+                    "shortDescription": {
+                        "text": str(df.get("title") or rule_id)
+                    },
+                }
+                if df.get("description"):
+                    rule_meta["fullDescription"] = {
+                        "text": str(df["description"])
+                    }
+                rule_props: dict[str, Any] = {}
+                if cwe:
+                    rule_props["cwe"] = str(cwe)
+                if owasp_mcp_id:
+                    rule_props["owasp_mcp_id"] = str(owasp_mcp_id)
+                if rule_props:
+                    rule_meta["properties"] = rule_props
+                sarif_rules.append(rule_meta)
+
+            driver: dict[str, Any] = {
+                "name": "MCP Vulnerability Probe",
+                "version": __version__,
+            }
+            if sarif_rules:
+                driver["rules"] = sarif_rules
             sarif_out = {
                 "version": "2.1.0",
                 "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
                 "runs": [
                     {
-                        "tool": {
-                            "driver": {
-                                "name": "MCP Vulnerability Probe",
-                                "version": __version__,
-                            }
-                        },
+                        "tool": {"driver": driver},
                         "results": sarif_results,
                     }
                 ],
