@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.9.18] - 2026-12-31
+
+### Added
+- **DNS Rebinding & MCP Protocol Compliance DAST Checks (TASK-129)**:
+  - Added `MCP-HTTP-DNS-REBINDING-*` checks for `Host` and `Origin` header validation on HTTP MCP servers.
+  - Added `--protocol-checks` flag to `mcp-vuln probe` to detect `MCP-HTTP-UNADVERTISED-HANG` (unadvertised SSE/streamable hangs) and `MCP-PROTO-LEGACY-STATEFUL` (legacy stateful HTTP+SSE transport fallback).
+
 ## [1.9.15] - 2026-12-31
 
 ### Added
