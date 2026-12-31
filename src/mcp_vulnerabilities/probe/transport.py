@@ -482,6 +482,24 @@ def _diag_rpc(diag: Any) -> Dict[str, Any]:
     return {}
 
 
+def _diag_has_body_preview(diag: Any) -> bool:
+    """Return True when a diagnostic carries a non-empty body excerpt."""
+    for key, value in _diag_fields(diag):
+        if key in ("body_preview", "body_excerpt") and value:
+            if isinstance(value, bytes):
+                if value:
+                    return True
+            elif isinstance(value, str):
+                if value.strip():
+                    return True
+    return False
+
+
+def _extract_rpc_from_text(text: str) -> Dict[str, Any]:
+    """Parse a JSON-RPC response from a plain JSON or SSE ``data:`` body."""
+    return _parse_rpc_text(text)
+
+
 def _diag_session_id(diag: Any) -> Optional[str]:
     if diag is None:
         return None
@@ -938,6 +956,13 @@ class StreamableHttpTransport(BaseTransport):
                 self.session_id = sid
                 _set_client_session(self._client, sid)
             rpc = _diag_rpc(diag)
+            if (
+                not rpc
+                and status == 200
+                and message.get("id") is not None
+                and _diag_has_body_preview(diag)
+            ):
+                rpc = self._refetch_full_response(message, headers)
             if rpc:
                 self._pending.put(rpc)
             return
@@ -952,6 +977,80 @@ class StreamableHttpTransport(BaseTransport):
             raise _translate_library_error(e) from e
         finally:
             self._sync_session()
+
+    def _refetch_full_response(
+        self, message: Dict[str, Any], headers: Optional[Dict[str, str]]
+    ) -> Dict[str, Any]:
+        """Re-issue a POST and parse the full body when a diagnostic was truncated."""
+        req_headers = _merge_default_headers(
+            headers,
+            {
+                "Accept": "application/json, text/event-stream",
+                "Content-Type": "application/json",
+            },
+        )
+        if self.session_id and not any(
+            key.lower() == "mcp-session-id" for key in req_headers
+        ):
+            req_headers["Mcp-Session-Id"] = self.session_id
+        data = json.dumps(message).encode("utf-8")
+        req = urllib.request.Request(
+            self.url, data=data, headers=req_headers, method="POST"
+        )
+        chunks: list[bytes] = []
+        rpc: Dict[str, Any] = {}
+        try:
+            with urllib.request.urlopen(
+                req, timeout=self.timeout, context=self._get_ssl_context()
+            ) as response:
+                try:
+                    session_header = response.headers.get("Mcp-Session-Id")
+                except Exception:
+                    session_header = None
+                if session_header:
+                    self.session_id = session_header
+                    _set_client_session(self._client, session_header)
+                read1 = getattr(response, "read1", None)
+                total = 0
+                while True:
+                    if callable(read1):
+                        chunk = read1(65536)
+                    else:
+                        chunk = response.read(1)
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if total > self.max_response_bytes:
+                        raise TransportProtocolError(
+                            f"Response exceeded {self.max_response_bytes} bytes."
+                        )
+                    chunks.append(chunk)
+                    candidate = _extract_rpc_from_text(
+                        b"".join(chunks).decode("utf-8", "replace")
+                    )
+                    if candidate and candidate.get("id") == message.get("id"):
+                        rpc = candidate
+                        break
+        except TransportError:
+            raise
+        except urllib.error.HTTPError as exc:
+            if exc.code in (401, 403):
+                raise TransportAuthError(
+                    f"Authentication failed: HTTP {exc.code}"
+                ) from exc
+            raise TransportProtocolError(
+                f"Endpoint returned HTTP {exc.code}."
+            ) from exc
+        except Exception:
+            logger.debug(
+                "Full-body Streamable HTTP refetch failed.", exc_info=True
+            )
+            return {}
+
+        if rpc:
+            return rpc
+        body_text = b"".join(chunks).decode("utf-8", "replace")
+        return _extract_rpc_from_text(body_text)
 
     def receive(self, timeout: Optional[float] = None) -> Dict[str, Any]:
         if not self._active or self._client is None:

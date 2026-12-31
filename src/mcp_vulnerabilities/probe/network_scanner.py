@@ -17,6 +17,7 @@ from mcp_fingerprints.transport import McpHttpClient
 
 from mcp_vulnerabilities.probe.transport import (
     _call_raw_request,
+    _diag_has_body_preview,
     _diag_rpc,
     _diag_session_id,
     _diag_status,
@@ -529,7 +530,7 @@ class NetworkMCPScanner:
             },
         )
 
-        def _sync() -> tuple[int, Dict[str, Any], Optional[str]]:
+        def _sync() -> tuple[int, Dict[str, Any], Optional[str], bool]:
             try:
                 client = McpHttpClient(
                     allow_private_ips=allow_private_ips,
@@ -543,30 +544,43 @@ class NetworkMCPScanner:
                     timeout=timeout_val,
                 )
             except Exception:
-                return 0, {}, None
+                return 0, {}, None, False
             return (
                 _diagnostic_status(diag),
                 _diagnostic_rpc(diag),
                 _diag_session_id(diag),
+                _diag_has_body_preview(diag),
             )
 
         try:
-            status, rpc, sid = await asyncio.to_thread(_sync)
+            status, rpc, sid, had_body_preview = await asyncio.to_thread(_sync)
         except Exception:
-            status, rpc, sid = 0, {}, None
+            status, rpc, sid, had_body_preview = 0, {}, None, False
 
-        if status == 0 and not rpc:
+        truncated_response = status == 200 and not rpc and had_body_preview
+        if (status == 0 and not rpc) or truncated_response:
+            fallback_headers = dict(request_headers)
+            if session_holder and session_holder.get("session_id"):
+                if not any(
+                    key.lower() == "mcp-session-id" for key in fallback_headers
+                ):
+                    fallback_headers["Mcp-Session-Id"] = session_holder[
+                        "session_id"
+                    ]
             fallback_status, fallback_rpc, fallback_sid = (
                 await self._post_json_via_httpx(
                     url,
                     payload,
-                    headers=request_headers,
+                    headers=fallback_headers,
                     insecure=insecure,
                     timeout=timeout_val,
                 )
             )
             if fallback_status or fallback_rpc:
-                status, rpc, sid = fallback_status, fallback_rpc, fallback_sid
+                status = fallback_status or status
+                rpc = fallback_rpc or rpc
+                if fallback_sid:
+                    sid = fallback_sid
 
         if sid and session_holder is not None:
             session_holder["session_id"] = sid
