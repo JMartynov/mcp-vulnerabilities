@@ -60003,6 +60003,81 @@
     "affected": [
       {
         "database_specific": {
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N",
+          "remediation_guidance": "Upgrade to version 2.3.7 or above."
+        },
+        "package": {
+          "ecosystem": "npm",
+          "name": "@zereight/mcp-gitlab",
+          "purl": "pkg:npm/@zereight/mcp-gitlab"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "2.2.5"
+              },
+              {
+                "fixed": "2.3.7"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      }
+    ],
+    "aliases": [
+      "GHSA-5xhm-p3jx-2fmc"
+    ],
+    "database_specific": {
+      "gitlab_uuid": "ee5c9abf-ffb7-52a0-a2a8-aeb15216c8b5",
+      "origin_sources": [
+        "CVE-2026-137187"
+      ],
+      "remediation": "Upgrade to version 2.3.7 or above.",
+      "sources_merged": [
+        "CVE-2026-137187"
+      ]
+    },
+    "details": "gitlab_api_request (tools/gitlab-api-request.ts) is gated by an operator-configured per-project allowlist (allowedProjectIds) intended to restrict which GitLab projects this MCP server's caller can reach via arbitrary /api/v4 paths.\n\nassertProjectAllowlist (tools/gitlab-api-request.ts:184-204) calls readProjectIdFromApiRelativePath(relativePath) to extract a project ID from the request path, then checks it against the allowlist via projectAllowed(). But when that extraction returns undefined (line 195-197):\n```\nif (projectId === undefined) {\nreturn;\n}\n```\n...the function returns immediately with no check performed at all. Any /api/v4 path this helper does not recognize as project-scoped (e.g. group-level endpoints under /groups/..., instance-level/admin endpoints, user-level endpoints, or any future API surface not covered by the parser) bypasses the allowlist entirely, for both the initial request (line 302, executeGitLabApiRequestAsync) and the redirect-revalidation path (line 171-173, assertRedirectedApiPathAllowed, which also returns early when relative.length === 0 or the path doesn't resolve to a recognized project segment).\n\nImpact: an operator who configures allowedProjectIds specifically to confine a caller to a known set of GitLab projects gets no actual confinement for any GitLab API surface outside that one path-shape, even though the tool's own design intent (and its error message at line 201, \"Access denied: Project X is not in the allowed project list\") implies allowedProjectIds is a real boundary.\n\nSuggested fix: fail closed (deny) when a project ID cannot be extracted from a path, rather than treating 'could not identify a project' as 'allow'; or explicitly enumerate and allowlist the non-project-scoped endpoints this tool intends to expose.\n\nFound via static analysis of the public repository (commit reviewed: current main as of 2026-10-21). Not tested against a live GitLab instance.",
+    "id": "CVE-2026-137187",
+    "modified": "2026-12-01T00:00:00Z",
+    "published": "2026-12-01T00:00:00Z",
+    "references": [
+      {
+        "type": "WEB",
+        "url": "https://github.com/advisories/GHSA-5xhm-p3jx-2fmc"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/zereight/gitlab-mcp/commit/9faa3beab973cae147d57f125b79e2b25d30520e"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/zereight/gitlab-mcp/releases/tag/v2.3.7"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/zereight/gitlab-mcp/security/advisories/GHSA-5xhm-p3jx-2fmc"
+      },
+      {
+        "type": "WEB",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-137187"
+      }
+    ],
+    "schema_version": "1.6.0",
+    "severity": [
+      {
+        "score": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N",
+        "type": "CVSS_V3"
+      }
+    ],
+    "summary": "@zereight/mcp-gitlab gitlab_api_request: Project allowlist is silently skipped for any GitLab API path that has no parseable project ID"
+  },
+  {
+    "affected": [
+      {
+        "database_specific": {
           "cvss_score": 6.1,
           "cvss_v3_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:N/A:N",
           "cwe_ids": [
@@ -60025,9 +60100,37 @@
             "type": "SEMVER"
           }
         ]
+      },
+      {
+        "database_specific": {
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:N/A:N",
+          "remediation_guidance": "Upgrade to version 1.6.22 or above."
+        },
+        "package": {
+          "ecosystem": "npm",
+          "name": "@pinepaper.studio/mcp-server",
+          "purl": "pkg:npm/@pinepaper.studio/mcp-server"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "1.6.13"
+              },
+              {
+                "fixed": "1.6.22"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
       }
     ],
+    "aliases": [
+      "GHSA-r32g-3hfv-h4jj"
+    ],
     "database_specific": {
+      "gitlab_uuid": "b384ec3c-9a83-53c2-bb7c-c023e73742be",
       "origin_sources": [
         "CVE-2026-137188"
       ],
@@ -60177,6 +60280,7 @@
           }
         ]
       },
+      "remediation": "Upgrade to version 1.6.22 or above.",
       "source": "NVD",
       "sourceIdentifier": "security-advisories@github.com",
       "sources_merged": [
@@ -60199,6 +60303,10 @@
     "references": [
       {
         "type": "WEB",
+        "url": "https://github.com/advisories/GHSA-r32g-3hfv-h4jj"
+      },
+      {
+        "type": "WEB",
         "url": "https://github.com/pinepaper/mcp-server/commit/162731d341ddb468f08c5f93e0ac65bb64ddd7bc"
       },
       {
@@ -60208,6 +60316,10 @@
       {
         "type": "ADVISORY",
         "url": "https://github.com/pinepaper/mcp-server/security/advisories/GHSA-r32g-3hfv-h4jj"
+      },
+      {
+        "type": "WEB",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-137188"
       }
     ],
     "schema_version": "1.6.0",
@@ -60217,7 +60329,7 @@
         "type": "CVSS_V3"
       }
     ],
-    "summary": "PinePaper MCP server enables AI tools to create animated graphics with PinePaper Studio. From 1.6.13 until 1.6.22, pinep"
+    "summary": "PinePaper MCP: Server-side request forgery in URL fetching"
   },
   {
     "affected": [
