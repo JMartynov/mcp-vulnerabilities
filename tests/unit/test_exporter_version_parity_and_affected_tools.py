@@ -368,3 +368,184 @@ def test_handle_probe_stdout_clean_when_logging_to_stdout(
     assert isinstance(payload, dict)
     # any stdout-bound logging handler must be redirected to stderr
     assert handler.stream is sys.stderr
+
+
+def test_generate_tamper_sarif_affected_tools_deduplicated():
+    from mcp_vulnerabilities.audit.reporters import SarifReporter
+
+    incidents = [
+        SimpleNamespace(
+            incident_type="SHADOW_TOOL_INJECTED",
+            severity="HIGH",
+            details="shadow",
+            affected_tools=["tool_a", "tool_b"],
+        ),
+        SimpleNamespace(
+            incident_type="SCHEMA_TAMPERING",
+            severity="HIGH",
+            details="tampered",
+            affected_tools=["tool_b", "tool_c"],
+        ),
+    ]
+    report = SimpleNamespace(
+        status="TAMPERED",
+        package_name="pkg",
+        version="1.0.0",
+        baseline_hash="abc",
+        live_hash="def",
+        incidents=incidents,
+    )
+
+    sarif = SarifReporter.generate_tamper_sarif([report])
+    assert sarif["runs"][0]["properties"]["affected_tools"] == [
+        "tool_a",
+        "tool_b",
+        "tool_c",
+    ]
+
+
+def test_generate_tamper_sarif_affected_tools_clean_empty():
+    from mcp_vulnerabilities.audit.reporters import SarifReporter
+
+    clean_report = SimpleNamespace(
+        status="INTEGRITY_VERIFIED",
+        package_name="pkg",
+        version="1.0.0",
+        baseline_hash="abc",
+        live_hash="abc",
+        incidents=[],
+    )
+
+    sarif = SarifReporter.generate_tamper_sarif([clean_report])
+    assert sarif["runs"][0]["properties"]["affected_tools"] == []
+
+
+def _run_audit(tmp_path, monkeypatch, capsys, fmt, tamper_incidents):
+    from mcp_vulnerabilities.audit.matcher import AuditReport
+    from mcp_vulnerabilities.cli.handlers import audit as audit_mod
+    import mcp_vulnerabilities.cli as cli_pkg
+    import mcp_vulnerabilities.audit.tamper_detector as tamper_mod
+    import mcp_vulnerabilities.fingerprints.resolver as resolver_mod
+    import mcp_vulnerabilities.threat_intel.openssf_malicious as mal_mod
+
+    cfg_file = tmp_path / "cfg.json"
+    cfg_file.write_text("{}", encoding="utf-8")
+
+    def _audit_servers(servers, severity_threshold=None):
+        return AuditReport(scanned_servers=servers, findings=[])
+
+    matcher = SimpleNamespace(
+        fingerprint_matcher=None,
+        audit_servers=_audit_servers,
+    )
+    matcher_ns = SimpleNamespace(
+        from_directory=staticmethod(lambda _p: matcher),
+        from_snapshot=staticmethod(lambda _p: matcher),
+    )
+
+    srv = SimpleNamespace(
+        name="srv",
+        server_name="srv",
+        package_name="pkg",
+        version="1.0.0",
+        ecosystem="npm",
+        declared_tools=[],
+        url=None,
+        command="npx",
+        args=[],
+        client_name=None,
+        source_file=None,
+    )
+    parser_ns = SimpleNamespace(parse_file=staticmethod(lambda _p: [srv]))
+
+    monkeypatch.setattr(audit_mod, "VulnerabilityMatcher", matcher_ns)
+    monkeypatch.setattr(cli_pkg, "VulnerabilityMatcher", matcher_ns, raising=False)
+    monkeypatch.setattr(audit_mod, "ClientConfigParser", parser_ns)
+    monkeypatch.setattr(cli_pkg, "ClientConfigParser", parser_ns, raising=False)
+
+    monkeypatch.setattr(
+        resolver_mod,
+        "FingerprintVersionResolver",
+        lambda: SimpleNamespace(enrich_servers=lambda _s: None),
+    )
+    monkeypatch.setattr(
+        mal_mod,
+        "OpenSsfMaliciousSync",
+        lambda: SimpleNamespace(get_malicious_record=lambda *a, **k: None),
+    )
+
+    epss_ns = SimpleNamespace(get_scores=lambda _cves: {})
+    monkeypatch.setattr(audit_mod, "EpssClient", lambda: epss_ns)
+
+    tamper_report = SimpleNamespace(
+        status="TAMPERED" if tamper_incidents else "INTEGRITY_VERIFIED",
+        package_name="pkg",
+        version="1.0.0",
+        baseline_hash="a",
+        live_hash="b",
+        incidents=list(tamper_incidents),
+        to_dict=lambda: {
+            "status": "TAMPERED" if tamper_incidents else "INTEGRITY_VERIFIED",
+            "incidents": [],
+        },
+    )
+    detector = SimpleNamespace(
+        verify_server_integrity=lambda _srv, _tools: tamper_report
+    )
+    monkeypatch.setattr(
+        tamper_mod, "SupplyChainTamperDetector", lambda _fp: detector
+    )
+
+    args = SimpleNamespace(
+        config=str(cfg_file),
+        client=None,
+        format=fmt,
+        verify_signatures=bool(tamper_incidents),
+        severity_threshold="LOW",
+        snapshot=str(tmp_path / "missing.json.gz"),
+        data_dir=str(tmp_path),
+        package=None,
+        custom_config=None,
+        all_clients=False,
+        audit_global=False,
+        live_probe=False,
+        save_baseline=None,
+        diff_baseline=None,
+        fail_on_drift=False,
+        detect_collisions=False,
+        strict_integrity=False,
+    )
+
+    try:
+        audit_mod.handle_audit(args)
+    except SystemExit:
+        pass
+
+    return capsys.readouterr().out
+
+
+@pytest.mark.parametrize("fmt", ["json", "sarif"])
+@pytest.mark.parametrize(
+    "tamper_incidents",
+    [
+        [
+            SimpleNamespace(
+                incident_type="SHADOW_TOOL_INJECTED",
+                severity="HIGH",
+                details="shadow",
+                affected_tools=["tool_x", "tool_y"],
+            )
+        ],
+        [],
+    ],
+)
+def test_handle_audit_json_and_sarif_affected_tools(
+    tmp_path, monkeypatch, capsys, fmt, tamper_incidents
+):
+    out = _run_audit(tmp_path, monkeypatch, capsys, fmt, tamper_incidents)
+    payload = json.loads(out)
+    expected = ["tool_x", "tool_y"] if tamper_incidents else []
+    if fmt == "json":
+        assert payload["affected_tools"] == expected
+    else:
+        assert payload["runs"][0]["properties"]["affected_tools"] == expected
