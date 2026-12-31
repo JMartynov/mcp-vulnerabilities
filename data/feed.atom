@@ -5,10 +5,28 @@
   <id>https://github.com/JMartynov/mcp-vulnerabilities/feed.atom</id>
   <link rel="self" href="https://github.com/JMartynov/mcp-vulnerabilities/raw/main/data/feed.atom" />
   <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities" />
-  <updated>2026-12-31T09:31:39Z</updated>
+  <updated>2026-12-31T13:18:00.567Z</updated>
   <author>
     <name>MCP Security Community</name>
   </author>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-163493</id>
+    <title>[CRITICAL] CVE-2026-163493: StarRocks mcp-server-starrocks before 0.5.0 contains an eval injection vulnerability in the query_and_plotly_chart tool </title>
+    <link rel="alternate" href="https://github.com/StarRocks/mcp-server-starrocks/blob/v0.4.0/src/mcp_server_starrocks/server.py#L256-L315" />
+    <updated>2026-12-31T13:18:00.567Z</updated>
+    <published>2026-12-31T13:03:58.908Z</published>
+    <summary>StarRocks mcp-server-starrocks before 0.5.0 contains an eval injection vulnerability in the query_and_plotly_chart tool </summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-163493&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; CRITICAL&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; mcp-server-starrocks, mcp-server-starrocks&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;StarRocks mcp-server-starrocks before 0.5.0 contains an eval injection vulnerability in the query_and_plotly_chart tool that allows attackers to execute code by supplying a crafted plotly_expr argument. Attackers can bypass validate_plotly_expr() by passing pandas DataFrame.eval by reference in trendline_options, including via prompt injection, to execute OS commands as the MCP server user.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/StarRocks/mcp-server-starrocks/blob/v0.4.0/src/mcp_server_starrocks/server.py#L256-L315"&gt;https://github.com/StarRocks/mcp-server-starrocks/blob/v0.4.0/src/mcp_server_starrocks/server.py#L256-L315&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/StarRocks/mcp-server-starrocks/blob/v0.4.0/src/mcp_server_starrocks/server.py#L368-L370"&gt;https://github.com/StarRocks/mcp-server-starrocks/blob/v0.4.0/src/mcp_server_starrocks/server.py#L368-L370&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/StarRocks/mcp-server-starrocks/commit/89797b5116d45728cff5e6edf1beaae3f9a10f1d"&gt;https://github.com/StarRocks/mcp-server-starrocks/commit/89797b5116d45728cff5e6edf1beaae3f9a10f1d&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/StarRocks/mcp-server-starrocks/issues/63"&gt;https://github.com/StarRocks/mcp-server-starrocks/issues/63&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>urn:mcp:vulnerability:CVE-2026-162743</id>
     <title>[MEDIUM] CVE-2026-162743: A weakness has been identified in activepieces 0.94.0/0.95.0. This issue affects the function ap_run_action of the compo</title>
@@ -2016,21 +2034,6 @@ To remediate this issue, users should upgrade to version 0.1.10 or later.&lt;/p&
 &lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;CKAN MCP Server is a tool for querying CKAN open data portals. Prior to version 0.4.109, the Express-based HTTP transport exposes an MCP endpoint that does not validate the Origin or Host header of incoming requests. This violates the single mandatory security requirement the MCP specification places on HTTP transports (Basic/Transports, "Security Warning"). The SDK's StreamableHTTPServerTransport ships the controls to satisfy requirement 1 (enableDnsRebindingProtection, allowedHosts, allowedOrigins); none are configured. As a result any web page the victim visits can issue cross-origin JSON-RPC requests to the victim's MCP endpoint and invoke any registered tool. This issue has been patched in version 0.4.109.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
 &lt;li&gt;&lt;a href="https://github.com/ondata/ckan-mcp-server/security/advisories/GHSA-v3j5-c4v8-4pjr"&gt;https://github.com/ondata/ckan-mcp-server/security/advisories/GHSA-v3j5-c4v8-4pjr&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-76896</id>
-    <title>[MEDIUM] CVE-2026-76896: CKAN MCP Server is a tool for querying CKAN open data portals. Prior to version 0.4.109, ckan_list_resources (with check</title>
-    <link rel="alternate" href="https://github.com/ondata/ckan-mcp-server/security/advisories/GHSA-3369-fmrv-vh4j" />
-    <updated>2026-12-02T23:18:43.970Z</updated>
-    <published>2026-12-02T18:19:05.697Z</published>
-    <summary>CKAN MCP Server is a tool for querying CKAN open data portals. Prior to version 0.4.109, ckan_list_resources (with check</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-76896&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 4.0)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; ckan-mcp-server&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;CKAN MCP Server is a tool for querying CKAN open data portals. Prior to version 0.4.109, ckan_list_resources (with check_source_portal, default on) derives the destination of a server-side HTTP request from response data rather than from caller input. The host, port and scheme are taken from the url field of a dataset's resources — metadata controlled by whoever published the dataset — so a caller who merely lists the resources of a malicious dataset causes the server to issue requests to an attacker-chosen origin. This is a single defect: an outbound destination is constructed from untrusted data without being constrained to the trust boundary the rest of the server enforces (server_url / CKAN_ALLOWED_DOMAINS). This issue has been patched in version 0.4.109.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/ondata/ckan-mcp-server/security/advisories/GHSA-3369-fmrv-vh4j"&gt;https://github.com/ondata/ckan-mcp-server/security/advisories/GHSA-3369-fmrv-vh4j&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;&lt;/p&gt;</content>
   </entry>
 </feed>
