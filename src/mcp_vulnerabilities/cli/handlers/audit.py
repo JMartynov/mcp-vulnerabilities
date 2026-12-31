@@ -249,6 +249,8 @@ def handle_audit(args: argparse.Namespace) -> None:
 
     tamper_reports = []
     has_strict_failure = False
+    affected_tools: list[str] = []
+    seen_affected_tools: set[str] = set()
     if getattr(args, "verify_signatures", False):
         from mcp_vulnerabilities.audit.tamper_detector import (
             SupplyChainTamperDetector,
@@ -266,6 +268,15 @@ def handle_audit(args: argparse.Namespace) -> None:
             tamper_reports.append(tr)
             if tr.status == "TAMPERED":
                 has_strict_failure = True
+            if tr.status not in (
+                "INTEGRITY_VERIFIED",
+                "INTEGRITY_UNKNOWN (NO_PASSPORT_BASELINE)",
+            ):
+                for inc in getattr(tr, "incidents", []) or []:
+                    for tool_name in getattr(inc, "affected_tools", []) or []:
+                        if tool_name not in seen_affected_tools:
+                            seen_affected_tools.add(tool_name)
+                            affected_tools.append(tool_name)
 
     report = matcher.audit_servers(
         servers, severity_threshold=args.severity_threshold
@@ -375,6 +386,7 @@ def handle_audit(args: argparse.Namespace) -> None:
 
     if args.format == "json":
         out = report.to_dict()
+        out["affected_tools"] = affected_tools
         if tamper_reports:
             out["tamper_reports"] = [r.to_dict() for r in tamper_reports]
         if drift_result:
@@ -396,6 +408,9 @@ def handle_audit(args: argparse.Namespace) -> None:
         sarif_report = SarifReporter.generate_audit_sarif(
             report, target_path=args.config
         )
+        sarif_report["runs"][0].setdefault("properties", {})[
+            "affected_tools"
+        ] = affected_tools
         if tamper_reports:
             tamper_sarif = SarifReporter.generate_tamper_sarif(
                 tamper_reports, target_path=args.config or "mcp_client_config.json"

@@ -246,12 +246,18 @@ class SarifReporter:
         run = sarif["runs"][0]
         rules_dict: Dict[str, Any] = {}
         results = []
+        affected_tools: list[str] = []
+        seen_tools: set[str] = set()
 
         for report in reports:
             if report.status in ("INTEGRITY_VERIFIED", "INTEGRITY_UNKNOWN (NO_PASSPORT_BASELINE)"):
                 continue
 
             for inc in report.incidents:
+                for tool_name in getattr(inc, "affected_tools", []) or []:
+                    if tool_name not in seen_tools:
+                        seen_tools.add(tool_name)
+                        affected_tools.append(tool_name)
                 if inc.incident_type == "SHADOW_TOOL_INJECTED":
                     rule_id = "MCP002"
                     name = "mcp-shadow-tool-injection"
@@ -296,6 +302,7 @@ class SarifReporter:
                     }
                 )
 
+        run.setdefault("properties", {})["affected_tools"] = affected_tools
         run["tool"]["driver"]["rules"] = sorted(list(rules_dict.values()), key=lambda r: r["id"])
         run["results"] = results
         return sarif
