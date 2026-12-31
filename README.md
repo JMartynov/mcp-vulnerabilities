@@ -672,7 +672,7 @@ The `mcp-vuln` CLI provides 35 specialized subcommands structured into functiona
 ### 🛡️ Client Auditing & Remediation
 | Subcommand | Description | Key Flags |
 | :--- | :--- | :--- |
-| `audit` *(alias: `audit-config`)* | Audit AI client configs or packages against OSV database | `--all-clients`, `--config`, `--package`, `--severity-threshold`, `--format`, `--save-baseline`, `--diff`, `--fail-on-drift`, `--verify-signatures`, `--live-probe` |
+| `audit` *(alias: `audit-config`)* | Audit AI client configs or packages against OSV database | `--all-clients`, `--config`, `--package`, `--severity-threshold`, `--format`, `--save-baseline`, `--diff`, `--fail-on-drift`, `--verify-signatures`, `--live-probe`, `--protocol-checks` |
 | `fix` *(alias: `fix-config`)* | Automatically upgrade vulnerable servers to safe pinned releases and quarantine OpenSSF malicious packages (`"disabled": true`, `"_quarantined_reason"`) | `--config`, `--client`, `--all-clients`, `--dry-run`, `--write` |
 | `audit-typosquat` | Detect AI-hallucinated and typosquatted MCP packages | `--config`, `--fix`, `--threshold`, `--json`, `--strict` |
 | `remediate-pr` | Automated GitOps PR bot emitting canonical SHA-256 config digests (`<old_sha256> ➔ <new_sha256>`) | `--repo-dir`, `--dry-run`, `--auto-merge`, `--assignee`, `--json` |
@@ -698,9 +698,9 @@ The `mcp-vuln` CLI provides 35 specialized subcommands structured into functiona
 | Subcommand | Description | Key Flags |
 | :--- | :--- | :--- |
 | `proxy` | Inline bidirectional JSON-RPC firewall and guardrail filter | `--package`, `--mode [block\|audit]`, `--block-tool`, `--audit-log`, `--sandbox [docker\|subprocess\|none]`, `--canary-detection`, `--lockfile`, `--server-key`, `--workspace-dir`, `--enforce-lockfile`, `--http-listen`, `--target-url`, `--allow-pure-moves`, `--allow-lint-warnings`, `--lint-allowlist`, `--min-severity`, `--min-epss`, `--dir`, `--strict-passport`, `--no-payload-guardrails`, `-- <cmd>` |
-| `network-scan` | Scan local and network TCP ports for active MCP listeners | `--target`, `--cidr`, `--ports`, `--concurrency`, `--tls`, `--insecure`, `--require-sigstore`, `--differential-profiles` |
+| `network-scan` | Scan local and network TCP ports for active MCP listeners | `--target`, `--cidr`, `--ports`, `--concurrency`, `--tls`, `--insecure`, `--require-sigstore`, `--differential-profiles`, `--protocol-checks` |
 | `identify` | Probe and identify unknown servers using behavioral fingerprints | `--command`, `--url`, `--transport`, `--correlate`, `--min-confidence`, `--format` |
-| `probe` | Live protocol probe auditing tools, prompts, and resources | `--command`, `--url`, `--transport`, `--surfaces`, `--analyzers`, `--compliance`, `--require-sigstore`, `--expected-oidc-identity`, `--expected-oidc-issuer`, `--sigstore-bundle`, `--sigstore-target`, `--differential-profiles`, `--allow-lint-warnings`, `--lint-allowlist` |
+| `probe` | Live protocol probe auditing tools, prompts, and resources | `--command`, `--url`, `--transport`, `--surfaces`, `--analyzers`, `--compliance`, `--require-sigstore`, `--expected-oidc-identity`, `--expected-oidc-issuer`, `--sigstore-bundle`, `--sigstore-target`, `--differential-profiles`, `--allow-lint-warnings`, `--lint-allowlist`, `--protocol-checks` |
 | `probe-safe` | Pre-execution sandboxed network prober using official `python:3.12-slim` containers with pre-flight availability check | `--url`, `--sandbox-type [docker\|subprocess]`, `--timeout`, `--allow-outbound` |
 | `sandbox` | Safely execute untrusted MCP packages in an isolated container | `ecosystem`, `package`, `--version`, `--timeout`, `--network [bridge\|none]` |
 
@@ -708,7 +708,7 @@ The `mcp-vuln` CLI provides 35 specialized subcommands structured into functiona
 > **`probe-safe` exit codes**: `CLEAN` exits `0`, `SUSPICIOUS` exits `1`, and `MALICIOUS`, `PROBE_FAILED`, and `UNKNOWN` exit `2` (fail-closed).
 
 > [!NOTE]
-> **DAST probers**: `mcp_vulnerabilities.probe.http_dast.HttpDastProber` is the Tier 1 deterministic HTTP/transport DAST prober that audits MCP HTTP/SSE endpoints for transport, CORS, header/banner, verbose-error, host/origin (DNS rebinding), authentication, predictable-session, unadvertised-method, and schema-bound weaknesses. `mcp_vulnerabilities.probe.nosql_dast.NoSqlDastProber` is the Tier 2 **opt-in** NoSQL/MongoDB DAST prober that probes for NoSQL operator injection (`$where`, `$ne`, `$regex`, `$expr`) and unsafe query/resource-bound patterns only when explicitly enabled (`active_probe=True` plus a named canary collection); write tools are never invoked.
+> **DAST probers**: `mcp_vulnerabilities.probe.http_dast.HttpDastProber` is the Tier 1 deterministic HTTP/transport DAST prober that audits MCP HTTP/SSE endpoints for transport, CORS, header/banner, verbose-error, host/origin (DNS rebinding), authentication, predictable-session, unadvertised-method, and schema-bound weaknesses. Pass `--protocol-checks` to `probe`, `network-scan`, or `audit --live-probe` to enable active protocol checks (unadvertised-method hang detection and legacy stateful protocol detection). `mcp_vulnerabilities.probe.nosql_dast.NoSqlDastProber` is the Tier 2 **opt-in** NoSQL/MongoDB DAST prober that probes for NoSQL operator injection (`$where`, `$ne`, `$regex`, `$expr`) and unsafe query/resource-bound patterns only when explicitly enabled (`active_probe=True` plus a named canary collection); write tools are never invoked.
 
 ### 🖥️ Dashboards & Services
 | Subcommand | Description | Key Flags |

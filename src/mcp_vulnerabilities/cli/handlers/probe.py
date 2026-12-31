@@ -562,9 +562,9 @@ def handle_probe(args: argparse.Namespace) -> None:
         logger.error(f"Probe failed: {e}")
         sys.exit(2)
 
-    if getattr(args, "protocol_checks", False) and getattr(
-        args, "server_url", None
-    ):
+    http_dast_findings: list[dict[str, Any]] = []
+    protocol_checks = bool(getattr(args, "protocol_checks", False))
+    if protocol_checks and getattr(args, "server_url", None):
         try:
             from mcp_vulnerabilities.probe.http_dast import HttpDastProber
 
@@ -572,13 +572,18 @@ def handle_probe(args: argparse.Namespace) -> None:
                 args.server_url,
                 allow_private_ips=True,
                 request_timeout=getattr(args, "timeout", 5.0),
-                protocol_checks=True,
+                protocol_checks=protocol_checks,
             ).run()
             for dast_finding in dast_report.findings:
                 logger.warning(
                     "HTTP DAST [%s] %s",
                     dast_finding.rule_id or dast_finding.rule,
                     dast_finding.title,
+                )
+                http_dast_findings.append(
+                    dast_finding.to_dict()
+                    if hasattr(dast_finding, "to_dict")
+                    else vars(dast_finding)
                 )
         except Exception as exc:
             logger.debug("HTTP DAST checks skipped: %s", exc)
@@ -948,6 +953,8 @@ def handle_probe(args: argparse.Namespace) -> None:
             out["sigstore_verification"] = sigstore_verification
         if differential_discrepancies:
             out["differential_discrepancies"] = differential_discrepancies
+        if http_dast_findings:
+            out["http_dast_findings"] = http_dast_findings
         if getattr(args, "readiness", False) and readiness_report:
             out["readiness_score"] = readiness_report.score
             out["readiness_grade"] = readiness_report.grade
@@ -1176,10 +1183,70 @@ def handle_scan_source(args: argparse.Namespace) -> None:
     sys.exit(0)
 
 
+def _network_result_url(result: dict[str, Any]) -> str | None:
+    """Best-effort extraction of an HTTP URL from a network scan result."""
+    for key in ("url", "endpoint", "target_url", "server_url"):
+        value = result.get(key)
+        if isinstance(value, str) and value.startswith(("http://", "https://")):
+            return value
+    host = result.get("host") or result.get("target")
+    port = result.get("port")
+    if not isinstance(host, str) or not host or not port:
+        return None
+    path = result.get("path") or "/"
+    if not isinstance(path, str):
+        path = "/"
+    if not path.startswith("/"):
+        path = "/" + path
+    scheme = "https" if result.get("tls") or result.get("ssl") else "http"
+    return f"{scheme}://{host}:{port}{path}"
+
+
 def handle_network_scan(args: argparse.Namespace) -> None:
     from mcp_vulnerabilities.probe.network_scanner import run_network_scan
 
     results = run_network_scan(args) or []
+
+    protocol_checks = bool(getattr(args, "protocol_checks", False))
+    if protocol_checks:
+        from mcp_vulnerabilities.probe.http_dast import HttpDastProber
+
+        findings_by_url: dict[str, list[dict[str, Any]]] = {}
+        for result in results:
+            if not isinstance(result, dict):
+                continue
+            url = _network_result_url(result)
+            if not url:
+                continue
+            if url not in findings_by_url:
+                try:
+                    dast_report = HttpDastProber(
+                        url,
+                        allow_private_ips=True,
+                        request_timeout=float(
+                            getattr(args, "timeout", 2.0) or 2.0
+                        ),
+                        protocol_checks=protocol_checks,
+                    ).run()
+                    findings_by_url[url] = [
+                        f.to_dict() if hasattr(f, "to_dict") else vars(f)
+                        for f in dast_report.findings
+                    ]
+                    for dast_finding in dast_report.findings:
+                        logger.warning(
+                            "HTTP DAST [%s] %s",
+                            dast_finding.rule_id or dast_finding.rule,
+                            dast_finding.title,
+                        )
+                except Exception as exc:
+                    logger.debug(
+                        "HTTP DAST checks skipped for %s: %s", url, exc
+                    )
+                    findings_by_url[url] = []
+            findings = findings_by_url.get(url) or []
+            if findings:
+                result["http_dast_findings"] = findings
+
     has_findings = any(
         isinstance(r, dict)
         and (

@@ -157,9 +157,9 @@ def handle_audit(args: argparse.Namespace) -> None:
                 except Exception:
                     pass
 
-    if getattr(args, "protocol_checks", False) and getattr(
-        args, "live_probe", False
-    ):
+    http_dast_findings: list[dict[str, Any]] = []
+    protocol_checks = bool(getattr(args, "protocol_checks", False))
+    if protocol_checks and getattr(args, "live_probe", False):
         from mcp_vulnerabilities.probe.http_dast import HttpDastProber
 
         dast_urls: set[str] = set()
@@ -172,13 +172,18 @@ def handle_audit(args: argparse.Namespace) -> None:
                 dast_report = HttpDastProber(
                     url,
                     allow_private_ips=True,
-                    protocol_checks=True,
+                    protocol_checks=protocol_checks,
                 ).run()
                 for dast_finding in dast_report.findings:
                     logger.warning(
                         "HTTP DAST [%s] %s",
                         dast_finding.rule_id or dast_finding.rule,
                         dast_finding.title,
+                    )
+                    http_dast_findings.append(
+                        dast_finding.to_dict()
+                        if hasattr(dast_finding, "to_dict")
+                        else vars(dast_finding)
                     )
             except Exception as e:
                 logger.debug("HTTP DAST checks skipped for %s: %s", url, e)
@@ -413,6 +418,8 @@ def handle_audit(args: argparse.Namespace) -> None:
     if args.format == "json":
         out = report.to_dict()
         out["affected_tools"] = affected_tools
+        if http_dast_findings:
+            out["http_dast_findings"] = http_dast_findings
         if tamper_reports:
             out["tamper_reports"] = [r.to_dict() for r in tamper_reports]
         if drift_result:
