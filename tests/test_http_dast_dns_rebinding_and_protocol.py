@@ -436,3 +436,198 @@ def test_hardened_control_emits_no_protocol_or_rebinding_findings() -> None:
     }
     observed = {_rule_id(f) for f in _findings(report)}
     assert not (rules & observed), _findings_text(report)
+
+
+class _FlexibleStub:
+    """Attribute-tolerant stub for monkeypatched collaborators."""
+
+    def __init__(self, **attributes: Any) -> None:
+        self.__dict__.update(attributes)
+
+    def __getattr__(self, name: str) -> Any:
+        return lambda *args, **kwargs: []
+
+    def __enter__(self) -> "_FlexibleStub":
+        return self
+
+    def __exit__(self, *args: Any) -> bool:
+        return False
+
+
+class _FakeHttpDastProber:
+    """Prober stub returning a prebuilt report."""
+
+    def __init__(self, report: Any) -> None:
+        self._report = report
+
+    def run(self) -> Any:
+        return self._report
+
+
+def _sarif_probe_args() -> Any:
+    """Build a Namespace mirroring a ``probe --format sarif`` invocation."""
+    from argparse import Namespace
+
+    return Namespace(
+        format="sarif",
+        protocol_checks=True,
+        server_url="http://127.0.0.1:27117",
+        server_command=None,
+        auth_header=None,
+        header=[],
+        surfaces="all",
+        timeout=1.5,
+        transport="auto",
+        snapshot="nonexistent.json.gz",
+        data_dir="data/vulnerabilities",
+        analyzers="osv",
+        fail_on=None,
+        allow_lint_warnings=True,
+        lint_allowlist=None,
+        readiness=False,
+        compliance=None,
+        verify_signatures=False,
+        require_sigstore=False,
+        sigstore_bundle=None,
+        sigstore_target=None,
+        differential_profiles=None,
+        fail_on_non_compliant=False,
+    )
+
+
+def _make_http_finding(**fields: Any) -> Any:
+    """Build an ``HttpDastFinding`` without depending on constructor defaults."""
+    from mcp_vulnerabilities.probe.http_dast import HttpDastFinding
+
+    try:
+        return HttpDastFinding(**fields)
+    except TypeError:
+        finding = object.__new__(HttpDastFinding)
+        for key, value in fields.items():
+            setattr(finding, key, value)
+        if not hasattr(finding, "evidence"):
+            finding.evidence = {}
+        return finding
+
+
+def _make_http_report(findings: list[Any]) -> Any:
+    """Build an ``HttpDastReport`` containing ``findings``."""
+    from mcp_vulnerabilities.probe.http_dast import HttpDastReport
+
+    try:
+        return HttpDastReport(
+            base_url="http://127.0.0.1:27117", findings=findings
+        )
+    except TypeError:
+        report = object.__new__(HttpDastReport)
+        report.findings = findings
+        return report
+
+
+def _patch_probe_dependencies(monkeypatch: Any, report: Any) -> None:
+    """Patch probe collaborators so only SARIF emission is exercised."""
+    import mcp_vulnerabilities.probe.http_dast as http_dast_module
+    from mcp_vulnerabilities.cli.handlers import probe as probe_handlers
+
+    matcher = _FlexibleStub(match=lambda *args, **kwargs: [])
+    monkeypatch.setattr(
+        probe_handlers.VulnerabilityMatcher,
+        "from_directory",
+        lambda *args, **kwargs: matcher,
+    )
+
+    client = _FlexibleStub(
+        tools=[],
+        prompts=[],
+        resources=[],
+        server_info={"name": "mock-mcp", "version": "1.0.0"},
+    )
+    monkeypatch.setattr(
+        probe_handlers, "connect_http_client", lambda *args, **kwargs: client
+    )
+
+    fingerprint = _FlexibleStub(
+        server_name="mock-mcp",
+        server_version="1.0.0",
+        findings=[],
+        tool_warnings=[],
+        to_dict=lambda: {"server_name": "mock-mcp", "findings": []},
+    )
+    monkeypatch.setattr(
+        probe_handlers.McpFingerprinter,
+        "scan",
+        lambda *args, **kwargs: fingerprint,
+    )
+
+    def prober_factory(*args: Any, **kwargs: Any) -> _FakeHttpDastProber:
+        return _FakeHttpDastProber(report)
+    monkeypatch.setattr(http_dast_module, "HttpDastProber", prober_factory)
+    if hasattr(probe_handlers, "HttpDastProber"):
+        monkeypatch.setattr(probe_handlers, "HttpDastProber", prober_factory)
+
+
+def _run_sarif_probe(
+    capsys: Any, monkeypatch: Any, report: Any
+) -> dict[str, Any]:
+    """Invoke ``handle_probe --format sarif`` and return parsed SARIF JSON."""
+    import pytest
+
+    from mcp_vulnerabilities.cli.handlers.probe import handle_probe
+
+    _patch_probe_dependencies(monkeypatch, report)
+    with pytest.raises(SystemExit) as excinfo:
+        handle_probe(_sarif_probe_args())
+    assert excinfo.value.code == 0
+    return json.loads(capsys.readouterr().out)
+
+
+def test_handle_probe_sarif_includes_http_dast_findings(
+    capsys: Any, monkeypatch: Any
+) -> None:
+    """SARIF output maps HTTP DAST findings to results and rule metadata."""
+    report = _make_http_report(
+        [
+            _make_http_finding(
+                rule="MCP-HTTP-DNS-REBINDING-ORIGIN",
+                cwe="CWE-346",
+                severity="HIGH",
+                title="DNS rebinding origin",
+                description="Spoofed Origin accepted",
+                category="dns-rebinding",
+                owasp_mcp_id="MCP07",
+            ),
+            _make_http_finding(
+                rule="MCP-HTTP-UNADVERTISED-HANG",
+                cwe="CWE-400",
+                severity="LOW",
+                title="Unadvertised method hang",
+                description="Server hangs on unadvertised method",
+                category="dos",
+                owasp_mcp_id="MCP05",
+            ),
+        ]
+    )
+
+    sarif = _run_sarif_probe(capsys, monkeypatch, report)
+    run = sarif["runs"][0]
+    results_by_rule = {result["ruleId"]: result for result in run["results"]}
+
+    assert (
+        results_by_rule["MCP-HTTP-DNS-REBINDING-ORIGIN"]["level"] == "error"
+    )
+    assert results_by_rule["MCP-HTTP-UNADVERTISED-HANG"]["level"] == "note"
+
+    rule_ids = {rule["id"] for rule in run["tool"]["driver"]["rules"]}
+    assert {
+        "MCP-HTTP-DNS-REBINDING-ORIGIN",
+        "MCP-HTTP-UNADVERTISED-HANG",
+    } <= rule_ids
+
+
+def test_handle_probe_sarif_empty_http_dast_findings_adds_no_results(
+    capsys: Any, monkeypatch: Any
+) -> None:
+    """Empty HTTP DAST findings produce no SARIF results."""
+    sarif = _run_sarif_probe(capsys, monkeypatch, _make_http_report([]))
+
+    assert sarif["runs"][0]["results"] == []
