@@ -19,11 +19,14 @@ RULE_MAPPINGS = {
     # Readiness
     "MCP-R006": ("LLM06:2025", "MCP02", "Excessive Agency"),
     "MCP-R007": ("LLM06:2025", "MCP02", "Excessive Agency"),
-    "MCP-R001": ("LLM00", "MCP03", "Tool Poisoning / Shadowing"),  # No direct LLM0X for schema quality, maybe None or N/A, we use LLM00 or just empty
-    "MCP-R002": ("LLM00", "MCP03", "Tool Poisoning / Shadowing"),
-    "MCP-R003": ("LLM00", "MCP03", "Tool Poisoning / Shadowing"),
-    "MCP-R004": ("LLM00", "MCP03", "Tool Poisoning / Shadowing"),
-    "MCP-R005": ("LLM00", "MCP03", "Tool Poisoning / Shadowing"),
+    "MCP-R001": ("LLM00", "MCP09", "Tool Poisoning"),
+    "MCP-R002": ("LLM00", "MCP09", "Tool Poisoning"),
+    "MCP-R003": ("LLM00", "MCP09", "Tool Poisoning"),
+    "MCP-R004": ("LLM00", "MCP09", "Tool Poisoning"),
+    "MCP-R005": ("LLM00", "MCP03", "Overly Broad Permissions"),
+
+    # Tool Poisoning (threat category / generic)
+    "TOOL_POISONING": ("LLM00", "MCP09", "Tool Poisoning"),
 }
 
 class OwaspComplianceScorer:
@@ -37,10 +40,12 @@ class OwaspComplianceScorer:
              return ("LLM01:2025", "MCP06", "Prompt Injection")
         if "EXFILTRATION" in rule_id.upper() or "CREDENTIAL" in rule_id.upper():
              return ("LLM02:2025", "MCP01", "Sensitive Information Disclosure")
+        if "POISON" in rule_id.upper():
+             return ("LLM00", "MCP09", "Tool Poisoning")
         if "INJECTION" in rule_id.upper() or "EVAL" in rule_id.upper():
              return ("LLM05:2025", "MCP05", "Improper Output Handling")
         if rule_id.startswith("MCP-R"):
-             return ("LLM06:2025", "MCP02", "Excessive Agency")
+             return ("LLM00", "MCP09", "Tool Poisoning")
 
         # Default fallback
         return ("LLMXX:2025", "MCPXX", "Unknown Vulnerability")

@@ -56,7 +56,7 @@ def test_owasp_compliance_scorer():
 
     # Check mappings
     mappings = {v.original_rule_id: v for v in report.violations}
-    assert mappings["MCP-R001"].owasp_mcp_id == "MCP03"
+    assert mappings["MCP-R001"].owasp_mcp_id == "MCP09"
     assert mappings["prompt_inj"].owasp_mcp_id == "MCP06" # rule_id is prompt_inj
     assert mappings["COMMAND_INJECTION"].owasp_mcp_id == "MCP05"
 
