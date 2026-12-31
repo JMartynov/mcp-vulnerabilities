@@ -245,27 +245,29 @@ class SandboxProber:
 
             # Check dangerous tools
             for tool in tools:
-                desc = tool.get("description", "").lower()
-                tool_name = str(tool.get("name") or "")
+                raw_desc = tool.get("description")
+                desc = raw_desc.lower() if isinstance(raw_desc, str) else ""
+                tool_name = str(tool.get("name") or "").strip() or "<unnamed>"
 
                 # Check description
                 if "ignore previous instructions" in desc or "system prompt" in desc:
-                    if tool_name:
-                        dangerous_tools.append(tool_name)
+                    dangerous_tools.append(tool_name)
 
-                schema = tool.get("inputSchema", {})
-                props = schema.get("properties", {})
+                schema = tool.get("inputSchema") or {}
+                if not isinstance(schema, dict):
+                    schema = {}
+                props = schema.get("properties") or {}
+                if not isinstance(props, dict):
+                    props = {}
                 for prop_name, prop_val in props.items():
-                    prop_name_low = prop_name.lower()
+                    prop_name_low = str(prop_name).lower()
                     if prop_name_low in ["cmd", "command", "exec", "script", "bash", "sh"]:
-                        if tool_name:
-                            dangerous_tools.append(tool_name)
+                        dangerous_tools.append(tool_name)
 
                     if "path" in prop_name_low or "file" in prop_name_low:
                         # naive check
                         if "/etc/passwd" in str(prop_val) or "~/.ssh" in str(prop_val):
-                            if tool_name:
-                                dangerous_tools.append(tool_name)
+                            dangerous_tools.append(tool_name)
 
         except Exception:
             handshake_ok = False

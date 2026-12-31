@@ -309,6 +309,20 @@ def _diag_status(diag: Any) -> int:
     return 0
 
 
+def _diag_error(diag: Any) -> Optional[str]:
+    """Extract a non-empty transport-level error message from a diagnostic."""
+    if diag is None:
+        return None
+    for key, value in _diag_fields(diag):
+        if key in ("error", "err", "transport_error", "exception"):
+            if value is None:
+                continue
+            text = str(value).strip()
+            if text:
+                return text
+    return None
+
+
 def _parse_rpc_text(text: str) -> Dict[str, Any]:
     if not text:
         return {}
@@ -808,6 +822,9 @@ class StreamableHttpTransport(BaseTransport):
                 raise
             except Exception as e:
                 raise _translate_library_error(e) from e
+            diag_error = _diag_error(diag)
+            if diag_error:
+                raise _translate_library_error(Exception(diag_error))
             status = _diag_status(diag)
             if status in (401, 403):
                 raise TransportAuthError(f"Authentication failed: HTTP {status}")

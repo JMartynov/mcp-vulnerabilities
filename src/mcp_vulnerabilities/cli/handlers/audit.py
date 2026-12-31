@@ -138,7 +138,8 @@ def handle_audit(args: argparse.Namespace) -> None:
         from mcp_vulnerabilities.probe.sandbox_prober import SandboxProber
 
         for srv in servers:
-            if not getattr(srv, "url", None):
+            url = getattr(srv, "url", None)
+            if not url or url in live_probe_verdicts:
                 continue
             prober = SandboxProber(
                 sandbox_type="subprocess",
@@ -147,9 +148,9 @@ def handle_audit(args: argparse.Namespace) -> None:
                 allow_outbound=False,
             )
             try:
-                live_probe_verdicts[srv.url] = prober.execute_probe(srv.url)
+                live_probe_verdicts[url] = prober.execute_probe(url)
             except Exception as e:
-                logger.warning("Live probe failed for %s: %s", srv.url, e)
+                logger.warning("Live probe failed for %s: %s", url, e)
             finally:
                 try:
                     prober.cleanup()
