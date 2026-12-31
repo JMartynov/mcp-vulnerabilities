@@ -561,6 +561,28 @@ def handle_probe(args: argparse.Namespace) -> None:
     except Exception as e:
         logger.error(f"Probe failed: {e}")
         sys.exit(2)
+
+    if getattr(args, "protocol_checks", False) and getattr(
+        args, "server_url", None
+    ):
+        try:
+            from mcp_vulnerabilities.probe.http_dast import HttpDastProber
+
+            dast_report = HttpDastProber(
+                args.server_url,
+                allow_private_ips=True,
+                request_timeout=getattr(args, "timeout", 5.0),
+                protocol_checks=True,
+            ).run()
+            for dast_finding in dast_report.findings:
+                logger.warning(
+                    "HTTP DAST [%s] %s",
+                    dast_finding.rule_id or dast_finding.rule,
+                    dast_finding.title,
+                )
+        except Exception as exc:
+            logger.debug("HTTP DAST checks skipped: %s", exc)
+
     tamper_report = None
     _has_strict_failure = False
     if getattr(args, "verify_signatures", False):

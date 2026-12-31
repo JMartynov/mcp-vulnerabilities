@@ -254,7 +254,7 @@ class _HardenedMcpHandler(_MockMcpHandler):
         request_id = payload.get("id")
         if method == "initialize":
             result = {
-                "protocolVersion": "2025-03-26",
+                "protocolVersion": "2026-07-28",
                 "capabilities": {"tools": {}},
                 "serverInfo": {"name": "hardened-mcp", "version": "1.0.0"},
             }

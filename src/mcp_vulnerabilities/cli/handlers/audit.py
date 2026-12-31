@@ -157,6 +157,32 @@ def handle_audit(args: argparse.Namespace) -> None:
                 except Exception:
                     pass
 
+    if getattr(args, "protocol_checks", False) and getattr(
+        args, "live_probe", False
+    ):
+        from mcp_vulnerabilities.probe.http_dast import HttpDastProber
+
+        dast_urls: set[str] = set()
+        for srv in servers:
+            url = getattr(srv, "url", None)
+            if not url or url in dast_urls:
+                continue
+            dast_urls.add(url)
+            try:
+                dast_report = HttpDastProber(
+                    url,
+                    allow_private_ips=True,
+                    protocol_checks=True,
+                ).run()
+                for dast_finding in dast_report.findings:
+                    logger.warning(
+                        "HTTP DAST [%s] %s",
+                        dast_finding.rule_id or dast_finding.rule,
+                        dast_finding.title,
+                    )
+            except Exception as e:
+                logger.debug("HTTP DAST checks skipped for %s: %s", url, e)
+
     drift_result = None
     has_drift_failure = False
 

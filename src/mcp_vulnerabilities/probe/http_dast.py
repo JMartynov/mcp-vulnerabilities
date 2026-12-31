@@ -85,6 +85,33 @@ class HttpDastFinding:
     severity: str
     rule: str
     evidence: Any = None
+    rule_id: Optional[str] = None
+    cwe_id: Optional[str] = None
+    owasp_mcp_id: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        if self.rule_id is None:
+            self.rule_id = self.rule
+        if self.cwe_id is None:
+            self.cwe_id = self.cwe
+        if self.rule_id and not self.rule:
+            self.rule = self.rule_id
+        if self.cwe_id and not self.cwe:
+            self.cwe = self.cwe_id
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "category": self.category,
+            "cwe": self.cwe,
+            "cwe_id": self.cwe_id,
+            "title": self.title,
+            "description": self.description,
+            "severity": self.severity,
+            "rule": self.rule,
+            "rule_id": self.rule_id,
+            "owasp_mcp_id": self.owasp_mcp_id,
+            "evidence": self.evidence,
+        }
 
 
 @dataclass
@@ -175,6 +202,30 @@ def _session_bits(session_id: str) -> int:
     return len(session_id) * 4
 
 
+def _looks_like_timeout(diagnostic: Any) -> bool:
+    """Return True when a diagnostic represents a request timeout."""
+    if diagnostic is None:
+        return False
+    status = getattr(diagnostic, "status_code", None)
+    if isinstance(diagnostic, dict):
+        status = diagnostic.get("status_code", status)
+    if status not in (0, None):
+        return False
+    parts: list[str] = []
+    if isinstance(diagnostic, dict):
+        for key in ("error", "body_preview"):
+            value = diagnostic.get(key)
+            if value:
+                parts.append(str(value).lower())
+    else:
+        for attr in ("error", "body_preview"):
+            value = getattr(diagnostic, attr, None)
+            if value:
+                parts.append(str(value).lower())
+    blob = " ".join(parts)
+    return "timeout" in blob or "timed out" in blob
+
+
 class HttpDastProber:
     """Deterministic Tier 1 HTTP/transport DAST prober."""
 
@@ -186,12 +237,14 @@ class HttpDastProber:
         request_timeout: float = 5.0,
         bearer_token: Optional[str] = None,
         insecure: bool = False,
+        protocol_checks: bool = False,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.allow_private_ips = allow_private_ips
         self.request_timeout = request_timeout
         self.timeout = request_timeout
         self.insecure = insecure
+        self.protocol_checks = protocol_checks
         self._auth_headers: dict[str, str] = {}
         if bearer_token:
             self._auth_headers["Authorization"] = f"Bearer {bearer_token}"
@@ -339,7 +392,7 @@ class HttpDastProber:
         findings = report.findings
         self._session_id = None
 
-        init_exchange, _ = self._rpc("initialize", {}, request_id=1)
+        init_exchange, init_rpc = self._rpc("initialize", {}, request_id=1)
         if init_exchange is None:
             return report
         init_headers = _lower_headers(init_exchange.headers)
@@ -347,6 +400,7 @@ class HttpDastProber:
         if session_id:
             self._session_id = session_id
 
+        self._check_legacy_protocol(findings, init_rpc)
         self._check_unauthenticated(findings)
         self._check_dns_rebinding(findings)
         self._check_cors(findings)
@@ -363,6 +417,34 @@ class HttpDastProber:
         self._check_tool_metadata(findings, tools)
 
         return report
+
+    def _check_legacy_protocol(
+        self, findings: list[HttpDastFinding], rpc: dict[str, Any]
+    ) -> None:
+        """Flag legacy stateful MCP protocol versions before 2026-07-28."""
+        result = rpc.get("result") if isinstance(rpc, dict) else None
+        if not isinstance(result, dict):
+            return
+        version = result.get("protocolVersion")
+        if not isinstance(version, str) or not version:
+            return
+        if version < "2026-07-28":
+            findings.append(
+                HttpDastFinding(
+                    category="MCP-Protocol",
+                    cwe="CWE-16",
+                    title="Legacy stateful MCP protocol version",
+                    description=(
+                        f"Server advertises legacy stateful protocolVersion "
+                        f"{version!r} (before 2026-07-28); prefers legacy "
+                        "stateful protocol semantics."
+                    ),
+                    severity="info",
+                    rule="MCP-PROTO-LEGACY-STATEFUL",
+                    rule_id="MCP-PROTO-LEGACY-STATEFUL",
+                    evidence={"protocolVersion": version},
+                )
+            )
 
     def _check_unauthenticated(self, findings: list[HttpDastFinding]) -> None:
         """MCP07: server accepts initialize without Authentication."""
@@ -391,40 +473,60 @@ class HttpDastProber:
 
     def _check_dns_rebinding(self, findings: list[HttpDastFinding]) -> None:
         """CWE-346: untrusted Host/Origin must be rejected."""
-        probes = [
-            {"origin": "https://evil.example"},
-            {"origin": "null"},
-            {"host": "127.0.0.1.nip.io"},
-        ]
-        accepted: list[str] = []
-        for probe in probes:
-            headers: dict[str, str] = {"Accept": "application/json"}
-            label = ""
-            if "origin" in probe:
-                headers["Origin"] = probe["origin"]
-                label = f"Origin: {probe['origin']}"
-            if "host" in probe:
-                headers["Host"] = probe["host"]
-                label = f"Host: {probe['host']}"
+        accepted_origins: list[str] = []
+        for origin in ("https://evil.example", "null"):
             exchange, _ = self._rpc(
-                "initialize", {}, headers=headers, request_id=4
+                "initialize", {}, headers={"Origin": origin}, request_id=4
             )
             if exchange is not None and exchange.status_code == 200:
-                accepted.append(label)
-        if accepted:
+                accepted_origins.append(origin)
+
+        accepted_hosts: list[str] = []
+        for host in ("evil.example:27117", "127.0.0.1.nip.io:27117"):
+            exchange, _ = self._rpc(
+                "initialize", {}, headers={"Host": host}, request_id=4
+            )
+            if exchange is not None and exchange.status_code == 200:
+                accepted_hosts.append(host)
+
+        if accepted_origins:
             findings.append(
                 HttpDastFinding(
                     category="MCP-Transport",
                     cwe="CWE-346",
-                    title="Trusted untrusted Host/Origin (DNS rebinding, CWE-346)",
+                    title="Accepting untrusted Origin header (DNS rebinding, CWE-346)",
                     description=(
-                        "Server accepted requests with untrusted Host/Origin "
-                        "headers; vulnerable to DNS rebinding (untrusted host / "
-                        "untrusted origin / CWE-346)."
+                        "Server accepted MCP requests carrying an untrusted "
+                        f"Origin header ({', '.join(accepted_origins)}); "
+                        "vulnerable to DNS rebinding via untrusted origin "
+                        "(CWE-346 / MCP07)."
                     ),
                     severity="high",
-                    rule="dns-rebinding",
-                    evidence={"accepted": accepted},
+                    rule="MCP-HTTP-DNS-REBINDING-ORIGIN",
+                    rule_id="MCP-HTTP-DNS-REBINDING-ORIGIN",
+                    cwe_id="CWE-346",
+                    owasp_mcp_id="MCP07",
+                    evidence={"accepted_origins": accepted_origins},
+                )
+            )
+        if accepted_hosts:
+            findings.append(
+                HttpDastFinding(
+                    category="MCP-Transport",
+                    cwe="CWE-346",
+                    title="Accepting untrusted Host header (DNS rebinding, CWE-346)",
+                    description=(
+                        "Server accepted MCP requests carrying an untrusted "
+                        f"Host header ({', '.join(accepted_hosts)}); "
+                        "vulnerable to DNS rebinding via untrusted host "
+                        "(CWE-346 / MCP07)."
+                    ),
+                    severity="high",
+                    rule="MCP-HTTP-DNS-REBINDING-HOST",
+                    rule_id="MCP-HTTP-DNS-REBINDING-HOST",
+                    cwe_id="CWE-346",
+                    owasp_mcp_id="MCP07",
+                    evidence={"accepted_hosts": accepted_hosts},
                 )
             )
 
@@ -507,11 +609,20 @@ class HttpDastProber:
     def _check_unadvertised_methods(self, findings: list[HttpDastFinding]) -> None:
         """CWE-400: unadvertised methods should return -32601 method not found."""
         offending: list[str] = []
+        hung: list[str] = []
+        timeout = min(self.request_timeout, 1.5) if self.protocol_checks else None
         for method in ("prompts/list", "resources/list"):
             diagnostic, rpc = self._rpc(
-                method, {}, request_id=5, session_id=self._session_id
+                method,
+                {},
+                request_id=5,
+                session_id=self._session_id,
+                timeout=timeout,
             )
             if diagnostic is None:
+                continue
+            if self.protocol_checks and _looks_like_timeout(diagnostic):
+                hung.append(method)
                 continue
             error = rpc.get("error")
             code = error.get("code") if isinstance(error, dict) else None
@@ -531,6 +642,24 @@ class HttpDastProber:
                     severity="medium",
                     rule="unadvertised-method",
                     evidence={"methods": offending},
+                )
+            )
+        if hung:
+            findings.append(
+                HttpDastFinding(
+                    category="MCP-Exposure",
+                    cwe="CWE-400",
+                    title="Unadvertised MCP methods hang instead of failing fast (CWE-400)",
+                    description=(
+                        f"Unadvertised methods {hung} did not respond within "
+                        f"{timeout:.1f}s (unadvertised method hang / slow "
+                        "unadvertised method / CWE-400)."
+                    ),
+                    severity="low",
+                    rule="MCP-HTTP-UNADVERTISED-HANG",
+                    rule_id="MCP-HTTP-UNADVERTISED-HANG",
+                    cwe_id="CWE-400",
+                    evidence={"hung_methods": hung, "timeout": timeout},
                 )
             )
 

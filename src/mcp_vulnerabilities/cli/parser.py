@@ -126,6 +126,7 @@ def create_parser() -> argparse.ArgumentParser:
     network_scan_p.add_argument("--differential-profiles", default=None, help="JSON or comma-separated differential client profiles")
     network_scan_p.add_argument("--tls", action="store_true", help="Enable TLS transport scanning")
     network_scan_p.add_argument("--insecure", action="store_true", help="Skip TLS certificate verification")
+    network_scan_p.add_argument("--protocol-checks", action="store_true", default=False, help="Enable MCP protocol-level checks (unadvertised method hang detection)")
 
     # tui
     tui_p = subparsers.add_parser("tui", help="Launch split-pane curses terminal dashboard for interactive security exploration")
@@ -365,6 +366,12 @@ def create_parser() -> argparse.ArgumentParser:
         action="store_true",
         default=False,
         help="Run sandboxed live probes against remote MCP URLs discovered in client configs",
+    )
+    aud_p.add_argument(
+        "--protocol-checks",
+        action="store_true",
+        default=False,
+        help="Enable MCP protocol-level checks during live HTTP probing",
     )
 
     # Audit Transitive
@@ -630,6 +637,12 @@ def create_parser() -> argparse.ArgumentParser:
         nargs="*",
         default=None,
         help="Rule IDs to allowlist during ThreatEngine description linting (comma- or space-separated)",
+    )
+    probe_p.add_argument(
+        "--protocol-checks",
+        action="store_true",
+        default=False,
+        help="Enable MCP protocol-level checks (unadvertised method hang detection)",
     )
 
     # Scan Source
