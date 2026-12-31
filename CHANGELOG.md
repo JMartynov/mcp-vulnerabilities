@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.9.15] - 2026-12-31
+
+### Added
+- **Affected Tools in `mcp-vuln probe` JSON & SARIF Output (TASK-128)**:
+  - Populated `affected_tools` on `probe` JSON findings and SARIF `properties.affected_tools` when tool-level issues are detected.
+
+### Fixed
+- **Exporter Version Parity**:
+  - Aligned `sarif.py`, `audit/reporters.py`, and `sbom/cyclonedx.py` to dynamically read `mcp_vulnerabilities.__version__` instead of hardcoded version strings.
+
 ## [1.9.1] - 2026-12-30
 
 ### Added
