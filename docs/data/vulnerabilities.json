@@ -32411,7 +32411,7 @@
     },
     "details": "Authorization bypass through user-controlled key in Microsoft MCP Gateway allows an authorized attacker to elevate privileges over a network.",
     "id": "CVE-2026-109492",
-    "modified": "2026-12-29T18:29:28.258Z",
+    "modified": "2026-12-30T02:12:53.670Z",
     "published": "2026-11-10T18:15:34.812Z",
     "references": [
       {
@@ -50269,6 +50269,7 @@
           "cwe_ids": [
             "CWE-78"
           ],
+          "remediation_guidance": "Upgrade to version 3.8.5 or above.",
           "severity": "HIGH"
         },
         "package": {
@@ -50313,7 +50314,11 @@
         ]
       }
     ],
+    "aliases": [
+      "GHSA-qwwm-vrm9-4mw8"
+    ],
     "database_specific": {
+      "gitlab_uuid": "d63f9978-2154-57c2-adaa-da38bdcc24ab",
       "origin_sources": [
         "CVE-2026-129995"
       ],
@@ -50467,6 +50472,7 @@
           }
         ]
       },
+      "remediation": "Upgrade to version 3.8.5 or above.",
       "source": "NVD",
       "sourceIdentifier": "security-advisories@github.com",
       "sources_merged": [
@@ -50482,11 +50488,15 @@
         }
       ]
     },
-    "details": "mcp-ssh-manager is an MCP server for managing servers over SSH with human approval, an encrypted vault, and a live audit trail. Prior to 3.8.5, ssh_backup_create, ssh_backup_restore, ssh_backup_schedule, and ssh_backup_list build remote shell commands from caller-controlled values in src/backup-manager.js and inline backup handlers in src/index.js without neutralizing shell metacharacters. Crafted database, connection, backup directory, path, exclusion, schedule, or comment arguments can therefore execute arbitrary OS commands on managed remote servers as the configured SSH user. ssh_backup_schedule can persist execution through cron. ssh_backup_list does not pass through the server policy check and remains available in readonly and restricted modes, allowing command execution despite those restrictions. Tool arguments can be supplied by a malicious or compromised MCP client or steered through indirect prompt injection; fully trusted benign arguments do not trigger the issue. The earlier database-helper remediation for CVE-2026-77383 applied shell quoting to src/database-manager.js but did not cover these parallel backup builders. This issue is fixed in version 3.8.5.",
+    "details": "`src/backup-manager.js` builds shell command strings for the `ssh_backup_*` tools by concatenating **caller-controlled tool arguments** (`database`, `dbUser`, `dbPassword`, `dbHost`, `backupDir`, `paths`, `exclude`, …) directly into the string with **no shell escaping**. The resulting string is passed to `ssh.execCommand()`, which runs it through the remote server's login shell. An argument that contains shell metacharacters (`;`, `$(...)`, backticks, `|`) therefore executes arbitrary commands on the target server. **This is a remote code execution (RCE) vulnerability**: an attacker who controls the tool arguments gains arbitrary command execution on every remote server the MCP instance manages, running as the configured SSH user.\n\nThis is the **same vulnerability class** that was fixed for the database helpers in **CVE-2026-77383 / GHSA-4jx9-2fwj-pg4j**. That fix added a centralized `shellQuote()` and was applied to `src/database-manager.js` (the `ssh_db_*` tools) **only**. The parallel builders in `src/backup-manager.js` (the `ssh_backup_*` tools) were not covered and remain vulnerable in the current release, **v3.8.0**.\n\n```\n$ grep -c shellQuote src/database-manager.js src/backup-manager.js\nsrc/database-manager.js:95        <- fixed (CVE-2026-77383)\nsrc/backup-manager.js:0           <- NOT fixed\n```",
     "id": "CVE-2026-129995",
     "modified": "2026-12-18T21:56:21.933Z",
     "published": "2026-11-20T19:18:44.467Z",
     "references": [
+      {
+        "type": "WEB",
+        "url": "https://github.com/advisories/GHSA-qwwm-vrm9-4mw8"
+      },
       {
         "type": "WEB",
         "url": "https://github.com/bvisible/mcp-ssh-manager/commit/d40daa8a43388dfaedf593bff18f0064d50f9633"
@@ -50498,6 +50508,10 @@
       {
         "type": "ADVISORY",
         "url": "https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-qwwm-vrm9-4mw8"
+      },
+      {
+        "type": "WEB",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-129995"
       }
     ],
     "schema_version": "1.6.0",
@@ -50507,7 +50521,7 @@
         "type": "CVSS_V3"
       }
     ],
-    "summary": "mcp-ssh-manager is an MCP server for managing servers over SSH with human approval, an encrypted vault, and a live audit"
+    "summary": "mcp-ssh-manager: Remote code execution (RCE) via command injection in the backup subsystem"
   },
   {
     "affected": [
@@ -60262,9 +60276,40 @@
             "type": "SEMVER"
           }
         ]
+      },
+      {
+        "database_specific": {
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "remediation_guidance": "Upgrade to version 2.1.3 or above."
+        },
+        "package": {
+          "ecosystem": "PyPI",
+          "name": "jupyter-mcp-server",
+          "purl": "pkg:pypi/jupyter-mcp-server"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "2.1.3"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
       }
     ],
+    "aliases": [
+      "GHSA-f8rf-rcrx-h6r9"
+    ],
     "database_specific": {
+      "divergent_severities": {
+        "CVE-2026-137189": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "gitlab_uuid": "6067e461-68a8-5773-8f58-2f5f73665d4c",
       "origin_sources": [
         "CVE-2026-137189"
       ],
@@ -60458,6 +60503,7 @@
           }
         ]
       },
+      "remediation": "Upgrade to version 2.1.3 or above.",
       "source": "NVD",
       "sourceIdentifier": "security-advisories@github.com",
       "sources_merged": [
@@ -60476,8 +60522,12 @@
     "details": "Jupyter MCP Server is a Model Context Protocol server for Jupyter. Prior to 2.1.3, ManagementRouteSecurityMiddleware in jupyter_mcp_server/server.py checks request.url.hostname rather than the actual TCP peer before permitting access to /api/connect, /api/stop, and /api/healthz. Starlette derives that hostname from the client-supplied Host header, so a remote caller can supply a localhost Host value to pass the check. The server binds to all network interfaces by default. In --insecure-mcp-noauth mode, the caller can replace the active Jupyter backend configuration; in --mcp-token mode the state-changing routes still require a valid bearer token, while the health route remains reachable. This issue is fixed in 2.1.3.",
     "id": "CVE-2026-137189",
     "modified": "2026-12-18T21:55:18.980Z",
-    "published": "2026-11-30T19:17:56.423Z",
+    "published": "2026-11-30T00:00:00Z",
     "references": [
+      {
+        "type": "WEB",
+        "url": "https://github.com/advisories/GHSA-f8rf-rcrx-h6r9"
+      },
       {
         "type": "WEB",
         "url": "https://github.com/datalayer/jupyter-mcp-server/commit/5db55d551f929a19b2acb6248385fc87383b419b"
@@ -60489,16 +60539,20 @@
       {
         "type": "ADVISORY",
         "url": "https://github.com/datalayer/jupyter-mcp-server/security/advisories/GHSA-f8rf-rcrx-h6r9"
+      },
+      {
+        "type": "WEB",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-137189"
       }
     ],
     "schema_version": "1.6.0",
     "severity": [
       {
-        "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
-        "type": "CVSS_V4"
+        "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "type": "CVSS_V3"
       }
     ],
-    "summary": "Jupyter MCP Server is a Model Context Protocol server for Jupyter. Prior to 2.1.3, ManagementRouteSecurityMiddleware in "
+    "summary": "Jupyter MCP Server: Host-header spoof bypasses the CVE-2026-77359/GHSA-9x8x-crjq-g64h fix"
   },
   {
     "affected": [
@@ -69583,6 +69637,463 @@
     "affected": [
       {
         "database_specific": {
+          "cvss_score": 7.5,
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "cvss_v4_vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+          "cwe_ids": [
+            "CWE-352"
+          ],
+          "severity": "HIGH"
+        },
+        "package": {
+          "ecosystem": "PyPI",
+          "name": "ARTEX",
+          "purl": "pkg:pypi/artex"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0.4.0"
+              },
+              {
+                "fixed": "0.7.0"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      },
+      {
+        "database_specific": {
+          "cvss_score": 7.5,
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "cwe_ids": [
+            "CWE-352"
+          ],
+          "severity": "HIGH"
+        },
+        "package": {
+          "ecosystem": "MCP",
+          "name": "ARTEX",
+          "purl": "pkg:mcp/ARTEX"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0.4.0"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      }
+    ],
+    "aliases": [
+      "GHSA-5v6m-p4cq-cxw9"
+    ],
+    "database_specific": {
+      "assigner": "VulnCheck",
+      "assignerOrgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+      "credits": [
+        "Scott Moore - VulnCheck"
+      ],
+      "divergent_severities": {
+        "CVE-2026-147689": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+        "GHSA-5v6m-p4cq-cxw9": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H"
+      },
+      "origin_sources": [
+        "CVE-2026-147689"
+      ],
+      "raw_cve_json5": {
+        "affected": [
+          {
+            "defaultStatus": "unaffected",
+            "packageURL": "pkg:golang/github.com/Autumn-27/artex",
+            "product": "ARTEX",
+            "repo": "https://github.com/BaaRai/ARTEX",
+            "vendor": "BaaRai",
+            "versions": [
+              {
+                "lessThan": "0.7.0",
+                "status": "affected",
+                "version": "0.4.0",
+                "versionType": "semver"
+              },
+              {
+                "status": "unaffected",
+                "version": "0.7.0",
+                "versionType": "semver"
+              }
+            ]
+          }
+        ],
+        "credits": [
+          {
+            "lang": "en",
+            "type": "finder",
+            "value": "Scott Moore - VulnCheck"
+          }
+        ],
+        "datePublic": "2026-12-30T20:32:28.000Z",
+        "descriptions": [
+          {
+            "lang": "en",
+            "value": "BaaRai ARTEX before 0.7.0 contains a cross-site request forgery vulnerability that allows same-site attackers to perform state-changing actions by abusing the artex_token cookie without Origin checks. Attackers can lure a logged-in operator into a text/plain POST to /api/mcp that registers a stdio MCP server, whose command runs immediately as the ARTEX server process."
+          }
+        ],
+        "metrics": [
+          {
+            "cvssV4_0": {
+              "attackComplexity": "HIGH",
+              "attackRequirements": "PRESENT",
+              "attackVector": "NETWORK",
+              "baseScore": 7.7,
+              "baseSeverity": "HIGH",
+              "privilegesRequired": "NONE",
+              "subAvailabilityImpact": "NONE",
+              "subConfidentialityImpact": "NONE",
+              "subIntegrityImpact": "NONE",
+              "userInteraction": "PASSIVE",
+              "vectorString": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "version": "4.0",
+              "vulnAvailabilityImpact": "HIGH",
+              "vulnConfidentialityImpact": "HIGH",
+              "vulnIntegrityImpact": "HIGH"
+            },
+            "format": "CVSS"
+          },
+          {
+            "cvssV3_1": {
+              "attackComplexity": "HIGH",
+              "attackVector": "NETWORK",
+              "availabilityImpact": "HIGH",
+              "baseScore": 7.5,
+              "baseSeverity": "HIGH",
+              "confidentialityImpact": "HIGH",
+              "integrityImpact": "HIGH",
+              "privilegesRequired": "NONE",
+              "scope": "UNCHANGED",
+              "userInteraction": "REQUIRED",
+              "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+              "version": "3.1"
+            },
+            "format": "CVSS"
+          }
+        ],
+        "problemTypes": [
+          {
+            "descriptions": [
+              {
+                "cweId": "CWE-352",
+                "description": "Cross-Site Request Forgery (CSRF)",
+                "lang": "en",
+                "type": "CWE"
+              }
+            ]
+          }
+        ],
+        "providerMetadata": {
+          "dateUpdated": "2026-12-31T01:39:14.491Z",
+          "orgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+          "shortName": "VulnCheck"
+        },
+        "references": [
+          {
+            "name": "GitHub Security Advisory (GHSA-722v-v7rm-x93c)",
+            "tags": [
+              "vendor-advisory"
+            ],
+            "url": "https://github.com/BaaRai/ARTEX/security/advisories/GHSA-722v-v7rm-x93c"
+          },
+          {
+            "tags": [
+              "patch"
+            ],
+            "url": "https://github.com/BaaRai/ARTEX/commit/ee35fb4b29d4ce534eb12e6134209fcb2148428f"
+          },
+          {
+            "name": "ARTEX v0.7.0 Release Notes",
+            "tags": [
+              "release-notes"
+            ],
+            "url": "https://github.com/BaaRai/ARTEX/releases/tag/v0.7.0"
+          },
+          {
+            "tags": [
+              "technical-description"
+            ],
+            "url": "https://github.com/BaaRai/ARTEX/blob/a13c68cb7078d43b66fb398db3d610e513b6d77a/server/auth.go#L205-L235"
+          },
+          {
+            "tags": [
+              "technical-description"
+            ],
+            "url": "https://github.com/BaaRai/ARTEX/blob/a13c68cb7078d43b66fb398db3d610e513b6d77a/web/src/lib/auth.ts#L23"
+          },
+          {
+            "tags": [
+              "technical-description"
+            ],
+            "url": "https://github.com/BaaRai/ARTEX/blob/a13c68cb7078d43b66fb398db3d610e513b6d77a/server/server_mgmt.go#L863-L888"
+          },
+          {
+            "name": "VulnCheck Advisory: ARTEX before 0.7.0 CSRF to Command Execution via /api/mcp",
+            "tags": [
+              "third-party-advisory"
+            ],
+            "url": "https://www.vulncheck.com/advisories/artex-before-0.7.0-csrf-to-command-execution-via-api-mcp"
+          }
+        ],
+        "title": "ARTEX before 0.7.0 CSRF to Command Execution via /api/mcp",
+        "x_generator": {
+          "engine": "scooter"
+        }
+      },
+      "raw_metrics": {
+        "cvssV31": {
+          "cvssData": {
+            "attackComplexity": "HIGH",
+            "attackVector": "NETWORK",
+            "availabilityImpact": "HIGH",
+            "baseScore": 7.5,
+            "baseSeverity": "HIGH",
+            "confidentialityImpact": "HIGH",
+            "integrityImpact": "HIGH",
+            "privilegesRequired": "NONE",
+            "scope": "UNCHANGED",
+            "userInteraction": "REQUIRED",
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+            "version": "3.1"
+          },
+          "exploitabilityScore": 1.6,
+          "impactScore": 5.9,
+          "source": "disclosure@vulncheck.com",
+          "type": "Secondary"
+        }
+      },
+      "raw_nvd": {
+        "affected": [
+          {
+            "affectedData": [
+              {
+                "defaultStatus": "unaffected",
+                "packageURL": "pkg:golang/github.com/Autumn-27/artex",
+                "product": "ARTEX",
+                "repo": "https://github.com/BaaRai/ARTEX",
+                "vendor": "BaaRai",
+                "versions": [
+                  {
+                    "lessThan": "0.7.0",
+                    "status": "affected",
+                    "version": "0.4.0",
+                    "versionType": "semver"
+                  },
+                  {
+                    "status": "unaffected",
+                    "version": "0.7.0",
+                    "versionType": "semver"
+                  }
+                ]
+              }
+            ],
+            "source": "disclosure@vulncheck.com"
+          }
+        ],
+        "descriptions": [
+          {
+            "lang": "en",
+            "value": "BaaRai ARTEX before 0.7.0 contains a cross-site request forgery vulnerability that allows same-site attackers to perform state-changing actions by abusing the artex_token cookie without Origin checks. Attackers can lure a logged-in operator into a text/plain POST to /api/mcp that registers a stdio MCP server, whose command runs immediately as the ARTEX server process."
+          }
+        ],
+        "id": "CVE-2026-147689",
+        "lastModified": "2026-12-31T02:19:26.467",
+        "metrics": {
+          "cvssMetricV31": [
+            {
+              "cvssData": {
+                "attackComplexity": "HIGH",
+                "attackVector": "NETWORK",
+                "availabilityImpact": "HIGH",
+                "baseScore": 7.5,
+                "baseSeverity": "HIGH",
+                "confidentialityImpact": "HIGH",
+                "integrityImpact": "HIGH",
+                "privilegesRequired": "NONE",
+                "scope": "UNCHANGED",
+                "userInteraction": "REQUIRED",
+                "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+                "version": "3.1"
+              },
+              "exploitabilityScore": 1.6,
+              "impactScore": 5.9,
+              "source": "disclosure@vulncheck.com",
+              "type": "Secondary"
+            }
+          ],
+          "cvssMetricV40": [
+            {
+              "cvssData": {
+                "Automatable": "NOT_DEFINED",
+                "Recovery": "NOT_DEFINED",
+                "Safety": "NOT_DEFINED",
+                "attackComplexity": "HIGH",
+                "attackRequirements": "PRESENT",
+                "attackVector": "NETWORK",
+                "availabilityRequirement": "NOT_DEFINED",
+                "baseScore": 7.7,
+                "baseSeverity": "HIGH",
+                "confidentialityRequirement": "NOT_DEFINED",
+                "exploitMaturity": "NOT_DEFINED",
+                "integrityRequirement": "NOT_DEFINED",
+                "modifiedAttackComplexity": "NOT_DEFINED",
+                "modifiedAttackRequirements": "NOT_DEFINED",
+                "modifiedAttackVector": "NOT_DEFINED",
+                "modifiedPrivilegesRequired": "NOT_DEFINED",
+                "modifiedSubAvailabilityImpact": "NOT_DEFINED",
+                "modifiedSubConfidentialityImpact": "NOT_DEFINED",
+                "modifiedSubIntegrityImpact": "NOT_DEFINED",
+                "modifiedUserInteraction": "NOT_DEFINED",
+                "modifiedVulnAvailabilityImpact": "NOT_DEFINED",
+                "modifiedVulnConfidentialityImpact": "NOT_DEFINED",
+                "modifiedVulnIntegrityImpact": "NOT_DEFINED",
+                "privilegesRequired": "NONE",
+                "providerUrgency": "NOT_DEFINED",
+                "subAvailabilityImpact": "NONE",
+                "subConfidentialityImpact": "NONE",
+                "subIntegrityImpact": "NONE",
+                "userInteraction": "PASSIVE",
+                "valueDensity": "NOT_DEFINED",
+                "vectorString": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+                "version": "4.0",
+                "vulnAvailabilityImpact": "HIGH",
+                "vulnConfidentialityImpact": "HIGH",
+                "vulnIntegrityImpact": "HIGH",
+                "vulnerabilityResponseEffort": "NOT_DEFINED"
+              },
+              "source": "disclosure@vulncheck.com",
+              "type": "Secondary"
+            }
+          ]
+        },
+        "published": "2026-12-31T01:18:16.583",
+        "references": [
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/BaaRai/ARTEX/blob/a13c68cb7078d43b66fb398db3d610e513b6d77a/server/auth.go#L205-L235"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/BaaRai/ARTEX/blob/a13c68cb7078d43b66fb398db3d610e513b6d77a/server/server_mgmt.go#L863-L888"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/BaaRai/ARTEX/blob/a13c68cb7078d43b66fb398db3d610e513b6d77a/web/src/lib/auth.ts#L23"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/BaaRai/ARTEX/commit/ee35fb4b29d4ce534eb12e6134209fcb2148428f"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/BaaRai/ARTEX/releases/tag/v0.7.0"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/BaaRai/ARTEX/security/advisories/GHSA-722v-v7rm-x93c"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://www.vulncheck.com/advisories/artex-before-0.7.0-csrf-to-command-execution-via-api-mcp"
+          }
+        ],
+        "sourceIdentifier": "disclosure@vulncheck.com",
+        "vulnStatus": "Deferred",
+        "weaknesses": [
+          {
+            "description": [
+              {
+                "lang": "en",
+                "value": "CWE-352"
+              }
+            ],
+            "source": "disclosure@vulncheck.com",
+            "type": "Secondary"
+          }
+        ]
+      },
+      "source": "cvelistV5",
+      "sourceIdentifier": "disclosure@vulncheck.com",
+      "sources_merged": [
+        "CVE-2026-147689"
+      ],
+      "state": "PUBLISHED",
+      "vulnStatus": "Deferred",
+      "weaknesses": [
+        {
+          "lang": "en",
+          "source": "disclosure@vulncheck.com",
+          "type": "Secondary",
+          "value": "CWE-352"
+        }
+      ]
+    },
+    "details": "BaaRai ARTEX before 0.7.0 contains a cross-site request forgery vulnerability that allows same-site attackers to perform state-changing actions by abusing the artex_token cookie without Origin checks. Attackers can lure a logged-in operator into a text/plain POST to /api/mcp that registers a stdio MCP server, whose command runs immediately as the ARTEX server process.",
+    "id": "CVE-2026-147689",
+    "modified": "2026-12-31T03:30:30Z",
+    "published": "2026-12-31T00:40:16.376Z",
+    "references": [
+      {
+        "type": "WEB",
+        "url": "https://github.com/BaaRai/ARTEX/blob/a13c68cb7078d43b66fb398db3d610e513b6d77a/server/auth.go#L205-L235"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/BaaRai/ARTEX/blob/a13c68cb7078d43b66fb398db3d610e513b6d77a/server/server_mgmt.go#L863-L888"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/BaaRai/ARTEX/blob/a13c68cb7078d43b66fb398db3d610e513b6d77a/web/src/lib/auth.ts#L23"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/BaaRai/ARTEX/commit/ee35fb4b29d4ce534eb12e6134209fcb2148428f"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/BaaRai/ARTEX/releases/tag/v0.7.0"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/BaaRai/ARTEX/security/advisories/GHSA-722v-v7rm-x93c"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/advisories/GHSA-5v6m-p4cq-cxw9"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147689"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://www.vulncheck.com/advisories/artex-before-0.7.0-csrf-to-command-execution-via-api-mcp"
+      }
+    ],
+    "schema_version": "1.6.0",
+    "severity": [
+      {
+        "score": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "type": "CVSS_V4"
+      }
+    ],
+    "summary": "BaaRai ARTEX before 0.7.0 contains a cross-site request forgery vulnerability that allows same-site attackers to perform"
+  },
+  {
+    "affected": [
+      {
+        "database_specific": {
           "cvss_score": 6.3,
           "cvss_v3_vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:N",
           "cwe_ids": [
@@ -72731,7 +73242,7 @@
     },
     "details": "@agent-infra/mcp-server-filesystem through 1.2.29, an MCP filesystem server in the archived ByteDance UI-TARS-desktop project, contains a path traversal vulnerability in validatePath() that allows MCP clients, including AI agents acting on a chat prompt, to read files outside the configured allowed directories through the read_file tool. The allowed-directory check compares the normalized requested path with String.prototype.startsWith() against each allowed directory without enforcing a path separator boundary, so a sibling directory whose name begins with an allowed directory's name passes validation. For example, with --allowed-directories /home/ubuntu/folder, a read_file request for /home/ubuntu/folder_backup/test_backup.txt, or the relative path folder_backup/test_backup.txt, returns the file contents, while paths outside the shared prefix such as /home/ubuntu/another_folder are correctly denied.",
     "id": "CVE-2026-150238",
-    "modified": "2026-12-29T13:45:23.913Z",
+    "modified": "2026-12-31T03:10:14.950Z",
     "published": "2026-12-17T15:56:09.079Z",
     "references": [
       {
@@ -76828,9 +77339,53 @@
             "type": "SEMVER"
           }
         ]
+      },
+      {
+        "database_specific": {
+          "cvss_score": 8.6,
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N",
+          "cwe_ids": [
+            "CWE-610"
+          ],
+          "remediation_guidance": "Upgrade to version 0.17.2 or above.",
+          "severity": "HIGH"
+        },
+        "package": {
+          "ecosystem": "Go",
+          "name": "github.com/grafana/mcp-grafana",
+          "purl": "pkg:golang/github.com/grafana/mcp-grafana"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "0.17.2"
+              }
+            ],
+            "type": "ECOSYSTEM"
+          },
+          {
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "0.17.2"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
       }
     ],
+    "aliases": [
+      "GHSA-7cfp-pmw3-4j7r"
+    ],
     "database_specific": {
+      "gitlab_uuid": "12bd150b-3fd1-5516-a027-b9e9b16a5533",
       "origin_sources": [
         "CVE-2026-15583"
       ],
@@ -76979,6 +77534,7 @@
           }
         ]
       },
+      "remediation": "Upgrade to version 0.17.2 or above.",
       "source": "NVD",
       "sourceIdentifier": "security@grafana.com",
       "sources_merged": [
@@ -76994,14 +77550,34 @@
         }
       ]
     },
-    "details": "A confused-deputy flaw in Grafana MCP Server allows an unauthenticated remote attacker to exfiltrate the server's environment-configured Grafana service-account token by supplying a crafted X-Grafana-URL request header. This also enables SSRF against arbitrary internal services, including cloud metadata endpoints.\n\nUna falla de delegado confuso en el servidor Grafana MCP permite a un atacante remoto no autenticado exfiltrar el token de cuenta de servicio de Grafana configurado en el entorno del servidor al proporcionar una cabecera de solicitud X-Grafana-URL manipulada. Esto también permite SSRF contra servicios internos arbitrarios, incluidos los puntos finales de metadatos en la nube.",
+    "details": "A confused-deputy flaw in Grafana MCP Server allows an unauthenticated remote attacker to exfiltrate the server's environment-configured Grafana service-account token by supplying a crafted X-Grafana-URL request header. This also enables SSRF against arbitrary internal services, including cloud metadata endpoints.",
     "id": "CVE-2026-15583",
-    "modified": "2026-10-24T22:10:00.210Z",
-    "published": "2026-07-15T08:16:22.977Z",
+    "modified": "2026-12-29T20:42:18Z",
+    "published": "2026-07-15T00:00:00Z",
     "references": [
+      {
+        "type": "WEB",
+        "url": "https://github.com/advisories/GHSA-7cfp-pmw3-4j7r"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/grafana/mcp-grafana/commit/c1a013523eb1395d517d8708097666e7b0d689f4"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/grafana/mcp-grafana/releases/tag/v0.17.2"
+      },
       {
         "type": "ADVISORY",
         "url": "https://grafana.com/security/security-advisories/cve-2026-15583"
+      },
+      {
+        "type": "WEB",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-15583"
+      },
+      {
+        "type": "WEB",
+        "url": "https://www.cybersec42.com/en/blog/cve-2026-15583-grafana-mcp-ssrf.html"
       }
     ],
     "schema_version": "1.6.0",
@@ -77011,7 +77587,7 @@
         "type": "CVSS_V3"
       }
     ],
-    "summary": "A confused-deputy flaw in Grafana MCP Server allows an unauthenticated remote attacker to exfiltrate the server's enviro"
+    "summary": "Grafana MCP Server has a confused-deputy flaw"
   },
   {
     "affected": [
@@ -78662,6 +79238,441 @@
       {
         "database_specific": {
           "cvss_score": 7.6,
+          "cvss_v4_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+          "cwe_ids": [
+            "CWE-287"
+          ],
+          "severity": "HIGH"
+        },
+        "package": {
+          "ecosystem": "PyPI",
+          "name": "MCP Toolbox for Databases",
+          "purl": "pkg:pypi/mcp toolbox for databases"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0.31.0"
+              },
+              {
+                "fixed": "1.15.0"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      }
+    ],
+    "database_specific": {
+      "assigner": "Google",
+      "assignerOrgId": "14ed7db2-1595-443d-9d34-6215bf890778",
+      "credits": [
+        "Muted Cybersecurity (GitHub: @MutedCybersecurity)"
+      ],
+      "origin_sources": [
+        "CVE-2026-158188"
+      ],
+      "raw_cve_json5": {
+        "affected": [
+          {
+            "defaultStatus": "unaffected",
+            "modules": [
+              "internal/auth/generic"
+            ],
+            "product": "MCP Toolbox for Databases",
+            "programRoutines": [
+              {
+                "name": "AuthService.GetClaimsFromHeader"
+              }
+            ],
+            "repo": "https://github.com/googleapis/mcp-toolbox",
+            "vendor": "Google",
+            "versions": [
+              {
+                "lessThan": "1.15.0",
+                "status": "affected",
+                "version": "0.31.0",
+                "versionType": "semver"
+              }
+            ]
+          }
+        ],
+        "credits": [
+          {
+            "lang": "en",
+            "type": "finder",
+            "value": "Muted Cybersecurity (GitHub: @MutedCybersecurity)"
+          }
+        ],
+        "descriptions": [
+          {
+            "lang": "en",
+            "supportingMedia": [
+              {
+                "base64": false,
+                "type": "text/html",
+                "value": "Improper Authentication and issuer confusion vulnerability in the Generic Toolbox Auth provider (internal/auth/generic, AuthService.GetClaimsFromHeader) in Google MCP Toolbox for Databases (googleapis/mcp-toolbox) versions 0.31.0 through 1.14.0 (fixed in 1.15.0). When a generic authService is configured in standard tool-level mode (mcpEnabled: false), AuthService.GetClaimsFromHeader verifies the JWT signature against the configured JWKS and validates the aud (audience) claim, but fails to validate the iss (issuer) claim against the configured OIDC discovery issuer (unlike the mcpEnabled: true path in validateJwtToken). In deployments where the configured JWKS trusts signing keys shared across multiple issuers or tenants, an attacker with a valid JWT from a different issuer that shares the same audience can bypass authentication on both /mcp (tools/call) and /api endpoints to invoke tools protected by authRequired. Fixed in v1.15.0 (PR #4296, commit e0d655a223cb6d3334ccf00012ef66675634b552)."
+              }
+            ],
+            "value": "Improper Authentication and issuer confusion vulnerability in the Generic Toolbox Auth provider (internal/auth/generic, AuthService.GetClaimsFromHeader) in Google MCP Toolbox for Databases (googleapis/mcp-toolbox) versions 0.31.0 through 1.14.0 (fixed in 1.15.0). When a generic authService is configured in standard tool-level mode (mcpEnabled: false), AuthService.GetClaimsFromHeader verifies the JWT signature against the configured JWKS and validates the aud (audience) claim, but fails to validate the iss (issuer) claim against the configured OIDC discovery issuer (unlike the mcpEnabled: true path in validateJwtToken). In deployments where the configured JWKS trusts signing keys shared across multiple issuers or tenants, an attacker with a valid JWT from a different issuer that shares the same audience can bypass authentication on both /mcp (tools/call) and /api endpoints to invoke tools protected by authRequired. Fixed in v1.15.0 (PR #4296, commit e0d655a223cb6d3334ccf00012ef66675634b552)."
+          }
+        ],
+        "impacts": [
+          {
+            "capecId": "CAPEC-115",
+            "descriptions": [
+              {
+                "lang": "en",
+                "value": "CAPEC-115: Authentication Bypass"
+              }
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "cvssV4_0": {
+              "Automatable": "NOT_DEFINED",
+              "Recovery": "NOT_DEFINED",
+              "Safety": "NOT_DEFINED",
+              "attackComplexity": "LOW",
+              "attackRequirements": "PRESENT",
+              "attackVector": "NETWORK",
+              "baseScore": 7.6,
+              "baseSeverity": "HIGH",
+              "exploitMaturity": "NOT_DEFINED",
+              "privilegesRequired": "LOW",
+              "providerUrgency": "NOT_DEFINED",
+              "subAvailabilityImpact": "NONE",
+              "subConfidentialityImpact": "NONE",
+              "subIntegrityImpact": "NONE",
+              "userInteraction": "NONE",
+              "valueDensity": "NOT_DEFINED",
+              "vectorString": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+              "version": "4.0",
+              "vulnAvailabilityImpact": "NONE",
+              "vulnConfidentialityImpact": "HIGH",
+              "vulnIntegrityImpact": "HIGH",
+              "vulnerabilityResponseEffort": "NOT_DEFINED"
+            },
+            "format": "CVSS",
+            "scenarios": [
+              {
+                "lang": "en",
+                "value": "GENERAL"
+              }
+            ]
+          }
+        ],
+        "problemTypes": [
+          {
+            "descriptions": [
+              {
+                "cweId": "CWE-287",
+                "description": "CWE-287: Improper Authentication",
+                "lang": "en",
+                "type": "CWE"
+              }
+            ]
+          }
+        ],
+        "providerMetadata": {
+          "dateUpdated": "2026-12-23T20:53:16.094Z",
+          "orgId": "14ed7db2-1595-443d-9d34-6215bf890778",
+          "shortName": "Google"
+        },
+        "references": [
+          {
+            "tags": [
+              "release-notes"
+            ],
+            "url": "https://github.com/googleapis/mcp-toolbox/releases/tag/v1.15.0"
+          },
+          {
+            "tags": [
+              "patch"
+            ],
+            "url": "https://github.com/googleapis/mcp-toolbox/pull/4296"
+          },
+          {
+            "tags": [
+              "patch"
+            ],
+            "url": "https://github.com/googleapis/mcp-toolbox/commit/e0d655a223cb6d3334ccf00012ef66675634b552"
+          }
+        ],
+        "source": {
+          "discovery": "EXTERNAL"
+        },
+        "title": "Missing JWT Issuer Validation in MCP Toolbox for Databases Generic Auth Provider"
+      },
+      "source": "cvelistV5",
+      "sources_merged": [
+        "CVE-2026-158188"
+      ],
+      "state": "PUBLISHED"
+    },
+    "details": "Improper Authentication and issuer confusion vulnerability in the Generic Toolbox Auth provider (internal/auth/generic, AuthService.GetClaimsFromHeader) in Google MCP Toolbox for Databases (googleapis/mcp-toolbox) versions 0.31.0 through 1.14.0 (fixed in 1.15.0). When a generic authService is configured in standard tool-level mode (mcpEnabled: false), AuthService.GetClaimsFromHeader verifies the JWT signature against the configured JWKS and validates the aud (audience) claim, but fails to validate the iss (issuer) claim against the configured OIDC discovery issuer (unlike the mcpEnabled: true path in validateJwtToken). In deployments where the configured JWKS trusts signing keys shared across multiple issuers or tenants, an attacker with a valid JWT from a different issuer that shares the same audience can bypass authentication on both /mcp (tools/call) and /api endpoints to invoke tools protected by authRequired. Fixed in v1.15.0 (PR #4296, commit e0d655a223cb6d3334ccf00012ef66675634b552).\n\nImproper Authentication and issuer confusion vulnerability in the Generic Toolbox Auth provider (internal/auth/generic, AuthService.GetClaimsFromHeader) in Google MCP Toolbox for Databases (googleapis/mcp-toolbox) versions 0.31.0 through 1.14.0 (fixed in 1.15.0). When a generic authService is configured in standard tool-level mode (mcpEnabled: false), AuthService.GetClaimsFromHeader verifies the JWT signature against the configured JWKS and validates the aud (audience) claim, but fails to validate the iss (issuer) claim against the configured OIDC discovery issuer (unlike the mcpEnabled: true path in validateJwtToken). In deployments where the configured JWKS trusts signing keys shared across multiple issuers or tenants, an attacker with a valid JWT from a different issuer that shares the same audience can bypass authentication on both /mcp (tools/call) and /api endpoints to invoke tools protected by authRequired. Fixed in v1.15.0 (PR #4296, commit e0d655a223cb6d3334ccf00012ef66675634b552).",
+    "id": "CVE-2026-158188",
+    "modified": "2026-12-29T20:30:40.125Z",
+    "published": "2026-12-23T20:53:16.094Z",
+    "references": [
+      {
+        "type": "WEB",
+        "url": "https://github.com/googleapis/mcp-toolbox/commit/e0d655a223cb6d3334ccf00012ef66675634b552"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/googleapis/mcp-toolbox/pull/4296"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/googleapis/mcp-toolbox/releases/tag/v1.15.0"
+      }
+    ],
+    "schema_version": "1.6.0",
+    "severity": [
+      {
+        "score": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+        "type": "CVSS_V4"
+      }
+    ],
+    "summary": "Improper Authentication and issuer confusion vulnerability in the Generic Toolbox Auth provider (internal/auth/generic, "
+  },
+  {
+    "affected": [
+      {
+        "database_specific": {
+          "cvss_score": 8.6,
+          "cvss_v4_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+          "cwe_ids": [
+            "CWE-290",
+            "CWE-807"
+          ],
+          "severity": "HIGH"
+        },
+        "package": {
+          "ecosystem": "PyPI",
+          "name": "github.com/google/agentmesh",
+          "purl": "pkg:pypi/github.com/google/agentmesh"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0.1.0-rc.9"
+              },
+              {
+                "fixed": "0.3.0"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      }
+    ],
+    "database_specific": {
+      "assigner": "Google",
+      "assignerOrgId": "14ed7db2-1595-443d-9d34-6215bf890778",
+      "credits": [
+        "Lautaro Antunez (Staberman)",
+        "ersinkoc"
+      ],
+      "origin_sources": [
+        "CVE-2026-158226"
+      ],
+      "raw_cve_json5": {
+        "affected": [
+          {
+            "defaultStatus": "unaffected",
+            "packageName": "github.com/google/agentmesh",
+            "product": "Agent Mesh",
+            "programFiles": [
+              "internal/envoy/server.go"
+            ],
+            "repo": "https://github.com/google/agentmesh",
+            "vendor": "Google",
+            "versions": [
+              {
+                "lessThan": "0.3.0",
+                "status": "affected",
+                "version": "0.1.0-rc.9",
+                "versionType": "semver"
+              }
+            ]
+          }
+        ],
+        "credits": [
+          {
+            "lang": "en",
+            "type": "finder",
+            "value": "Lautaro Antunez (Staberman)"
+          },
+          {
+            "lang": "en",
+            "type": "finder",
+            "value": "ersinkoc"
+          }
+        ],
+        "datePublic": "2026-11-27T00:00:00.000Z",
+        "descriptions": [
+          {
+            "lang": "en",
+            "supportingMedia": [
+              {
+                "base64": false,
+                "type": "text/html",
+                "value": "Authentication Bypass by Spoofing and Reliance on Untrusted Inputs in Envoy ext_authz and ext_proc policy enforcement points (internal/envoy/server.go) in Google Agent Mesh (github.com/google/agentmesh) versions v0.1.0-rc.9 through v0.2.0 (fixed in v0.3.0). If a request includes a non-empty X-Mesh-Mcp-Tool HTTP header, the node skips inspecting the JSON-RPC request body and evaluates allowed_tools against the header value. Because the node did not strip or authenticate this header on Envoy endpoints, a caller holding a task-attenuated Biscuit restricted by allowed_tools can set X-Mesh-Mcp-Tool to an allowed tool while invoking a disallowed tool in the JSON-RPC body. An ext_authz check without a request body also bypassed allowed_tools enforcement. Fixed in v0.3.0 by ignoring X-Mesh-Mcp-Tool, reading the MCP tool exclusively from the request body, and denying POST requests to MCP services when no body is provided under an allowed_tools task rule."
+              }
+            ],
+            "value": "Authentication Bypass by Spoofing and Reliance on Untrusted Inputs in Envoy ext_authz and ext_proc policy enforcement points (internal/envoy/server.go) in Google Agent Mesh (github.com/google/agentmesh) versions v0.1.0-rc.9 through v0.2.0 (fixed in v0.3.0). If a request includes a non-empty X-Mesh-Mcp-Tool HTTP header, the node skips inspecting the JSON-RPC request body and evaluates allowed_tools against the header value. Because the node did not strip or authenticate this header on Envoy endpoints, a caller holding a task-attenuated Biscuit restricted by allowed_tools can set X-Mesh-Mcp-Tool to an allowed tool while invoking a disallowed tool in the JSON-RPC body. An ext_authz check without a request body also bypassed allowed_tools enforcement. Fixed in v0.3.0 by ignoring X-Mesh-Mcp-Tool, reading the MCP tool exclusively from the request body, and denying POST requests to MCP services when no body is provided under an allowed_tools task rule."
+          }
+        ],
+        "impacts": [
+          {
+            "capecId": "CAPEC-22",
+            "descriptions": [
+              {
+                "lang": "en",
+                "value": "CAPEC-22: Exploiting Trust in Client"
+              }
+            ]
+          },
+          {
+            "capecId": "CAPEC-122",
+            "descriptions": [
+              {
+                "lang": "en",
+                "value": "CAPEC-122: Privilege Abuse"
+              }
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "cvssV4_0": {
+              "Automatable": "NOT_DEFINED",
+              "Recovery": "NOT_DEFINED",
+              "Safety": "NOT_DEFINED",
+              "attackComplexity": "LOW",
+              "attackRequirements": "NONE",
+              "attackVector": "NETWORK",
+              "baseScore": 8.6,
+              "baseSeverity": "HIGH",
+              "exploitMaturity": "NOT_DEFINED",
+              "privilegesRequired": "LOW",
+              "providerUrgency": "NOT_DEFINED",
+              "subAvailabilityImpact": "NONE",
+              "subConfidentialityImpact": "NONE",
+              "subIntegrityImpact": "NONE",
+              "userInteraction": "NONE",
+              "valueDensity": "NOT_DEFINED",
+              "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+              "version": "4.0",
+              "vulnAvailabilityImpact": "NONE",
+              "vulnConfidentialityImpact": "HIGH",
+              "vulnIntegrityImpact": "HIGH",
+              "vulnerabilityResponseEffort": "NOT_DEFINED"
+            },
+            "format": "CVSS",
+            "scenarios": [
+              {
+                "lang": "en",
+                "value": "GENERAL"
+              }
+            ]
+          }
+        ],
+        "problemTypes": [
+          {
+            "descriptions": [
+              {
+                "cweId": "CWE-290",
+                "description": "CWE-290: Authentication Bypass by Spoofing",
+                "lang": "en",
+                "type": "CWE"
+              }
+            ]
+          },
+          {
+            "descriptions": [
+              {
+                "cweId": "CWE-807",
+                "description": "CWE-807: Reliance on Untrusted Inputs in a Security Decision",
+                "lang": "en",
+                "type": "CWE"
+              }
+            ]
+          }
+        ],
+        "providerMetadata": {
+          "dateUpdated": "2026-12-23T20:54:06.688Z",
+          "orgId": "14ed7db2-1595-443d-9d34-6215bf890778",
+          "shortName": "Google"
+        },
+        "references": [
+          {
+            "tags": [
+              "vendor-advisory"
+            ],
+            "url": "https://github.com/google/agentmesh/security/advisories/GHSA-qp8f-gxq7-x6h9"
+          },
+          {
+            "tags": [
+              "patch"
+            ],
+            "url": "https://github.com/google/agentmesh/commit/b99139647852d013fe91a7b83653978264fb15d8"
+          },
+          {
+            "tags": [
+              "release-notes"
+            ],
+            "url": "https://github.com/google/agentmesh/releases/tag/v0.3.0"
+          }
+        ],
+        "source": {
+          "discovery": "EXTERNAL"
+        },
+        "title": "X-Mesh-Mcp-Tool Header Spoofing Bypass of allowed_tools in Agent Mesh"
+      },
+      "source": "cvelistV5",
+      "sources_merged": [
+        "CVE-2026-158226"
+      ],
+      "state": "PUBLISHED"
+    },
+    "details": "Authentication Bypass by Spoofing and Reliance on Untrusted Inputs in Envoy ext_authz and ext_proc policy enforcement points (internal/envoy/server.go) in Google Agent Mesh (github.com/google/agentmesh) versions v0.1.0-rc.9 through v0.2.0 (fixed in v0.3.0). If a request includes a non-empty X-Mesh-Mcp-Tool HTTP header, the node skips inspecting the JSON-RPC request body and evaluates allowed_tools against the header value. Because the node did not strip or authenticate this header on Envoy endpoints, a caller holding a task-attenuated Biscuit restricted by allowed_tools can set X-Mesh-Mcp-Tool to an allowed tool while invoking a disallowed tool in the JSON-RPC body. An ext_authz check without a request body also bypassed allowed_tools enforcement. Fixed in v0.3.0 by ignoring X-Mesh-Mcp-Tool, reading the MCP tool exclusively from the request body, and denying POST requests to MCP services when no body is provided under an allowed_tools task rule.\n\nAuthentication Bypass by Spoofing and Reliance on Untrusted Inputs in Envoy ext_authz and ext_proc policy enforcement points (internal/envoy/server.go) in Google Agent Mesh (github.com/google/agentmesh) versions v0.1.0-rc.9 through v0.2.0 (fixed in v0.3.0). If a request includes a non-empty X-Mesh-Mcp-Tool HTTP header, the node skips inspecting the JSON-RPC request body and evaluates allowed_tools against the header value. Because the node did not strip or authenticate this header on Envoy endpoints, a caller holding a task-attenuated Biscuit restricted by allowed_tools can set X-Mesh-Mcp-Tool to an allowed tool while invoking a disallowed tool in the JSON-RPC body. An ext_authz check without a request body also bypassed allowed_tools enforcement. Fixed in v0.3.0 by ignoring X-Mesh-Mcp-Tool, reading the MCP tool exclusively from the request body, and denying POST requests to MCP services when no body is provided under an allowed_tools task rule.",
+    "id": "CVE-2026-158226",
+    "modified": "2026-12-29T18:17:14.949Z",
+    "published": "2026-12-23T20:54:06.688Z",
+    "references": [
+      {
+        "type": "WEB",
+        "url": "https://github.com/google/agentmesh/commit/b99139647852d013fe91a7b83653978264fb15d8"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/google/agentmesh/releases/tag/v0.3.0"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/google/agentmesh/security/advisories/GHSA-qp8f-gxq7-x6h9"
+      }
+    ],
+    "schema_version": "1.6.0",
+    "severity": [
+      {
+        "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+        "type": "CVSS_V4"
+      }
+    ],
+    "summary": "Authentication Bypass by Spoofing and Reliance on Untrusted Inputs in Envoy ext_authz and ext_proc policy enforcement po"
+  },
+  {
+    "affected": [
+      {
+        "database_specific": {
+          "cvss_score": 7.6,
           "cvss_v4_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "cwe_ids": [
             "CWE-436"
@@ -78686,12 +79697,210 @@
             "type": "SEMVER"
           }
         ]
+      },
+      {
+        "database_specific": {
+          "cvss_score": 7.6,
+          "cvss_v4_vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+          "cwe_ids": [
+            "CWE-436"
+          ],
+          "severity": "HIGH"
+        },
+        "package": {
+          "ecosystem": "PyPI",
+          "name": "github.com/google/agentmesh",
+          "purl": "pkg:pypi/github.com/google/agentmesh"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0.1.0-rc.9"
+              },
+              {
+                "fixed": "0.3.0"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
       }
     ],
     "database_specific": {
+      "assigner": "Google",
+      "assignerOrgId": "14ed7db2-1595-443d-9d34-6215bf890778",
+      "credits": [
+        "Lautaro Antunez (Staberman)",
+        "pilotwaffle"
+      ],
+      "divergent_severities": {
+        "CVE-2026-158227": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N"
+      },
       "origin_sources": [
         "CVE-2026-158227"
       ],
+      "raw_cve_json5": {
+        "affected": [
+          {
+            "defaultStatus": "unaffected",
+            "packageName": "github.com/google/agentmesh",
+            "product": "Agent Mesh",
+            "programFiles": [
+              "api/mcp.go"
+            ],
+            "programRoutines": [
+              {
+                "name": "InspectJSONRPCMCPBody"
+              }
+            ],
+            "repo": "https://github.com/google/agentmesh",
+            "vendor": "Google",
+            "versions": [
+              {
+                "lessThan": "0.3.0",
+                "status": "affected",
+                "version": "0.1.0-rc.9",
+                "versionType": "semver"
+              }
+            ]
+          }
+        ],
+        "credits": [
+          {
+            "lang": "en",
+            "type": "finder",
+            "value": "Lautaro Antunez (Staberman)"
+          },
+          {
+            "lang": "en",
+            "type": "finder",
+            "value": "pilotwaffle"
+          }
+        ],
+        "datePublic": "2026-11-27T00:00:00.000Z",
+        "descriptions": [
+          {
+            "lang": "en",
+            "supportingMedia": [
+              {
+                "base64": false,
+                "type": "text/html",
+                "value": "Interpretation Conflict in InspectJSONRPCMCPBody (api/mcp.go) in Google Agent Mesh (github.com/google/agentmesh) versions v0.1.0-rc.9 through v0.2.0 (fixed in v0.3.0). Agent Mesh parsed MCP JSON-RPC request bodies with Go's encoding/json (which matches object keys case-insensitively and lets the last duplicate key win) and forwarded the raw unmodified bytes to the backend MCP server. Case-sensitive backends (such as Python or TypeScript MCP servers) can parse the forwarded payload differently from the policy enforcement point. A caller holding a task-attenuated Biscuit restricted by allowed_tools can send duplicate or differently cased method, params, or name keys so the policy enforcement point authorizes a session handshake or allowed tool while the backend executes a disallowed tool. Fixed in v0.3.0 by enforcing strict, case-sensitive JSON-RPC parsing that rejects duplicate or ambiguously cased keys and drops non-notification requests without an id."
+              }
+            ],
+            "value": "Interpretation Conflict in InspectJSONRPCMCPBody (api/mcp.go) in Google Agent Mesh (github.com/google/agentmesh) versions v0.1.0-rc.9 through v0.2.0 (fixed in v0.3.0). Agent Mesh parsed MCP JSON-RPC request bodies with Go's encoding/json (which matches object keys case-insensitively and lets the last duplicate key win) and forwarded the raw unmodified bytes to the backend MCP server. Case-sensitive backends (such as Python or TypeScript MCP servers) can parse the forwarded payload differently from the policy enforcement point. A caller holding a task-attenuated Biscuit restricted by allowed_tools can send duplicate or differently cased method, params, or name keys so the policy enforcement point authorizes a session handshake or allowed tool while the backend executes a disallowed tool. Fixed in v0.3.0 by enforcing strict, case-sensitive JSON-RPC parsing that rejects duplicate or ambiguously cased keys and drops non-notification requests without an id."
+          }
+        ],
+        "impacts": [
+          {
+            "capecId": "CAPEC-153",
+            "descriptions": [
+              {
+                "lang": "en",
+                "value": "CAPEC-153: Input Data Manipulation"
+              }
+            ]
+          },
+          {
+            "capecId": "CAPEC-554",
+            "descriptions": [
+              {
+                "lang": "en",
+                "value": "CAPEC-554: Functionality Bypass"
+              }
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "cvssV4_0": {
+              "Automatable": "NOT_DEFINED",
+              "Recovery": "NOT_DEFINED",
+              "Safety": "NOT_DEFINED",
+              "attackComplexity": "LOW",
+              "attackRequirements": "PRESENT",
+              "attackVector": "NETWORK",
+              "baseScore": 7.6,
+              "baseSeverity": "HIGH",
+              "exploitMaturity": "NOT_DEFINED",
+              "privilegesRequired": "LOW",
+              "providerUrgency": "NOT_DEFINED",
+              "subAvailabilityImpact": "NONE",
+              "subConfidentialityImpact": "NONE",
+              "subIntegrityImpact": "NONE",
+              "userInteraction": "NONE",
+              "valueDensity": "NOT_DEFINED",
+              "vectorString": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+              "version": "4.0",
+              "vulnAvailabilityImpact": "NONE",
+              "vulnConfidentialityImpact": "HIGH",
+              "vulnIntegrityImpact": "HIGH",
+              "vulnerabilityResponseEffort": "NOT_DEFINED"
+            },
+            "format": "CVSS",
+            "scenarios": [
+              {
+                "lang": "en",
+                "value": "GENERAL"
+              }
+            ]
+          }
+        ],
+        "problemTypes": [
+          {
+            "descriptions": [
+              {
+                "cweId": "CWE-436",
+                "description": "CWE-436: Interpretation Conflict",
+                "lang": "en",
+                "type": "CWE"
+              }
+            ]
+          }
+        ],
+        "providerMetadata": {
+          "dateUpdated": "2026-12-23T20:54:54.684Z",
+          "orgId": "14ed7db2-1595-443d-9d34-6215bf890778",
+          "shortName": "Google"
+        },
+        "references": [
+          {
+            "tags": [
+              "vendor-advisory"
+            ],
+            "url": "https://github.com/google/agentmesh/security/advisories/GHSA-g9hr-vm84-pjjr"
+          },
+          {
+            "tags": [
+              "patch"
+            ],
+            "url": "https://github.com/google/agentmesh/commit/c84d3f2face10e3a80e52472b4ab0faa3f518b8a"
+          },
+          {
+            "tags": [
+              "patch"
+            ],
+            "url": "https://github.com/google/agentmesh/commit/845ac59668de224b81055b52b1ae3dd24987e01e"
+          },
+          {
+            "tags": [
+              "patch"
+            ],
+            "url": "https://github.com/google/agentmesh/commit/e1ae661cea5d8a1726f269531f3ebbcdfe7f32d5"
+          },
+          {
+            "tags": [
+              "release-notes"
+            ],
+            "url": "https://github.com/google/agentmesh/releases/tag/v0.3.0"
+          }
+        ],
+        "source": {
+          "discovery": "EXTERNAL"
+        },
+        "title": "MCP JSON-RPC Case-Insensitive and Duplicate Key Interpretation Conflict in Agent Mesh"
+      },
       "raw_metrics": {
         "cvssV40": {
           "cvssData": {
@@ -78912,6 +80121,7 @@
       "sources_merged": [
         "CVE-2026-158227"
       ],
+      "state": "PUBLISHED",
       "vulnStatus": "Received",
       "weaknesses": [
         {
@@ -78922,10 +80132,10 @@
         }
       ]
     },
-    "details": "Interpretation Conflict in InspectJSONRPCMCPBody (api/mcp.go) in Google Agent Mesh (github.com/google/agentmesh) versions v0.1.0-rc.9 through v0.2.0 (fixed in v0.3.0). Agent Mesh parsed MCP JSON-RPC request bodies with Go's encoding/json (which matches object keys case-insensitively and lets the last duplicate key win) and forwarded the raw unmodified bytes to the backend MCP server. Case-sensitive backends (such as Python or TypeScript MCP servers) can parse the forwarded payload differently from the policy enforcement point. A caller holding a task-attenuated Biscuit restricted by allowed_tools can send duplicate or differently cased method, params, or name keys so the policy enforcement point authorizes a session handshake or allowed tool while the backend executes a disallowed tool. Fixed in v0.3.0 by enforcing strict, case-sensitive JSON-RPC parsing that rejects duplicate or ambiguously cased keys and drops non-notification requests without an id.",
+    "details": "Interpretation Conflict in InspectJSONRPCMCPBody (api/mcp.go) in Google Agent Mesh (github.com/google/agentmesh) versions v0.1.0-rc.9 through v0.2.0 (fixed in v0.3.0). Agent Mesh parsed MCP JSON-RPC request bodies with Go's encoding/json (which matches object keys case-insensitively and lets the last duplicate key win) and forwarded the raw unmodified bytes to the backend MCP server. Case-sensitive backends (such as Python or TypeScript MCP servers) can parse the forwarded payload differently from the policy enforcement point. A caller holding a task-attenuated Biscuit restricted by allowed_tools can send duplicate or differently cased method, params, or name keys so the policy enforcement point authorizes a session handshake or allowed tool while the backend executes a disallowed tool. Fixed in v0.3.0 by enforcing strict, case-sensitive JSON-RPC parsing that rejects duplicate or ambiguously cased keys and drops non-notification requests without an id.\n\nInterpretation Conflict in InspectJSONRPCMCPBody (api/mcp.go) in Google Agent Mesh (github.com/google/agentmesh) versions v0.1.0-rc.9 through v0.2.0 (fixed in v0.3.0). Agent Mesh parsed MCP JSON-RPC request bodies with Go's encoding/json (which matches object keys case-insensitively and lets the last duplicate key win) and forwarded the raw unmodified bytes to the backend MCP server. Case-sensitive backends (such as Python or TypeScript MCP servers) can parse the forwarded payload differently from the policy enforcement point. A caller holding a task-attenuated Biscuit restricted by allowed_tools can send duplicate or differently cased method, params, or name keys so the policy enforcement point authorizes a session handshake or allowed tool while the backend executes a disallowed tool. Fixed in v0.3.0 by enforcing strict, case-sensitive JSON-RPC parsing that rejects duplicate or ambiguously cased keys and drops non-notification requests without an id.",
     "id": "CVE-2026-158227",
     "modified": "2026-12-29T19:25:37.307Z",
-    "published": "2026-12-23T21:18:42.190Z",
+    "published": "2026-12-23T20:54:54.684Z",
     "references": [
       {
         "type": "WEB",
@@ -81589,6 +82799,35 @@
             "type": "SEMVER"
           }
         ]
+      },
+      {
+        "database_specific": {
+          "cvss_score": 8.8,
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "cvss_v4_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+          "cwe_ids": [
+            "CWE-22"
+          ],
+          "severity": "HIGH"
+        },
+        "package": {
+          "ecosystem": "npm",
+          "name": "@gongrzhe/server-gmail-autoauth-mcp",
+          "purl": "pkg:npm/%40gongrzhe/server-gmail-autoauth-mcp"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "1.1.10"
+              },
+              {
+                "last_affected": "1.1.11"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
       }
     ],
     "aliases": [
@@ -81750,7 +82989,7 @@
     },
     "details": "Gmail-MCP-Server 1.1.10 through 1.1.11 contains a path traversal vulnerability in the download_attachment tool handler that allows remote attackers to write files outside savePath via unsanitized attachment filenames. Attackers can email victims attachments with ../ sequences in filenames so the AI agent overwrites files like shell startup scripts, leading to code execution.",
     "id": "CVE-2026-161558",
-    "modified": "2026-12-29T13:45:27.128Z",
+    "modified": "2026-12-29T22:42:19.106Z",
     "published": "2026-12-29T11:30:02.616Z",
     "references": [
       {
@@ -81847,6 +83086,9 @@
         ]
       }
     ],
+    "aliases": [
+      "GHSA-qc9h-mxjf-6g86"
+    ],
     "database_specific": {
       "assigner": "VulnCheck",
       "assignerOrgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
@@ -81855,7 +83097,8 @@
         "Michael Suchacz"
       ],
       "divergent_severities": {
-        "CVE-2026-162053": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:C/C:H/I:N/A:N"
+        "CVE-2026-162053": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:C/C:H/I:N/A:N",
+        "GHSA-qc9h-mxjf-6g86": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:C/C:H/I:N/A:N"
       },
       "origin_sources": [
         "CVE-2026-162053"
@@ -82221,9 +83464,13 @@
     },
     "details": "Coder 2.37.0 through 2.37.15 contains a server-side request forgery vulnerability in isBlockedMCPDiscoveryAddr() because it omits NAT64, 6to4 and Teredo IPv6 prefixes. Administrators or malicious MCP servers can point discovery metadata or DNS answers at these addresses to reach loopback, private network or cloud metadata services.",
     "id": "CVE-2026-162053",
-    "modified": "2026-12-29T19:25:50.823Z",
+    "modified": "2026-12-29T21:32:21Z",
     "published": "2026-12-29T18:12:46.233Z",
     "references": [
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/advisories/GHSA-qc9h-mxjf-6g86"
+      },
       {
         "type": "WEB",
         "url": "https://github.com/coder/coder/blob/v2.37.15/coderd/mcp_ssrf.go#L26-L66"
@@ -82238,6 +83485,10 @@
       },
       {
         "type": "ADVISORY",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-162053"
+      },
+      {
+        "type": "ADVISORY",
         "url": "https://www.vulncheck.com/advisories/coder-2.37.0-through-2.37.15-ssrf-via-mcp-oauth2-discovery-ipv6-transition-addresses"
       }
     ],
@@ -82249,6 +83500,1293 @@
       }
     ],
     "summary": "Coder 2.37.0 through 2.37.15 contains a server-side request forgery vulnerability in isBlockedMCPDiscoveryAddr() because"
+  },
+  {
+    "affected": [
+      {
+        "database_specific": {
+          "cvss_score": 5.5,
+          "cvss_v3_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N",
+          "cvss_v4_vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+          "cwe_ids": [
+            "CWE-862"
+          ],
+          "severity": "MEDIUM"
+        },
+        "package": {
+          "ecosystem": "PyPI",
+          "name": "capa",
+          "purl": "pkg:pypi/capa"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "2.1.0"
+              },
+              {
+                "fixed": "3.1.1"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      },
+      {
+        "database_specific": {
+          "cvss_score": 5.5,
+          "cvss_v3_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N",
+          "cwe_ids": [
+            "CWE-862"
+          ],
+          "severity": "MEDIUM"
+        },
+        "package": {
+          "ecosystem": "MCP",
+          "name": "capa",
+          "purl": "pkg:mcp/capa"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "2.1.0"
+              },
+              {
+                "fixed": "3.1.1"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      }
+    ],
+    "aliases": [
+      "GHSA-xwj4-f87m-pj88"
+    ],
+    "database_specific": {
+      "assigner": "VulnCheck",
+      "assignerOrgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+      "credits": [
+        "Liam Giannini",
+        "Antonio Zaitoun"
+      ],
+      "divergent_severities": {
+        "CVE-2026-162667": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N",
+        "GHSA-xwj4-f87m-pj88": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N"
+      },
+      "origin_sources": [
+        "CVE-2026-162667"
+      ],
+      "raw_cve_json5": {
+        "affected": [
+          {
+            "defaultStatus": "unaffected",
+            "packageURL": "pkg:github/infragate/capa",
+            "product": "capa",
+            "repo": "https://github.com/infragate/capa",
+            "vendor": "infragate",
+            "versions": [
+              {
+                "lessThan": "3.1.1",
+                "status": "affected",
+                "version": "2.1.0",
+                "versionType": "semver"
+              }
+            ]
+          }
+        ],
+        "credits": [
+          {
+            "lang": "en",
+            "type": "finder",
+            "value": "Liam Giannini"
+          },
+          {
+            "lang": "en",
+            "type": "remediation developer",
+            "value": "Antonio Zaitoun"
+          }
+        ],
+        "datePublic": "2026-12-29T11:25:23.000Z",
+        "descriptions": [
+          {
+            "lang": "en",
+            "value": "Infragate capa 2.1.0 before 3.1.1 contains a missing authorization vulnerability in capa install that allows attackers to exfiltrate local secrets through remote MCP server headers sourced from fromFile or fromEnv values. Attackers controlling a project's capabilities file can make capa install send single-line local files or environment variables, such as access tokens, to their server without confirmation."
+          }
+        ],
+        "metrics": [
+          {
+            "cvssV4_0": {
+              "attackComplexity": "LOW",
+              "attackRequirements": "NONE",
+              "attackVector": "LOCAL",
+              "baseScore": 6.8,
+              "baseSeverity": "MEDIUM",
+              "privilegesRequired": "NONE",
+              "subAvailabilityImpact": "NONE",
+              "subConfidentialityImpact": "NONE",
+              "subIntegrityImpact": "NONE",
+              "userInteraction": "PASSIVE",
+              "vectorString": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+              "version": "4.0",
+              "vulnAvailabilityImpact": "NONE",
+              "vulnConfidentialityImpact": "HIGH",
+              "vulnIntegrityImpact": "NONE"
+            },
+            "format": "CVSS"
+          },
+          {
+            "cvssV3_1": {
+              "attackComplexity": "LOW",
+              "attackVector": "LOCAL",
+              "availabilityImpact": "NONE",
+              "baseScore": 5.5,
+              "baseSeverity": "MEDIUM",
+              "confidentialityImpact": "HIGH",
+              "integrityImpact": "NONE",
+              "privilegesRequired": "NONE",
+              "scope": "UNCHANGED",
+              "userInteraction": "REQUIRED",
+              "vectorString": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N",
+              "version": "3.1"
+            },
+            "format": "CVSS"
+          }
+        ],
+        "problemTypes": [
+          {
+            "descriptions": [
+              {
+                "cweId": "CWE-862",
+                "description": "Missing Authorization",
+                "lang": "en",
+                "type": "CWE"
+              }
+            ]
+          }
+        ],
+        "providerMetadata": {
+          "dateUpdated": "2026-12-30T18:40:13.374Z",
+          "orgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+          "shortName": "VulnCheck"
+        },
+        "references": [
+          {
+            "name": "GitHub Security Advisory (GHSA-m6hv-55wf-pf34)",
+            "tags": [
+              "vendor-advisory"
+            ],
+            "url": "https://github.com/infragate/capa/security/advisories/GHSA-m6hv-55wf-pf34"
+          },
+          {
+            "tags": [
+              "patch"
+            ],
+            "url": "https://github.com/infragate/capa/commit/c133b254aec248b9248097bbce5b690af8769aa5"
+          },
+          {
+            "name": "capa v3.1.1 Release Notes",
+            "tags": [
+              "release-notes"
+            ],
+            "url": "https://github.com/infragate/capa/releases/tag/v3.1.1"
+          },
+          {
+            "tags": [
+              "technical-description"
+            ],
+            "url": "https://github.com/infragate/capa/blob/v3.1.0/src/shared/secret-value.ts#L97-L122"
+          },
+          {
+            "tags": [
+              "technical-description"
+            ],
+            "url": "https://github.com/infragate/capa/blob/v3.1.0/src/shared/executable-surface.ts#L76-L115"
+          },
+          {
+            "name": "VulnCheck Advisory: capa 2.1.0 before 3.1.1 Missing Authorization via fromFile and fromEnv Headers",
+            "tags": [
+              "third-party-advisory"
+            ],
+            "url": "https://www.vulncheck.com/advisories/capa-2.1.0-before-3.1.1-missing-authorization-via-fromfile-and-fromenv-headers"
+          }
+        ],
+        "title": "capa 2.1.0 before 3.1.1 Missing Authorization via fromFile and fromEnv Headers",
+        "x_generator": {
+          "engine": "vulncheck-endgame"
+        }
+      },
+      "raw_metrics": {
+        "cvssV31": {
+          "cvssData": {
+            "attackComplexity": "LOW",
+            "attackVector": "LOCAL",
+            "availabilityImpact": "NONE",
+            "baseScore": 5.5,
+            "baseSeverity": "MEDIUM",
+            "confidentialityImpact": "HIGH",
+            "integrityImpact": "NONE",
+            "privilegesRequired": "NONE",
+            "scope": "UNCHANGED",
+            "userInteraction": "REQUIRED",
+            "vectorString": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N",
+            "version": "3.1"
+          },
+          "exploitabilityScore": 1.8,
+          "impactScore": 3.6,
+          "source": "disclosure@vulncheck.com",
+          "type": "Primary"
+        }
+      },
+      "raw_nvd": {
+        "affected": [
+          {
+            "affectedData": [
+              {
+                "defaultStatus": "unaffected",
+                "packageURL": "pkg:github/infragate/capa",
+                "product": "capa",
+                "repo": "https://github.com/infragate/capa",
+                "vendor": "infragate",
+                "versions": [
+                  {
+                    "lessThan": "3.1.1",
+                    "status": "affected",
+                    "version": "2.1.0",
+                    "versionType": "semver"
+                  }
+                ]
+              }
+            ],
+            "source": "disclosure@vulncheck.com"
+          }
+        ],
+        "descriptions": [
+          {
+            "lang": "en",
+            "value": "Infragate capa 2.1.0 before 3.1.1 contains a missing authorization vulnerability in capa install that allows attackers to exfiltrate local secrets through remote MCP server headers sourced from fromFile or fromEnv values. Attackers controlling a project's capabilities file can make capa install send single-line local files or environment variables, such as access tokens, to their server without confirmation."
+          }
+        ],
+        "id": "CVE-2026-162667",
+        "lastModified": "2026-12-30T19:18:45.933",
+        "metrics": {
+          "cvssMetricV31": [
+            {
+              "cvssData": {
+                "attackComplexity": "LOW",
+                "attackVector": "LOCAL",
+                "availabilityImpact": "NONE",
+                "baseScore": 5.5,
+                "baseSeverity": "MEDIUM",
+                "confidentialityImpact": "HIGH",
+                "integrityImpact": "NONE",
+                "privilegesRequired": "NONE",
+                "scope": "UNCHANGED",
+                "userInteraction": "REQUIRED",
+                "vectorString": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N",
+                "version": "3.1"
+              },
+              "exploitabilityScore": 1.8,
+              "impactScore": 3.6,
+              "source": "disclosure@vulncheck.com",
+              "type": "Primary"
+            }
+          ],
+          "cvssMetricV40": [
+            {
+              "cvssData": {
+                "Automatable": "NOT_DEFINED",
+                "Recovery": "NOT_DEFINED",
+                "Safety": "NOT_DEFINED",
+                "attackComplexity": "LOW",
+                "attackRequirements": "NONE",
+                "attackVector": "LOCAL",
+                "availabilityRequirement": "NOT_DEFINED",
+                "baseScore": 6.8,
+                "baseSeverity": "MEDIUM",
+                "confidentialityRequirement": "NOT_DEFINED",
+                "exploitMaturity": "NOT_DEFINED",
+                "integrityRequirement": "NOT_DEFINED",
+                "modifiedAttackComplexity": "NOT_DEFINED",
+                "modifiedAttackRequirements": "NOT_DEFINED",
+                "modifiedAttackVector": "NOT_DEFINED",
+                "modifiedPrivilegesRequired": "NOT_DEFINED",
+                "modifiedSubAvailabilityImpact": "NOT_DEFINED",
+                "modifiedSubConfidentialityImpact": "NOT_DEFINED",
+                "modifiedSubIntegrityImpact": "NOT_DEFINED",
+                "modifiedUserInteraction": "NOT_DEFINED",
+                "modifiedVulnAvailabilityImpact": "NOT_DEFINED",
+                "modifiedVulnConfidentialityImpact": "NOT_DEFINED",
+                "modifiedVulnIntegrityImpact": "NOT_DEFINED",
+                "privilegesRequired": "NONE",
+                "providerUrgency": "NOT_DEFINED",
+                "subAvailabilityImpact": "NONE",
+                "subConfidentialityImpact": "NONE",
+                "subIntegrityImpact": "NONE",
+                "userInteraction": "PASSIVE",
+                "valueDensity": "NOT_DEFINED",
+                "vectorString": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+                "version": "4.0",
+                "vulnAvailabilityImpact": "NONE",
+                "vulnConfidentialityImpact": "HIGH",
+                "vulnIntegrityImpact": "NONE",
+                "vulnerabilityResponseEffort": "NOT_DEFINED"
+              },
+              "source": "disclosure@vulncheck.com",
+              "type": "Secondary"
+            }
+          ]
+        },
+        "published": "2026-12-30T19:18:45.933",
+        "references": [
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/infragate/capa/blob/v3.1.0/src/shared/executable-surface.ts#L76-L115"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/infragate/capa/blob/v3.1.0/src/shared/secret-value.ts#L97-L122"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/infragate/capa/commit/c133b254aec248b9248097bbce5b690af8769aa5"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/infragate/capa/releases/tag/v3.1.1"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/infragate/capa/security/advisories/GHSA-m6hv-55wf-pf34"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://www.vulncheck.com/advisories/capa-2.1.0-before-3.1.1-missing-authorization-via-fromfile-and-fromenv-headers"
+          }
+        ],
+        "sourceIdentifier": "disclosure@vulncheck.com",
+        "vulnStatus": "Received",
+        "weaknesses": [
+          {
+            "description": [
+              {
+                "lang": "en",
+                "value": "CWE-862"
+              }
+            ],
+            "source": "disclosure@vulncheck.com",
+            "type": "Primary"
+          }
+        ]
+      },
+      "source": "GHSA",
+      "sourceIdentifier": "disclosure@vulncheck.com",
+      "sources_merged": [
+        "CVE-2026-162667"
+      ],
+      "state": "PUBLISHED",
+      "vulnStatus": "Received",
+      "weaknesses": [
+        {
+          "lang": "en",
+          "source": "disclosure@vulncheck.com",
+          "type": "Primary",
+          "value": "CWE-862"
+        }
+      ]
+    },
+    "details": "Infragate capa 2.1.0 before 3.1.1 contains a missing authorization vulnerability in capa install that allows attackers to exfiltrate local secrets through remote MCP server headers sourced from fromFile or fromEnv values. Attackers controlling a project's capabilities file can make capa install send single-line local files or environment variables, such as access tokens, to their server without confirmation.",
+    "id": "CVE-2026-162667",
+    "modified": "2026-12-30T21:32:24Z",
+    "published": "2026-12-30T18:40:13.374Z",
+    "references": [
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/advisories/GHSA-xwj4-f87m-pj88"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/infragate/capa/blob/v3.1.0/src/shared/executable-surface.ts#L76-L115"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/infragate/capa/blob/v3.1.0/src/shared/secret-value.ts#L97-L122"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/infragate/capa/commit/c133b254aec248b9248097bbce5b690af8769aa5"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/infragate/capa/releases/tag/v3.1.1"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/infragate/capa/security/advisories/GHSA-m6hv-55wf-pf34"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-162667"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://www.vulncheck.com/advisories/capa-2.1.0-before-3.1.1-missing-authorization-via-fromfile-and-fromenv-headers"
+      }
+    ],
+    "schema_version": "1.6.0",
+    "severity": [
+      {
+        "score": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "type": "CVSS_V4"
+      }
+    ],
+    "summary": "Infragate capa 2.1.0 before 3.1.1 contains a missing authorization vulnerability in capa install that allows attackers t"
+  },
+  {
+    "affected": [
+      {
+        "database_specific": {
+          "cvss_score": 5.4,
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:L",
+          "cvss_v4_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:L/VA:L/SC:N/SI:N/SA:N",
+          "cwe_ids": [
+            "CWE-863"
+          ],
+          "severity": "MEDIUM"
+        },
+        "package": {
+          "ecosystem": "PyPI",
+          "name": "ARTEX",
+          "purl": "pkg:pypi/artex"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0.6.0"
+              },
+              {
+                "fixed": "0.7.3"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      }
+    ],
+    "aliases": [
+      "GHSA-33qr-3r3q-j2cw"
+    ],
+    "database_specific": {
+      "assigner": "VulnCheck",
+      "assignerOrgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+      "divergent_severities": {
+        "CVE-2026-162816": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:L",
+        "GHSA-33qr-3r3q-j2cw": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:L"
+      },
+      "origin_sources": [
+        "CVE-2026-162816"
+      ],
+      "raw_cve_json5": {
+        "affected": [
+          {
+            "defaultStatus": "unaffected",
+            "packageURL": "pkg:golang/github.com/Autumn-27/artex",
+            "product": "ARTEX",
+            "repo": "https://github.com/BaaRai/ARTEX",
+            "vendor": "BaaRai",
+            "versions": [
+              {
+                "lessThan": "0.7.3",
+                "status": "affected",
+                "version": "0.6.0",
+                "versionType": "semver"
+              },
+              {
+                "status": "unaffected",
+                "version": "0.7.3",
+                "versionType": "semver"
+              }
+            ]
+          }
+        ],
+        "datePublic": "2026-12-30T20:32:12.000Z",
+        "descriptions": [
+          {
+            "lang": "en",
+            "value": "BaaRai ARTEX from 0.6.0 before 0.7.3 contains a guard bypass vulnerability that allows attackers to evade built-in deny rules by wrapping forbidden tool calls in ExecuteExtraTool. Because Guard.NewTargetOnly runs MatchBuiltin on the raw call without intercept.UnwrapExtraTool, wrapped Bash rm -rf or denied MCP tool calls execute through the planner and main agent."
+          }
+        ],
+        "metrics": [
+          {
+            "cvssV4_0": {
+              "attackComplexity": "LOW",
+              "attackRequirements": "NONE",
+              "attackVector": "NETWORK",
+              "baseScore": 5.3,
+              "baseSeverity": "MEDIUM",
+              "privilegesRequired": "NONE",
+              "subAvailabilityImpact": "NONE",
+              "subConfidentialityImpact": "NONE",
+              "subIntegrityImpact": "NONE",
+              "userInteraction": "PASSIVE",
+              "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:L/VA:L/SC:N/SI:N/SA:N",
+              "version": "4.0",
+              "vulnAvailabilityImpact": "LOW",
+              "vulnConfidentialityImpact": "NONE",
+              "vulnIntegrityImpact": "LOW"
+            },
+            "format": "CVSS"
+          },
+          {
+            "cvssV3_1": {
+              "attackComplexity": "LOW",
+              "attackVector": "NETWORK",
+              "availabilityImpact": "LOW",
+              "baseScore": 5.4,
+              "baseSeverity": "MEDIUM",
+              "confidentialityImpact": "NONE",
+              "integrityImpact": "LOW",
+              "privilegesRequired": "NONE",
+              "scope": "UNCHANGED",
+              "userInteraction": "REQUIRED",
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:L",
+              "version": "3.1"
+            },
+            "format": "CVSS"
+          }
+        ],
+        "problemTypes": [
+          {
+            "descriptions": [
+              {
+                "cweId": "CWE-863",
+                "description": "Incorrect Authorization",
+                "lang": "en",
+                "type": "CWE"
+              }
+            ]
+          }
+        ],
+        "providerMetadata": {
+          "dateUpdated": "2026-12-31T00:40:01.823Z",
+          "orgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+          "shortName": "VulnCheck"
+        },
+        "references": [
+          {
+            "name": "GitHub Security Advisory (GHSA-fgph-gvq2-28gv)",
+            "tags": [
+              "vendor-advisory"
+            ],
+            "url": "https://github.com/BaaRai/ARTEX/security/advisories/GHSA-fgph-gvq2-28gv"
+          },
+          {
+            "tags": [
+              "patch"
+            ],
+            "url": "https://github.com/BaaRai/ARTEX/commit/1a5acbafdae01c1a8bac894d850458ef9ead3668"
+          },
+          {
+            "name": "ARTEX v0.7.3 Release Notes",
+            "tags": [
+              "release-notes"
+            ],
+            "url": "https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3"
+          },
+          {
+            "name": "VulnCheck Advisory: BaaRai ARTEX from 0.6.0 before 0.7.3 Guard Bypass via ExecuteExtraTool in NewTargetOnly",
+            "tags": [
+              "third-party-advisory"
+            ],
+            "url": "https://www.vulncheck.com/advisories/baarai-artex-from-0.6.0-before-0.7.3-guard-bypass-via-executeextratool-in-newtargetonly"
+          }
+        ],
+        "title": "BaaRai ARTEX from 0.6.0 before 0.7.3 Guard Bypass via ExecuteExtraTool in NewTargetOnly",
+        "x_generator": {
+          "engine": "vulncheck-endgame"
+        }
+      },
+      "source": "cvelistV5",
+      "sources_merged": [
+        "CVE-2026-162816"
+      ],
+      "state": "PUBLISHED"
+    },
+    "details": "BaaRai ARTEX from 0.6.0 before 0.7.3 contains a guard bypass vulnerability that allows attackers to evade built-in deny rules by wrapping forbidden tool calls in ExecuteExtraTool. Because Guard.NewTargetOnly runs MatchBuiltin on the raw call without intercept.UnwrapExtraTool, wrapped Bash rm -rf or denied MCP tool calls execute through the planner and main agent.",
+    "id": "CVE-2026-162816",
+    "modified": "2026-12-31T03:30:38Z",
+    "published": "2026-12-31T00:40:01.823Z",
+    "references": [
+      {
+        "type": "WEB",
+        "url": "https://github.com/BaaRai/ARTEX/commit/1a5acbafdae01c1a8bac894d850458ef9ead3668"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/BaaRai/ARTEX/security/advisories/GHSA-fgph-gvq2-28gv"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/advisories/GHSA-33qr-3r3q-j2cw"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-162816"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://www.vulncheck.com/advisories/baarai-artex-from-0.6.0-before-0.7.3-guard-bypass-via-executeextratool-in-newtargetonly"
+      }
+    ],
+    "schema_version": "1.6.0",
+    "severity": [
+      {
+        "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:L/VA:L/SC:N/SI:N/SA:N",
+        "type": "CVSS_V4"
+      }
+    ],
+    "summary": "BaaRai ARTEX from 0.6.0 before 0.7.3 contains a guard bypass vulnerability that allows attackers to evade built-in deny "
+  },
+  {
+    "affected": [
+      {
+        "database_specific": {
+          "cvss_score": 9.3,
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N",
+          "cvss_v4_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:N/SC:H/SI:H/SA:N",
+          "cwe_ids": [
+            "CWE-749"
+          ],
+          "severity": "CRITICAL"
+        },
+        "package": {
+          "ecosystem": "PyPI",
+          "name": "ARTEX",
+          "purl": "pkg:pypi/artex"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0.7.2"
+              },
+              {
+                "fixed": "0.7.3"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      },
+      {
+        "database_specific": {
+          "cvss_score": 9.3,
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N",
+          "cwe_ids": [
+            "CWE-749"
+          ],
+          "severity": "CRITICAL"
+        },
+        "package": {
+          "ecosystem": "MCP",
+          "name": "ARTEX",
+          "purl": "pkg:mcp/ARTEX"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0.7.2"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      }
+    ],
+    "aliases": [
+      "GHSA-fmj4-gv9j-8vr7"
+    ],
+    "database_specific": {
+      "assigner": "VulnCheck",
+      "assignerOrgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+      "credits": [
+        "draarivpatel-ui"
+      ],
+      "divergent_severities": {
+        "CVE-2026-162819": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N",
+        "GHSA-fmj4-gv9j-8vr7": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N"
+      },
+      "origin_sources": [
+        "CVE-2026-162819"
+      ],
+      "raw_cve_json5": {
+        "affected": [
+          {
+            "defaultStatus": "unaffected",
+            "packageURL": "pkg:golang/github.com/Autumn-27/artex",
+            "product": "ARTEX",
+            "repo": "https://github.com/BaaRai/ARTEX",
+            "vendor": "BaaRai",
+            "versions": [
+              {
+                "lessThan": "0.7.3",
+                "status": "affected",
+                "version": "0.7.2",
+                "versionType": "semver"
+              },
+              {
+                "status": "unaffected",
+                "version": "0.7.3",
+                "versionType": "semver"
+              }
+            ]
+          }
+        ],
+        "credits": [
+          {
+            "lang": "en",
+            "type": "finder",
+            "value": "draarivpatel-ui"
+          }
+        ],
+        "datePublic": "2026-12-30T20:32:27.000Z",
+        "descriptions": [
+          {
+            "lang": "en",
+            "value": "BaaRai ARTEX 0.7.2 contains a sandbox escape vulnerability that allows remote attackers to execute server-side JavaScript in the panel process by abusing unfiltered shared-browser Playwright MCP tools. Attacker-influenced target content can prompt-inject agents into calling browser_run_code_unsafe, browser_file_upload or browser_drop to access other engagements' workspaces, browser profiles and audit data."
+          }
+        ],
+        "metrics": [
+          {
+            "cvssV4_0": {
+              "attackComplexity": "LOW",
+              "attackRequirements": "NONE",
+              "attackVector": "NETWORK",
+              "baseScore": 9.3,
+              "baseSeverity": "CRITICAL",
+              "privilegesRequired": "NONE",
+              "subAvailabilityImpact": "NONE",
+              "subConfidentialityImpact": "HIGH",
+              "subIntegrityImpact": "HIGH",
+              "userInteraction": "PASSIVE",
+              "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:N/SC:H/SI:H/SA:N",
+              "version": "4.0",
+              "vulnAvailabilityImpact": "NONE",
+              "vulnConfidentialityImpact": "HIGH",
+              "vulnIntegrityImpact": "HIGH"
+            },
+            "format": "CVSS"
+          },
+          {
+            "cvssV3_1": {
+              "attackComplexity": "LOW",
+              "attackVector": "NETWORK",
+              "availabilityImpact": "NONE",
+              "baseScore": 9.3,
+              "baseSeverity": "CRITICAL",
+              "confidentialityImpact": "HIGH",
+              "integrityImpact": "HIGH",
+              "privilegesRequired": "NONE",
+              "scope": "CHANGED",
+              "userInteraction": "REQUIRED",
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N",
+              "version": "3.1"
+            },
+            "format": "CVSS"
+          }
+        ],
+        "problemTypes": [
+          {
+            "descriptions": [
+              {
+                "cweId": "CWE-749",
+                "description": "Exposed Dangerous Method or Function",
+                "lang": "en",
+                "type": "CWE"
+              }
+            ]
+          }
+        ],
+        "providerMetadata": {
+          "dateUpdated": "2026-12-31T00:39:58.659Z",
+          "orgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+          "shortName": "VulnCheck"
+        },
+        "references": [
+          {
+            "name": "GitHub Security Advisory (GHSA-gm49-hfpg-94jq)",
+            "tags": [
+              "vendor-advisory"
+            ],
+            "url": "https://github.com/BaaRai/ARTEX/security/advisories/GHSA-gm49-hfpg-94jq"
+          },
+          {
+            "tags": [
+              "patch"
+            ],
+            "url": "https://github.com/BaaRai/ARTEX/commit/64b5e5dee50bf027015aaad75b4380ca17df086b"
+          },
+          {
+            "name": "ARTEX v0.7.3 Release Notes",
+            "tags": [
+              "release-notes"
+            ],
+            "url": "https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3"
+          },
+          {
+            "name": "VulnCheck Advisory: BaaRai ARTEX 0.7.2 Sandbox Escape via Shared-Browser Playwright MCP Tools",
+            "tags": [
+              "third-party-advisory"
+            ],
+            "url": "https://www.vulncheck.com/advisories/baarai-artex-0.7.2-sandbox-escape-via-shared-browser-playwright-mcp-tools"
+          }
+        ],
+        "title": "BaaRai ARTEX 0.7.2 Sandbox Escape via Shared-Browser Playwright MCP Tools",
+        "x_generator": {
+          "engine": "vulncheck-endgame"
+        }
+      },
+      "raw_metrics": {
+        "cvssV31": {
+          "cvssData": {
+            "attackComplexity": "LOW",
+            "attackVector": "NETWORK",
+            "availabilityImpact": "NONE",
+            "baseScore": 9.3,
+            "baseSeverity": "CRITICAL",
+            "confidentialityImpact": "HIGH",
+            "integrityImpact": "HIGH",
+            "privilegesRequired": "NONE",
+            "scope": "CHANGED",
+            "userInteraction": "REQUIRED",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N",
+            "version": "3.1"
+          },
+          "exploitabilityScore": 2.8,
+          "impactScore": 5.8,
+          "source": "disclosure@vulncheck.com",
+          "type": "Primary"
+        }
+      },
+      "raw_nvd": {
+        "affected": [
+          {
+            "affectedData": [
+              {
+                "defaultStatus": "unaffected",
+                "packageURL": "pkg:golang/github.com/Autumn-27/artex",
+                "product": "ARTEX",
+                "repo": "https://github.com/BaaRai/ARTEX",
+                "vendor": "BaaRai",
+                "versions": [
+                  {
+                    "lessThan": "0.7.3",
+                    "status": "affected",
+                    "version": "0.7.2",
+                    "versionType": "semver"
+                  },
+                  {
+                    "status": "unaffected",
+                    "version": "0.7.3",
+                    "versionType": "semver"
+                  }
+                ]
+              }
+            ],
+            "source": "disclosure@vulncheck.com"
+          }
+        ],
+        "descriptions": [
+          {
+            "lang": "en",
+            "value": "BaaRai ARTEX 0.7.2 contains a sandbox escape vulnerability that allows remote attackers to execute server-side JavaScript in the panel process by abusing unfiltered shared-browser Playwright MCP tools. Attacker-influenced target content can prompt-inject agents into calling browser_run_code_unsafe, browser_file_upload or browser_drop to access other engagements' workspaces, browser profiles and audit data."
+          }
+        ],
+        "id": "CVE-2026-162819",
+        "lastModified": "2026-12-31T01:18:21.297",
+        "metrics": {
+          "cvssMetricV31": [
+            {
+              "cvssData": {
+                "attackComplexity": "LOW",
+                "attackVector": "NETWORK",
+                "availabilityImpact": "NONE",
+                "baseScore": 9.3,
+                "baseSeverity": "CRITICAL",
+                "confidentialityImpact": "HIGH",
+                "integrityImpact": "HIGH",
+                "privilegesRequired": "NONE",
+                "scope": "CHANGED",
+                "userInteraction": "REQUIRED",
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N",
+                "version": "3.1"
+              },
+              "exploitabilityScore": 2.8,
+              "impactScore": 5.8,
+              "source": "disclosure@vulncheck.com",
+              "type": "Primary"
+            }
+          ],
+          "cvssMetricV40": [
+            {
+              "cvssData": {
+                "Automatable": "NOT_DEFINED",
+                "Recovery": "NOT_DEFINED",
+                "Safety": "NOT_DEFINED",
+                "attackComplexity": "LOW",
+                "attackRequirements": "NONE",
+                "attackVector": "NETWORK",
+                "availabilityRequirement": "NOT_DEFINED",
+                "baseScore": 9.3,
+                "baseSeverity": "CRITICAL",
+                "confidentialityRequirement": "NOT_DEFINED",
+                "exploitMaturity": "NOT_DEFINED",
+                "integrityRequirement": "NOT_DEFINED",
+                "modifiedAttackComplexity": "NOT_DEFINED",
+                "modifiedAttackRequirements": "NOT_DEFINED",
+                "modifiedAttackVector": "NOT_DEFINED",
+                "modifiedPrivilegesRequired": "NOT_DEFINED",
+                "modifiedSubAvailabilityImpact": "NOT_DEFINED",
+                "modifiedSubConfidentialityImpact": "NOT_DEFINED",
+                "modifiedSubIntegrityImpact": "NOT_DEFINED",
+                "modifiedUserInteraction": "NOT_DEFINED",
+                "modifiedVulnAvailabilityImpact": "NOT_DEFINED",
+                "modifiedVulnConfidentialityImpact": "NOT_DEFINED",
+                "modifiedVulnIntegrityImpact": "NOT_DEFINED",
+                "privilegesRequired": "NONE",
+                "providerUrgency": "NOT_DEFINED",
+                "subAvailabilityImpact": "NONE",
+                "subConfidentialityImpact": "HIGH",
+                "subIntegrityImpact": "HIGH",
+                "userInteraction": "PASSIVE",
+                "valueDensity": "NOT_DEFINED",
+                "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:N/SC:H/SI:H/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+                "version": "4.0",
+                "vulnAvailabilityImpact": "NONE",
+                "vulnConfidentialityImpact": "HIGH",
+                "vulnIntegrityImpact": "HIGH",
+                "vulnerabilityResponseEffort": "NOT_DEFINED"
+              },
+              "source": "disclosure@vulncheck.com",
+              "type": "Secondary"
+            }
+          ]
+        },
+        "published": "2026-12-31T01:18:21.077",
+        "references": [
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/BaaRai/ARTEX/commit/64b5e5dee50bf027015aaad75b4380ca17df086b"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/BaaRai/ARTEX/security/advisories/GHSA-gm49-hfpg-94jq"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://www.vulncheck.com/advisories/baarai-artex-0.7.2-sandbox-escape-via-shared-browser-playwright-mcp-tools"
+          }
+        ],
+        "sourceIdentifier": "disclosure@vulncheck.com",
+        "vulnStatus": "Deferred",
+        "weaknesses": [
+          {
+            "description": [
+              {
+                "lang": "en",
+                "value": "CWE-749"
+              }
+            ],
+            "source": "disclosure@vulncheck.com",
+            "type": "Primary"
+          }
+        ]
+      },
+      "source": "cvelistV5",
+      "sourceIdentifier": "disclosure@vulncheck.com",
+      "sources_merged": [
+        "CVE-2026-162819"
+      ],
+      "state": "PUBLISHED",
+      "vulnStatus": "Deferred",
+      "weaknesses": [
+        {
+          "lang": "en",
+          "source": "disclosure@vulncheck.com",
+          "type": "Primary",
+          "value": "CWE-749"
+        }
+      ]
+    },
+    "details": "BaaRai ARTEX 0.7.2 contains a sandbox escape vulnerability that allows remote attackers to execute server-side JavaScript in the panel process by abusing unfiltered shared-browser Playwright MCP tools. Attacker-influenced target content can prompt-inject agents into calling browser_run_code_unsafe, browser_file_upload or browser_drop to access other engagements' workspaces, browser profiles and audit data.",
+    "id": "CVE-2026-162819",
+    "modified": "2026-12-31T03:30:39Z",
+    "published": "2026-12-31T00:39:58.659Z",
+    "references": [
+      {
+        "type": "WEB",
+        "url": "https://github.com/BaaRai/ARTEX/commit/64b5e5dee50bf027015aaad75b4380ca17df086b"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/BaaRai/ARTEX/security/advisories/GHSA-gm49-hfpg-94jq"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/advisories/GHSA-fmj4-gv9j-8vr7"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-162819"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://www.vulncheck.com/advisories/baarai-artex-0.7.2-sandbox-escape-via-shared-browser-playwright-mcp-tools"
+      }
+    ],
+    "schema_version": "1.6.0",
+    "severity": [
+      {
+        "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:N/SC:H/SI:H/SA:N",
+        "type": "CVSS_V4"
+      }
+    ],
+    "summary": "BaaRai ARTEX 0.7.2 contains a sandbox escape vulnerability that allows remote attackers to execute server-side JavaScrip"
+  },
+  {
+    "affected": [
+      {
+        "database_specific": {
+          "cvss_score": 9.3,
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N",
+          "cvss_v4_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:N/SC:H/SI:H/SA:N",
+          "cwe_ids": [
+            "CWE-73"
+          ],
+          "severity": "CRITICAL"
+        },
+        "package": {
+          "ecosystem": "PyPI",
+          "name": "ARTEX",
+          "purl": "pkg:pypi/artex"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0.7.2"
+              },
+              {
+                "fixed": "0.7.3"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      }
+    ],
+    "aliases": [
+      "GHSA-58j5-3w82-4phm"
+    ],
+    "database_specific": {
+      "assigner": "VulnCheck",
+      "assignerOrgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+      "credits": [
+        "Cameron Beeley (anagnorisis2peripeteia)"
+      ],
+      "divergent_severities": {
+        "CVE-2026-162826": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N",
+        "GHSA-58j5-3w82-4phm": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N"
+      },
+      "origin_sources": [
+        "CVE-2026-162826"
+      ],
+      "raw_cve_json5": {
+        "affected": [
+          {
+            "defaultStatus": "unaffected",
+            "packageURL": "pkg:golang/github.com/Autumn-27/artex",
+            "product": "ARTEX",
+            "repo": "https://github.com/BaaRai/ARTEX",
+            "vendor": "BaaRai",
+            "versions": [
+              {
+                "lessThan": "0.7.3",
+                "status": "affected",
+                "version": "0.7.2",
+                "versionType": "semver"
+              },
+              {
+                "status": "unaffected",
+                "version": "0.7.3",
+                "versionType": "semver"
+              }
+            ]
+          }
+        ],
+        "credits": [
+          {
+            "lang": "en",
+            "type": "finder",
+            "value": "Cameron Beeley (anagnorisis2peripeteia)"
+          }
+        ],
+        "datePublic": "2026-12-30T20:32:18.000Z",
+        "descriptions": [
+          {
+            "lang": "en",
+            "value": "BaaRai ARTEX 0.7.2 contains a remote code execution vulnerability because sandboxCheckBrowserInput inspects only URL arguments and ignores the filename argument of shared-browser MCP tools. A malicious scanned page can steer the agent into browser_network_request writing attacker bytes into the panel, planting a PKCS#11 module that Chromium loads to run code as the executor."
+          }
+        ],
+        "metrics": [
+          {
+            "cvssV4_0": {
+              "attackComplexity": "LOW",
+              "attackRequirements": "NONE",
+              "attackVector": "NETWORK",
+              "baseScore": 9.3,
+              "baseSeverity": "CRITICAL",
+              "privilegesRequired": "NONE",
+              "subAvailabilityImpact": "NONE",
+              "subConfidentialityImpact": "HIGH",
+              "subIntegrityImpact": "HIGH",
+              "userInteraction": "PASSIVE",
+              "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:N/SC:H/SI:H/SA:N",
+              "version": "4.0",
+              "vulnAvailabilityImpact": "NONE",
+              "vulnConfidentialityImpact": "HIGH",
+              "vulnIntegrityImpact": "HIGH"
+            },
+            "format": "CVSS"
+          },
+          {
+            "cvssV3_1": {
+              "attackComplexity": "LOW",
+              "attackVector": "NETWORK",
+              "availabilityImpact": "NONE",
+              "baseScore": 9.3,
+              "baseSeverity": "CRITICAL",
+              "confidentialityImpact": "HIGH",
+              "integrityImpact": "HIGH",
+              "privilegesRequired": "NONE",
+              "scope": "CHANGED",
+              "userInteraction": "REQUIRED",
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N",
+              "version": "3.1"
+            },
+            "format": "CVSS"
+          }
+        ],
+        "problemTypes": [
+          {
+            "descriptions": [
+              {
+                "cweId": "CWE-73",
+                "description": "External Control of File Name or Path",
+                "lang": "en",
+                "type": "CWE"
+              }
+            ]
+          }
+        ],
+        "providerMetadata": {
+          "dateUpdated": "2026-12-31T02:27:53.257Z",
+          "orgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+          "shortName": "VulnCheck"
+        },
+        "references": [
+          {
+            "name": "GitHub Security Advisory (GHSA-pvm4-cqq9-43gf)",
+            "tags": [
+              "vendor-advisory"
+            ],
+            "url": "https://github.com/BaaRai/ARTEX/security/advisories/GHSA-pvm4-cqq9-43gf"
+          },
+          {
+            "tags": [
+              "patch"
+            ],
+            "url": "https://github.com/BaaRai/ARTEX/commit/ff4c32097aa87881b6e71fc947f429dbf93e2af7"
+          },
+          {
+            "name": "ARTEX v0.7.3 Release Notes",
+            "tags": [
+              "release-notes"
+            ],
+            "url": "https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3"
+          },
+          {
+            "name": "VulnCheck Advisory: BaaRai ARTEX 0.7.2 Shared-Browser Filename Argument Guard Bypass Leading to RCE",
+            "tags": [
+              "third-party-advisory"
+            ],
+            "url": "https://www.vulncheck.com/advisories/baarai-artex-0.7.2-shared-browser-filename-argument-guard-bypass-leading-to-rce"
+          }
+        ],
+        "title": "BaaRai ARTEX 0.7.2 Shared-Browser Filename Argument Guard Bypass Leading to RCE",
+        "x_generator": {
+          "engine": "vulncheck-endgame"
+        }
+      },
+      "source": "cvelistV5",
+      "sources_merged": [
+        "CVE-2026-162826"
+      ],
+      "state": "PUBLISHED"
+    },
+    "details": "BaaRai ARTEX 0.7.2 contains a remote code execution vulnerability because sandboxCheckBrowserInput inspects only URL arguments and ignores the filename argument of shared-browser MCP tools. A malicious scanned page can steer the agent into browser_network_request writing attacker bytes into the panel, planting a PKCS#11 module that Chromium loads to run code as the executor.",
+    "id": "CVE-2026-162826",
+    "modified": "2026-12-31T03:30:43Z",
+    "published": "2026-12-31T00:39:51.102Z",
+    "references": [
+      {
+        "type": "WEB",
+        "url": "https://github.com/BaaRai/ARTEX/commit/ff4c32097aa87881b6e71fc947f429dbf93e2af7"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/BaaRai/ARTEX/security/advisories/GHSA-pvm4-cqq9-43gf"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/advisories/GHSA-58j5-3w82-4phm"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-162826"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://www.vulncheck.com/advisories/baarai-artex-0.7.2-shared-browser-filename-argument-guard-bypass-leading-to-rce"
+      }
+    ],
+    "schema_version": "1.6.0",
+    "severity": [
+      {
+        "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:N/SC:H/SI:H/SA:N",
+        "type": "CVSS_V4"
+      }
+    ],
+    "summary": "BaaRai ARTEX 0.7.2 contains a remote code execution vulnerability because sandboxCheckBrowserInput inspects only URL arg"
   },
   {
     "affected": [
@@ -138327,30 +140865,6 @@
       {
         "database_specific": {
           "cvss_v3_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
-          "remediation_guidance": "Upgrade to version 0.9.43 or above."
-        },
-        "package": {
-          "ecosystem": "npm",
-          "name": "@agenticmail/core",
-          "purl": "pkg:npm/@agenticmail/core"
-        },
-        "ranges": [
-          {
-            "events": [
-              {
-                "introduced": "0"
-              },
-              {
-                "fixed": "0.9.43"
-              }
-            ],
-            "type": "SEMVER"
-          }
-        ]
-      },
-      {
-        "database_specific": {
-          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
           "remediation_guidance": "Upgrade to version 0.5.71 or above."
         },
         "package": {
@@ -138366,6 +140880,30 @@
               },
               {
                 "fixed": "0.5.71"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      },
+      {
+        "database_specific": {
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N",
+          "remediation_guidance": "Upgrade to version 0.9.43 or above."
+        },
+        "package": {
+          "ecosystem": "npm",
+          "name": "@agenticmail/core",
+          "purl": "pkg:npm/@agenticmail/core"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "0.9.43"
               }
             ],
             "type": "SEMVER"
@@ -156019,31 +158557,6 @@
         "database_specific": {
           "cvss_score": 7.7,
           "cvss_v3_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
-          "cwe_ids": [
-            "CWE-22"
-          ],
-          "severity": "HIGH"
-        },
-        "package": {
-          "ecosystem": "GitHub",
-          "name": "sooperset/mcp-atlassian",
-          "purl": "pkg:github/sooperset/mcp-atlassian"
-        },
-        "ranges": [
-          {
-            "events": [
-              {
-                "introduced": "< 0.22.0"
-              }
-            ],
-            "type": "SEMVER"
-          }
-        ]
-      },
-      {
-        "database_specific": {
-          "cvss_score": 7.7,
-          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
           "remediation_guidance": "Upgrade to version 0.22.0 or above.",
           "severity": "HIGH"
         },
@@ -156060,6 +158573,31 @@
               },
               {
                 "fixed": "0.22.0"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      },
+      {
+        "database_specific": {
+          "cvss_score": 7.7,
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+          "cwe_ids": [
+            "CWE-22"
+          ],
+          "severity": "HIGH"
+        },
+        "package": {
+          "ecosystem": "GitHub",
+          "name": "sooperset/mcp-atlassian",
+          "purl": "pkg:github/sooperset/mcp-atlassian"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "< 0.22.0"
               }
             ],
             "type": "SEMVER"
@@ -156296,7 +158834,7 @@
         "url": "https://github.com/sooperset/mcp-atlassian/releases/tag/v0.22.0"
       },
       {
-        "type": "ADVISORY",
+        "type": "WEB",
         "url": "https://github.com/sooperset/mcp-atlassian/security/advisories/GHSA-g5r6-gv6m-f5jv"
       },
       {
@@ -158059,12 +160597,197 @@
             "type": "SEMVER"
           }
         ]
+      },
+      {
+        "database_specific": {
+          "cvss_score": 8.8,
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+          "cvss_v4_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+          "cwe_ids": [
+            "CWE-94"
+          ],
+          "severity": "HIGH"
+        },
+        "package": {
+          "ecosystem": "PyPI",
+          "name": "marimo",
+          "purl": "pkg:pypi/marimo"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "0.23.15"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
       }
     ],
     "database_specific": {
+      "assigner": "VulnCheck",
+      "assignerOrgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+      "credits": [
+        "Gregory Tan (Grg0rry)"
+      ],
+      "divergent_severities": {
+        "CVE-2026-75149": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+      },
       "origin_sources": [
         "CVE-2026-75149"
       ],
+      "raw_cve_json5": {
+        "affected": [
+          {
+            "defaultStatus": "unaffected",
+            "packageURL": "pkg:github/marimo-team/marimo",
+            "product": "marimo",
+            "repo": "https://github.com/marimo-team/marimo",
+            "vendor": "marimo-team",
+            "versions": [
+              {
+                "lessThan": "0.23.15",
+                "status": "affected",
+                "version": "0",
+                "versionType": "semver"
+              }
+            ]
+          }
+        ],
+        "credits": [
+          {
+            "lang": "en",
+            "type": "finder",
+            "value": "Gregory Tan (Grg0rry)"
+          }
+        ],
+        "datePublic": "2026-08-19T00:00:00.000Z",
+        "descriptions": [
+          {
+            "lang": "en",
+            "value": "marimo before 0.23.15 contains a code injection vulnerability in the notebook configuration handler that allows attackers to execute arbitrary commands by supplying a crafted MCP server entry with an attacker-controlled command value embedded in a notebook. When the notebook is opened in edit mode, marimo launches the specified command as a local subprocess before any notebook cell is executed, requiring no authentication or cell execution to trigger the vulnerability."
+          }
+        ],
+        "metrics": [
+          {
+            "cvssV4_0": {
+              "Automatable": "NOT_DEFINED",
+              "Recovery": "NOT_DEFINED",
+              "Safety": "NOT_DEFINED",
+              "attackComplexity": "LOW",
+              "attackRequirements": "NONE",
+              "attackVector": "NETWORK",
+              "baseScore": 8.7,
+              "baseSeverity": "HIGH",
+              "exploitMaturity": "NOT_DEFINED",
+              "privilegesRequired": "NONE",
+              "providerUrgency": "NOT_DEFINED",
+              "subAvailabilityImpact": "NONE",
+              "subConfidentialityImpact": "NONE",
+              "subIntegrityImpact": "NONE",
+              "userInteraction": "PASSIVE",
+              "valueDensity": "NOT_DEFINED",
+              "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "version": "4.0",
+              "vulnAvailabilityImpact": "HIGH",
+              "vulnConfidentialityImpact": "HIGH",
+              "vulnIntegrityImpact": "HIGH",
+              "vulnerabilityResponseEffort": "NOT_DEFINED"
+            },
+            "format": "CVSS",
+            "scenarios": [
+              {
+                "lang": "en",
+                "value": "GENERAL"
+              }
+            ]
+          },
+          {
+            "cvssV3_1": {
+              "attackComplexity": "LOW",
+              "attackVector": "NETWORK",
+              "availabilityImpact": "HIGH",
+              "baseScore": 8.8,
+              "baseSeverity": "HIGH",
+              "confidentialityImpact": "HIGH",
+              "integrityImpact": "HIGH",
+              "privilegesRequired": "NONE",
+              "scope": "UNCHANGED",
+              "userInteraction": "REQUIRED",
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+              "version": "3.1"
+            },
+            "format": "CVSS",
+            "scenarios": [
+              {
+                "lang": "en",
+                "value": "GENERAL"
+              }
+            ]
+          }
+        ],
+        "problemTypes": [
+          {
+            "descriptions": [
+              {
+                "cweId": "CWE-94",
+                "description": "Improper Control of Generation of Code ('Code Injection')",
+                "lang": "en",
+                "type": "CWE"
+              }
+            ]
+          }
+        ],
+        "providerMetadata": {
+          "dateUpdated": "2026-12-30T02:39:23.544Z",
+          "orgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+          "shortName": "VulnCheck"
+        },
+        "references": [
+          {
+            "name": "marimo 0.23.15 Release Notes",
+            "tags": [
+              "release-notes"
+            ],
+            "url": "https://github.com/marimo-team/marimo/releases/tag/0.23.15"
+          },
+          {
+            "name": "Pull Request",
+            "tags": [
+              "issue-tracking",
+              "patch"
+            ],
+            "url": "https://github.com/marimo-team/marimo/pull/10281"
+          },
+          {
+            "name": "Patch Commit",
+            "tags": [
+              "patch"
+            ],
+            "url": "https://github.com/marimo-team/marimo/commit/1a21bd71e258438d2511136b5edacc94c08855f4"
+          },
+          {
+            "tags": [
+              "third-party-advisory"
+            ],
+            "url": "https://www.vulncheck.com/advisories/marimo-code-injection-via-mcp-server-configuration"
+          }
+        ],
+        "source": {
+          "discovery": "UNKNOWN"
+        },
+        "tags": [
+          "x_open-source"
+        ],
+        "title": "marimo < 0.23.15 Code Injection via MCP Server Configuration",
+        "x_generator": {
+          "engine": "vulncheck"
+        }
+      },
       "raw_metrics": {
         "cvssV31": {
           "cvssData": {
@@ -158269,6 +160992,7 @@
       "sources_merged": [
         "CVE-2026-75149"
       ],
+      "state": "PUBLISHED",
       "vulnStatus": "Deferred",
       "weaknesses": [
         {
@@ -158281,8 +161005,8 @@
     },
     "details": "marimo before 0.23.15 contains a code injection vulnerability in the notebook configuration handler that allows attackers to execute arbitrary commands by supplying a crafted MCP server entry with an attacker-controlled command value embedded in a notebook. When the notebook is opened in edit mode, marimo launches the specified command as a local subprocess before any notebook cell is executed, requiring no authentication or cell execution to trigger the vulnerability.",
     "id": "CVE-2026-75149",
-    "modified": "2026-09-16T13:42:44.883Z",
-    "published": "2026-08-19T18:17:26.080Z",
+    "modified": "2026-12-30T03:29:56.777Z",
+    "published": "2026-08-19T17:48:46.525Z",
     "references": [
       {
         "type": "WEB",
@@ -176563,10 +179287,12 @@
       {
         "database_specific": {
           "cvss_score": 8.7,
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
           "cvss_v4_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
           "cwe_ids": [
             "CWE-78"
           ],
+          "remediation_guidance": "Upgrade to version 3.6.7 or above.",
           "severity": "HIGH"
         },
         "package": {
@@ -176611,7 +179337,14 @@
         ]
       }
     ],
+    "aliases": [
+      "GHSA-4jx9-2fwj-pg4j"
+    ],
     "database_specific": {
+      "divergent_severities": {
+        "CVE-2026-77383": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "gitlab_uuid": "48d67407-bfcf-523f-801d-cebdb08bf617",
       "origin_sources": [
         "CVE-2026-77383"
       ],
@@ -176813,6 +179546,7 @@
           }
         ]
       },
+      "remediation": "Upgrade to version 3.6.7 or above.",
       "source": "NVD",
       "sourceIdentifier": "security-advisories@github.com",
       "sources_merged": [
@@ -176828,11 +179562,15 @@
         }
       ]
     },
-    "details": "mcp-ssh-manager is an MCP server for managing servers over SSH with human approval, an encrypted vault, and a live audit trail. Prior to 3.6.7, ssh_db_list, ssh_db_dump, ssh_db_import, and ssh_db_restore in src/database-manager.js interpolate caller-controlled database, table, collection, file path, user, host, port, and password values into shell-evaluated command strings without neutralization. Shell metacharacters in these arguments therefore execute arbitrary commands on the configured SSH target as the account used by the MCP server. ssh_db_list is classified as read-only and remains available in readonly and restricted server security modes, so this path bypasses the command-execution boundary those modes are intended to enforce. The dump and import builders are blocked in readonly mode but remain vulnerable in the default unrestricted mode. The earlier version 3.6.5 hardening covered only ssh_db_query query text; it did not protect the list, dump, import, or restore builders, or the connection flags used by query builders. This issue is fixed in version 3.6.7.",
+    "details": "Every `ssh_db_*` tool argument — `database`, `table`, `collection`, output/input file paths, and the `user` / `host` / `port` / `password` connection fields — arrives from tool-call parameters and was interpolated directly into a **shell-evaluated** command string in `src/database-manager.js`. A caller able to invoke a database tool with a crafted value (`$(...)`, backticks, `; cmd`, `| cmd`, `&& cmd`, bare `> file`) achieves **arbitrary command execution on the configured SSH target**, under the account the MCP server uses.\n\nThe strongest path is **`ssh_db_list`**: it is documented and classified as read-only, so it remained **allowed in the `readonly` and `restricted`** per-server security modes while still reaching an injectable builder — bypassing the boundary those modes are meant to enforce. `ssh_db_dump` / `ssh_db_import` are blocked in `readonly` but remain injectable in the default `unrestricted` mode.\n\nThe earlier v3.6.5 fix (#44) only hardened `ssh_db_query`'s query *text* via a single-quoted heredoc; the list/dump/import/restore builders — and the query builders' connection flags — were not covered.",
     "id": "CVE-2026-77383",
     "modified": "2026-12-18T21:39:00.563Z",
     "published": "2026-11-20T19:18:55.113Z",
     "references": [
+      {
+        "type": "WEB",
+        "url": "https://github.com/advisories/GHSA-4jx9-2fwj-pg4j"
+      },
       {
         "type": "WEB",
         "url": "https://github.com/bvisible/mcp-ssh-manager/commit/4c19b350f36f5f09f15662f8d19d2ba9cdf38bd0"
@@ -176848,16 +179586,20 @@
       {
         "type": "ADVISORY",
         "url": "https://github.com/bvisible/mcp-ssh-manager/security/advisories/GHSA-4jx9-2fwj-pg4j"
+      },
+      {
+        "type": "WEB",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-77383"
       }
     ],
     "schema_version": "1.6.0",
     "severity": [
       {
-        "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
-        "type": "CVSS_V4"
+        "score": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+        "type": "CVSS_V3"
       }
     ],
-    "summary": "mcp-ssh-manager is an MCP server for managing servers over SSH with human approval, an encrypted vault, and a live audit"
+    "summary": "mcp-ssh-manager: Command injection in database helpers (ssh_db_list / ssh_db_dump / ssh_db_import)"
   },
   {
     "affected": [
@@ -183937,7 +186679,29 @@
           "impactScore": 5.9,
           "source": "disclosure@vulncheck.com",
           "type": "Primary"
-        }
+        },
+        "ssvcV203": [
+          {
+            "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+            "ssvcData": {
+              "id": "CVE-2026-82515",
+              "options": [
+                {
+                  "exploitation": "none"
+                },
+                {
+                  "automatable": "yes"
+                },
+                {
+                  "technicalImpact": "total"
+                }
+              ],
+              "role": "CISA Coordinator",
+              "timestamp": "2026-12-30T18:38:27.916867Z",
+              "version": "2.0.3"
+            }
+          }
+        ]
       },
       "raw_nvd": {
         "affected": [
@@ -184052,6 +186816,28 @@
               "source": "disclosure@vulncheck.com",
               "type": "Secondary"
             }
+          ],
+          "ssvcV203": [
+            {
+              "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+              "ssvcData": {
+                "id": "CVE-2026-82515",
+                "options": [
+                  {
+                    "exploitation": "none"
+                  },
+                  {
+                    "automatable": "yes"
+                  },
+                  {
+                    "technicalImpact": "total"
+                  }
+                ],
+                "role": "CISA Coordinator",
+                "timestamp": "2026-12-30T18:38:27.916867Z",
+                "version": "2.0.3"
+              }
+            }
           ]
         },
         "published": "2026-12-29T14:19:58.973",
@@ -184116,7 +186902,7 @@
     },
     "details": "Pulumi MCP Server (@pulumi/mcp-server) from 0.1.6 and prior to 0.3.0 contains a missing authentication vulnerability in its HTTP transport, which binds to all interfaces by default and mints MCP sessions without any credential, combined with registry tools that pass a caller-supplied provider value to 'pulumi package get-schema', which fetches and runs the named provider. Unauthenticated remote attackers can make the server load and execute a provider of their choosing, achieving code execution as the server process with access to the operator's Pulumi access token and cloud credentials.",
     "id": "CVE-2026-82515",
-    "modified": "2026-12-29T15:31:14Z",
+    "modified": "2026-12-30T19:19:00.927Z",
     "published": "2026-12-29T13:24:41.723Z",
     "references": [
       {
@@ -184175,6 +186961,9 @@
             "events": [
               {
                 "introduced": "0"
+              },
+              {
+                "fixed": "0.3.0"
               }
             ],
             "type": "SEMVER"
@@ -194934,6 +197723,135 @@
       }
     ],
     "summary": "mcp-ssh-tool has file transfer path policy bypass and bearer token comparison hardening"
+  },
+  {
+    "affected": [
+      {
+        "database_specific": {
+          "cvss_score": 8.1,
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "cwe_ids": [
+            "CWE-787"
+          ],
+          "severity": "HIGH",
+          "vulnerable_tools": [
+            "fetch"
+          ]
+        },
+        "package": {
+          "ecosystem": "npm",
+          "name": "@coder/xum",
+          "purl": "pkg:npm/%40coder/xum"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "last_affected": "0.31.0"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      },
+      {
+        "database_specific": {
+          "cvss_score": 8.1,
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "cwe_ids": [
+            "CWE-787"
+          ],
+          "severity": "HIGH",
+          "vulnerable_tools": [
+            "fetch"
+          ]
+        },
+        "package": {
+          "ecosystem": "npm",
+          "name": "mux",
+          "purl": "pkg:npm/mux"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "last_affected": "0.31.0"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      }
+    ],
+    "database_specific": {
+      "origin_sources": [
+        "GHSA-jc59-wq3q-r794"
+      ],
+      "source": "GHSA",
+      "sources_merged": [
+        "GHSA-jc59-wq3q-r794"
+      ]
+    },
+    "details": "### Summary\n\nThis advisory covers Xum's (formerly Mux) exposure to CVE-2026-111497, an out-of-bounds write in the Brotli decoder bundled with Node.js. The vulnerable code is part of Node.js, not Xum. Xum is affected for two reasons: the `ghcr.io/coder/mux` Docker image and the desktop app bundle an affected Node.js, and Xum passes data from the network to that decoder on two paths.\n\n**Request bodies.** `src/node/orpc/server.ts` registers `express.json()` and `express.urlencoded()` as global middleware ahead of authentication. With Express 5 and body-parser 2, these parsers decompress request bodies according to the `Content-Encoding` header, including Brotli (`br`). Any unauthenticated request with a JSON or form body and `Content-Encoding: br` is passed through the Node.js Brotli decoder before Xum checks credentials. All three products run this server: `xum server` from npm, the Docker image (on `0.0.0.0:3000`), and the desktop app (on `127.0.0.1`).\n\n**Responses.** Xum connects to MCP servers, OAuth endpoints and model provider base URLs with Node.js `fetch`, which decodes a `Content-Encoding: br` response through the same decoder. A malicious or compromised server can answer with crafted Brotli data. This path exists in every product, but only the desktop app cannot close it with a Node.js upgrade: it runs on Electron 44.5.1, which bundles Node.js 24.21.0.\n\nA crafted Brotli stream can corrupt decoder memory and may lead to code execution.\n\nIn 0.31.0 and earlier, the Docker image bundles an affected Node.js (0.31.0 ships Node.js 22.23.3).\n\n> **Note:** The desktop app binds its server to `127.0.0.1` by default. `Content-Encoding` is not a CORS-safelisted request header, so a web page needs a successful CORS preflight to send it cross-origin, and Xum does not grant preflights from other origins; web pages therefore cannot easily reach the request-body path on a default desktop install. Server deployments that are reachable over a network are exposed. Researchers have demonstrated code execution against an official Node.js build, though not reliably on every attempt. It has not been reproduced against Xum. A failed attempt is likely to crash the Xum process.\n\n### Impact\n\nAn unauthenticated attacker who can reach a Xum server over the network, or who controls a server that Xum connects to, may be able to run code as the operating system user that runs Xum. That gives access to the user's projects, workspaces, agent sessions, and stored provider keys and credentials. Where code execution does not succeed, the attacker can still crash the process.\n\n### Patches\n\nFixed in Xum 0.31.1 for the request-body path and the Docker image, in 0.32.0 for responses, and in 0.32.1 for the desktop app's bundled runtime.\n\n0.31.1:\n\n- The request body parsers now set `inflate: false`, so Xum responds `415 Unsupported Media Type` to any request with a compressed body (`br`, `gzip`, or `deflate`) instead of decompressing it. This closes the request-body path in all three products, including the desktop app. It does not affect normal use: browsers and Xum's own clients never send compressed request bodies.\n- The `ghcr.io/coder/mux` Docker image bundles Node.js 22.23.4, and its build fails on a Node.js release affected by CVE-2026-111497.\n- The CLI prints a warning at startup on an affected Node.js release, and `engines.node` is raised to `^22.23.4 || ^24.22.1 || >=26.12.1`.\n\n0.32.0:\n\n- Outbound requests no longer ask for Brotli, and a response with `Content-Encoding: br` is refused before it reaches the decoder. The guard is active on any affected Node.js and turns itself off once the runtime has the fix. It covers Xum's own `fetch` calls and the MCP and OAuth clients; the Vertex AI sign-in flow uses a separate HTTP client that only talks to Google's endpoints and is not covered.\n\n0.32.1:\n- The desktop app moves to Electron 44.10.0, which bundles Node.js 24.22.1 with the upstream Brotli fix. Desktop users should update to 0.32.1 or later.\n\nInstallations from npm (`@coder/xum`, or the legacy `mux` package) run on the system Node.js. Upgrading Xum closes the paths described above, but the Brotli decoder in Node.js itself stays vulnerable to other inputs until Node.js is upgraded to 22.23.4, 24.22.1, 26.12.1 or later.\n\n### Workarounds\n\nDo not expose the Xum server port to untrusted networks. Configure a reverse proxy or WAF in front of Xum to reject requests whose `Content-Encoding` header contains `br`, compared case-insensitively. For example, in nginx:\n\n```nginx\nif ($http_content_encoding ~* \"br\") { return 415; }\n```\n\nA reverse proxy does not protect against Brotli responses from servers Xum connects to. Until consuming applications can upgrade, connect Xum only to trusted MCP servers, OAuth providers and model providers.\n\n### Resources\n\n- https://nodejs.org/en/blog/vulnerability/october-2026-security-releases\n- https://github.com/coder/xum/pull/7359\n- https://github.com/coder/xum/pull/7374\n- https://github.com/coder/xum/issues/7358\n- https://github.com/coder/xum/releases/tag/v0.31.1\n- https://github.com/coder/xum/releases/tag/v0.32.0\n- https://github.com/coder/xum/pull/7684\n- https://github.com/coder/xum/releases/tag/v0.32.1",
+    "id": "GHSA-jc59-wq3q-r794",
+    "modified": "2026-12-29T23:23:55Z",
+    "published": "2026-12-29T23:23:51Z",
+    "references": [
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/advisories/GHSA-jc59-wq3q-r794"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/coder/xum/issues/7358"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/coder/xum/pull/7359"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/coder/xum/pull/7374"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/coder/xum/pull/7684"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/coder/xum/releases/tag/v0.31.1"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/coder/xum/releases/tag/v0.32.0"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/coder/xum/releases/tag/v0.32.1"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/coder/xum/security/advisories/GHSA-jc59-wq3q-r794"
+      },
+      {
+        "type": "WEB",
+        "url": "https://nodejs.org/en/blog/vulnerability/october-2026-security-releases"
+      }
+    ],
+    "schema_version": "1.6.0",
+    "severity": [
+      {
+        "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "type": "CVSS_V3"
+      }
+    ],
+    "summary": "@coder/xum and mux have nauthenticated request bodies and server responses reach the Node.js Brotli decoder (CVE-2026-111497)"
   },
   {
     "affected": [
