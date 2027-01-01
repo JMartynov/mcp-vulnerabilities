@@ -16,6 +16,7 @@ from typing import List, Dict, Any, Optional
 from mcp_fingerprints.transport import McpHttpClient
 
 from mcp_vulnerabilities.probe.transport import (
+    MAX_HTTP_RESPONSE_BYTES,
     _call_raw_request,
     _diag_has_body_preview,
     _diag_rpc,
@@ -106,6 +107,72 @@ def _extract_rpc_response(text: str) -> Dict[str, Any]:
             return msg
     return {}
 
+
+def _post_json_via_urllib(
+    url: str,
+    payload: Dict[str, Any],
+    *,
+    headers: Optional[Dict[str, str]] = None,
+    insecure: bool = False,
+    timeout: Optional[float] = None,
+) -> tuple[int, Dict[str, Any], Optional[str]]:
+    """POST JSON via stdlib urllib, preserving no-redirect SSRF posture."""
+    timeout_val = float(timeout) if timeout is not None else 10.0
+    request_headers = _merge_default_headers(
+        headers,
+        {
+            "Accept": "application/json, text/event-stream",
+            "Content-Type": "application/json",
+        },
+    )
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers=request_headers,
+        method="POST",
+    )
+
+    resp_headers: Any = None
+    raw = b""
+    status = 0
+    try:
+        with _open_url_no_redirect(
+            req, timeout=timeout_val, insecure=insecure
+        ) as resp:
+            status = getattr(resp, "status", None)
+            if status is None:
+                try:
+                    status = resp.getcode()
+                except Exception:
+                    status = 0
+            resp_headers = getattr(resp, "headers", None)
+            try:
+                raw = _read_bounded(resp, max_bytes=MAX_HTTP_RESPONSE_BYTES)
+            except Exception:
+                raw = b""
+    except urllib.error.HTTPError as err:
+        status = err.code
+        resp_headers = getattr(err, "headers", None)
+        try:
+            raw = _read_bounded(err, max_bytes=MAX_HTTP_RESPONSE_BYTES)
+        except Exception:
+            raw = b""
+    except Exception:
+        return 0, {}, None
+
+    text = raw.decode("utf-8", "replace") if raw else ""
+    rpc = _extract_rpc_response(text)
+    sid: Optional[str] = None
+    if hasattr(resp_headers, "get"):
+        try:
+            value = resp_headers.get("Mcp-Session-Id") or resp_headers.get(
+                "mcp-session-id"
+            )
+        except Exception:
+            value = None
+        if isinstance(value, str) and value:
+            sid = value
+    return int(status or 0), rpc, sid
 
 
 def _normalize_profiles(profiles: Any) -> Optional[List[Dict[str, Any]]]:
@@ -595,11 +662,6 @@ class NetworkMCPScanner:
         insecure: bool = False,
         timeout: Optional[float] = None,
     ) -> tuple[int, Dict[str, Any], Optional[str]]:
-        try:
-            import httpx  # type: ignore
-        except Exception:
-            return 0, {}, None
-
         timeout_val = self.timeout if timeout is None else timeout
         request_headers = _merge_default_headers(
             headers,
@@ -608,6 +670,18 @@ class NetworkMCPScanner:
                 "Content-Type": "application/json",
             },
         )
+
+        try:
+            import httpx  # type: ignore
+        except Exception:
+            return await asyncio.to_thread(
+                _post_json_via_urllib,
+                url,
+                payload,
+                headers=request_headers,
+                insecure=insecure,
+                timeout=timeout_val,
+            )
         try:
             async with httpx.AsyncClient(
                 verify=not insecure,
@@ -625,19 +699,31 @@ class NetworkMCPScanner:
             status = int(getattr(response, "status_code", 0) or 0)
         except Exception:
             status = 0
-        try:
-            data = response.json()
-        except Exception:
-            data = {}
-        if not isinstance(data, dict):
-            data = {}
+        resp_headers = getattr(response, "headers", None)
+        content_type = ""
+        if hasattr(resp_headers, "get"):
+            try:
+                content_type = str(resp_headers.get("content-type", "") or "")
+            except Exception:
+                content_type = ""
+        data: Dict[str, Any] = {}
+        if "text/event-stream" in content_type.lower():
+            text = getattr(response, "text", None)
+            if isinstance(text, str) and text.strip():
+                data = _extract_rpc_response(text)
+        else:
+            try:
+                parsed = response.json()
+            except Exception:
+                parsed = {}
+            if isinstance(parsed, dict):
+                data = parsed
         if not data:
             text = getattr(response, "text", None)
             if isinstance(text, str) and text.strip():
                 data = _extract_rpc_response(text)
 
         sid: Optional[str] = None
-        resp_headers = getattr(response, "headers", None)
         if hasattr(resp_headers, "get"):
             try:
                 value = resp_headers.get("Mcp-Session-Id") or resp_headers.get(

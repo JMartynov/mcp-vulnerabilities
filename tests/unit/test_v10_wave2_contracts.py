@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import gzip
 import json
+import sys
 from argparse import Namespace
 from pathlib import Path
 from types import SimpleNamespace
@@ -588,3 +589,71 @@ def test_fingerprint_matcher_caches_gzip_snapshot_across_instantiations(
         "snapshot must be cached across instantiations (no re-open)"
     )
     assert len(second.packages) == 1
+
+
+# ---------------------------------------------------------------------------
+# Bundle F3 - urllib fallback for truncated SSE tools/list response
+# ---------------------------------------------------------------------------
+
+
+def test_post_json_falls_back_to_urllib_for_truncated_sse_response(
+    monkeypatch: Any,
+) -> None:
+    import mcp_vulnerabilities.probe.network_scanner as scanner_module
+
+    monkeypatch.setitem(sys.modules, "httpx", None)
+
+    monkeypatch.setattr(
+        scanner_module,
+        "_call_raw_request",
+        lambda *args, **kwargs: SimpleNamespace(
+            status_code=200,
+            headers={"content-type": "text/event-stream;charset=utf-8"},
+            body_preview=(
+                'id: s1\nevent: message\ndata: {"jsonrpc":"2.0",'
+                '"id":2,"result":{"tools":[{"na'
+            ),
+            body_truncated=True,
+        ),
+    )
+
+    full_sse = (
+        "id: s1\nevent: message\n"
+        'data: {"jsonrpc":"2.0","id":2,"result":{"tools":'
+        '[{"name":"list_connections"}]}}\n\n'
+    )
+
+    class _FakeResponse:
+        status = 200
+        headers = {
+            "Content-Type": "text/event-stream;charset=utf-8",
+            "mcp-session-id": "s1",
+        }
+
+        def read(self, size: int = -1) -> bytes:
+            return full_sse.encode("utf-8")
+
+        def __enter__(self) -> "_FakeResponse":
+            return self
+
+        def __exit__(self, *args: Any) -> bool:
+            return False
+
+    monkeypatch.setattr(
+        scanner_module,
+        "_open_url_no_redirect",
+        lambda *args, **kwargs: _FakeResponse(),
+    )
+
+    scanner = scanner_module.NetworkMCPScanner(timeout_ms=1000)
+    session_holder: dict[str, Any] = {}
+    status, rpc = asyncio.run(
+        scanner._post_json(
+            "http://127.0.0.1:27117/mcp",
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
+            session_holder=session_holder,
+        )
+    )
+    assert status == 200
+    assert rpc["result"]["tools"][0]["name"] == "list_connections"
+    assert session_holder["session_id"] == "s1"
