@@ -1,9 +1,12 @@
 import gzip
+import hashlib
 import json
 import logging
-from functools import lru_cache
-from types import SimpleNamespace
+import os
+import pickle
+import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Dict, List, Protocol, Set, Tuple
 
 from .models import FingerprintMatchResult, ServerPackageSpec, VersionFingerprint
@@ -12,15 +15,64 @@ from .canonicalizer import extract_tool_signature, compute_toolset_canonical_has
 logger = logging.getLogger(__name__)
 
 
-@lru_cache(maxsize=4)
-def _load_snapshot_json(path_str: str, mtime_ns: int) -> Any:
-    """Read a passport snapshot, memoized by path + mtime."""
-    path = Path(path_str)
+def _snapshot_cache_path(path: Path) -> Path:
+    """Return the on-disk pickle cache path for a passport snapshot.
+
+    Prefers a hidden file next to the snapshot (so it is easy to clean up);
+    falls back to a deterministic file in the system temp directory when the
+    snapshot's directory is read-only / unwritable.
+    """
+    local = path.with_name(f".{path.name}.cache.pkl")
+    try:
+        if local.parent.is_dir() and os.access(local.parent, os.W_OK):
+            return local
+    except OSError:
+        pass
+    digest = hashlib.sha256(str(path.resolve()).encode("utf-8")).hexdigest()
+    return Path(tempfile.gettempdir()) / f"mcp-vuln-snapshot-{digest}.pkl"
+
+
+def _read_snapshot_raw(path: Path) -> Any:
+    """Cold-path snapshot read (gzip or plain JSON)."""
     if path.suffix == ".gz":
         with gzip.open(path, "rt", encoding="utf-8") as f:
             return json.load(f)
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def _load_snapshot_json(path_str: str) -> Any:
+    """Load a passport snapshot, using a fresh on-disk pickle cache when possible.
+
+    Cache validity is keyed on ``(st_mtime_ns, st_size)`` of the snapshot, so
+    stale entries are ignored. Any cache read/write failure (corruption,
+    permission errors, read-only directories) is non-fatal and falls back to
+    reading the snapshot directly.
+    """
+    path = Path(path_str)
+    try:
+        stat = path.stat()
+        meta = (stat.st_mtime_ns, stat.st_size)
+    except OSError:
+        return _read_snapshot_raw(path)
+
+    cache_path = _snapshot_cache_path(path)
+    try:
+        with open(cache_path, "rb") as f:
+            cached_meta, cached_data = pickle.load(f)
+        if cached_meta == meta:
+            return cached_data
+    except Exception:
+        pass
+
+    data = _read_snapshot_raw(path)
+    try:
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(cache_path, "wb") as f:
+            pickle.dump((meta, data), f)
+    except OSError:
+        logger.debug("Unable to write snapshot cache at %s", cache_path)
+    return data
 
 
 class FingerprintMatcherProtocol(Protocol):
@@ -65,11 +117,7 @@ class FingerprintMatcher:
             return
 
         try:
-            try:
-                mtime_ns = path.stat().st_mtime_ns
-            except OSError:
-                mtime_ns = 0
-            data = _load_snapshot_json(str(path.resolve()), mtime_ns)
+            data = _load_snapshot_json(str(path.resolve()))
 
             items_to_process = []
             if isinstance(data, dict):

@@ -474,6 +474,7 @@ class HttpDastProber:
                     severity="info",
                     rule="MCP-PROTO-LEGACY-STATEFUL",
                     rule_id="MCP-PROTO-LEGACY-STATEFUL",
+                    owasp_mcp_id="MCP01",
                     evidence={"protocolVersion": version},
                 )
             )
@@ -499,6 +500,7 @@ class HttpDastProber:
                     ),
                     severity="critical",
                     rule="http-unauthenticated-mcp",
+                    owasp_mcp_id="MCP07",
                     evidence={"status": exchange.status_code},
                 )
             )
@@ -594,6 +596,7 @@ class HttpDastProber:
                     ),
                     severity="high",
                     rule="cors-preflight",
+                    owasp_mcp_id="MCP07",
                     evidence={"acao": acao, "acac": acac},
                 )
             )
@@ -728,6 +731,7 @@ class HttpDastProber:
                     ),
                     severity="high",
                     rule="session-entropy",
+                    owasp_mcp_id="MCP07",
                     evidence={"session_id": session_id, "bits": bits},
                 )
             )
@@ -775,6 +779,7 @@ class HttpDastProber:
                     ),
                     severity="medium",
                     rule="tool-annotations",
+                    owasp_mcp_id="MCP03",
                     evidence={"tools": missing_annotations},
                 )
             )
@@ -791,6 +796,7 @@ class HttpDastProber:
                     ),
                     severity="medium",
                     rule="tool-schema-bounds",
+                    owasp_mcp_id="MCP05",
                     evidence={"fields": unbounded},
                 )
             )

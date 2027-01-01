@@ -1194,11 +1194,26 @@ def handle_probe(args: argparse.Namespace) -> None:
             vuln_id = str(getattr(f, "vulnerability_id", "VULNERABILITY"))
             pkg = getattr(f, "package_name", "")
             ver = getattr(f, "installed_version", "")
+            message = f"{pkg} @ {ver}: {vuln_id}".strip()
+            location_uri = (
+                str(pkg) if pkg else str(target) if target else "probe"
+            )
+            fingerprint = hashlib.sha256(
+                f"{vuln_id}|{location_uri}|{message}".encode("utf-8")
+            ).hexdigest()
             results.append(
                 {
                     "ruleId": vuln_id,
                     "level": "error",
-                    "message": {"text": f"{pkg} @ {ver}: {vuln_id}".strip()},
+                    "message": {"text": message},
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {"uri": location_uri}
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {"mcp/v1": fingerprint},
                 }
             )
             _ensure_rule(vuln_id, vuln_id, level="error")
@@ -1218,11 +1233,23 @@ def handle_probe(args: argparse.Namespace) -> None:
             message = str(
                 getattr(tf, "title", "") or getattr(tf, "description", "")
             )
+            location_uri = target_value or "probe"
+            fingerprint = hashlib.sha256(
+                f"{rule_id}|{location_uri}|{message}".encode("utf-8")
+            ).hexdigest()
             results.append(
                 {
                     "ruleId": rule_id,
                     "level": level,
                     "message": {"text": message},
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {"uri": location_uri}
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {"mcp/v1": fingerprint},
                 }
             )
             _ensure_rule(rule_id, message or rule_id, level=level)
