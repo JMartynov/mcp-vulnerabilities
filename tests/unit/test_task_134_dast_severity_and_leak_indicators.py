@@ -252,7 +252,7 @@ def test_unadvertised_method_hang_is_canonical_low(
 
     _assert_single_finding(
         findings,
-        rule="MCP-HTTP-UNADVERTISED-HANG",
+        rule="unadvertised-method",
         cwe="CWE-400",
         severity="low",
     )

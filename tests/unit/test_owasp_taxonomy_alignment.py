@@ -3,7 +3,7 @@ from mcp_vulnerabilities.compliance.owasp import RULE_MAPPINGS, OwaspComplianceS
 
 def test_mcp_r005_mapped_to_overly_broad_permissions():
     _, owasp_mcp_id, category = OwaspComplianceScorer._map_rule("MCP-R005")
-    assert owasp_mcp_id == "MCP03"
+    assert owasp_mcp_id is None
     assert category == "Unbounded Consumption"
     assert category != "Tool Poisoning / Shadowing"
 

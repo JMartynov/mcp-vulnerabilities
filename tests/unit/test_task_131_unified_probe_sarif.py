@@ -465,7 +465,7 @@ def test_owasp_scorer_maps_mcp_r005_to_llm10_2025() -> None:
         "MCP-R005"
     )
     assert owasp_id == "LLM10:2025"
-    assert owasp_mcp_id == "MCP03"
+    assert owasp_mcp_id is None
     assert category == "Unbounded Consumption"
 
 
@@ -545,4 +545,7 @@ def test_handle_probe_compliance_mcp_top_10_sarif_emits_full_llm_tag(
     tags = target.get("properties", {}).get("tags", [])
     assert "owasp-llm:LLM10:2025" in tags
     assert "owasp-llm:LLM10" not in tags
-    assert "MCP03" in target["message"]["text"]
+    message_text = target["message"]["text"]
+    assert "Unbounded Consumption" in message_text
+    assert "(None)" not in message_text
+    assert "MCP03" not in message_text

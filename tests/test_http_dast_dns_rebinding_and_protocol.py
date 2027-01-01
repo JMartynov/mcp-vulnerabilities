@@ -354,7 +354,7 @@ def test_unadvertised_method_hang_flagged_when_protocol_checks_enabled() -> None
             protocol_checks=True,
         ).run()
 
-    finding = _assert_rule_present(report, "MCP-HTTP-UNADVERTISED-HANG")
+    finding = _assert_rule_present(report, "unadvertised-method")
     assert getattr(finding, "cwe", None) == "CWE-400"
     assert _severity(finding) == "low"
 

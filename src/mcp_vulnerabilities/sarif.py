@@ -122,11 +122,16 @@ class ComplianceSarifReporter:
                 or violation.remediation_guidance
                 or rule_id
             )
+            compliance_ref = f" ({selected_id})" if selected_id else ""
             result = {
                 "ruleId": rule_id,
                 "level": level,
                 "message": {
-                    "text": f"Target '{violation.target}' violated {category_label} ({selected_id}). {violation.description}"
+                    "text": (
+                        f"Target '{violation.target}' violated "
+                        f"{category_label}{compliance_ref}. "
+                        f"{violation.description}"
+                    )
                 },
                 "properties": {"tags": tags},
                 "locations": [

@@ -77,11 +77,22 @@ def _load_snapshot_json(path: Path) -> Any:
         pass
 
     data = _read_snapshot_raw(path)
+    tmp_path: str | None = None
     try:
         cache_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(cache_path, "wb") as f:
+        with tempfile.NamedTemporaryFile(
+            dir=cache_path.parent, delete=False, suffix=".tmp"
+        ) as f:
+            tmp_path = f.name
             pickle.dump((meta, data), f)
+        os.replace(tmp_path, cache_path)
+        tmp_path = None
     except OSError:
+        if tmp_path is not None:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
         logger.debug("Unable to write snapshot cache at %s", cache_path)
     return data
 
