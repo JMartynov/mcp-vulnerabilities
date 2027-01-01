@@ -507,3 +507,42 @@ def test_handle_probe_compliance_llm_2025_sarif_tags_and_message(
     assert "owasp-llm:LLM00" not in tags
     assert "LLM10:2025" in target["message"]["text"]
     assert "MCP03" not in target["message"]["text"]
+
+
+def test_handle_probe_compliance_mcp_top_10_sarif_emits_full_llm_tag(
+    capsys: Any, monkeypatch: Any
+) -> None:
+    """MCP top 10 SARIF still emits the full LLM10:2025 tag."""
+    readiness_issues = [
+        ReadinessIssue(
+            rule_id="MCP-R005",
+            severity="WARNING",
+            target="tool:find_documents",
+            message="Broad permissions",
+            recommendation="Restrict",
+        ),
+    ]
+    args = _probe_args(
+        format="sarif",
+        readiness=True,
+        compliance="owasp-mcp-top-10",
+        protocol_checks=True,
+        analyzers="osv",
+    )
+    output = _run_probe(
+        capsys,
+        monkeypatch,
+        args,
+        threat_findings=[],
+        readiness_issues=readiness_issues,
+        http_dast_findings=[],
+    )
+    sarif = json.loads(output)
+    results = sarif["runs"][0]["results"]
+    target = next(
+        result for result in results if result["ruleId"] == "MCP-R005"
+    )
+    tags = target.get("properties", {}).get("tags", [])
+    assert "owasp-llm:LLM10:2025" in tags
+    assert "owasp-llm:LLM10" not in tags
+    assert "MCP03" in target["message"]["text"]

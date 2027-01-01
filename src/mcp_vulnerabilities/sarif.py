@@ -52,10 +52,7 @@ class ComplianceSarifReporter:
             tags = ["compliance", "security"]
             owasp_id = violation.owasp_id or ""
             if owasp_id and not owasp_id.startswith("LLM00"):
-                if is_llm_2025:
-                    tags.append(f"owasp-llm:{owasp_id}")
-                else:
-                    tags.append(f"owasp-llm:{owasp_id.split(':')[0]}")
+                tags.append(f"owasp-llm:{owasp_id}")
             if violation.owasp_mcp_id:
                 tags.append(f"owasp-mcp-top-10:{violation.owasp_mcp_id}")
 
