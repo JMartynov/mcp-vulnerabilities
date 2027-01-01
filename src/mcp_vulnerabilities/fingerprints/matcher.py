@@ -1,6 +1,7 @@
 import gzip
 import json
 import logging
+from functools import lru_cache
 from types import SimpleNamespace
 from pathlib import Path
 from typing import Any, Dict, List, Protocol, Set, Tuple
@@ -9,6 +10,17 @@ from .models import FingerprintMatchResult, ServerPackageSpec, VersionFingerprin
 from .canonicalizer import extract_tool_signature, compute_toolset_canonical_hash
 
 logger = logging.getLogger(__name__)
+
+
+@lru_cache(maxsize=4)
+def _load_snapshot_json(path_str: str, mtime_ns: int) -> Any:
+    """Read a passport snapshot, memoized by path + mtime."""
+    path = Path(path_str)
+    if path.suffix == ".gz":
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            return json.load(f)
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
 
 
 class FingerprintMatcherProtocol(Protocol):
@@ -53,12 +65,11 @@ class FingerprintMatcher:
             return
 
         try:
-            if path.suffix == ".gz":
-                with gzip.open(path, "rt", encoding="utf-8") as f:
-                    data = json.load(f)
-            else:
-                with open(path, "r", encoding="utf-8") as f:
-                    data = json.load(f)
+            try:
+                mtime_ns = path.stat().st_mtime_ns
+            except OSError:
+                mtime_ns = 0
+            data = _load_snapshot_json(str(path.resolve()), mtime_ns)
 
             items_to_process = []
             if isinstance(data, dict):

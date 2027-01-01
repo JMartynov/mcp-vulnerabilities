@@ -664,8 +664,6 @@ class NetworkMCPScanner:
     ) -> None:
         request_id = start_id
         for cap_key in ("tools", "prompts", "resources"):
-            if cap_key not in capabilities:
-                continue
             method = f"{cap_key}/list"
             req_headers = dict(headers)
             if session_holder.get("session_id"):

@@ -1,4 +1,4 @@
-from typing import List, Any, Tuple
+from typing import List, Any, Tuple, Optional
 from .models import ComplianceTier, ComplianceViolation, OwaspComplianceReport
 from mcp_vulnerabilities.analyzers.models import ReadinessIssue, ThreatFinding
 
@@ -23,7 +23,7 @@ RULE_MAPPINGS = {
     "MCP-R002": ("LLM00", "MCP09", "Tool Poisoning"),
     "MCP-R003": ("LLM00", "MCP09", "Tool Poisoning"),
     "MCP-R004": ("LLM00", "MCP09", "Tool Poisoning"),
-    "MCP-R005": ("LLM10:2025", "MCP03", "Overly Broad Permissions"),
+    "MCP-R005": ("LLM10:2025", "MCP03", "Unbounded Consumption"),
 
     # Tool Poisoning (threat category / generic)
     "TOOL_POISONING": ("LLM00", "MCP09", "Tool Poisoning"),
@@ -55,7 +55,8 @@ class OwaspComplianceScorer:
         cls,
         readiness_issues: List[ReadinessIssue] = None,
         threat_findings: List[ThreatFinding] = None,
-        taint_findings: List[Any] = None
+        taint_findings: List[Any] = None,
+        http_dast_findings: List[Any] = None,
     ) -> OwaspComplianceReport:
         readiness_issues = readiness_issues or []
         threat_findings = threat_findings or []
@@ -118,6 +119,27 @@ class OwaspComplianceScorer:
             )
             score -= cls._penalty(sev)
 
+        for entry in http_dast_findings or []:
+            normalized = _normalize_http_dast_finding(entry)
+            if not normalized:
+                continue
+            owasp_id, default_mcp, cat_name = cls._map_rule(normalized["rule_id"])
+            mcp_id = normalized["owasp_mcp_id"] or default_mcp
+            sev = normalized["severity"]
+            violations.append(
+                ComplianceViolation(
+                    owasp_id=owasp_id,
+                    owasp_mcp_id=mcp_id,
+                    category_name=cat_name,
+                    severity=sev,
+                    target=normalized["target"],
+                    description=normalized["description"],
+                    remediation_guidance=normalized["remediation"],
+                    original_rule_id=normalized["rule_id"],
+                )
+            )
+            score -= cls._penalty(sev)
+
         score = max(0, score)
 
         tier = ComplianceTier.COMPLIANT
@@ -144,3 +166,47 @@ class OwaspComplianceScorer:
         if sev == "MEDIUM" or sev == "WARNING": return 5
         if sev == "LOW" or sev == "INFO": return 1
         return 0
+
+
+def _normalize_http_dast_finding(entry: Any) -> Optional[dict]:
+    """Coerce a dict/object HTTP DAST finding into normalized fields."""
+    if isinstance(entry, dict):
+        rule_id = str(entry.get("rule_id") or entry.get("rule") or "")
+        severity = str(entry.get("severity") or "MEDIUM")
+        title = str(entry.get("title") or entry.get("description") or rule_id)
+        description = str(entry.get("description") or title)
+        owasp_mcp_id = entry.get("owasp_mcp_id") or entry.get("category")
+        target = str(entry.get("target") or "probe")
+        remediation = str(
+            entry.get("recommendation") or "Remediate HTTP DAST finding"
+        )
+    else:
+        rule_id = str(
+            getattr(entry, "rule_id", None) or getattr(entry, "rule", "") or ""
+        )
+        severity = str(getattr(entry, "severity", "MEDIUM") or "MEDIUM")
+        title = str(
+            getattr(entry, "title", None)
+            or getattr(entry, "description", None)
+            or rule_id
+        )
+        description = str(getattr(entry, "description", None) or title)
+        owasp_mcp_id = getattr(entry, "owasp_mcp_id", None) or getattr(
+            entry, "category", None
+        )
+        target = str(getattr(entry, "target", None) or "probe")
+        remediation = str(
+            getattr(entry, "recommendation", None)
+            or "Remediate HTTP DAST finding"
+        )
+    if not rule_id:
+        return None
+    return {
+        "rule_id": rule_id,
+        "severity": severity,
+        "title": title,
+        "description": description,
+        "owasp_mcp_id": str(owasp_mcp_id) if owasp_mcp_id else None,
+        "target": target,
+        "remediation": remediation,
+    }

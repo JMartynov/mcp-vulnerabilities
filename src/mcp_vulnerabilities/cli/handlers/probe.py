@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import logging
 import sys
 from pathlib import Path
@@ -201,6 +202,20 @@ def _append_http_dast_sarif_findings(
             props["owasp_mcp_id"] = str(owasp_mcp_id)
         if props:
             result_entry["properties"] = props
+        location_uri = str(
+            df.get("target") or df.get("url") or "probe"
+        )
+        result_entry["locations"] = [
+            {
+                "physicalLocation": {
+                    "artifactLocation": {"uri": location_uri}
+                }
+            }
+        ]
+        fingerprint = hashlib.sha256(
+            f"{rule_id}|{location_uri}|{message_text}".encode("utf-8")
+        ).hexdigest()
+        result_entry["partialFingerprints"] = {"mcp/v1": fingerprint}
         results.append(result_entry)
 
         if rule_id in seen_rule_ids:
@@ -997,7 +1012,9 @@ def handle_probe(args: argparse.Namespace) -> None:
             else []
         )
         compliance_report = OwaspComplianceScorer.evaluate(
-            readiness_issues=readiness_issues, threat_findings=findings
+            readiness_issues=readiness_issues,
+            threat_findings=findings,
+            http_dast_findings=http_dast_findings,
         )
 
         if args.format not in ("json", "sarif", "cyclonedx", "sbom", "spdx", "spdx-3.0"):
@@ -1053,6 +1070,12 @@ def handle_probe(args: argparse.Namespace) -> None:
             out["differential_discrepancies"] = differential_discrepancies
         if http_dast_findings:
             out["http_dast_findings"] = http_dast_findings
+            existing_findings = out.get("findings")
+            if not isinstance(existing_findings, list):
+                existing_findings = []
+            out["findings"] = list(existing_findings) + list(
+                http_dast_findings
+            )
         if getattr(args, "readiness", False) and readiness_report:
             out["readiness_score"] = readiness_report.score
             out["readiness_grade"] = readiness_report.grade
@@ -1103,6 +1126,12 @@ def handle_probe(args: argparse.Namespace) -> None:
                 framework=getattr(args, "compliance", None)
                 or "owasp-mcp-top-10",
             )
+            try:
+                sarif_out["runs"][0]["tool"]["driver"][
+                    "name"
+                ] = "MCP Vulnerability Probe"
+            except (KeyError, IndexError, TypeError):
+                pass
         else:
             driver_base: dict[str, Any] = {
                 "name": "MCP Vulnerability Probe",
@@ -1214,11 +1243,28 @@ def handle_probe(args: argparse.Namespace) -> None:
                     or getattr(issue, "recommendation", "")
                     or rule_id
                 )
+                message_text = (
+                    f"{message} (target: {target_value})"
+                    if target_value
+                    else message
+                )
+                location_uri = target_value or "probe"
+                fingerprint = hashlib.sha256(
+                    f"{rule_id}|{location_uri}|{message}".encode("utf-8")
+                ).hexdigest()
                 results.append(
                     {
                         "ruleId": rule_id,
                         "level": level,
-                        "message": {"text": message},
+                        "message": {"text": message_text},
+                        "locations": [
+                            {
+                                "physicalLocation": {
+                                    "artifactLocation": {"uri": location_uri}
+                                }
+                            }
+                        ],
+                        "partialFingerprints": {"mcp/v1": fingerprint},
                     }
                 )
                 _ensure_rule(rule_id, message or rule_id, level=level)

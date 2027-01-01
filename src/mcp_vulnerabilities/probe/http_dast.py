@@ -638,6 +638,7 @@ class HttpDastProber:
                     ),
                     severity=severity,
                     rule="error-banner-disclosure",
+                    owasp_mcp_id="MCP07",
                     evidence={
                         "status": exchange.status_code,
                         "server": server,
@@ -684,6 +685,7 @@ class HttpDastProber:
                     ),
                     severity=SEVERITY_UNADVERTISED_METHOD.lower(),
                     rule="unadvertised-method",
+                    owasp_mcp_id="MCP05",
                     evidence={"methods": offending},
                 )
             )
@@ -702,6 +704,7 @@ class HttpDastProber:
                     rule="MCP-HTTP-UNADVERTISED-HANG",
                     rule_id="MCP-HTTP-UNADVERTISED-HANG",
                     cwe_id="CWE-400",
+                    owasp_mcp_id="MCP05",
                     evidence={"hung_methods": hung, "timeout": timeout},
                 )
             )

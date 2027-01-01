@@ -466,7 +466,7 @@ def test_owasp_scorer_maps_mcp_r005_to_llm10_2025() -> None:
     )
     assert owasp_id == "LLM10:2025"
     assert owasp_mcp_id == "MCP03"
-    assert category == "Overly Broad Permissions"
+    assert category == "Unbounded Consumption"
 
 
 def test_handle_probe_compliance_llm_2025_sarif_tags_and_message(
