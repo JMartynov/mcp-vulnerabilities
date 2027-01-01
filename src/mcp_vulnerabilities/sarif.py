@@ -13,7 +13,10 @@ class ComplianceSarifReporter:
 
     @classmethod
     def generate_compliance_sarif(
-        cls, report: OwaspComplianceReport, target_path: Optional[str] = None
+        cls,
+        report: OwaspComplianceReport,
+        target_path: Optional[str] = None,
+        framework: str = "owasp-mcp-top-10",
     ) -> Dict[str, Any]:
         target_path = target_path or "schema.json"
 
@@ -40,10 +43,21 @@ class ComplianceSarifReporter:
         run = sarif["runs"][0]
         rules_dict: dict[str, Any] = {}
         results = []
+        is_llm_2025 = framework == "owasp-llm-2025"
 
         for violation in report.violations:
             rule_id = violation.original_rule_id
             level = cls._map_severity_to_level(violation.severity)
+
+            tags = ["compliance", "security"]
+            owasp_id = violation.owasp_id or ""
+            if owasp_id and not owasp_id.startswith("LLM00"):
+                if is_llm_2025:
+                    tags.append(f"owasp-llm:{owasp_id}")
+                else:
+                    tags.append(f"owasp-llm:{owasp_id.split(':')[0]}")
+            if violation.owasp_mcp_id:
+                tags.append(f"owasp-mcp-top-10:{violation.owasp_mcp_id}")
 
             if rule_id not in rules_dict:
                 rules_dict[rule_id] = {
@@ -59,16 +73,20 @@ class ComplianceSarifReporter:
                         "markdown": f"**Remediation:** {violation.remediation_guidance}"
                     },
                     "properties": {
-                        "tags": ["compliance", "security", f"owasp-mcp-top-10:{violation.owasp_mcp_id}", f"owasp-llm:{violation.owasp_id.split(':')[0]}"]
+                        "tags": tags
                     }
                 }
 
+            selected_id = (
+                violation.owasp_id if is_llm_2025 else violation.owasp_mcp_id
+            )
             result = {
                 "ruleId": rule_id,
                 "level": level,
                 "message": {
-                    "text": f"Target '{violation.target}' violated {violation.category_name} ({violation.owasp_mcp_id}). {violation.description}"
+                    "text": f"Target '{violation.target}' violated {violation.category_name} ({selected_id}). {violation.description}"
                 },
+                "properties": {"tags": tags},
                 "locations": [
                     {
                         "physicalLocation": {

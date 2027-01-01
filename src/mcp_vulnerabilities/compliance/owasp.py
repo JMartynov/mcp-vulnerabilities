@@ -23,7 +23,7 @@ RULE_MAPPINGS = {
     "MCP-R002": ("LLM00", "MCP09", "Tool Poisoning"),
     "MCP-R003": ("LLM00", "MCP09", "Tool Poisoning"),
     "MCP-R004": ("LLM00", "MCP09", "Tool Poisoning"),
-    "MCP-R005": ("LLM00", "MCP03", "Overly Broad Permissions"),
+    "MCP-R005": ("LLM10:2025", "MCP03", "Overly Broad Permissions"),
 
     # Tool Poisoning (threat category / generic)
     "TOOL_POISONING": ("LLM00", "MCP09", "Tool Poisoning"),

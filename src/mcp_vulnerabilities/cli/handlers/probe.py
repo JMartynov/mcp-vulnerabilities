@@ -103,22 +103,39 @@ def _configure_stderr_logging() -> None:
                 handler.stream = sys.stderr
 
 
+def _extract_tool_name(value: Any) -> str:
+    """Normalize a target/tool reference to a bare tool name."""
+    if not isinstance(value, str):
+        return ""
+    raw = value.strip()
+    if not raw:
+        return ""
+    if raw.startswith("tool:"):
+        name = raw[len("tool:"):]
+        if ".param:" in name:
+            name = name.split(".param:", 1)[0]
+        return name.strip()
+    return raw
+
+
 def _collect_affected_tools(
     tamper_report: Any,
     report: Any,
     threat_findings: list[Any] | None,
+    readiness_issues: list[Any] | None = None,
+    compliance_report: Any | None = None,
 ) -> list[str]:
-    """Collect deduplicated affected tool names from all sources."""
-    affected: list[str] = []
-    seen: set[str] = set()
+    """Collect deduplicated, sorted affected tool names from all sources."""
+    affected: set[str] = set()
 
     def _add(name: Any) -> None:
-        if not isinstance(name, str):
-            return
-        cleaned = name.strip()
-        if cleaned and cleaned not in seen:
-            seen.add(cleaned)
-            affected.append(cleaned)
+        cleaned = _extract_tool_name(name)
+        if cleaned:
+            affected.add(cleaned)
+
+    def _add_from_obj(obj: Any) -> None:
+        for attr in ("matched_target", "target", "tool_name", "tool"):
+            _add(getattr(obj, attr, None))
 
     for incident in getattr(tamper_report, "incidents", None) or []:
         for tool in getattr(incident, "affected_tools", None) or []:
@@ -127,10 +144,19 @@ def _collect_affected_tools(
     for warning in getattr(report, "tool_warnings", None) or []:
         _add(getattr(warning, "tool_name", None))
 
-    for finding in threat_findings or []:
-        _add(getattr(finding, "matched_target", None))
+    for finding in getattr(report, "findings", None) or []:
+        _add_from_obj(finding)
 
-    return affected
+    for finding in threat_findings or []:
+        _add_from_obj(finding)
+
+    for issue in readiness_issues or []:
+        _add_from_obj(issue)
+
+    for violation in getattr(compliance_report, "violations", None) or []:
+        _add_from_obj(violation)
+
+    return sorted(affected)
 
 
 def _append_http_dast_sarif_findings(
@@ -997,7 +1023,18 @@ def handle_probe(args: argparse.Namespace) -> None:
             else:
                 print("  No compliance violations detected.")
 
-    affected_tools = _collect_affected_tools(tamper_report, report, findings)
+    readiness_issues_for_tools = (
+        readiness_report.issues
+        if getattr(args, "readiness", False) and readiness_report
+        else []
+    )
+    affected_tools = _collect_affected_tools(
+        tamper_report,
+        report,
+        findings,
+        readiness_issues=readiness_issues_for_tools,
+        compliance_report=compliance_report,
+    )
 
     if args.format == "json":
         import json
@@ -1061,45 +1098,13 @@ def handle_probe(args: argparse.Namespace) -> None:
             from mcp_vulnerabilities.sarif import ComplianceSarifReporter
 
             sarif_out = ComplianceSarifReporter.generate_compliance_sarif(
-                compliance_report, target_path="probe"
-            )
-            _append_http_dast_sarif_findings(
-                sarif_out, http_dast_findings, severity_levels
+                compliance_report,
+                target_path="probe",
+                framework=getattr(args, "compliance", None)
+                or "owasp-mcp-top-10",
             )
         else:
-            sarif_results: list[dict[str, Any]] = []
-            for f in getattr(report, "findings", None) or []:
-                vuln_id = getattr(f, "vulnerability_id", "VULNERABILITY")
-                pkg = getattr(f, "package_name", "")
-                ver = getattr(f, "installed_version", "")
-                sarif_results.append(
-                    {
-                        "ruleId": str(vuln_id),
-                        "level": "error",
-                        "message": {
-                            "text": f"{pkg} @ {ver}: {vuln_id}".strip()
-                        },
-                    }
-                )
-            for tf in findings or []:
-                severity = getattr(
-                    getattr(tf, "severity", None), "value", "MEDIUM"
-                )
-                sarif_results.append(
-                    {
-                        "ruleId": str(getattr(tf, "rule_id", "THREAT")),
-                        "level": severity_levels.get(
-                            str(severity).upper(), "warning"
-                        ),
-                        "message": {
-                            "text": str(
-                                getattr(tf, "title", "")
-                                or getattr(tf, "description", "")
-                            )
-                        },
-                    }
-                )
-            driver: dict[str, Any] = {
+            driver_base: dict[str, Any] = {
                 "name": "MCP Vulnerability Probe",
                 "version": __version__,
             }
@@ -1108,14 +1113,123 @@ def handle_probe(args: argparse.Namespace) -> None:
                 "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
                 "runs": [
                     {
-                        "tool": {"driver": driver},
-                        "results": sarif_results,
+                        "tool": {"driver": driver_base},
+                        "results": [],
                     }
                 ],
             }
-            _append_http_dast_sarif_findings(
-                sarif_out, http_dast_findings, severity_levels
+
+        run = sarif_out["runs"][0]
+        results = run.setdefault("results", [])
+        driver = run.setdefault("tool", {}).setdefault("driver", {})
+        driver_rules = driver.get("rules")
+        if not isinstance(driver_rules, list):
+            driver_rules = []
+        seen_rule_ids: set[str] = {
+            str(rule["id"])
+            for rule in driver_rules
+            if isinstance(rule, dict) and rule.get("id") is not None
+        }
+
+        def _ensure_rule(
+            rule_id: str,
+            short_desc: str,
+            level: str = "warning",
+        ) -> None:
+            if rule_id in seen_rule_ids:
+                return
+            seen_rule_ids.add(rule_id)
+            driver_rules.append(
+                {
+                    "id": rule_id,
+                    "shortDescription": {"text": short_desc},
+                    "defaultConfiguration": {"level": level},
+                }
             )
+
+        emitted_rule_ids: set[str] = set()
+        emitted_pairs: set[tuple[str, str]] = set()
+        if compliance_report:
+            for violation in (
+                getattr(compliance_report, "violations", None) or []
+            ):
+                original = str(
+                    getattr(violation, "original_rule_id", "") or ""
+                )
+                target_value = str(getattr(violation, "target", "") or "")
+                if original:
+                    emitted_rule_ids.add(original)
+                    emitted_pairs.add((original, target_value))
+
+        for f in getattr(report, "findings", None) or []:
+            vuln_id = str(getattr(f, "vulnerability_id", "VULNERABILITY"))
+            pkg = getattr(f, "package_name", "")
+            ver = getattr(f, "installed_version", "")
+            results.append(
+                {
+                    "ruleId": vuln_id,
+                    "level": "error",
+                    "message": {"text": f"{pkg} @ {ver}: {vuln_id}".strip()},
+                }
+            )
+            _ensure_rule(vuln_id, vuln_id, level="error")
+
+        for tf in findings or []:
+            rule_id = str(getattr(tf, "rule_id", "THREAT"))
+            target_value = str(getattr(tf, "matched_target", "") or "")
+            if compliance_report and (
+                rule_id in emitted_rule_ids
+                or (rule_id, target_value) in emitted_pairs
+            ):
+                continue
+            severity = getattr(
+                getattr(tf, "severity", None), "value", "MEDIUM"
+            )
+            level = severity_levels.get(str(severity).upper(), "warning")
+            message = str(
+                getattr(tf, "title", "") or getattr(tf, "description", "")
+            )
+            results.append(
+                {
+                    "ruleId": rule_id,
+                    "level": level,
+                    "message": {"text": message},
+                }
+            )
+            _ensure_rule(rule_id, message or rule_id, level=level)
+
+        if readiness_report is not None:
+            for issue in getattr(readiness_report, "issues", None) or []:
+                rule_id = str(getattr(issue, "rule_id", "MCP-RULE"))
+                target_value = str(getattr(issue, "target", "") or "")
+                if compliance_report and (
+                    rule_id in emitted_rule_ids
+                    or (rule_id, target_value) in emitted_pairs
+                ):
+                    continue
+                sev = str(getattr(issue, "severity", "WARNING")).upper()
+                level = severity_levels.get(sev, "warning")
+                message = str(
+                    getattr(issue, "message", "")
+                    or getattr(issue, "recommendation", "")
+                    or rule_id
+                )
+                results.append(
+                    {
+                        "ruleId": rule_id,
+                        "level": level,
+                        "message": {"text": message},
+                    }
+                )
+                _ensure_rule(rule_id, message or rule_id, level=level)
+
+        if driver_rules:
+            driver["rules"] = driver_rules
+
+        _append_http_dast_sarif_findings(
+            sarif_out, http_dast_findings, severity_levels
+        )
+
         run = sarif_out["runs"][0]
         run.setdefault("properties", {})["affected_tools"] = affected_tools
         print(json.dumps(sarif_out, indent=2))
