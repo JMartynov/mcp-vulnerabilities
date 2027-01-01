@@ -374,7 +374,12 @@ def test_probe_json_surfaces_http_dast_findings_and_penalizes_score(
         http_dast_findings=_http_dast_medium_findings(),
     )
     out = json.loads(output)
-    assert out.get("findings"), "JSON findings must surface HTTP DAST findings"
+    assert out.get("http_dast_findings"), (
+        "JSON http_dast_findings must surface HTTP DAST findings"
+    )
+    assert not out.get("findings"), (
+        "HTTP DAST findings must not be duplicated into JSON findings"
+    )
     compliance = out.get("compliance") or {}
     assert compliance.get("score", 100) < 96, (
         "HTTP DAST findings must penalize compliance score"
@@ -417,8 +422,10 @@ def test_http_dast_error_disclosure_and_unadvertised_method_set_owasp_mcp_id(
     finding = error_findings[0]
     assert finding.rule == "error-banner-disclosure"
     assert finding.cwe == "CWE-209"
-    assert finding.owasp_mcp_id, (
-        "error-banner-disclosure must carry an owasp_mcp_id"
+    assert finding.cwe_id == "CWE-209"
+    assert finding.owasp_mcp_id != "MCP07"
+    assert finding.owasp_mcp_id is None, (
+        "error-banner-disclosure must not hardcode MCP07"
     )
 
     def _fake_unadvertised_request(*_args: Any, **_kwargs: Any) -> Any:
@@ -441,8 +448,10 @@ def test_http_dast_error_disclosure_and_unadvertised_method_set_owasp_mcp_id(
         f for f in unadvertised_findings if f.rule == "unadvertised-method"
     )
     assert finding.cwe == "CWE-400"
-    assert finding.owasp_mcp_id, (
-        "unadvertised-method must carry an owasp_mcp_id"
+    assert finding.cwe_id == "CWE-400"
+    assert finding.owasp_mcp_id != "MCP05"
+    assert finding.owasp_mcp_id is None, (
+        "unadvertised-method must not hardcode MCP05"
     )
 
 

@@ -84,11 +84,18 @@ class ComplianceSarifReporter:
             if violation.owasp_mcp_id:
                 tags.append(f"owasp-mcp-top-10:{violation.owasp_mcp_id}")
 
+            if is_llm_2025:
+                category_label = violation.category_name
+            else:
+                category_label = _mcp_category_label(
+                    violation.owasp_mcp_id, violation.category_name
+                )
+
             if rule_id not in rules_dict:
                 rules_dict[rule_id] = {
                     "id": rule_id,
-                    "name": violation.category_name.replace(" ", "").replace("/", ""),
-                    "shortDescription": {"text": f"Compliance Violation: {violation.category_name}"},
+                    "name": category_label.replace(" ", "").replace("/", ""),
+                    "shortDescription": {"text": f"Compliance Violation: {category_label}"},
                     "fullDescription": {
                         "text": f"{violation.description}\nRemediation: {violation.remediation_guidance}"
                     },
@@ -109,12 +116,6 @@ class ComplianceSarifReporter:
                 and not owasp_id.startswith("LLM00")
             ):
                 selected_id = owasp_id
-            if is_llm_2025:
-                category_label = violation.category_name
-            else:
-                category_label = _mcp_category_label(
-                    violation.owasp_mcp_id, violation.category_name
-                )
             result = {
                 "ruleId": rule_id,
                 "level": level,

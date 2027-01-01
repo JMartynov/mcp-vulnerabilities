@@ -720,7 +720,7 @@ class HttpDastProber:
                     rule="MCP-HTTP-UNADVERTISED-HANG",
                     rule_id="MCP-HTTP-UNADVERTISED-HANG",
                     cwe_id="CWE-400",
-                    owasp_mcp_id="MCP05",
+                    owasp_mcp_id=None,
                     evidence={
                         "hung_methods": hung,
                         "timeout": timeout,
