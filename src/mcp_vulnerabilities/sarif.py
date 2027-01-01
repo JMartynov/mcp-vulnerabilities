@@ -1,3 +1,4 @@
+import hashlib
 from typing import Dict, Any, Optional
 from mcp_vulnerabilities.compliance.models import OwaspComplianceReport
 
@@ -98,6 +99,10 @@ class ComplianceSarifReporter:
                     }
                 ]
             }
+            fingerprint = hashlib.sha256(
+                f"{rule_id}|{violation.target}".encode("utf-8")
+            ).hexdigest()[:16]
+            result["partialFingerprints"] = {"mcp/v1": fingerprint}
             results.append(result)
 
         run["tool"]["driver"]["rules"] = sorted(list(rules_dict.values()), key=lambda r: r["id"])

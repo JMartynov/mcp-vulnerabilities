@@ -180,11 +180,18 @@ def _append_http_dast_sarif_findings(
         for rule in rules
         if isinstance(rule, dict) and rule.get("id") is not None
     }
+    existing_result_rule_ids: set[str] = {
+        str(r["ruleId"])
+        for r in results
+        if isinstance(r, dict) and r.get("ruleId") is not None
+    }
 
     for df in http_dast_findings:
         if not isinstance(df, dict):
             continue
         rule_id = str(df.get("rule_id") or df.get("rule") or "HTTP-DAST")
+        if rule_id in existing_result_rule_ids:
+            continue
         severity = str(df.get("severity") or "MEDIUM").upper()
         level = severity_levels.get(severity, "warning")
         message_text = str(df.get("title") or df.get("description") or rule_id)

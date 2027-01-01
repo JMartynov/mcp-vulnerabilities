@@ -25,6 +25,10 @@ RULE_MAPPINGS = {
     "MCP-R004": ("LLM00", "MCP09", "Tool Poisoning"),
     "MCP-R005": ("LLM10:2025", "MCP03", "Unbounded Consumption"),
 
+    # HTTP DAST
+    "error-banner-disclosure": ("LLM02:2025", "MCP01", "Information Disclosure"),
+    "unadvertised-method": ("LLM06:2025", "MCP02", "Unadvertised Method Handling"),
+
     # Tool Poisoning (threat category / generic)
     "TOOL_POISONING": ("LLM00", "MCP09", "Tool Poisoning"),
 }
@@ -124,6 +128,8 @@ class OwaspComplianceScorer:
             if not normalized:
                 continue
             owasp_id, default_mcp, cat_name = cls._map_rule(normalized["rule_id"])
+            if cat_name == "Unknown Vulnerability":
+                cat_name = normalized["title"] or normalized["rule_id"]
             mcp_id = normalized["owasp_mcp_id"] or default_mcp
             sev = normalized["severity"]
             violations.append(
