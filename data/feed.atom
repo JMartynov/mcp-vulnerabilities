@@ -5,10 +5,48 @@
   <id>https://github.com/JMartynov/mcp-vulnerabilities/feed.atom</id>
   <link rel="self" href="https://github.com/JMartynov/mcp-vulnerabilities/raw/main/data/feed.atom" />
   <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities" />
-  <updated>2026-12-31T18:19:43.063Z</updated>
+  <updated>2027-01-01T10:17:23.753Z</updated>
   <author>
     <name>MCP Security Community</name>
   </author>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2027-1972</id>
+    <title>[MEDIUM] CVE-2027-1972: Postiz offers an MCP server that accepts the same API key as the public API and exposes the Postiz tools and the AI agen</title>
+    <link rel="alternate" href="https://github.com/gitroomhq/postiz-app" />
+    <updated>2027-01-01T10:17:23.753Z</updated>
+    <published>2027-01-01T09:34:31.530Z</published>
+    <summary>Postiz offers an MCP server that accepts the same API key as the public API and exposes the Postiz tools and the AI agen</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2027-1972&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 5.4)&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; postiz-app, postiz-app&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Postiz offers an MCP server that accepts the same API key as the public API and exposes the Postiz tools and the AI agent to MCP clients. The public API refuses an organization without a subscription, and the web interface makes the AI agent available on paid plans only. The MCP endpoints that sign in with an API key did not check for a subscription, so an organization without one could connect and call the agent, and each call ran the configured language model at the operator's expense. No credits were deducted. This is a missing authorization check in the MCP server.
+
+This affects installations with Stripe billing configured, such as the hosted service. Installations without billing make every feature available and are not affected. Any registered user can make the requests, and self-registration is open unless DISABLE_REGISTRATION is set.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://gadvisory.org/advisories/PSA-2026-5X12WR"&gt;https://gadvisory.org/advisories/PSA-2026-5X12WR&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/gitroomhq/postiz-app"&gt;https://github.com/gitroomhq/postiz-app&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/gitroomhq/postiz-app/commit/f8251805f7d85f6cd7d95392344b30e484368f10"&gt;https://github.com/gitroomhq/postiz-app/commit/f8251805f7d85f6cd7d95392344b30e484368f10&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/gitroomhq/postiz-app/releases/tag/v2.27.0"&gt;https://github.com/gitroomhq/postiz-app/releases/tag/v2.27.0&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-163758</id>
+    <title>[HIGH] CVE-2026-163758: Kensaku before 1.0.21 contains an improper link resolution vulnerability in agent_read_allowed() that allows MCP clients</title>
+    <link rel="alternate" href="https://github.com/advisories/GHSA-2f58-wrpc-gp45" />
+    <updated>2027-01-01T03:31:27Z</updated>
+    <published>2027-01-01T02:18:34.446Z</published>
+    <summary>Kensaku before 1.0.21 contains an improper link resolution vulnerability in agent_read_allowed() that allows MCP clients</summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-163758&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; kensaku&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;Kensaku before 1.0.21 contains an improper link resolution vulnerability in agent_read_allowed() that allows MCP clients to read credential files via symbolic links. Attackers can request an indexed symlink with a harmless name like notes.txt that points to a private SSH key, bypassing the filename-only denylist and exposing the key's contents.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/advisories/GHSA-2f58-wrpc-gp45"&gt;https://github.com/advisories/GHSA-2f58-wrpc-gp45&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/yjid/kensaku/blob/v1.0.20/src-tauri/src/agent/mcp.rs#L806-L870"&gt;https://github.com/yjid/kensaku/blob/v1.0.20/src-tauri/src/agent/mcp.rs#L806-L870&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/yjid/kensaku/blob/v1.0.20/src-tauri/src/agent/mod.rs#L788-L820"&gt;https://github.com/yjid/kensaku/blob/v1.0.20/src-tauri/src/agent/mod.rs#L788-L820&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/yjid/kensaku/commit/e7ac828294a611f73c7276ff575597694033ea7d"&gt;https://github.com/yjid/kensaku/commit/e7ac828294a611f73c7276ff575597694033ea7d&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>urn:mcp:vulnerability:CVE-2026-163493</id>
     <title>[CRITICAL] CVE-2026-163493: StarRocks mcp-server-starrocks before 0.5.0 contains an eval injection vulnerability in the query_and_plotly_chart tool </title>
@@ -353,15 +391,17 @@ A reverse proxy does not protect against Brotli responses from servers Xum conne
   <entry>
     <id>urn:mcp:vulnerability:CVE-2026-157950</id>
     <title>[HIGH] CVE-2026-157950: A flaw was found in the Model Context Protocol (MCP) server implementation within the Quarkus MCP extension. The issue o</title>
-    <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities/blob/main/data/vulnerabilities/CVE-2026-157950.json" />
-    <updated>2026-12-28T17:24:36.777Z</updated>
-    <published>2026-12-24T15:18:06.620Z</published>
+    <link rel="alternate" href="https://github.com/advisories/GHSA-fx5w-wpqg-ghcj" />
+    <updated>2027-01-01T06:30:22Z</updated>
+    <published>2026-12-24T15:05:14.523Z</published>
     <summary>A flaw was found in the Model Context Protocol (MCP) server implementation within the Quarkus MCP extension. The issue o</summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-157950&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; HIGH (CVSS 8.8)&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; quarkus-mcp-server-http&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;A flaw was found in the Model Context Protocol (MCP) server implementation within the Quarkus MCP extension. The issue occurs because transient notification connections use predictable sequential identifiers and lack proper ownership validation. An authenticated attacker can exploit this to intercept, modify, or terminate notification streams belonging to other users.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://access.redhat.com/security/cve/CVE-2026-149279"&gt;https://access.redhat.com/security/cve/CVE-2026-149279&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://access.redhat.com/security/cve/CVE-2026-157949"&gt;https://access.redhat.com/security/cve/CVE-2026-157949&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://access.redhat.com/security/cve/CVE-2026-157950"&gt;https://access.redhat.com/security/cve/CVE-2026-157950&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://bugzilla.redhat.com/show_bug.cgi?id=2605087"&gt;https://bugzilla.redhat.com/show_bug.cgi?id=2605087&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;&lt;/p&gt;</content>
@@ -536,6 +576,24 @@ Improper Authentication and issuer confusion vulnerability in the Generic Toolbo
 &lt;li&gt;&lt;a href="https://github.com/aimeos/aimeos/blob/2026.10.3/config/shop.php#L5-L13"&gt;https://github.com/aimeos/aimeos/blob/2026.10.3/config/shop.php#L5-L13&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://github.com/aimeos/aimeos/commit/3d91cd039b81411fa1bea62fe36819b4482948d3"&gt;https://github.com/aimeos/aimeos/commit/3d91cd039b81411fa1bea62fe36819b4482948d3&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://github.com/aimeos/aimeos/security/advisories/GHSA-fwhh-6xvx-v3mx"&gt;https://github.com/aimeos/aimeos/security/advisories/GHSA-fwhh-6xvx-v3mx&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>urn:mcp:vulnerability:CVE-2026-157949</id>
+    <title>[MEDIUM] CVE-2026-157949: The Model Context Protocol (MCP) server in Quarkus allows the server to request information from clients. A flaw in how </title>
+    <link rel="alternate" href="https://github.com/advisories/GHSA-29hv-q5hx-v4q6" />
+    <updated>2027-01-01T06:31:25Z</updated>
+    <published>2026-12-22T23:36:56.619Z</published>
+    <summary>The Model Context Protocol (MCP) server in Quarkus allows the server to request information from clients. A flaw in how </summary>
+    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-157949&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 6.5)&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; quarkus-mcp-server-core&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;The Model Context Protocol (MCP) server in Quarkus allows the server to request information from clients. A flaw in how the server tracks these requests allows one client to answer a request intended for another client. By sending a specially crafted message with a predicted ID, an attacker can trick the server into using malicious data instead of the real client's response.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://access.redhat.com/security/cve/CVE-2026-149279"&gt;https://access.redhat.com/security/cve/CVE-2026-149279&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://access.redhat.com/security/cve/CVE-2026-157949"&gt;https://access.redhat.com/security/cve/CVE-2026-157949&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://access.redhat.com/security/cve/CVE-2026-157950"&gt;https://access.redhat.com/security/cve/CVE-2026-157950&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://bugzilla.redhat.com/show_bug.cgi?id=2605085"&gt;https://bugzilla.redhat.com/show_bug.cgi?id=2605085&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
@@ -1362,9 +1420,9 @@ A member who was removed or disabled could therefore keep using a token they had
   <entry>
     <id>urn:mcp:vulnerability:CVE-2026-149279</id>
     <title>[MEDIUM] CVE-2026-149279: The URI of every registered resource template in the Quarkus MCP server (io.quarkiverse.mcp:quarkus-mcp-server-core) is </title>
-    <link rel="alternate" href="https://github.com/JMartynov/mcp-vulnerabilities/blob/main/data/vulnerabilities/CVE-2026-149279.json" />
-    <updated>2026-12-11T00:17:10.300Z</updated>
-    <published>2026-12-10T10:17:32.490Z</published>
+    <link rel="alternate" href="https://github.com/advisories/GHSA-f729-c3jp-xc43" />
+    <updated>2027-01-01T06:30:22Z</updated>
+    <published>2026-12-10T09:55:28.115Z</published>
     <summary>The URI of every registered resource template in the Quarkus MCP server (io.quarkiverse.mcp:quarkus-mcp-server-core) is </summary>
     <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-149279&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 5.3)&lt;/p&gt;
@@ -1376,6 +1434,8 @@ For a template whose variables are separated by a literal other than /, such as 
 The vulnerable code has been present since resource templates were introduced and ships in every release from 1.0.0.Alpha3 onwards. Exposure requires that the application declare at least one resource template with two or more variables separated by a literal other than / (the separator must also be able to occur inside a variable value), and that the attacker can reach the MCP server over a network transport (streamable HTTP or SSE) without prior authentication. Applications exposing the server only over stdio, or behind authentication, are not directly exposed.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
 &lt;li&gt;&lt;a href="https://access.redhat.com/security/cve/CVE-2026-149279"&gt;https://access.redhat.com/security/cve/CVE-2026-149279&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://access.redhat.com/security/cve/CVE-2026-157949"&gt;https://access.redhat.com/security/cve/CVE-2026-157949&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://access.redhat.com/security/cve/CVE-2026-157950"&gt;https://access.redhat.com/security/cve/CVE-2026-157950&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://bugzilla.redhat.com/show_bug.cgi?id=2596081"&gt;https://bugzilla.redhat.com/show_bug.cgi?id=2596081&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;&lt;/p&gt;</content>
   </entry>
@@ -1986,54 +2046,6 @@ To remediate this issue, users should upgrade to version 0.1.10 or later.&lt;/p&
 &lt;li&gt;&lt;a href="https://aws.amazon.com/security/security-bulletins/2026-208-aws"&gt;https://aws.amazon.com/security/security-bulletins/2026-208-aws&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://github.com/awslabs/mcp/security/advisories/GHSA-4h8f-6284-fpxp"&gt;https://github.com/awslabs/mcp/security/advisories/GHSA-4h8f-6284-fpxp&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;&lt;a href="https://pypi.org/project/awslabs.aws-healthomics-mcp-server/0.1.10"&gt;https://pypi.org/project/awslabs.aws-healthomics-mcp-server/0.1.10&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-141546</id>
-    <title>[MEDIUM] CVE-2026-141546: KiCad MCP Pro is an MCP server connecting AI agents to KiCad schematic and PCB workflows. Prior to 4.20.1, variant_expor</title>
-    <link rel="alternate" href="https://github.com/oaslananka/kicad-mcp-pro/commit/1ddb8ce1d3a8a67d4670f947a582d07c9ba29130" />
-    <updated>2026-12-18T21:56:21.933Z</updated>
-    <published>2026-12-02T19:18:01.403Z</published>
-    <summary>KiCad MCP Pro is an MCP server connecting AI agents to KiCad schematic and PCB workflows. Prior to 4.20.1, variant_expor</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-141546&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 5.0)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; kicad-mcp-pro&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;KiCad MCP Pro is an MCP server connecting AI agents to KiCad schematic and PCB workflows. Prior to 4.20.1, variant_export_bom, variant_export_schematic, and variant_export_manufacturing_package in src/kicad_mcp/tools/variants.py join unvalidated variant or output_name values to the output directory after the workspace check. A caller able to invoke these tools can use traversal or an absolute path to create directories or write and overwrite files outside KICAD_MCP_WORKSPACE_ROOT. Exploitation requires an active project and a schematic-capable profile; the tools are not in the default profile. No confidentiality impact is claimed. This issue is fixed in version 4.20.1.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/oaslananka/kicad-mcp-pro/commit/1ddb8ce1d3a8a67d4670f947a582d07c9ba29130"&gt;https://github.com/oaslananka/kicad-mcp-pro/commit/1ddb8ce1d3a8a67d4670f947a582d07c9ba29130&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/oaslananka/kicad-mcp-pro/pull/1806"&gt;https://github.com/oaslananka/kicad-mcp-pro/pull/1806&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/oaslananka/kicad-mcp-pro/releases/tag/mcp-server-v4.20.1"&gt;https://github.com/oaslananka/kicad-mcp-pro/releases/tag/mcp-server-v4.20.1&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="https://github.com/oaslananka/kicad-mcp-pro/security/advisories/GHSA-wfmg-598x-58c5"&gt;https://github.com/oaslananka/kicad-mcp-pro/security/advisories/GHSA-wfmg-598x-58c5&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-92146</id>
-    <title>[MEDIUM] CVE-2026-92146: CKAN MCP Server is a tool for querying CKAN open data portals. Prior to version 0.4.119, there is one missing normalizat</title>
-    <link rel="alternate" href="https://github.com/ondata/ckan-mcp-server/security/advisories/GHSA-x32r-mh7g-q2rf" />
-    <updated>2026-12-02T21:18:17.737Z</updated>
-    <published>2026-12-02T18:19:06.740Z</published>
-    <summary>CKAN MCP Server is a tool for querying CKAN open data portals. Prior to version 0.4.119, there is one missing normalizat</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-92146&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 6.8)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; ckan-mcp-server&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;CKAN MCP Server is a tool for querying CKAN open data portals. Prior to version 0.4.119, there is one missing normalization-and-classification pass in isBlockedIp. The affected ranges (64:ff9b::/96, 64:ff9b:1::/48, 2002::/16, ::/96) are not independently fixable — they are the same gap seen from different prefixes, and any patch that classifies a parsed address correctly closes all of them at once, while any patch that appends one prefix to the string-matching chain leaves the rest (and the non-canonical spellings of each) open. Because isBlockedIp() is the single shared decision point for BOTH the literal-URL guard (validateServerUrl) and the connection-time DNS-resolution guard (createSsrfSafeLookup / assertHostnameResolvesSafe), the gap applied to both halves: an attacker could pass the address as an IPv6 literal, or as a hostname whose AAAA record resolves to one. This issue has been patched in version 0.4.119.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/ondata/ckan-mcp-server/security/advisories/GHSA-x32r-mh7g-q2rf"&gt;https://github.com/ondata/ckan-mcp-server/security/advisories/GHSA-x32r-mh7g-q2rf&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <id>urn:mcp:vulnerability:CVE-2026-76897</id>
-    <title>[MEDIUM] CVE-2026-76897: CKAN MCP Server is a tool for querying CKAN open data portals. Prior to version 0.4.109, the Express-based HTTP transpor</title>
-    <link rel="alternate" href="https://github.com/ondata/ckan-mcp-server/security/advisories/GHSA-v3j5-c4v8-4pjr" />
-    <updated>2026-12-05T05:19:41.927Z</updated>
-    <published>2026-12-02T18:19:05.850Z</published>
-    <summary>CKAN MCP Server is a tool for querying CKAN open data portals. Prior to version 0.4.109, the Express-based HTTP transpor</summary>
-    <content type="html">&lt;p&gt;&lt;strong&gt;Vulnerability ID:&lt;/strong&gt; CVE-2026-76897&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Severity:&lt;/strong&gt; MEDIUM (CVSS 6.1)&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Affected Package(s):&lt;/strong&gt; ckan-mcp-server&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Details:&lt;/strong&gt;&lt;br&gt;CKAN MCP Server is a tool for querying CKAN open data portals. Prior to version 0.4.109, the Express-based HTTP transport exposes an MCP endpoint that does not validate the Origin or Host header of incoming requests. This violates the single mandatory security requirement the MCP specification places on HTTP transports (Basic/Transports, "Security Warning"). The SDK's StreamableHTTPServerTransport ships the controls to satisfy requirement 1 (enableDnsRebindingProtection, allowedHosts, allowedOrigins); none are configured. As a result any web page the victim visits can issue cross-origin JSON-RPC requests to the victim's MCP endpoint and invoke any registered tool. This issue has been patched in version 0.4.109.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;References:&lt;/strong&gt;&lt;ul&gt;
-&lt;li&gt;&lt;a href="https://github.com/ondata/ckan-mcp-server/security/advisories/GHSA-v3j5-c4v8-4pjr"&gt;https://github.com/ondata/ckan-mcp-server/security/advisories/GHSA-v3j5-c4v8-4pjr&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;&lt;/p&gt;</content>
   </entry>
 </feed>
