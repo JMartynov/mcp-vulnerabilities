@@ -201,6 +201,9 @@ def _append_http_dast_sarif_findings(
         severity = str(df.get("severity") or "MEDIUM").upper()
         level = severity_levels.get(severity, "warning")
         message_text = str(df.get("title") or df.get("description") or rule_id)
+        canonical_message = str(
+            df.get("description") or df.get("title") or rule_id
+        )
         result_entry: dict[str, Any] = {
             "ruleId": rule_id,
             "level": level,
@@ -225,7 +228,7 @@ def _append_http_dast_sarif_findings(
                 }
             }
         ]
-        fingerprint = build_fingerprint(rule_id, location_uri, message_text)
+        fingerprint = build_fingerprint(rule_id, location_uri, canonical_message)
         result_entry["partialFingerprints"] = {"mcp/v1": fingerprint}
         results.append(result_entry)
 
@@ -1080,6 +1083,23 @@ def handle_probe(args: argparse.Namespace) -> None:
 
         out = report.to_dict()
         out["affected_tools"] = affected_tools
+        _readiness_issue_count = (
+            len(getattr(readiness_report, "issues", None) or [])
+            if readiness_report is not None
+            else 0
+        )
+        _findings_count = len(
+            getattr(report, "findings", None) or []
+        ) + len(findings or [])
+        _dast_count = len(http_dast_findings or [])
+        out["summary"] = {
+            "total_findings": (
+                _findings_count + _readiness_issue_count + _dast_count
+            ),
+            "findings_count": _findings_count,
+            "readiness_issues_count": _readiness_issue_count,
+            "http_dast_findings_count": _dast_count,
+        }
         if run_threat:
             out["threat_findings"] = [f.to_dict() for f in findings]
         if import_lint_rejected:

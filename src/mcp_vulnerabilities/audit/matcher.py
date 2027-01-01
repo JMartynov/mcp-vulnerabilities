@@ -1,9 +1,13 @@
 """Vulnerability matching engine comparing discovered MCP client servers against OSV advisories."""
 
 import gzip
+import hashlib
 import json
 import logging
+import os
+import pickle
 import re
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -18,6 +22,68 @@ from mcp_vulnerabilities.models import OsvVulnerability
 from .parsers import DiscoveredClientServer
 
 logger = logging.getLogger(__name__)
+
+
+def _snapshot_cache_path(path: Path) -> Path:
+    """Return a deterministic on-disk pickle cache path for a snapshot."""
+    digest = hashlib.sha256(str(path.resolve()).encode("utf-8")).hexdigest()
+    filename = f"{path.name}-{digest[:16]}.pkl"
+    xdg = os.environ.get("XDG_CACHE_HOME", "").strip()
+    if xdg:
+        roots = [
+            Path(xdg) / "mcp-vulnerabilities",
+            Path(tempfile.gettempdir()) / "mcp-vulnerabilities",
+        ]
+    else:
+        roots = [
+            Path.home() / ".cache" / "mcp-vulnerabilities",
+            Path.home() / "Library" / "Caches" / "mcp-vulnerabilities",
+            Path(tempfile.gettempdir()) / "mcp-vulnerabilities",
+        ]
+    for root in roots:
+        try:
+            root.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            continue
+        if os.access(root, os.W_OK):
+            return root / filename
+    return Path(tempfile.gettempdir()) / "mcp-vulnerabilities" / filename
+
+
+def _read_snapshot_raw(path: Path) -> Any:
+    """Cold-path snapshot read (gzip or plain JSON)."""
+    if path.name.endswith(".gz"):
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            return json.load(f)
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _load_snapshot_json(path: Path) -> Any:
+    """Load a snapshot with an on-disk pickle cache keyed on stat metadata."""
+    try:
+        stat = path.stat()
+        meta = (stat.st_mtime_ns, stat.st_size)
+    except OSError:
+        return _read_snapshot_raw(path)
+
+    cache_path = _snapshot_cache_path(path)
+    try:
+        with open(cache_path, "rb") as f:
+            cached_meta, cached_data = pickle.load(f)
+        if cached_meta == meta:
+            return cached_data
+    except Exception:
+        pass
+
+    data = _read_snapshot_raw(path)
+    try:
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(cache_path, "wb") as f:
+            pickle.dump((meta, data), f)
+    except OSError:
+        logger.debug("Unable to write snapshot cache at %s", cache_path)
+    return data
 
 
 @dataclass
@@ -157,12 +223,7 @@ class VulnerabilityMatcher:
         if not snapshot_path.exists():
             return cls([])
 
-        if snapshot_path.name.endswith(".gz"):
-            with gzip.open(snapshot_path, "rt", encoding="utf-8") as f:
-                data = json.load(f)
-        else:
-            with open(snapshot_path, "r", encoding="utf-8") as f:
-                data = json.load(f)
+        data = _load_snapshot_json(snapshot_path)
 
         if isinstance(data, list):
             return cls(data)

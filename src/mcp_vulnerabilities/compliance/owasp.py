@@ -1,6 +1,10 @@
+import re
 from typing import List, Any, Tuple, Optional
 from .models import ComplianceTier, ComplianceViolation, OwaspComplianceReport
+
 from mcp_vulnerabilities.analyzers.models import ReadinessIssue, ThreatFinding
+
+_MCP_ID_RE = re.compile(r"^MCP(0[1-9]|10)$")
 
 # Mapping of original rule IDs to OWASP IDs
 # We map Readiness rules, Threat Categories, and potentially AST taint categories.
@@ -23,11 +27,11 @@ RULE_MAPPINGS = {
     "MCP-R002": ("LLM00", "MCP09", "Tool Poisoning"),
     "MCP-R003": ("LLM00", "MCP09", "Tool Poisoning"),
     "MCP-R004": ("LLM00", "MCP09", "Tool Poisoning"),
-    "MCP-R005": ("LLM10:2025", "MCP03", "Unbounded Consumption"),
+    "MCP-R005": ("LLM10:2025", None, "Unbounded Consumption"),
 
     # HTTP DAST
     "error-banner-disclosure": ("LLM02:2025", "MCP01", "Information Disclosure"),
-    "unadvertised-method": ("LLM06:2025", "MCP02", "Unadvertised Method Handling"),
+    "unadvertised-method": ("LLM10:2025", "MCP02", "Unbounded Consumption"),
 
     # Tool Poisoning (threat category / generic)
     "TOOL_POISONING": ("LLM00", "MCP09", "Tool Poisoning"),
@@ -215,7 +219,12 @@ class OwaspComplianceScorer:
 
         # Sort violations by severity and category
         severity_order = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3, "WARNING": 4, "INFO": 5}
-        violations.sort(key=lambda x: (severity_order.get(x.severity, 99), x.owasp_mcp_id))
+        violations.sort(
+            key=lambda x: (
+                severity_order.get(x.severity, 99),
+                x.owasp_mcp_id or "",
+            )
+        )
 
         return OwaspComplianceReport(
             score=score,
@@ -241,7 +250,13 @@ def _normalize_http_dast_finding(entry: Any) -> Optional[dict]:
         severity = str(entry.get("severity") or "MEDIUM")
         title = str(entry.get("title") or entry.get("description") or rule_id)
         description = str(entry.get("description") or title)
-        owasp_mcp_id = entry.get("owasp_mcp_id") or entry.get("category")
+        raw_owasp_mcp_id = entry.get("owasp_mcp_id")
+        owasp_mcp_id = (
+            raw_owasp_mcp_id
+            if isinstance(raw_owasp_mcp_id, str)
+            and _MCP_ID_RE.match(raw_owasp_mcp_id)
+            else None
+        )
         target = str(entry.get("target") or "probe")
         raw_remediation = (
             entry.get("recommendation") or entry.get("remediation_guidance")
@@ -257,8 +272,12 @@ def _normalize_http_dast_finding(entry: Any) -> Optional[dict]:
             or rule_id
         )
         description = str(getattr(entry, "description", None) or title)
-        owasp_mcp_id = getattr(entry, "owasp_mcp_id", None) or getattr(
-            entry, "category", None
+        raw_owasp_mcp_id = getattr(entry, "owasp_mcp_id", None)
+        owasp_mcp_id = (
+            raw_owasp_mcp_id
+            if isinstance(raw_owasp_mcp_id, str)
+            and _MCP_ID_RE.match(raw_owasp_mcp_id)
+            else None
         )
         target = str(getattr(entry, "target", None) or "probe")
         raw_remediation = getattr(entry, "recommendation", None) or getattr(

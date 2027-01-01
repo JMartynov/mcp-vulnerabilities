@@ -422,7 +422,17 @@ class HttpDastProber:
         findings = report.findings
         self._session_id = None
 
-        init_exchange, init_rpc = self._rpc("initialize", {}, request_id=1)
+        init_params = {
+            "protocolVersion": "2024-11-05",
+            "capabilities": {},
+            "clientInfo": {
+                "name": "mcp-vulnerabilities-prober",
+                "version": "1.0.0",
+            },
+        }
+        init_exchange, init_rpc = self._rpc(
+            "initialize", init_params, request_id=1
+        )
         if init_exchange is None:
             return report
         init_headers = _lower_headers(init_exchange.headers)
@@ -717,8 +727,8 @@ class HttpDastProber:
                         "unadvertised method / CWE-400)."
                     ),
                     severity=SEVERITY_UNADVERTISED_HANG.lower(),
-                    rule="MCP-HTTP-UNADVERTISED-HANG",
-                    rule_id="MCP-HTTP-UNADVERTISED-HANG",
+                    rule="unadvertised-method",
+                    rule_id="unadvertised-method",
                     cwe_id="CWE-400",
                     owasp_mcp_id=None,
                     evidence={

@@ -116,6 +116,12 @@ class ComplianceSarifReporter:
                 and not owasp_id.startswith("LLM00")
             ):
                 selected_id = owasp_id
+            location_uri = str(violation.target) or target_path
+            canonical_message = (
+                violation.description
+                or violation.remediation_guidance
+                or rule_id
+            )
             result = {
                 "ruleId": rule_id,
                 "level": level,
@@ -127,13 +133,15 @@ class ComplianceSarifReporter:
                     {
                         "physicalLocation": {
                             "artifactLocation": {
-                                "uri": target_path
+                                "uri": location_uri
                             }
                         }
                     }
                 ]
             }
-            fingerprint = build_fingerprint(rule_id, str(violation.target))
+            fingerprint = build_fingerprint(
+                rule_id, location_uri, canonical_message
+            )
             result["partialFingerprints"] = {"mcp/v1": fingerprint}
             results.append(result)
 
