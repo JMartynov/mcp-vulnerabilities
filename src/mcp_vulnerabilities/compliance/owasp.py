@@ -33,6 +33,65 @@ RULE_MAPPINGS = {
     "TOOL_POISONING": ("LLM00", "MCP09", "Tool Poisoning"),
 }
 
+_HTTP_DAST_REMEDIATION = {
+    "http-unauthenticated-mcp": (
+        "Require an Authorization header for MCP transport endpoints and "
+        "reject unauthenticated initialize requests."
+    ),
+    "error-banner-disclosure": (
+        "Disable verbose error responses and remove Server / X-Powered-By "
+        "headers in production."
+    ),
+    "unadvertised-method": (
+        "Return JSON-RPC error -32601 (method not found) for unadvertised "
+        "MCP methods."
+    ),
+    "MCP-HTTP-UNADVERTISED-HANG": (
+        "Fail fast with JSON-RPC -32601 for unadvertised methods instead of "
+        "hanging."
+    ),
+    "cors-preflight": (
+        "Restrict Access-Control-Allow-Origin to trusted origins and disable "
+        "credentials on wildcard origins."
+    ),
+    "session-entropy": (
+        "Issue high-entropy (>=128-bit) random session identifiers."
+    ),
+    "MCP-HTTP-DNS-REBINDING-ORIGIN": (
+        "Validate the Origin header and reject untrusted origins to prevent "
+        "DNS rebinding."
+    ),
+    "MCP-HTTP-DNS-REBINDING-HOST": (
+        "Validate the Host header and reject untrusted hosts to prevent DNS "
+        "rebinding."
+    ),
+    "tool-annotations": (
+        "Add annotations to every tool describing its behavior and risk."
+    ),
+    "tool-schema-bounds": (
+        "Add maximum/maxLength/maxItems bounds to inputSchema fields."
+    ),
+    "MCP-PROTO-LEGACY-STATEFUL": (
+        "Upgrade to the stateless 2026-07-28+ MCP protocol version."
+    ),
+}
+
+_GENERIC_HTTP_DAST_REMEDIATION = "Remediate HTTP DAST finding"
+
+
+def _http_dast_remediation(rule_id: str, fallback: Optional[str]) -> str:
+    """Return a rule-specific remediation string for an HTTP DAST finding."""
+    if rule_id in _HTTP_DAST_REMEDIATION:
+        return _HTTP_DAST_REMEDIATION[rule_id]
+    cleaned = (fallback or "").strip()
+    if cleaned and cleaned != _GENERIC_HTTP_DAST_REMEDIATION:
+        return cleaned
+    return (
+        f"Review and remediate the '{rule_id or 'HTTP DAST'}' HTTP transport "
+        "finding."
+    )
+
+
 class OwaspComplianceScorer:
     @classmethod
     def _map_rule(cls, rule_id: str) -> Tuple[str, str, str]:
@@ -176,6 +235,7 @@ class OwaspComplianceScorer:
 
 def _normalize_http_dast_finding(entry: Any) -> Optional[dict]:
     """Coerce a dict/object HTTP DAST finding into normalized fields."""
+    raw_remediation: Optional[str] = None
     if isinstance(entry, dict):
         rule_id = str(entry.get("rule_id") or entry.get("rule") or "")
         severity = str(entry.get("severity") or "MEDIUM")
@@ -183,8 +243,8 @@ def _normalize_http_dast_finding(entry: Any) -> Optional[dict]:
         description = str(entry.get("description") or title)
         owasp_mcp_id = entry.get("owasp_mcp_id") or entry.get("category")
         target = str(entry.get("target") or "probe")
-        remediation = str(
-            entry.get("recommendation") or "Remediate HTTP DAST finding"
+        raw_remediation = (
+            entry.get("recommendation") or entry.get("remediation_guidance")
         )
     else:
         rule_id = str(
@@ -201,12 +261,14 @@ def _normalize_http_dast_finding(entry: Any) -> Optional[dict]:
             entry, "category", None
         )
         target = str(getattr(entry, "target", None) or "probe")
-        remediation = str(
-            getattr(entry, "recommendation", None)
-            or "Remediate HTTP DAST finding"
+        raw_remediation = getattr(entry, "recommendation", None) or getattr(
+            entry, "remediation_guidance", None
         )
     if not rule_id:
         return None
+    remediation = _http_dast_remediation(
+        rule_id, str(raw_remediation) if raw_remediation else None
+    )
     return {
         "rule_id": rule_id,
         "severity": severity,

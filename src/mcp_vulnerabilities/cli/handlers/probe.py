@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import logging
 import sys
 from pathlib import Path
@@ -128,11 +127,16 @@ def _collect_affected_tools(
 ) -> list[str]:
     """Collect deduplicated, sorted affected tool names from all sources."""
     affected: set[str] = set()
+    non_tool_sentinels = {"probe", "server", "schema", "unknown"}
 
     def _add(name: Any) -> None:
         cleaned = _extract_tool_name(name)
-        if cleaned:
+        if cleaned and cleaned.lower() not in non_tool_sentinels:
             affected.add(cleaned)
+
+    def _add_tool_prefixed(value: Any) -> None:
+        if isinstance(value, str) and value.strip().startswith("tool:"):
+            _add(value)
 
     def _add_from_obj(obj: Any) -> None:
         for attr in ("matched_target", "target", "tool_name", "tool"):
@@ -155,7 +159,7 @@ def _collect_affected_tools(
         _add_from_obj(issue)
 
     for violation in getattr(compliance_report, "violations", None) or []:
-        _add_from_obj(violation)
+        _add_tool_prefixed(getattr(violation, "target", None))
 
     return sorted(affected)
 
@@ -166,6 +170,8 @@ def _append_http_dast_sarif_findings(
     severity_levels: dict[str, str],
 ) -> None:
     """Append HTTP DAST findings to a SARIF document, deduplicating rules."""
+    from mcp_vulnerabilities.sarif import build_fingerprint
+
     if not http_dast_findings:
         return
     run = sarif_out["runs"][0]
@@ -219,9 +225,7 @@ def _append_http_dast_sarif_findings(
                 }
             }
         ]
-        fingerprint = hashlib.sha256(
-            f"{rule_id}|{location_uri}|{message_text}".encode("utf-8")
-        ).hexdigest()
+        fingerprint = build_fingerprint(rule_id, location_uri, message_text)
         result_entry["partialFingerprints"] = {"mcp/v1": fingerprint}
         results.append(result_entry)
 
@@ -384,14 +388,25 @@ def handle_identify(args: argparse.Namespace) -> None:
 
         correlator = None
         if getattr(args, "correlate", False):
-            from mcp_vulnerabilities.catalog import load_passport_data
-
             snap_p = Path("vulnerabilities.json.gz")
             data_p = Path("data/vulnerabilities")
             vp = snap_p if snap_p.exists() else data_p
             passports_p = Path(args.data_dir) / "passports.json.gz"
             if passports_p.exists() and vp.exists():
-                passports = load_passport_data(passports_p)
+                passports = None
+                getter = getattr(fm, "get_passports", None)
+                if callable(getter):
+                    try:
+                        passports = getter()
+                    except Exception:
+                        passports = None
+                if not passports:
+                    passports = (
+                        getattr(fm, "raw_passports", None)
+                        or getattr(fm, "passports", None)
+                        or getattr(fm, "packages", None)
+                        or {}
+                    )
                 v_matcher = (
                     VulnerabilityMatcher.from_directory(vp)
                     if vp.is_dir()
@@ -1077,14 +1092,9 @@ def handle_probe(args: argparse.Namespace) -> None:
             out["differential_discrepancies"] = differential_discrepancies
         if http_dast_findings:
             out["http_dast_findings"] = http_dast_findings
-            existing_findings = out.get("findings")
-            if not isinstance(existing_findings, list):
-                existing_findings = []
-            out["findings"] = list(existing_findings) + list(
-                http_dast_findings
-            )
         if getattr(args, "readiness", False) and readiness_report:
             out["readiness_score"] = readiness_report.score
+            out["schema_readiness_score"] = readiness_report.score
             out["readiness_grade"] = readiness_report.grade
             out["readiness_issues"] = [
                 {
@@ -1116,6 +1126,7 @@ def handle_probe(args: argparse.Namespace) -> None:
         import json
 
         from mcp_vulnerabilities import __version__
+        from mcp_vulnerabilities.sarif import build_fingerprint
 
         severity_levels = {
             "CRITICAL": "error",
@@ -1205,9 +1216,7 @@ def handle_probe(args: argparse.Namespace) -> None:
             location_uri = (
                 str(pkg) if pkg else str(target) if target else "probe"
             )
-            fingerprint = hashlib.sha256(
-                f"{vuln_id}|{location_uri}|{message}".encode("utf-8")
-            ).hexdigest()
+            fingerprint = build_fingerprint(vuln_id, location_uri, message)
             results.append(
                 {
                     "ruleId": vuln_id,
@@ -1241,9 +1250,7 @@ def handle_probe(args: argparse.Namespace) -> None:
                 getattr(tf, "title", "") or getattr(tf, "description", "")
             )
             location_uri = target_value or "probe"
-            fingerprint = hashlib.sha256(
-                f"{rule_id}|{location_uri}|{message}".encode("utf-8")
-            ).hexdigest()
+            fingerprint = build_fingerprint(rule_id, location_uri, message)
             results.append(
                 {
                     "ruleId": rule_id,
@@ -1283,9 +1290,7 @@ def handle_probe(args: argparse.Namespace) -> None:
                     else message
                 )
                 location_uri = target_value or "probe"
-                fingerprint = hashlib.sha256(
-                    f"{rule_id}|{location_uri}|{message}".encode("utf-8")
-                ).hexdigest()
+                fingerprint = build_fingerprint(rule_id, location_uri, message)
                 results.append(
                     {
                         "ruleId": rule_id,

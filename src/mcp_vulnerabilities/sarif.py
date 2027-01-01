@@ -2,6 +2,33 @@ import hashlib
 from typing import Dict, Any, Optional
 from mcp_vulnerabilities.compliance.models import OwaspComplianceReport
 
+
+_MCP_CATEGORY_NAMES = {
+    "MCP01": "Token Mismanagement & Secret Exposure",
+    "MCP02": "Privilege Escalation",
+    "MCP03": "Tool Poisoning",
+    "MCP04": "Software Supply Chain Attacks & Dependency Tampering",
+    "MCP05": "Command Injection & Execution",
+    "MCP06": "Intent Flow Subversion",
+    "MCP07": "Insufficient Authentication & Authorization",
+    "MCP08": "Lack of Audit and Telemetry",
+    "MCP09": "Shadow Servers & Unauthorized Deployment",
+    "MCP10": "Context Injection & Over-Sharing",
+}
+
+
+def build_fingerprint(*parts: str) -> str:
+    """Return the canonical 64-char SHA-256 SARIF fingerprint for ``parts``."""
+    payload = "|".join(str(part) for part in parts)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _mcp_category_label(mcp_id: Optional[str], fallback: str) -> str:
+    if mcp_id and mcp_id in _MCP_CATEGORY_NAMES:
+        return _MCP_CATEGORY_NAMES[mcp_id]
+    return fallback
+
+
 class ComplianceSarifReporter:
     @staticmethod
     def _map_severity_to_level(severity: str) -> str:
@@ -82,11 +109,17 @@ class ComplianceSarifReporter:
                 and not owasp_id.startswith("LLM00")
             ):
                 selected_id = owasp_id
+            if is_llm_2025:
+                category_label = violation.category_name
+            else:
+                category_label = _mcp_category_label(
+                    violation.owasp_mcp_id, violation.category_name
+                )
             result = {
                 "ruleId": rule_id,
                 "level": level,
                 "message": {
-                    "text": f"Target '{violation.target}' violated {violation.category_name} ({selected_id}). {violation.description}"
+                    "text": f"Target '{violation.target}' violated {category_label} ({selected_id}). {violation.description}"
                 },
                 "properties": {"tags": tags},
                 "locations": [
@@ -99,9 +132,7 @@ class ComplianceSarifReporter:
                     }
                 ]
             }
-            fingerprint = hashlib.sha256(
-                f"{rule_id}|{violation.target}".encode("utf-8")
-            ).hexdigest()[:16]
+            fingerprint = build_fingerprint(rule_id, str(violation.target))
             result["partialFingerprints"] = {"mcp/v1": fingerprint}
             results.append(result)
 

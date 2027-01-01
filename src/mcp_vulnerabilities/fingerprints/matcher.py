@@ -16,20 +16,24 @@ logger = logging.getLogger(__name__)
 
 
 def _snapshot_cache_path(path: Path) -> Path:
-    """Return the on-disk pickle cache path for a passport snapshot.
+    """Return a deterministic on-disk pickle cache path for a snapshot.
 
-    Prefers a hidden file next to the snapshot (so it is easy to clean up);
-    falls back to a deterministic file in the system temp directory when the
-    snapshot's directory is read-only / unwritable.
+    Cache files live under ``~/.cache/mcp-vulnerabilities/`` (never inside the
+    repository's ``data/`` directory) and fall back to the system temp
+    directory when the user cache directory is not writable.
     """
-    local = path.with_name(f".{path.name}.cache.pkl")
-    try:
-        if local.parent.is_dir() and os.access(local.parent, os.W_OK):
-            return local
-    except OSError:
-        pass
     digest = hashlib.sha256(str(path.resolve()).encode("utf-8")).hexdigest()
-    return Path(tempfile.gettempdir()) / f"mcp-vuln-snapshot-{digest}.pkl"
+    filename = f"{path.name}-{digest[:16]}.pkl"
+    cache_root = Path.home() / ".cache" / "mcp-vulnerabilities"
+    temp_root = Path(tempfile.gettempdir()) / "mcp-vulnerabilities"
+    for candidate_root in (cache_root, temp_root):
+        try:
+            candidate_root.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            continue
+        if os.access(candidate_root, os.W_OK):
+            return candidate_root / filename
+    return temp_root / filename
 
 
 def _read_snapshot_raw(path: Path) -> Any:
@@ -157,6 +161,10 @@ class FingerprintMatcher:
             logger.info(f"Loaded {len(self.packages)} server packages for fingerprint matching.")
         except Exception as e:
             logger.error(f"Failed to load passports from {path}: {e}")
+
+    def get_passports(self) -> Dict[str, ServerPackageSpec]:
+        """Return the already-loaded passport package specs."""
+        return dict(self.packages)
 
     def _compute_jaccard(self, set1: Set[str], set2: Set[str]) -> float:
         if not set1 and not set2:

@@ -122,12 +122,10 @@ class HttpDastFinding:
     def to_dict(self) -> dict[str, Any]:
         return {
             "category": self.category,
-            "cwe": self.cwe,
             "cwe_id": self.cwe_id,
             "title": self.title,
             "description": self.description,
             "severity": self.severity,
-            "rule": self.rule,
             "rule_id": self.rule_id,
             "owasp_mcp_id": self.owasp_mcp_id,
             "evidence": self.evidence,
@@ -641,7 +639,6 @@ class HttpDastProber:
                     ),
                     severity=severity,
                     rule="error-banner-disclosure",
-                    owasp_mcp_id="MCP07",
                     evidence={
                         "status": exchange.status_code,
                         "server": server,
@@ -657,6 +654,7 @@ class HttpDastProber:
         """CWE-400: unadvertised methods should return -32601 method not found."""
         offending: list[str] = []
         hung: list[str] = []
+        offending_status: Optional[int] = None
         timeout = min(self.request_timeout, 1.5) if self.protocol_checks else None
         for method in ("prompts/list", "resources/list"):
             diagnostic, rpc = self._rpc(
@@ -668,13 +666,22 @@ class HttpDastProber:
             )
             if diagnostic is None:
                 continue
-            if self.protocol_checks and _looks_like_timeout(diagnostic):
+            status = getattr(diagnostic, "status_code", None)
+            if isinstance(diagnostic, dict):
+                status = diagnostic.get("status_code", status)
+            if _looks_like_timeout(diagnostic):
                 hung.append(method)
                 continue
             error = rpc.get("error")
             code = error.get("code") if isinstance(error, dict) else None
             if code != -32601:
                 offending.append(method)
+                if (
+                    offending_status is None
+                    and isinstance(status, int)
+                    and status > 0
+                ):
+                    offending_status = status
         if offending:
             findings.append(
                 HttpDastFinding(
@@ -688,11 +695,17 @@ class HttpDastProber:
                     ),
                     severity=SEVERITY_UNADVERTISED_METHOD.lower(),
                     rule="unadvertised-method",
-                    owasp_mcp_id="MCP05",
-                    evidence={"methods": offending},
+                    evidence={
+                        "methods": offending,
+                        "timed_out": False,
+                        "status_code": offending_status,
+                    },
                 )
             )
         if hung:
+            display_timeout = (
+                timeout if timeout is not None else self.request_timeout
+            )
             findings.append(
                 HttpDastFinding(
                     category="MCP-Exposure",
@@ -700,7 +713,7 @@ class HttpDastProber:
                     title="Unadvertised MCP methods hang instead of failing fast (CWE-400)",
                     description=(
                         f"Unadvertised methods {hung} did not respond within "
-                        f"{timeout:.1f}s (unadvertised method hang / slow "
+                        f"{display_timeout:.1f}s (unadvertised method hang / slow "
                         "unadvertised method / CWE-400)."
                     ),
                     severity=SEVERITY_UNADVERTISED_HANG.lower(),
@@ -708,7 +721,12 @@ class HttpDastProber:
                     rule_id="MCP-HTTP-UNADVERTISED-HANG",
                     cwe_id="CWE-400",
                     owasp_mcp_id="MCP05",
-                    evidence={"hung_methods": hung, "timeout": timeout},
+                    evidence={
+                        "hung_methods": hung,
+                        "timeout": timeout,
+                        "timed_out": True,
+                        "status_code": None,
+                    },
                 )
             )
 
