@@ -631,3 +631,102 @@ def test_handle_probe_sarif_empty_http_dast_findings_adds_no_results(
     sarif = _run_sarif_probe(capsys, monkeypatch, _make_http_report([]))
 
     assert sarif["runs"][0]["results"] == []
+
+
+def test_handle_probe_sarif_compliance_includes_http_dast_findings(
+    capsys: Any, monkeypatch: Any
+) -> None:
+    """Compliance SARIF preserves compliance rules and appends deduplicated HTTP DAST findings."""
+    import pytest
+
+    from mcp_vulnerabilities.cli.handlers.probe import handle_probe
+    from mcp_vulnerabilities.compliance.models import (
+        ComplianceTier,
+        ComplianceViolation,
+        OwaspComplianceReport,
+    )
+    from mcp_vulnerabilities.compliance.owasp import OwaspComplianceScorer
+
+    compliance_report = OwaspComplianceReport(
+        score=70,
+        tier=ComplianceTier.PARTIALLY_COMPLIANT,
+        violations=[
+            ComplianceViolation(
+                owasp_id="LLM05:2025",
+                owasp_mcp_id="MCP05",
+                category_name="Command Injection",
+                severity="HIGH",
+                target="demo_tool",
+                description="Unsafe shell execution",
+                remediation_guidance="Validate input",
+                original_rule_id="MCP-R005",
+            )
+        ],
+    )
+    monkeypatch.setattr(
+        OwaspComplianceScorer,
+        "evaluate",
+        lambda *args, **kwargs: compliance_report,
+    )
+
+    report = _make_http_report(
+        [
+            _make_http_finding(
+                rule="error-banner-disclosure",
+                cwe="CWE-209",
+                severity="HIGH",
+                title="Error banner disclosure",
+                description="Stack trace returned on malformed request",
+                category="info-disclosure",
+                owasp_mcp_id="MCP07",
+            ),
+            _make_http_finding(
+                rule="error-banner-disclosure",
+                cwe="CWE-209",
+                severity="HIGH",
+                title="Error banner disclosure",
+                description="Duplicate stack trace finding",
+                category="info-disclosure",
+                owasp_mcp_id="MCP07",
+            ),
+            _make_http_finding(
+                rule="unadvertised-method",
+                cwe="CWE-400",
+                severity="LOW",
+                title="Unadvertised method",
+                description="Server accepts unadvertised JSON-RPC method",
+                category="protocol",
+                owasp_mcp_id="MCP05",
+            ),
+        ]
+    )
+    _patch_probe_dependencies(monkeypatch, report)
+
+    args = _sarif_probe_args()
+    args.compliance = "owasp-mcp-top-10"
+    with pytest.raises(SystemExit) as excinfo:
+        handle_probe(args)
+    assert excinfo.value.code == 0
+
+    sarif = json.loads(capsys.readouterr().out)
+    run = sarif["runs"][0]
+    result_rule_ids = [result["ruleId"] for result in run["results"]]
+    assert "MCP-R005" in result_rule_ids
+    assert result_rule_ids.count("error-banner-disclosure") == 2
+    assert result_rule_ids.count("unadvertised-method") == 1
+
+    rule_ids = [rule["id"] for rule in run["tool"]["driver"]["rules"]]
+    assert len(rule_ids) == len(set(rule_ids))
+    assert {"MCP-R005", "error-banner-disclosure", "unadvertised-method"} <= set(
+        rule_ids
+    )
+
+    banner_results = [
+        r for r in run["results"] if r["ruleId"] == "error-banner-disclosure"
+    ]
+    assert all(r["level"] == "error" for r in banner_results)
+    assert all(r.get("properties", {}).get("cwe") == "CWE-209" for r in banner_results)
+    unadv_result = next(
+        r for r in run["results"] if r["ruleId"] == "unadvertised-method"
+    )
+    assert unadv_result["level"] == "note"
