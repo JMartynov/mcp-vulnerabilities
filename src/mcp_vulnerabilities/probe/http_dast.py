@@ -16,6 +16,19 @@ from mcp_fingerprints.transport import (
     TransportConfig,
 )
 
+SEVERITY_STACK_TRACE = getattr(
+    canonical_transport, "SEVERITY_STACK_TRACE", "MEDIUM"
+)
+SEVERITY_BANNER_ONLY = getattr(
+    canonical_transport, "SEVERITY_BANNER_ONLY", "LOW"
+)
+SEVERITY_UNADVERTISED_METHOD = getattr(
+    canonical_transport, "SEVERITY_UNADVERTISED_METHOD", "MEDIUM"
+)
+SEVERITY_UNADVERTISED_HANG = getattr(
+    canonical_transport, "SEVERITY_UNADVERTISED_HANG", "LOW"
+)
+
 
 def _fallback_parse_sse_events(text: str) -> list[Any]:
     """Minimal SSE event parser used when the library does not expose one."""
@@ -69,6 +82,13 @@ _STACK_TRACE_MARKERS = (
     "exception",
     "at org.",
     "at java.",
+)
+
+_STACK_TRACE_LEAK_PREFIXES = (
+    "java-stacktrace",
+    "java-exception",
+    "python-traceback",
+    "node-stacktrace",
 )
 
 _SESSION_BIT_THRESHOLD = 64
@@ -151,6 +171,18 @@ def _exchange_body(exchange: Any) -> str:
             if value:
                 return str(value)
     return ""
+
+
+def _exchange_leak_indicators(exchange: Any) -> list[str]:
+    """Return the exchange's leak indicators as a list of strings."""
+    raw: Any = None
+    if isinstance(exchange, dict):
+        raw = exchange.get("leak_indicators")
+    if raw is None:
+        raw = getattr(exchange, "leak_indicators", None)
+    if not raw:
+        return []
+    return [str(item) for item in raw]
 
 
 def _extract_rpc_message(text: str) -> dict[str, Any]:
@@ -582,8 +614,18 @@ class HttpDastProber:
         server = exchange_headers.get("server", "")
         powered = exchange_headers.get("x-powered-by", "")
         markers = [marker for marker in _STACK_TRACE_MARKERS if marker in body_low]
+        leak_indicators = _exchange_leak_indicators(exchange)
+        stack_leak_indicators = [
+            indicator
+            for indicator in leak_indicators
+            if indicator.lower().startswith(_STACK_TRACE_LEAK_PREFIXES)
+        ]
+        has_stack_trace = bool(markers) or bool(stack_leak_indicators)
         has_banner = bool(server.strip()) or bool(powered.strip())
-        if markers or has_banner:
+        if has_stack_trace or has_banner:
+            severity = (
+                SEVERITY_STACK_TRACE if has_stack_trace else SEVERITY_BANNER_ONLY
+            ).lower()
             findings.append(
                 HttpDastFinding(
                     category="MCP-ErrorHandling",
@@ -594,13 +636,14 @@ class HttpDastProber:
                         "or X-Powered-By header (verbose error / stack trace / "
                         "server banner / CWE-209)."
                     ),
-                    severity="low",
+                    severity=severity,
                     rule="error-banner-disclosure",
                     evidence={
                         "status": exchange.status_code,
                         "server": server,
                         "x-powered-by": powered,
                         "markers": markers,
+                        "leak_indicators": leak_indicators,
                         "snippet": _exchange_body(exchange)[:500],
                     },
                 )
@@ -639,7 +682,7 @@ class HttpDastProber:
                         "JSON-RPC -32601 method not found (unadvertised method "
                         "handling / CWE-400)."
                     ),
-                    severity="medium",
+                    severity=SEVERITY_UNADVERTISED_METHOD.lower(),
                     rule="unadvertised-method",
                     evidence={"methods": offending},
                 )
@@ -655,7 +698,7 @@ class HttpDastProber:
                         f"{timeout:.1f}s (unadvertised method hang / slow "
                         "unadvertised method / CWE-400)."
                     ),
-                    severity="low",
+                    severity=SEVERITY_UNADVERTISED_HANG.lower(),
                     rule="MCP-HTTP-UNADVERTISED-HANG",
                     rule_id="MCP-HTTP-UNADVERTISED-HANG",
                     cwe_id="CWE-400",
