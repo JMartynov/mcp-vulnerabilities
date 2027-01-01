@@ -77,9 +77,13 @@ class ComplianceSarifReporter:
                     }
                 }
 
-            selected_id = (
-                violation.owasp_id if is_llm_2025 else violation.owasp_mcp_id
-            )
+            selected_id = violation.owasp_mcp_id
+            if (
+                is_llm_2025
+                and owasp_id
+                and not owasp_id.startswith("LLM00")
+            ):
+                selected_id = owasp_id
             result = {
                 "ruleId": rule_id,
                 "level": level,
