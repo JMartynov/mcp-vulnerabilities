@@ -74,6 +74,9 @@ set -a && source /Users/ivan/Project/3t.tools.intellij/verityredteam/.env && set
      - Always pass `--message-file <path>` for multi-line prompts (avoid inline `MSG=$(cat <<'EOF'...)` heredocs).
      - Pass `--allow-large-context` upfront when large specs/files (`>100` KB) are in `--read-files` (`aider_bridge.py` also automatically shields `data/`, `*.json`, `uv.lock`, and unrequested files `>100` KB, and trips `--max-context-kb` before calling DeepSeek).
      - **Interactive Questions & Session Recovery**: On exit `10`, run `aider_bridge.py inspect --task-id "<task_id>" --json`, then `aider_bridge.py reply --task-id "<task_id>" --answer "..."`. Never delete `.aider-sessions/<id>` on `reply` errors; use `inspect --json` + `turn --restore --allow-large-context` to preserve prefix cache.
+     - **TTL-gated reuse & wave-packing**: Reuse a subagent via `send_message` ONLY in a tight burst (<3 min since last turn AND <60k-80k context); otherwise spawn fresh from a <=800-token handoff. Launch Specify (Scout+ATDD) -> Coder within <3 min on the same model to hit the shared ~24k system-prefix cache; collapse Scout+ATDD and Verifier+Merger where safe. Cap subagent replies at <=800 tokens (no raw diffs/logs in root). Start a fresh root session after >30-60 min idle breaks or >120k context.
+     - **Deterministic CI wait & clean merge (no watcher LLMs)**: Never spawn an LLM agent to poll `gh run view` or PyPI. Run `scripts/wait_ci.sh` (or a compact non-interactive `while ...; sleep 30; done` shell wait) in one blocking command and escalate to an LLM ONLY on failure. Keep Watchers separate from Verifiers (never cap Verifier `run_command` calls during failure investigation). Run clean `merge-worktree`, `cleanup`, and `sweep-worktrees --apply` deterministically; invoke a Merger LLM only on conflict.
+     - **DeepSeek `--restore` & preflight**: Cap `--restore` at max 2 turns per `task-id` (abort and re-scope a fresh `dispatch` if not converging); use `aider_bridge.py dispatch --dry-run` for preflight checks.
    - **Worktree Verification & Test/Lint Commands**:
      - Always pass `--test-cmd` and `--lint-cmd` on `dispatch` using `UV_PROJECT_ENVIRONMENT=<main-repo>/.venv uv run --no-sync ...` to avoid broken `.worktrees/*/.venv` environments; never pass non-`.py` files (`.json`, `.md`) to `ruff check --lint-cmd`.
 3. **Pass 2 — Risk-Gated Self-Review (`--restore`)**: Run Pass 2 **only** for high-risk changes (security guards, AST/reachability, proxy/concurrency/locks, breaking API changes, or `>150` LOC); skip on small fixes, scaffolds, and docs when `ruff` + `pytest` pass:
@@ -88,7 +91,9 @@ set -a && source /Users/ivan/Project/3t.tools.intellij/verityredteam/.env && set
    ```bash
    python3 ~/.gemini/config/skills/aider-deepseek/scripts/aider_bridge.py merge-worktree --task-id "<task_id>"
    python3 ~/.gemini/config/skills/aider-deepseek/scripts/aider_bridge.py cleanup --task-id "<task_id>"
+   python3 ~/.gemini/config/skills/aider-deepseek/scripts/aider_bridge.py sweep-worktrees --apply
    ```
+   Run `sweep-worktrees --apply` after each wave to prune merged clean worktrees; never force-delete dirty/unmerged worktrees.
 
 ---
 
