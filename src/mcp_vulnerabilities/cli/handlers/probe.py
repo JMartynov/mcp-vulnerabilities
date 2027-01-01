@@ -133,6 +133,67 @@ def _collect_affected_tools(
     return affected
 
 
+def _append_http_dast_sarif_findings(
+    sarif_out: dict[str, Any],
+    http_dast_findings: list[dict[str, Any]] | None,
+    severity_levels: dict[str, str],
+) -> None:
+    """Append HTTP DAST findings to a SARIF document, deduplicating rules."""
+    if not http_dast_findings:
+        return
+    run = sarif_out["runs"][0]
+    results = run.setdefault("results", [])
+    driver = run.setdefault("tool", {}).setdefault("driver", {})
+
+    rules = driver.get("rules")
+    if not isinstance(rules, list):
+        rules = []
+    seen_rule_ids: set[str] = {
+        str(rule["id"])
+        for rule in rules
+        if isinstance(rule, dict) and rule.get("id") is not None
+    }
+
+    for df in http_dast_findings:
+        if not isinstance(df, dict):
+            continue
+        rule_id = str(df.get("rule_id") or df.get("rule") or "HTTP-DAST")
+        severity = str(df.get("severity") or "MEDIUM").upper()
+        level = severity_levels.get(severity, "warning")
+        message_text = str(df.get("title") or df.get("description") or rule_id)
+        result_entry: dict[str, Any] = {
+            "ruleId": rule_id,
+            "level": level,
+            "message": {"text": message_text},
+        }
+        props: dict[str, Any] = {}
+        cwe = df.get("cwe_id") or df.get("cwe")
+        if cwe:
+            props["cwe"] = str(cwe)
+        owasp_mcp_id = df.get("owasp_mcp_id")
+        if owasp_mcp_id:
+            props["owasp_mcp_id"] = str(owasp_mcp_id)
+        if props:
+            result_entry["properties"] = props
+        results.append(result_entry)
+
+        if rule_id in seen_rule_ids:
+            continue
+        seen_rule_ids.add(rule_id)
+        rule_meta: dict[str, Any] = {
+            "id": rule_id,
+            "shortDescription": {"text": str(df.get("title") or rule_id)},
+        }
+        if df.get("description"):
+            rule_meta["fullDescription"] = {"text": str(df["description"])}
+        if props:
+            rule_meta["properties"] = dict(props)
+        rules.append(rule_meta)
+
+    if rules:
+        driver["rules"] = rules
+
+
 def _adapt_probe_client(client: Any) -> Any:
     """Wrap minimal/mock clients so ``McpFingerprinter`` can read them safely."""
     if (
@@ -989,20 +1050,23 @@ def handle_probe(args: argparse.Namespace) -> None:
 
         from mcp_vulnerabilities import __version__
 
+        severity_levels = {
+            "CRITICAL": "error",
+            "HIGH": "error",
+            "MEDIUM": "warning",
+            "LOW": "note",
+            "INFO": "note",
+        }
         if compliance_report:
             from mcp_vulnerabilities.sarif import ComplianceSarifReporter
 
             sarif_out = ComplianceSarifReporter.generate_compliance_sarif(
                 compliance_report, target_path="probe"
             )
+            _append_http_dast_sarif_findings(
+                sarif_out, http_dast_findings, severity_levels
+            )
         else:
-            severity_levels = {
-                "CRITICAL": "error",
-                "HIGH": "error",
-                "MEDIUM": "warning",
-                "LOW": "note",
-                "INFO": "note",
-            }
             sarif_results: list[dict[str, Any]] = []
             for f in getattr(report, "findings", None) or []:
                 vuln_id = getattr(f, "vulnerability_id", "VULNERABILITY")
@@ -1035,63 +1099,10 @@ def handle_probe(args: argparse.Namespace) -> None:
                         },
                     }
                 )
-            sarif_rules: list[dict[str, Any]] = []
-            seen_rule_ids: set[str] = set()
-            for df in http_dast_findings or []:
-                if not isinstance(df, dict):
-                    continue
-                rule_id = str(
-                    df.get("rule_id") or df.get("rule") or "HTTP-DAST"
-                )
-                severity = str(df.get("severity") or "MEDIUM").upper()
-                level = severity_levels.get(severity, "warning")
-                message_text = str(
-                    df.get("title") or df.get("description") or rule_id
-                )
-                result_entry: dict[str, Any] = {
-                    "ruleId": rule_id,
-                    "level": level,
-                    "message": {"text": message_text},
-                }
-                props: dict[str, Any] = {}
-                cwe = df.get("cwe_id") or df.get("cwe")
-                if cwe:
-                    props["cwe"] = str(cwe)
-                owasp_mcp_id = df.get("owasp_mcp_id")
-                if owasp_mcp_id:
-                    props["owasp_mcp_id"] = str(owasp_mcp_id)
-                if props:
-                    result_entry["properties"] = props
-                sarif_results.append(result_entry)
-
-                if rule_id in seen_rule_ids:
-                    continue
-                seen_rule_ids.add(rule_id)
-                rule_meta: dict[str, Any] = {
-                    "id": rule_id,
-                    "shortDescription": {
-                        "text": str(df.get("title") or rule_id)
-                    },
-                }
-                if df.get("description"):
-                    rule_meta["fullDescription"] = {
-                        "text": str(df["description"])
-                    }
-                rule_props: dict[str, Any] = {}
-                if cwe:
-                    rule_props["cwe"] = str(cwe)
-                if owasp_mcp_id:
-                    rule_props["owasp_mcp_id"] = str(owasp_mcp_id)
-                if rule_props:
-                    rule_meta["properties"] = rule_props
-                sarif_rules.append(rule_meta)
-
             driver: dict[str, Any] = {
                 "name": "MCP Vulnerability Probe",
                 "version": __version__,
             }
-            if sarif_rules:
-                driver["rules"] = sarif_rules
             sarif_out = {
                 "version": "2.1.0",
                 "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
@@ -1102,6 +1113,9 @@ def handle_probe(args: argparse.Namespace) -> None:
                     }
                 ],
             }
+            _append_http_dast_sarif_findings(
+                sarif_out, http_dast_findings, severity_levels
+            )
         run = sarif_out["runs"][0]
         run.setdefault("properties", {})["affected_tools"] = affected_tools
         print(json.dumps(sarif_out, indent=2))
