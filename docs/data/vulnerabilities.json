@@ -82122,7 +82122,7 @@
         "type": "CVSS_V3"
       }
     ],
-    "summary": "A missing authorization check in the MongoDB MCP Server HTTP transport lets one user read data that another user exporte"
+    "summary": "A missing authorization check in the MongoDB MCP Server HTTP transport lets one user read data that another user exported, on a server instance they share."
   },
   {
     "affected": [
@@ -86762,6 +86762,447 @@
       }
     ],
     "summary": "Kensaku before 1.0.21 contains an improper link resolution vulnerability in agent_read_allowed() that allows MCP clients"
+  },
+  {
+    "affected": [
+      {
+        "database_specific": {
+          "cvss_score": 9.8,
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "cvss_v4_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+          "cwe_ids": [
+            "CWE-306"
+          ],
+          "severity": "CRITICAL"
+        },
+        "package": {
+          "ecosystem": "PyPI",
+          "name": "Data-Analysis-Agent",
+          "purl": "pkg:pypi/data-analysis-agent"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "1.7.2"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      },
+      {
+        "database_specific": {
+          "cvss_score": 9.8,
+          "cvss_v3_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "cwe_ids": [
+            "CWE-306"
+          ],
+          "severity": "CRITICAL"
+        },
+        "package": {
+          "ecosystem": "MCP",
+          "name": "Data-Analysis-Agent",
+          "purl": "pkg:mcp/Data-Analysis-Agent"
+        },
+        "ranges": [
+          {
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "1.7.2"
+              }
+            ],
+            "type": "SEMVER"
+          }
+        ]
+      }
+    ],
+    "aliases": [
+      "GHSA-pqhw-jc48-cx24"
+    ],
+    "database_specific": {
+      "assigner": "VulnCheck",
+      "assignerOrgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+      "credits": [
+        "Joshua Urianza",
+        "Zafer_Liu"
+      ],
+      "divergent_severities": {
+        "CVE-2026-163973": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "GHSA-pqhw-jc48-cx24": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "origin_sources": [
+        "CVE-2026-163973"
+      ],
+      "raw_cve_json5": {
+        "affected": [
+          {
+            "defaultStatus": "unaffected",
+            "packageURL": "pkg:github/Zafer-Liu/Data-Analysis-Agent",
+            "product": "Data-Analysis-Agent",
+            "repo": "https://github.com/Zafer-Liu/Data-Analysis-Agent",
+            "vendor": "Zafer-Liu",
+            "versions": [
+              {
+                "lessThan": "1.7.2",
+                "status": "affected",
+                "version": "0",
+                "versionType": "semver"
+              }
+            ]
+          }
+        ],
+        "credits": [
+          {
+            "lang": "en",
+            "type": "finder",
+            "value": "Joshua Urianza"
+          },
+          {
+            "lang": "en",
+            "type": "remediation developer",
+            "value": "Zafer_Liu"
+          }
+        ],
+        "datePublic": "2026-12-26T05:27:48.000Z",
+        "descriptions": [
+          {
+            "lang": "en",
+            "value": "Data-Analysis-Agent before 1.7.2 contains an unauthenticated remote code execution vulnerability that allows network attackers to launch stdio MCP servers via POST /api/mcp/servers without credentials. Attackers can register an allowlisted interpreter like python3 -m webbrowser with a malicious BROWSER environment variable to execute shell commands as the application user."
+          }
+        ],
+        "metrics": [
+          {
+            "cvssV4_0": {
+              "attackComplexity": "LOW",
+              "attackRequirements": "NONE",
+              "attackVector": "NETWORK",
+              "baseScore": 9.3,
+              "baseSeverity": "CRITICAL",
+              "privilegesRequired": "NONE",
+              "subAvailabilityImpact": "NONE",
+              "subConfidentialityImpact": "NONE",
+              "subIntegrityImpact": "NONE",
+              "userInteraction": "NONE",
+              "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "version": "4.0",
+              "vulnAvailabilityImpact": "HIGH",
+              "vulnConfidentialityImpact": "HIGH",
+              "vulnIntegrityImpact": "HIGH"
+            },
+            "format": "CVSS"
+          },
+          {
+            "cvssV3_1": {
+              "attackComplexity": "LOW",
+              "attackVector": "NETWORK",
+              "availabilityImpact": "HIGH",
+              "baseScore": 9.8,
+              "baseSeverity": "CRITICAL",
+              "confidentialityImpact": "HIGH",
+              "integrityImpact": "HIGH",
+              "privilegesRequired": "NONE",
+              "scope": "UNCHANGED",
+              "userInteraction": "NONE",
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+              "version": "3.1"
+            },
+            "format": "CVSS"
+          }
+        ],
+        "problemTypes": [
+          {
+            "descriptions": [
+              {
+                "cweId": "CWE-306",
+                "description": "Missing Authentication for Critical Function",
+                "lang": "en",
+                "type": "CWE"
+              }
+            ]
+          }
+        ],
+        "providerMetadata": {
+          "dateUpdated": "2027-01-01T17:57:46.050Z",
+          "orgId": "83251b91-4cc7-4094-a5c7-464a1b83ea10",
+          "shortName": "VulnCheck"
+        },
+        "references": [
+          {
+            "tags": [
+              "patch"
+            ],
+            "url": "https://github.com/Zafer-Liu/Data-Analysis-Agent/commit/01c40892f009bee56120319eed860a95c2863777"
+          },
+          {
+            "name": "Data-Analysis-Agent v1.7.2 Release Notes",
+            "tags": [
+              "release-notes"
+            ],
+            "url": "https://github.com/Zafer-Liu/Data-Analysis-Agent/releases/tag/v1.7.2"
+          },
+          {
+            "tags": [
+              "technical-description"
+            ],
+            "url": "https://github.com/Zafer-Liu/Data-Analysis-Agent/blob/v1.7.1/api/mcp.py#L16-L41"
+          },
+          {
+            "tags": [
+              "technical-description"
+            ],
+            "url": "https://github.com/Zafer-Liu/Data-Analysis-Agent/blob/v1.7.1/api/__init__.py#L227-L232"
+          },
+          {
+            "tags": [
+              "technical-description"
+            ],
+            "url": "https://github.com/Zafer-Liu/Data-Analysis-Agent/blob/v1.7.1/agent/mcp_manager.py#L170-L192"
+          },
+          {
+            "name": "VulnCheck Advisory: Data-Analysis-Agent before 1.7.2 Unauthenticated RCE via /api/mcp/servers",
+            "tags": [
+              "third-party-advisory"
+            ],
+            "url": "https://www.vulncheck.com/advisories/CVE-2026-163973"
+          }
+        ],
+        "title": "Data-Analysis-Agent before 1.7.2 Unauthenticated RCE via /api/mcp/servers",
+        "x_generator": {
+          "engine": "vulncheck-endgame"
+        }
+      },
+      "raw_metrics": {
+        "cvssV31": {
+          "cvssData": {
+            "attackComplexity": "LOW",
+            "attackVector": "NETWORK",
+            "availabilityImpact": "HIGH",
+            "baseScore": 9.8,
+            "baseSeverity": "CRITICAL",
+            "confidentialityImpact": "HIGH",
+            "integrityImpact": "HIGH",
+            "privilegesRequired": "NONE",
+            "scope": "UNCHANGED",
+            "userInteraction": "NONE",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+            "version": "3.1"
+          },
+          "exploitabilityScore": 3.9,
+          "impactScore": 5.9,
+          "source": "disclosure@vulncheck.com",
+          "type": "Primary"
+        }
+      },
+      "raw_nvd": {
+        "affected": [
+          {
+            "affectedData": [
+              {
+                "defaultStatus": "unaffected",
+                "packageURL": "pkg:github/Zafer-Liu/Data-Analysis-Agent",
+                "product": "Data-Analysis-Agent",
+                "repo": "https://github.com/Zafer-Liu/Data-Analysis-Agent",
+                "vendor": "Zafer-Liu",
+                "versions": [
+                  {
+                    "lessThan": "1.7.2",
+                    "status": "affected",
+                    "version": "0",
+                    "versionType": "semver"
+                  }
+                ]
+              }
+            ],
+            "source": "disclosure@vulncheck.com"
+          }
+        ],
+        "descriptions": [
+          {
+            "lang": "en",
+            "value": "Data-Analysis-Agent before 1.7.2 contains an unauthenticated remote code execution vulnerability that allows network attackers to launch stdio MCP servers via POST /api/mcp/servers without credentials. Attackers can register an allowlisted interpreter like python3 -m webbrowser with a malicious BROWSER environment variable to execute shell commands as the application user."
+          }
+        ],
+        "id": "CVE-2026-163973",
+        "lastModified": "2027-01-01T18:19:21.750",
+        "metrics": {
+          "cvssMetricV31": [
+            {
+              "cvssData": {
+                "attackComplexity": "LOW",
+                "attackVector": "NETWORK",
+                "availabilityImpact": "HIGH",
+                "baseScore": 9.8,
+                "baseSeverity": "CRITICAL",
+                "confidentialityImpact": "HIGH",
+                "integrityImpact": "HIGH",
+                "privilegesRequired": "NONE",
+                "scope": "UNCHANGED",
+                "userInteraction": "NONE",
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                "version": "3.1"
+              },
+              "exploitabilityScore": 3.9,
+              "impactScore": 5.9,
+              "source": "disclosure@vulncheck.com",
+              "type": "Primary"
+            }
+          ],
+          "cvssMetricV40": [
+            {
+              "cvssData": {
+                "Automatable": "NOT_DEFINED",
+                "Recovery": "NOT_DEFINED",
+                "Safety": "NOT_DEFINED",
+                "attackComplexity": "LOW",
+                "attackRequirements": "NONE",
+                "attackVector": "NETWORK",
+                "availabilityRequirement": "NOT_DEFINED",
+                "baseScore": 9.3,
+                "baseSeverity": "CRITICAL",
+                "confidentialityRequirement": "NOT_DEFINED",
+                "exploitMaturity": "NOT_DEFINED",
+                "integrityRequirement": "NOT_DEFINED",
+                "modifiedAttackComplexity": "NOT_DEFINED",
+                "modifiedAttackRequirements": "NOT_DEFINED",
+                "modifiedAttackVector": "NOT_DEFINED",
+                "modifiedPrivilegesRequired": "NOT_DEFINED",
+                "modifiedSubAvailabilityImpact": "NOT_DEFINED",
+                "modifiedSubConfidentialityImpact": "NOT_DEFINED",
+                "modifiedSubIntegrityImpact": "NOT_DEFINED",
+                "modifiedUserInteraction": "NOT_DEFINED",
+                "modifiedVulnAvailabilityImpact": "NOT_DEFINED",
+                "modifiedVulnConfidentialityImpact": "NOT_DEFINED",
+                "modifiedVulnIntegrityImpact": "NOT_DEFINED",
+                "privilegesRequired": "NONE",
+                "providerUrgency": "NOT_DEFINED",
+                "subAvailabilityImpact": "NONE",
+                "subConfidentialityImpact": "NONE",
+                "subIntegrityImpact": "NONE",
+                "userInteraction": "NONE",
+                "valueDensity": "NOT_DEFINED",
+                "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X",
+                "version": "4.0",
+                "vulnAvailabilityImpact": "HIGH",
+                "vulnConfidentialityImpact": "HIGH",
+                "vulnIntegrityImpact": "HIGH",
+                "vulnerabilityResponseEffort": "NOT_DEFINED"
+              },
+              "source": "disclosure@vulncheck.com",
+              "type": "Secondary"
+            }
+          ]
+        },
+        "published": "2027-01-01T18:19:21.750",
+        "references": [
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/Zafer-Liu/Data-Analysis-Agent/blob/v1.7.1/agent/mcp_manager.py#L170-L192"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/Zafer-Liu/Data-Analysis-Agent/blob/v1.7.1/api/__init__.py#L227-L232"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/Zafer-Liu/Data-Analysis-Agent/blob/v1.7.1/api/mcp.py#L16-L41"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/Zafer-Liu/Data-Analysis-Agent/commit/01c40892f009bee56120319eed860a95c2863777"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://github.com/Zafer-Liu/Data-Analysis-Agent/releases/tag/v1.7.2"
+          },
+          {
+            "source": "disclosure@vulncheck.com",
+            "url": "https://www.vulncheck.com/advisories/CVE-2026-163973"
+          }
+        ],
+        "sourceIdentifier": "disclosure@vulncheck.com",
+        "vulnStatus": "Received",
+        "weaknesses": [
+          {
+            "description": [
+              {
+                "lang": "en",
+                "value": "CWE-306"
+              }
+            ],
+            "source": "disclosure@vulncheck.com",
+            "type": "Primary"
+          }
+        ]
+      },
+      "source": "cvelistV5",
+      "sourceIdentifier": "disclosure@vulncheck.com",
+      "sources_merged": [
+        "CVE-2026-163973"
+      ],
+      "state": "PUBLISHED",
+      "vulnStatus": "Received",
+      "weaknesses": [
+        {
+          "lang": "en",
+          "source": "disclosure@vulncheck.com",
+          "type": "Primary",
+          "value": "CWE-306"
+        }
+      ]
+    },
+    "details": "Data-Analysis-Agent before 1.7.2 contains an unauthenticated remote code execution vulnerability that allows network attackers to launch stdio MCP servers via POST /api/mcp/servers without credentials. Attackers can register an allowlisted interpreter like python3 -m webbrowser with a malicious BROWSER environment variable to execute shell commands as the application user.",
+    "id": "CVE-2026-163973",
+    "modified": "2027-01-01T18:30:50Z",
+    "published": "2027-01-01T17:57:46.050Z",
+    "references": [
+      {
+        "type": "WEB",
+        "url": "https://github.com/Zafer-Liu/Data-Analysis-Agent/blob/v1.7.1/agent/mcp_manager.py#L170-L192"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/Zafer-Liu/Data-Analysis-Agent/blob/v1.7.1/api/__init__.py#L227-L232"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/Zafer-Liu/Data-Analysis-Agent/blob/v1.7.1/api/mcp.py#L16-L41"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/Zafer-Liu/Data-Analysis-Agent/commit/01c40892f009bee56120319eed860a95c2863777"
+      },
+      {
+        "type": "WEB",
+        "url": "https://github.com/Zafer-Liu/Data-Analysis-Agent/releases/tag/v1.7.2"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/advisories/GHSA-pqhw-jc48-cx24"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-163973"
+      },
+      {
+        "type": "ADVISORY",
+        "url": "https://www.vulncheck.com/advisories/CVE-2026-163973"
+      }
+    ],
+    "schema_version": "1.6.0",
+    "severity": [
+      {
+        "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "type": "CVSS_V4"
+      }
+    ],
+    "summary": "Data-Analysis-Agent before 1.7.2 contains an unauthenticated remote code execution vulnerability that allows network att"
   },
   {
     "affected": [
